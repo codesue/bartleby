@@ -17,10 +17,15 @@ export interface PlannedFile {
 	/** Absolute path. */
 	path: string;
 	contents: Contents;
+	/**
+	 * Set for a settings file such as .bartleby.toml: the settings it saves.
+	 * Bartleby updates these files without asking, and says what it saved.
+	 */
+	saves?: string[];
 }
 
 export type Status =
-	"new" | "replace" | "unchanged" | "skipExists" | "skipDeclined";
+	"new" | "replace" | "update" | "unchanged" | "skipExists" | "skipDeclined";
 
 export interface Outcome {
 	file: PlannedFile;
@@ -42,11 +47,23 @@ export class Plan {
 	constructor(readonly cwd: string) {}
 
 	write(filePath: string, contents: Contents): this {
-		const absolute = path.resolve(this.cwd, filePath);
-		if (this.files.some((file) => file.path === absolute)) {
+		return this.add({ path: filePath, contents });
+	}
+
+	/**
+	 * Plans a settings file. Unlike write(), an existing file is updated without
+	 * asking, because it only records the answers the command was just given.
+	 */
+	update(filePath: string, contents: string, saves: string[]): this {
+		return this.add({ path: filePath, contents, saves });
+	}
+
+	private add(file: PlannedFile): this {
+		const absolute = path.resolve(this.cwd, file.path);
+		if (this.files.some((planned) => planned.path === absolute)) {
 			throw new Error(`The plan already writes ${absolute}.`);
 		}
-		this.files.push({ path: absolute, contents });
+		this.files.push({ ...file, path: absolute });
 		return this;
 	}
 
@@ -168,6 +185,10 @@ export async function decide(
 			outcomes.push({ file, display, status: "unchanged" });
 			continue;
 		}
+		if (file.saves) {
+			outcomes.push({ file, display, status: "update" });
+			continue;
+		}
 		const change = measureChange(existing, next);
 		let status: Status;
 		if (options.force) status = "replace";
@@ -185,9 +206,13 @@ export async function decide(
 }
 
 export function describe(outcomes: Outcome[], preferNot: boolean): string[] {
-	return outcomes.map(({ display, status, change = "binary" }) => {
+	return outcomes.map(({ file, display, status, change = "binary" }) => {
 		const lines = preferNot ? report.dryRun : report.done;
 		switch (status) {
+			case "new":
+				return lines.new(display, file.saves);
+			case "update":
+				return lines.update(display, file.saves ?? []);
 			case "replace":
 				return lines.replace(display, change);
 			case "skipDeclined":
@@ -203,7 +228,8 @@ export function describe(outcomes: Outcome[], preferNot: boolean): string[] {
 
 export async function apply(outcomes: Outcome[]): Promise<void> {
 	for (const { file, display, status } of outcomes) {
-		if (status !== "new" && status !== "replace") continue;
+		if (status !== "new" && status !== "replace" && status !== "update")
+			continue;
 		try {
 			await mkdir(path.dirname(file.path), { recursive: true });
 			await writeFile(file.path, file.contents);

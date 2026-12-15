@@ -43,6 +43,7 @@ describe("the packed package", () => {
 		expect(files).toContain("package.json");
 		expect(files).toContain("dist/bin.js");
 		expect(files).toContain("assets/bartleby.css");
+		expect(files).toContain("templates/readme/README.md.njk");
 		const outside = files.filter(
 			(file) =>
 				!/^(dist|assets|templates)\//.test(file) &&
@@ -73,6 +74,18 @@ describe("the packed package", () => {
 		);
 		expect(await readFile(path.join(app, "bartleby.css"))).toEqual(
 			await readFile(installed),
+		);
+
+		const readme = sh(
+			'npx --no-install bartleby add readme --name Demo --tagline "Does a thing." --summary "It does the thing for you."',
+			app,
+		);
+		expect(readme.trim().split("\n")).toEqual([
+			"Wrote README.md",
+			"Wrote .bartleby.toml (saves name, tagline and summary)",
+		]);
+		expect(await readFile(path.join(app, "README.md"), "utf8")).toMatch(
+			/^# Demo\n/,
 		);
 	});
 });

@@ -7,4 +7,5 @@ process.exitCode = await run(process.argv.slice(2), {
 	prompter: createPrompter(),
 	stdout: process.stdout,
 	stderr: process.stderr,
+	now: new Date(),
 });

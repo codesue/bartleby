@@ -15,6 +15,7 @@ function context(cwd: string, prompter = new FakePrompter({}, false)) {
 			write: (text: string) => lines.push(...text.trimEnd().split("\n")),
 		},
 		stderr: { write: () => {} },
+		now: new Date(2026, 11, 15),
 	};
 	return { ctx, lines, prompter };
 }

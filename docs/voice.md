@@ -1,0 +1,29 @@
+# Voice guide
+
+Bartleby projects sound like a knowledgeable colleague: plain, specific and warm, with one wry line where it doesn't get in the way. Every template and every message Bartleby prints follows this guide. `test/voice.test.ts` checks the templates and `src/messages.ts` for the words to avoid and for emoji.
+
+## Tone rules
+
+- **Open with what it does.** The first sentence of a README, post or release says what the thing does, in plain words.
+- **Speak as a person.** "I" for yourself, "you" for the reader. "We" only when there really is a team.
+- **Evidence over adjectives.** A command, a number or a screenshot beats "powerful" or "fast".
+- **Welcome, then be exact.** One sentence orients a newcomer; everything after it is precise.
+- **One wry line per page, at most.** Never in errors, warnings or anything someone reads while stuck, and never in the tool's own output. "I would prefer not to" suits a blog post about Bartleby, not its CLI. Names can carry the joke instead: unsent announcement drafts go to a `dead-letter-office/` folder, and the message only says where.
+- **Errors say what, why and what next.** Name the file or value, the cause, and the fix.
+- **Short and active.** Sentences under 25 words, active voice, sentence-case headings, no emoji in prose.
+
+## Words to avoid
+
+blazingly, seamless, powerful, supercharge, revolutionary, simply, just, easy, leverage, robust.
+
+## Before and after
+
+| Surface        | Before                                                                          | After                                                                                                                                 |
+| -------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| README tagline | Bartleby is a blazingly fast, powerful toolkit that supercharges your workflow! | A copy clerk for your projects.                                                                                                       |
+| Install docs   | Simply run the following command to get started:                                | Install it from npm: `npm install -g @codesue/bartleby`                                                                               |
+| CLI error      | Error: invalid config                                                           | Could not read .bartleby.toml: line 4 isn't valid TOML (unfinished string). Fix line 4 of .bartleby.toml, then run the command again. |
+| Dry run        | Running in dry-run mode.                                                        | Would write README.md (new)                                                                                                           |
+| Release notes  | Various bug fixes and improvements.                                             | Templates now include a `CHANGELOG.md`. Fixed: `--prefer-not` printed each path twice.                                                |
+| Deprecation    | Users are advised that this feature has been deprecated.                        | `bartleby init --legacy` goes away in 1.0. Use `bartleby new` instead; it does the same thing.                                        |
+| Blog intro     | In today's fast-paced world, developers need better tools.                      | I start a lot of projects, and I got tired of copying the same five files into each one.                                              |

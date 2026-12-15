@@ -17,6 +17,14 @@ export const help = {
 				"Add bartleby.css: the shared design tokens and base styles.",
 			out: "Folder to write to. Defaults to the current folder.",
 		},
+		readme: {
+			description:
+				"Add README.md: name, tagline, summary, install, usage, contributing and copyright.",
+			name: "The project's name, used as the README's title.",
+			tagline: "One line that says what the project does.",
+			summary:
+				"Two or three sentences: what it does, who it's for and why you made it.",
+		},
 	},
 } as const;
 
@@ -34,10 +42,22 @@ export function describeChange(change: Change): string {
 	return parts.join(" and ") || "changes only whitespace at line ends";
 }
 
+/** "name", "name and tagline", "name, tagline and summary". */
+export function listWords(words: string[]): string {
+	if (words.length <= 1) return words.join("");
+	return `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`;
+}
+
+const saving = (saves: string[] | undefined) =>
+	saves?.length ? `saves ${listWords(saves)}` : "";
+
 /** One line per planned file. `file` is the path as shown to the reader. */
 export const report = {
 	dryRun: {
-		new: (file: string) => `Would write ${file} (new)`,
+		new: (file: string, saves?: string[]) =>
+			`Would write ${file} (${["new", saving(saves)].filter(Boolean).join("; ")})`,
+		update: (file: string, saves: string[]) =>
+			`Would update ${file} (${saving(saves)})`,
 		replace: (file: string, change: Change) =>
 			`Would replace ${file} (${describeChange(change)})`,
 		unchanged: (file: string) => `Would leave ${file} as it is (no changes)`,
@@ -45,7 +65,10 @@ export const report = {
 			`Would skip ${file} (exists; use --force to replace it)`,
 	},
 	done: {
-		new: (file: string) => `Wrote ${file}`,
+		new: (file: string, saves?: string[]) =>
+			saves?.length ? `Wrote ${file} (${saving(saves)})` : `Wrote ${file}`,
+		update: (file: string, saves: string[]) =>
+			`Updated ${file} (${saving(saves)})`,
 		replace: (file: string, change: Change) =>
 			`Replaced ${file} (${describeChange(change)})`,
 		unchanged: (file: string) => `Left ${file} as it is (no changes)`,
@@ -57,11 +80,50 @@ export const report = {
 } as const;
 
 export const questions = {
+	name: "What's the project called?",
+	tagline: "What's its tagline?",
+	taglineHint: "One line that says what it does",
+	summary: "What does it do?",
+	summaryHint:
+		"Two or three sentences: what it does, who it's for and why you made it",
 	replace: (file: string, change: Change) =>
 		`${file} already exists. Replacing it ${describeChange(change)}. Replace it?`,
 } as const;
 
+/** Problems with an answer, shown under the question while it's asked. */
+export const problems = {
+	empty: "Type a value, or press Escape to cancel.",
+	multiline: "Keep it on one line.",
+} as const;
+
 export const errors = {
+	invalidValue: (flag: string, problem: "empty" | "multiline") =>
+		new BartlebyError(
+			`Could not use the value of ${flag}`,
+			problem === "empty" ? "it's empty" : "it has a line break in it",
+			problem === "empty"
+				? `Pass ${flag} with some text, or leave it out to be asked in a terminal.`
+				: `Pass ${flag} with the text on one line.`,
+			EXIT_USAGE,
+		),
+	badConfig: (file: string, line: number, reason: string) =>
+		new BartlebyError(
+			`Could not read ${file}`,
+			`line ${line} isn't valid TOML (${reason})`,
+			`Fix line ${line} of ${file}, then run the command again.`,
+		),
+	badConfigValue: (file: string, key: string) =>
+		new BartlebyError(
+			`Could not read ${key} from ${file}`,
+			"it should be text in quotes",
+			`Change it to ${key} = "...", or delete that line to be asked for it, then run the command again.`,
+		),
+	cannotReadConfig: (file: string, reason: string) =>
+		new BartlebyError(
+			`Could not read ${file}`,
+			reason,
+			"Check that you can read that file, then run the command again.",
+		),
 	missingValue: (flag: string) =>
 		new BartlebyError(
 			`Missing a value for ${flag}`,
@@ -96,12 +158,17 @@ export const errors = {
 } as const;
 
 /** Turns a Node file system error into a short reason. */
-export function describeFsError(error: unknown): string {
+export function describeFsError(
+	error: unknown,
+	action: "read" | "write" = "write",
+): string {
 	const code = (error as NodeJS.ErrnoException | undefined)?.code;
 	switch (code) {
 		case "EACCES":
 		case "EPERM":
-			return "you don't have permission to write there";
+			return action === "read"
+				? "you don't have permission to read it"
+				: "you don't have permission to write there";
 		case "EROFS":
 			return "the disk is read-only";
 		case "ENOSPC":

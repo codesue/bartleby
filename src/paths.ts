@@ -17,7 +17,22 @@ export async function readAsset(...parts: string[]): Promise<Buffer> {
 	} catch (error) {
 		throw errors.missingAsset(
 			["assets", ...parts].join("/"),
-			describeFsError(error),
+			describeFsError(error, "read"),
+		);
+	}
+}
+
+export function templatePath(...parts: string[]): string {
+	return path.join(packageRoot, "templates", ...parts);
+}
+
+export async function readTemplate(...parts: string[]): Promise<Buffer> {
+	try {
+		return await readFile(templatePath(...parts));
+	} catch (error) {
+		throw errors.missingAsset(
+			["templates", ...parts].join("/"),
+			describeFsError(error, "read"),
 		);
 	}
 }

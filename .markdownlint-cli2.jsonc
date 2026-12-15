@@ -1,11 +1,14 @@
 // Markdown rules for this repo. The same rules check the Markdown Bartleby writes.
+// Biome formats Markdown; markdownlint checks the rules Biome doesn't have yet.
 {
 	"config": {
 		"default": true,
 		// Paragraphs stay on one line; editors and GitHub wrap them.
 		"MD013": false,
 		// Keep a Changelog repeats "Added", "Changed" and so on under each version.
-		"MD024": { "siblings_only": true }
+		"MD024": { "siblings_only": true },
+		// Biome picks list markers, switching between - and * to keep two lists apart.
+		"MD004": false
 	},
 	"globs": ["**/*.md"],
 	"ignores": [

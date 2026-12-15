@@ -1,6 +1,7 @@
 // The commander program. `run` takes its context as an argument so tests can
 // call it directly; bin.ts calls it with the real terminal.
 import { Command, CommanderError, Option } from "commander";
+import { addReadme } from "./commands/add/readme.js";
 import { addStyles } from "./commands/add/styles.js";
 import type { Context } from "./context.js";
 import {
@@ -45,6 +46,17 @@ export function buildProgram(ctx: Context): Command {
 			.option("--out <dir>", help.add.styles.out),
 	).action(async (options) => {
 		await addStyles(options, ctx);
+	});
+
+	writes(
+		add
+			.command("readme")
+			.description(help.add.readme.description)
+			.option("--name <name>", help.add.readme.name)
+			.option("--tagline <text>", help.add.readme.tagline)
+			.option("--summary <text>", help.add.readme.summary),
+	).action(async (options) => {
+		await addReadme(options, ctx);
 	});
 
 	return program;

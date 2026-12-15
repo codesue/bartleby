@@ -71,7 +71,8 @@ export async function cli(
 	{
 		cwd,
 		prompter = new FakePrompter({}, false),
-	}: { cwd: string; prompter?: Prompter },
+		now = new Date(2026, 11, 15),
+	}: { cwd: string; prompter?: Prompter; now?: Date },
 ): Promise<CliResult> {
 	let stdout = "";
 	let stderr = "";
@@ -80,6 +81,7 @@ export async function cli(
 		prompter,
 		stdout: { write: (text: string) => (stdout += text) },
 		stderr: { write: (text: string) => (stderr += text) },
+		now,
 	};
 	const code = await run(argv, ctx);
 	return { code, stdout, stderr };

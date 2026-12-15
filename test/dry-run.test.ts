@@ -11,6 +11,17 @@ interface Case {
 	existing?: Record<string, string>;
 }
 
+const readme = [
+	"add",
+	"readme",
+	"--name",
+	"Demo",
+	"--tagline",
+	"Does a thing.",
+	"--summary",
+	"It does the thing for you.",
+];
+
 const commands: Record<string, Case> = {
 	"add styles": { args: ["add", "styles"] },
 	"add styles --out": { args: ["add", "styles", "--out", "public"] },
@@ -21,6 +32,15 @@ const commands: Record<string, Case> = {
 	"add styles --force over an edited copy": {
 		args: ["add", "styles", "--force"],
 		existing: { "bartleby.css": "/* edited */" },
+	},
+	"add readme": { args: readme },
+	"add readme with changed settings": {
+		args: readme,
+		existing: { "README.md": "# Mine\n", ".bartleby.toml": 'name = "Old"\n' },
+	},
+	"add readme --force with changed settings": {
+		args: [...readme, "--force"],
+		existing: { "README.md": "# Mine\n", ".bartleby.toml": 'name = "Old"\n' },
 	},
 };
 
@@ -51,10 +71,12 @@ describe.each(Object.entries(commands))(
 				.filter((file) => after.get(file) !== before.get(file))
 				.sort();
 
-			expect(listed(dry.stdout, /^Would (?:write|replace) (\S+)/)).toEqual(
+			expect(
+				listed(dry.stdout, /^Would (?:write|replace|update) (\S+)/),
+			).toEqual(changed);
+			expect(listed(real.stdout, /^(?:Wrote|Replaced|Updated) (\S+)/)).toEqual(
 				changed,
 			);
-			expect(listed(real.stdout, /^(?:Wrote|Replaced) (\S+)/)).toEqual(changed);
 		});
 	},
 );

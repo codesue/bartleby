@@ -4,7 +4,7 @@ A copy clerk for your projects.
 
 Bartleby gives each of my projects the same styles, README, favicon and release routine, so it looks and sounds like mine from the first commit. I made it because I start a lot of projects and got tired of copying the same five files into each one.
 
-Bartleby is in development. For now it adds the shared styles; commands for READMEs, favicons, new projects, blog posts and releases come next.
+Bartleby is in development. For now it adds the shared styles and a README; commands for favicons, new projects, blog posts and releases come next.
 
 ## Install
 
@@ -31,6 +31,14 @@ bartleby add styles --out public
 ```
 
 `bartleby.css` holds the design tokens and base styles: paper and ink colors, five accents, type, spacing and the byline. Pick an accent with `<html data-accent="moss">`. The choices are blue, coral, moss, teal and plum.
+
+### Add a README
+
+```sh
+bartleby add readme
+```
+
+This asks for the project's name, its tagline and a two- or three-sentence summary, then writes `README.md` with sections for you to fill in. It saves your answers in `.bartleby.toml`, so running it again asks nothing. To skip the questions, pass `--name`, `--tagline` and `--summary`.
 
 ## Contributing
 
