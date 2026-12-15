@@ -5,9 +5,7 @@
 		// Paragraphs stay on one line; editors and GitHub wrap them.
 		"MD013": false,
 		// Keep a Changelog repeats "Added", "Changed" and so on under each version.
-		"MD024": { "siblings_only": true },
-		// The byline uses <sub> because a README can't set a font size.
-		"MD033": { "allowed_elements": ["sub"] }
+		"MD024": { "siblings_only": true }
 	},
 	"globs": ["**/*.md"],
 	"ignores": [

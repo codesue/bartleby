@@ -309,7 +309,7 @@ video {
   line-height: 1;
 }
 
-/* Byline: last line of the site footer (READMEs use <sub> instead) */
+/* Byline: last line of the site footer */
 .byline {
   font-size: var(--text-small);
   color: var(--ink-muted);
