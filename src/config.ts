@@ -11,7 +11,7 @@ const HEADER =
 	"# Bartleby's settings for this project. Bartleby commands read their defaults from here.\n\n";
 
 /** Settings stored as text. Other keys in the file are kept as they are. */
-export type TextSetting = "name" | "tagline" | "summary";
+export type TextSetting = "name" | "tagline" | "summary" | "initial" | "accent";
 
 export interface ProjectConfig {
 	/** Everything in the file, including keys this version doesn't use. */

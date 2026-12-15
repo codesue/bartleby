@@ -19,7 +19,7 @@ export interface AddReadmeOptions extends WriteOptions {
 }
 
 /** Returns the problem with a value, if it has one. */
-function problemWith(value: string): keyof typeof problems | undefined {
+function problemWith(value: string): "empty" | "multiline" | undefined {
 	if (!value.trim()) return "empty";
 	if (/[\r\n]/.test(value)) return "multiline";
 	return undefined;

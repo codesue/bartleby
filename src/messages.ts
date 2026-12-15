@@ -25,6 +25,15 @@ export const help = {
 			summary:
 				"Two or three sentences: what it does, who it's for and why you made it.",
 		},
+		icon: {
+			description:
+				"Add the favicon: favicon.svg, favicon.png (32px) and apple-touch-icon.png (180px).",
+			initial:
+				"The letter on the icon, such as B. Lowercase letters become capitals.",
+			accent:
+				"An accent name (blue, coral, moss, teal or plum) or a hex color such as 8db872.",
+			out: "Folder to write to. Defaults to public/ if there is one, else icons/.",
+		},
 	},
 } as const;
 
@@ -86,6 +95,12 @@ export const questions = {
 	summary: "What does it do?",
 	summaryHint:
 		"Two or three sentences: what it does, who it's for and why you made it",
+	initial: "Which letter goes on the icon?",
+	accent: "Which accent color?",
+	customAccent: "A custom hex color",
+	customAccentHint: "such as #8db872",
+	hex: "What's the hex color?",
+	hexHint: "#8db872",
 	replace: (file: string, change: Change) =>
 		`${file} already exists. Replacing it ${describeChange(change)}. Replace it?`,
 } as const;
@@ -94,6 +109,17 @@ export const questions = {
 export const problems = {
 	empty: "Type a value, or press Escape to cancel.",
 	multiline: "Keep it on one line.",
+	notOneLetter: "Type one letter, such as B.",
+	notInCharter:
+		"Charter doesn't have that letter. Try a letter from the Latin alphabet.",
+	notHex: "Type a hex color, such as #8db872.",
+} as const;
+
+/** Printed to stderr. Bartleby still writes the files. */
+export const warnings = {
+	/** `ratio` is rounded down, so 4.46 reads as 4.4 and never as 4.5. */
+	lowContrast: (color: string, ratio: number, minimum: number) =>
+		`Warning: the letter's contrast with ${color} is ${(Math.floor(ratio * 10) / 10).toFixed(1)}:1, below ${minimum}:1, so it may be hard to read. Pick a lighter --accent for a clearer icon.`,
 } as const;
 
 export const errors = {
@@ -123,6 +149,39 @@ export const errors = {
 			`Could not read ${file}`,
 			reason,
 			"Check that you can read that file, then run the command again.",
+		),
+	missingArgument: (argument: string, example: string) =>
+		new BartlebyError(
+			`Missing the ${argument}`,
+			"Bartleby only asks questions when it runs in a terminal",
+			`Pass it after the command, as in ${example}, or run the command in a terminal.`,
+			EXIT_USAGE,
+		),
+	invalidInitial: (value: string) =>
+		new BartlebyError(
+			`Could not use "${value}" as the initial`,
+			"it should be exactly one letter",
+			"Pass one letter, such as B.",
+			EXIT_USAGE,
+		),
+	letterNotInFont: (letter: string) =>
+		new BartlebyError(
+			`Could not draw "${letter}" on the icon`,
+			"the bundled Charter font doesn't have that letter",
+			"Pick a letter Charter has, such as one from the Latin alphabet.",
+		),
+	invalidAccent: (value: string, names: string) =>
+		new BartlebyError(
+			`Could not use "${value}" as the accent`,
+			`it isn't one of ${names}, or a hex color`,
+			"Pass an accent name, or a hex color such as 8db872. In a shell, quote a color that starts with #, as in --accent '#8db872'.",
+			EXIT_USAGE,
+		),
+	badSavedValue: (file: string, key: string, value: string, expected: string) =>
+		new BartlebyError(
+			`Could not use ${key} = "${value}" from ${file}`,
+			`it should be ${expected}`,
+			`Fix that line of ${file}, or delete it to be asked again, then run the command again.`,
 		),
 	missingValue: (flag: string) =>
 		new BartlebyError(

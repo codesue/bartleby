@@ -1,6 +1,6 @@
 // Runs every command that writes, first with --prefer-not, then for real.
 // The dry run must change nothing and list exactly the files the real run writes.
-import { writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { cli, snapshotTree, tempDir } from "./helpers.js";
@@ -42,6 +42,21 @@ const commands: Record<string, Case> = {
 		args: [...readme, "--force"],
 		existing: { "README.md": "# Mine\n", ".bartleby.toml": 'name = "Old"\n' },
 	},
+	"add icon": { args: ["add", "icon", "B", "--accent", "blue"] },
+	"add icon --out": {
+		args: ["add", "icon", "B", "--accent", "#8db872", "--out", "public"],
+	},
+	"add icon over an edited favicon": {
+		args: ["add", "icon", "B", "--accent", "blue"],
+		existing: {
+			"icons/favicon.svg": "<svg/>",
+			".bartleby.toml": 'initial = "C"\n',
+		},
+	},
+	"add icon --force over an edited favicon": {
+		args: ["add", "icon", "B", "--accent", "blue", "--force"],
+		existing: { "icons/favicon.svg": "<svg/>" },
+	},
 };
 
 const listed = (stdout: string, pattern: RegExp) =>
@@ -56,8 +71,10 @@ describe.each(Object.entries(commands))(
 	(_name, { args, existing = {} }) => {
 		it("changes nothing with --prefer-not, and lists what the real run writes", async () => {
 			const dir = await tempDir();
-			for (const [file, contents] of Object.entries(existing))
+			for (const [file, contents] of Object.entries(existing)) {
+				await mkdir(path.dirname(path.join(dir, file)), { recursive: true });
 				await writeFile(path.join(dir, file), contents);
+			}
 
 			const before = await snapshotTree(dir);
 			const dry = await cli([...args, "--prefer-not"], { cwd: dir });

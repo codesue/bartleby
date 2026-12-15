@@ -43,6 +43,8 @@ describe("the packed package", () => {
 		expect(files).toContain("package.json");
 		expect(files).toContain("dist/bin.js");
 		expect(files).toContain("assets/bartleby.css");
+		expect(files).toContain("assets/fonts/Charter-Regular.otf");
+		expect(files).toContain("assets/fonts/Charter-LICENSE.txt");
 		expect(files).toContain("templates/readme/README.md.njk");
 		const outside = files.filter(
 			(file) =>
@@ -86,6 +88,17 @@ describe("the packed package", () => {
 		]);
 		expect(await readFile(path.join(app, "README.md"), "utf8")).toMatch(
 			/^# Demo\n/,
+		);
+
+		const icon = sh("npx --no-install bartleby add icon B --accent blue", app);
+		expect(icon.trim().split("\n")).toEqual([
+			"Wrote icons/favicon.svg",
+			"Wrote icons/favicon.png",
+			"Wrote icons/apple-touch-icon.png",
+			"Updated .bartleby.toml (saves initial and accent)",
+		]);
+		expect(await readFile(path.join(app, "icons/favicon.svg"), "utf8")).toBe(
+			await readFile(path.join(packageRoot, "icons/favicon.svg"), "utf8"),
 		);
 	});
 });

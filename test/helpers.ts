@@ -13,24 +13,32 @@ import type {
 	TextQuestion,
 } from "../src/prompter.js";
 
+type Answer = string | boolean;
+
 /**
  * Scripted answers, keyed by flag for text and select questions, and by
- * message for confirmations. Records every question asked.
+ * message for confirmations. A list answers the same key several times, in
+ * order. Records every question asked.
  */
 export class FakePrompter implements Prompter {
 	readonly asked: string[] = [];
 
 	constructor(
-		private readonly answers: Record<string, string | boolean> = {},
+		private readonly answers: Record<string, Answer | Answer[]> = {},
 		readonly interactive = true,
 	) {}
 
-	private answer(key: string, flag?: string) {
+	private answer(key: string, flag?: string): Answer {
 		this.asked.push(key);
 		if (!this.interactive) throw errors.missingValue(flag ?? key);
-		if (!(key in this.answers))
+		const answer = this.answers[key];
+		if (answer === undefined)
 			throw new Error(`FakePrompter has no answer for "${key}".`);
-		return this.answers[key];
+		if (!Array.isArray(answer)) return answer;
+		const next = answer.shift();
+		if (next === undefined)
+			throw new Error(`FakePrompter ran out of answers for "${key}".`);
+		return next;
 	}
 
 	async text(question: TextQuestion) {

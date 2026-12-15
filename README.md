@@ -4,7 +4,7 @@ A copy clerk for your projects.
 
 Bartleby gives each of my projects the same styles, README, favicon and release routine, so it looks and sounds like mine from the first commit. I made it because I start a lot of projects and got tired of copying the same five files into each one.
 
-Bartleby is in development. For now it adds the shared styles and a README; commands for favicons, new projects, blog posts and releases come next.
+Bartleby is in development. For now it adds the shared styles, a README and a favicon; commands for new projects, blog posts and releases come next.
 
 ## Install
 
@@ -19,26 +19,12 @@ npm install -g .
 ## Usage
 
 ```sh
-bartleby add styles --prefer-not
+bartleby add styles          # bartleby.css
+bartleby add readme          # README.md
+bartleby add icon [initial]  # favicon.svg, favicon.png, apple-touch-icon.png
 ```
 
-This shows what Bartleby would write, without writing anything: here, `bartleby.css` in the current folder. Run it again without `--prefer-not` to write the file. If a file already exists, Bartleby asks before replacing it, or skips it outside a terminal unless you pass `--force`.
-
-### Add the styles somewhere else
-
-```sh
-bartleby add styles --out public
-```
-
-`bartleby.css` holds the design tokens and base styles: paper and ink colors, five accents, type, spacing and the byline. Pick an accent with `<html data-accent="moss">`. The choices are blue, coral, moss, teal and plum.
-
-### Add a README
-
-```sh
-bartleby add readme
-```
-
-This asks for the project's name, its tagline and a two- or three-sentence summary, then writes `README.md` with sections for you to fill in. It saves your answers in `.bartleby.toml`, so running it again asks nothing. To skip the questions, pass `--name`, `--tagline` and `--summary`.
+In a terminal, each command asks for anything you leave out, saves your answers in `.bartleby.toml`, and asks before replacing a file. Add `--prefer-not` to see what it would write without writing anything, or `--help` to see its options.
 
 ## Contributing
 
