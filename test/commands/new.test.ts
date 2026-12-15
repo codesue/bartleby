@@ -1,0 +1,263 @@
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { parse } from "smol-toml";
+import { describe, expect, it } from "vitest";
+import {
+	cli,
+	FakePrompter,
+	noGlobalIgnore,
+	snapshotTree,
+	tempDir,
+} from "../helpers.js";
+
+const flags = [
+	"--name",
+	"Demo",
+	"--tagline",
+	"Does a thing.",
+	"--summary",
+	"It does the thing for you.",
+	"--initial",
+	"d",
+	"--accent",
+	"moss",
+];
+
+const read = (dir: string, file: string) =>
+	readFile(path.join(dir, file), "utf8");
+
+const PARTS = [
+	"README.md",
+	"CHANGELOG.md",
+	"bartleby.css",
+	"icons/favicon.svg",
+	"icons/favicon.png",
+	"icons/apple-touch-icon.png",
+	".github/ISSUE_TEMPLATE/bug.md",
+	".github/ISSUE_TEMPLATE/idea.md",
+	".github/PULL_REQUEST_TEMPLATE.md",
+	".github/dependabot.yml",
+];
+
+describe("bartleby new", () => {
+	it("makes a folder with every part, .gitignore and .bartleby.toml", async () => {
+		const dir = await tempDir();
+		const result = await cli(["new", "demo", ...flags], { cwd: dir });
+		expect(result.code).toBe(0);
+		expect(result.stderr).toBe("");
+		expect(result.stdout).toBe(
+			[
+				...PARTS.map((file) => `Wrote demo/${file}`),
+				"Wrote demo/.gitignore",
+				"Wrote demo/.bartleby.toml (saves name, tagline, summary, initial, accent, registries and version)",
+				"To ignore dead-letter-office/ in every project, add it to your global gitignore:",
+				"  mkdir -p ~/.config/git && echo 'dead-letter-office/' >> ~/.config/git/ignore",
+				"Next, start a git repository:",
+				"  cd demo",
+				"  git init",
+				"",
+			].join("\n"),
+		);
+
+		const demo = path.join(dir, "demo");
+		expect([...(await snapshotTree(demo)).keys()].sort()).toEqual(
+			[...PARTS, ".gitignore", ".bartleby.toml"].sort(),
+		);
+		expect(parse(await read(demo, ".bartleby.toml"))).toEqual({
+			name: "Demo",
+			tagline: "Does a thing.",
+			summary: "It does the thing for you.",
+			initial: "D",
+			accent: "moss",
+			registries: [],
+			version: "0.1.0-dev.0",
+		});
+		expect(await read(demo, ".gitignore")).toContain("dead-letter-office/\n");
+		expect(await read(demo, "README.md")).toContain("## Copyright");
+		expect(await read(demo, "CHANGELOG.md")).toContain(
+			"All notable changes to Demo",
+		);
+		expect(await read(demo, ".github/PULL_REQUEST_TEMPLATE.md")).toContain(
+			"not accepting pull requests",
+		);
+	});
+
+	it("writes the same files as the add commands", async () => {
+		const made = await tempDir();
+		await cli(["new", "demo", ...flags, "--registries", "npm"], { cwd: made });
+
+		const added = await tempDir();
+		const add = (args: string[]) => cli(["add", ...args], { cwd: added });
+		await add(["readme", ...flags.slice(0, 6)]);
+		await add(["changelog"]);
+		await add(["styles"]);
+		await add(["icon", "d", "--accent", "moss"]);
+		await add(["github", "--registries", "npm"]);
+
+		const fromNew = await snapshotTree(path.join(made, "demo"));
+		const fromAdd = await snapshotTree(added);
+		for (const file of PARTS) expect(fromNew.get(file)).toBe(fromAdd.get(file));
+	});
+
+	it("leaves out .gitignore when the global gitignore covers dead-letter-office/", async () => {
+		const dir = await tempDir();
+		const globalIgnore = { ...noGlobalIgnore, ignoresDrafts: true };
+		const result = await cli(["new", "demo", ...flags], {
+			cwd: dir,
+			globalIgnore,
+		});
+		expect(result.stdout).toContain(
+			"Left out demo/.gitignore (your global gitignore already ignores dead-letter-office/)\n",
+		);
+		expect(result.stdout).not.toContain("To ignore");
+		expect((await snapshotTree(path.join(dir, "demo"))).has(".gitignore")).toBe(
+			false,
+		);
+	});
+
+	it.each([
+		[
+			"MIT",
+			"MIT License",
+			/^MIT License\n\nCopyright \(c\) 2026 Suzen Fylke\n/,
+		],
+		["apache-2.0", "Apache License 2.0", /^\s+Apache License\n/],
+	])(
+		"adds LICENSE and a License section with --license %s",
+		async (id, title, text) => {
+			const dir = await tempDir();
+			const result = await cli(["new", "demo", ...flags, "--license", id], {
+				cwd: dir,
+			});
+			expect(result.code).toBe(0);
+			const demo = path.join(dir, "demo");
+			expect(await read(demo, "LICENSE")).toMatch(text);
+			const readme = await read(demo, "README.md");
+			expect(readme).toContain(
+				`## License\n\nDemo is released under the [${title}](LICENSE).\n`,
+			);
+			expect(readme).not.toContain("## Copyright");
+			expect(readme).toContain("pull requests are welcome");
+			expect(
+				await read(demo, ".github/PULL_REQUEST_TEMPLATE.md"),
+			).not.toContain("not accepting");
+			expect(parse(await read(demo, ".bartleby.toml")).license).toBe(
+				title === "MIT License" ? "MIT" : "Apache-2.0",
+			);
+		},
+	);
+
+	it("rejects a license it has no text for, before asking anything", async () => {
+		const dir = await tempDir();
+		const prompter = new FakePrompter();
+		const result = await cli(["new", "--license", "GPL-3.0"], {
+			cwd: dir,
+			prompter,
+		});
+		expect(result.code).toBe(2);
+		expect(prompter.asked).toEqual([]);
+		expect(result.stderr).toBe(
+			'Could not use "GPL-3.0" as the license: Bartleby has the text of MIT and Apache-2.0 only.\nPass --license MIT or --license Apache-2.0, or leave it out for no license.\n',
+		);
+	});
+
+	it("refuses a folder with files in it, and suggests bartleby add", async () => {
+		const dir = await tempDir();
+		await mkdir(path.join(dir, "demo"));
+		await writeFile(path.join(dir, "demo", "notes.txt"), "mine\n");
+		const result = await cli(["new", "demo", ...flags], { cwd: dir });
+		expect(result.code).toBe(1);
+		expect(result.stderr).toMatch(
+			/^Could not make a new project in demo: that folder already has files in it\.\n.*bartleby add/,
+		);
+		expect([...(await snapshotTree(path.join(dir, "demo"))).keys()]).toEqual([
+			"notes.txt",
+		]);
+	});
+
+	it("refuses a path that is a file", async () => {
+		const dir = await tempDir();
+		await writeFile(path.join(dir, "demo"), "mine\n");
+		const result = await cli(["new", "demo", ...flags], { cwd: dir });
+		expect(result.code).toBe(1);
+		expect(result.stderr).toMatch(/a file with that name is already there/);
+	});
+
+	it("writes into an empty folder, and the current one without cd", async () => {
+		const dir = await tempDir();
+		const result = await cli(["new", ".", ...flags], { cwd: dir });
+		expect(result.code).toBe(0);
+		expect(result.stdout).toContain("Wrote README.md\n");
+		expect(result.stdout).toMatch(
+			/Next, start a git repository:\n {2}git init\n$/,
+		);
+	});
+
+	it("asks for everything in a terminal", async () => {
+		const dir = await tempDir();
+		const prompter = new FakePrompter({
+			path: "demo",
+			"--name": "Demo",
+			"--tagline": "Does a thing.",
+			"--summary": "It does the thing for you.",
+			"--initial": "D",
+			"--accent": "teal",
+			"--registries": "npm",
+		});
+		const result = await cli(["new"], { cwd: dir, prompter });
+		expect(result.code).toBe(0);
+		expect(prompter.asked).toEqual([
+			"path",
+			"--name",
+			"--tagline",
+			"--summary",
+			"--initial",
+			"--accent",
+			"--registries",
+		]);
+		const settings = parse(
+			await read(path.join(dir, "demo"), ".bartleby.toml"),
+		);
+		expect(settings).toMatchObject({ accent: "teal", registries: ["npm"] });
+	});
+
+	it("needs the path outside a terminal", async () => {
+		const dir = await tempDir();
+		const result = await cli(["new", ...flags], { cwd: dir });
+		expect(result.code).toBe(2);
+		expect(result.stderr).toMatch(/^Missing the path/);
+		expect(result.stderr).toContain("bartleby new demo");
+	});
+
+	it("names --initial when it's missing outside a terminal", async () => {
+		const dir = await tempDir();
+		const result = await cli(["new", "demo", ...flags.slice(0, 6)], {
+			cwd: dir,
+		});
+		expect(result.code).toBe(2);
+		expect(result.stderr).toMatch(/^Missing a value for --initial/);
+	});
+
+	it("uses no registry outside a terminal when none is given", async () => {
+		const dir = await tempDir();
+		await cli(["new", "demo", ...flags], { cwd: dir });
+		const dependabot = await read(
+			path.join(dir, "demo"),
+			".github/dependabot.yml",
+		);
+		expect(
+			[...dependabot.matchAll(/ecosystem: (\S+)/g)].map((m) => m[1]),
+		).toEqual(["github-actions"]);
+	});
+
+	it("writes nothing with --prefer-not and leaves out the next steps", async () => {
+		const dir = await tempDir();
+		const result = await cli(["new", "demo", ...flags, "--prefer-not"], {
+			cwd: dir,
+		});
+		expect(result.code).toBe(0);
+		expect(result.stdout).toContain("Would write demo/README.md (new)\n");
+		expect(result.stdout).not.toContain("Next");
+		expect((await snapshotTree(dir)).size).toBe(0);
+	});
+});

@@ -34,6 +34,23 @@ export const help = {
 				"An accent name (blue, coral, moss, teal or plum) or a hex color such as 8db872.",
 			out: "Folder to write to. Defaults to public/ if there is one, else icons/.",
 		},
+		changelog: {
+			description:
+				"Add CHANGELOG.md, in Keep a Changelog format with an Unreleased section.",
+		},
+		github: {
+			description:
+				"Add .github/: issue templates, a pull request template and dependabot.yml.",
+			registries:
+				"Where the project is published: npm, pypi, both separated by a comma, or none.",
+		},
+	},
+	new: {
+		description:
+			"Make a new project folder with every part: README, changelog, styles, favicon and .github/.",
+		path: "The folder to make, such as demo. It must not exist yet, or be empty.",
+		license:
+			"Add a LICENSE file: MIT or Apache-2.0. Without it, the project has no license and its README says so.",
 	},
 } as const;
 
@@ -67,6 +84,10 @@ export const report = {
 			`Would write ${file} (${["new", saving(saves)].filter(Boolean).join("; ")})`,
 		update: (file: string, saves: string[]) =>
 			`Would update ${file} (${saving(saves)})`,
+		path: "Where should the new project go?",
+		pathHint: "demo",
+		registries: "Where will it be published?",
+		registriesHint: "Pick none if it won't be published",
 		replace: (file: string, change: Change) =>
 			`Would replace ${file} (${describeChange(change)})`,
 		unchanged: (file: string) => `Would leave ${file} as it is (no changes)`,
@@ -78,6 +99,10 @@ export const report = {
 			saves?.length ? `Wrote ${file} (${saving(saves)})` : `Wrote ${file}`,
 		update: (file: string, saves: string[]) =>
 			`Updated ${file} (${saving(saves)})`,
+		path: "Where should the new project go?",
+		pathHint: "demo",
+		registries: "Where will it be published?",
+		registriesHint: "Pick none if it won't be published",
 		replace: (file: string, change: Change) =>
 			`Replaced ${file} (${describeChange(change)})`,
 		unchanged: (file: string) => `Left ${file} as it is (no changes)`,
@@ -86,6 +111,17 @@ export const report = {
 		skipDeclined: (file: string) => `Skipped ${file} (you chose to keep it)`,
 	},
 	canceled: "Canceled. Nothing was written.",
+	/** Printed when the global gitignore already covers what .gitignore would hold. */
+	gitignoreLeftOut: (file: string) =>
+		`Left out ${file} (your global gitignore already ignores dead-letter-office/)`,
+	gitignoreWouldLeaveOut: (file: string) =>
+		`Would leave out ${file} (your global gitignore already ignores dead-letter-office/)`,
+	globalIgnoreTip: (command: string) =>
+		`To ignore dead-letter-office/ in every project, add it to your global gitignore:\n  ${command}`,
+	nextSteps: (commands: string[]) =>
+		["Next, start a git repository:", ...commands.map((c) => `  ${c}`)].join(
+			"\n",
+		),
 } as const;
 
 export const questions = {
@@ -101,6 +137,10 @@ export const questions = {
 	customAccentHint: "such as #8db872",
 	hex: "What's the hex color?",
 	hexHint: "#8db872",
+	path: "Where should the new project go?",
+	pathHint: "demo",
+	registries: "Where will it be published?",
+	registriesHint: "Pick none if it won't be published",
 	replace: (file: string, change: Change) =>
 		`${file} already exists. Replacing it ${describeChange(change)}. Replace it?`,
 } as const;
@@ -113,6 +153,7 @@ export const problems = {
 	notInCharter:
 		"Charter doesn't have that letter. Try a letter from the Latin alphabet.",
 	notHex: "Type a hex color, such as #8db872.",
+	notPath: "Type a folder name, such as demo.",
 } as const;
 
 /** Printed to stderr. Bartleby still writes the files. */
@@ -176,6 +217,51 @@ export const errors = {
 			`it isn't one of ${names}, or a hex color`,
 			"Pass an accent name, or a hex color such as 8db872. In a shell, quote a color that starts with #, as in --accent '#8db872'.",
 			EXIT_USAGE,
+		),
+	badConfigList: (file: string, key: string) =>
+		new BartlebyError(
+			`Could not read ${key} from ${file}`,
+			"it should be a list of text in quotes",
+			`Change it to ${key} = ["..."], or delete that line to be asked for it, then run the command again.`,
+		),
+	/** `known` is "MIT and Apache-2.0"; `choices` is "--license MIT or --license Apache-2.0". */
+	unknownLicense: (value: string, known: string, choices: string) =>
+		new BartlebyError(
+			`Could not use "${value}" as the license`,
+			`Bartleby has the text of ${known} only`,
+			`Pass ${choices}, or leave it out for no license.`,
+			EXIT_USAGE,
+		),
+	invalidRegistries: (value: string) =>
+		new BartlebyError(
+			`Could not use "${value}" as the registries`,
+			"Bartleby knows npm and pypi",
+			"Pass --registries npm, --registries pypi, --registries npm,pypi or --registries none.",
+			EXIT_USAGE,
+		),
+	badPackageJson: (file: string, reason: string) =>
+		new BartlebyError(
+			`Could not read ${file}`,
+			`it isn't valid JSON (${reason})`,
+			`Fix ${file}, or pass --registries to say where the project is published.`,
+		),
+	cannotReadFile: (file: string, reason: string) =>
+		new BartlebyError(
+			`Could not read ${file}`,
+			reason,
+			"Check that you can read that file, then run the command again.",
+		),
+	folderNotEmpty: (folder: string) =>
+		new BartlebyError(
+			`Could not make a new project in ${folder}`,
+			"that folder already has files in it",
+			`Pick a folder that doesn't exist yet, or run bartleby add in ${folder} to add parts to the project there.`,
+		),
+	folderIsFile: (folder: string) =>
+		new BartlebyError(
+			`Could not make a new project in ${folder}`,
+			"a file with that name is already there",
+			"Pick another folder name.",
 		),
 	badSavedValue: (file: string, key: string, value: string, expected: string) =>
 		new BartlebyError(

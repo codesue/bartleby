@@ -48,7 +48,9 @@ async function resolveInitial(
 	font: Font,
 	argument: string | undefined,
 	config: ProjectConfig,
+	name: string,
 	ctx: Context,
+	flag?: string,
 ): Promise<string> {
 	const given = argument ?? textSetting(config, "initial");
 	if (given !== undefined) {
@@ -66,11 +68,12 @@ async function resolveInitial(
 	}
 
 	if (!ctx.prompter.interactive)
-		throw errors.missingArgument("initial", "bartleby add icon B");
-	const name = textSetting(config, "name") ?? path.basename(ctx.cwd);
+		throw flag
+			? errors.missingValue(flag)
+			: errors.missingArgument("initial", "bartleby add icon B");
 	const answer = await ctx.prompter.text({
 		message: questions.initial,
-		flag: "initial",
+		flag: flag ?? "initial",
 		initialValue: name.match(/\p{L}/u)?.[0]?.toUpperCase(),
 		validate: (value) => {
 			const checked = checkInitial(font, value);
@@ -145,6 +148,57 @@ async function defaultFolder(cwd: string): Promise<string> {
 	return info?.isDirectory() ? "public" : "icons";
 }
 
+export interface IconValues {
+	initial: string;
+	accent: Accent;
+	font: Font;
+}
+
+/**
+ * The initial and accent, asking for any that weren't passed or saved. The
+ * question about the initial offers the first letter of `name`.
+ */
+export async function iconValues(
+	initialArgument: string | undefined,
+	accentFlag: string | undefined,
+	config: ProjectConfig,
+	name: string,
+	ctx: Context,
+	/** The flag that passes the initial, if it isn't an argument, as in `bartleby new --initial`. */
+	initialFlag?: string,
+): Promise<IconValues> {
+	const font = await loadCharter();
+	const initial = await resolveInitial(
+		font,
+		initialArgument,
+		config,
+		name,
+		ctx,
+		initialFlag,
+	);
+	const accent = await chooseAccent(accentFlag, config, ctx);
+	return { initial, accent, font };
+}
+
+/** Plans the three favicon files in `folder`, warning first if the letter would be hard to read. */
+export function planIcon(
+	plan: Plan,
+	folder: string,
+	{ initial, accent, font }: IconValues,
+	ctx: Context,
+): Plan {
+	const ratio = contrastRatio(INK, accent.fill);
+	if (ratio < MIN_CONTRAST)
+		ctx.stderr.write(
+			`${warnings.lowContrast(accent.fill, ratio, MIN_CONTRAST)}\n`,
+		);
+	const icon = drawIcon(font, initial, accent.fill);
+	return plan
+		.write(path.join(folder, "favicon.svg"), icon.svg)
+		.write(path.join(folder, "favicon.png"), icon.faviconPng)
+		.write(path.join(folder, "apple-touch-icon.png"), icon.appleTouchPng);
+}
+
 /**
  * Writes the favicon files for a project's initial and accent, and saves both
  * in .bartleby.toml so running it again asks nothing.
@@ -155,23 +209,23 @@ export async function addIcon(
 	ctx: Context,
 ) {
 	const config = await readProjectConfig(ctx.cwd);
-	const font = await loadCharter();
-	const initial = await resolveInitial(font, initialArgument, config, ctx);
-	const accent = await chooseAccent(options.accent, config, ctx);
-
-	const ratio = contrastRatio(INK, accent.fill);
-	if (ratio < MIN_CONTRAST)
-		ctx.stderr.write(
-			`${warnings.lowContrast(accent.fill, ratio, MIN_CONTRAST)}\n`,
-		);
-
-	const icon = drawIcon(font, initial, accent.fill);
+	const name = textSetting(config, "name") ?? path.basename(ctx.cwd);
+	const values = await iconValues(
+		initialArgument,
+		options.accent,
+		config,
+		name,
+		ctx,
+	);
 	const out = options.out ?? (await defaultFolder(ctx.cwd));
-	const settings = updateConfig(config, { initial, accent: accent.setting });
-	const plan = new Plan(ctx.cwd)
-		.write(path.join(out, "favicon.svg"), icon.svg)
-		.write(path.join(out, "favicon.png"), icon.faviconPng)
-		.write(path.join(out, "apple-touch-icon.png"), icon.appleTouchPng)
-		.update(CONFIG_FILE, settings.contents, settings.changed);
+	const settings = updateConfig(config, {
+		initial: values.initial,
+		accent: values.accent.setting,
+	});
+	const plan = planIcon(new Plan(ctx.cwd), out, values, ctx).update(
+		CONFIG_FILE,
+		settings.contents,
+		settings.changed,
+	);
 	return run(plan, options, ctx);
 }

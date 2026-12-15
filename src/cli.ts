@@ -1,9 +1,12 @@
 // The commander program. `run` takes its context as an argument so tests can
 // call it directly; bin.ts calls it with the real terminal.
 import { Command, CommanderError, Option } from "commander";
+import { addChangelog } from "./commands/add/changelog.js";
+import { addGithub } from "./commands/add/github.js";
 import { addIcon } from "./commands/add/icon.js";
 import { addReadme } from "./commands/add/readme.js";
 import { addStyles } from "./commands/add/styles.js";
+import { newProject } from "./commands/new.js";
 import type { Context } from "./context.js";
 import {
 	BartlebyError,
@@ -69,6 +72,37 @@ export function buildProgram(ctx: Context): Command {
 			.option("--out <dir>", help.add.icon.out),
 	).action(async (initial: string | undefined, options) => {
 		await addIcon(initial, options, ctx);
+	});
+
+	writes(
+		add.command("changelog").description(help.add.changelog.description),
+	).action(async (options) => {
+		await addChangelog(options, ctx);
+	});
+
+	writes(
+		add
+			.command("github")
+			.description(help.add.github.description)
+			.option("--registries <list>", help.add.github.registries),
+	).action(async (options) => {
+		await addGithub(options, ctx);
+	});
+
+	writes(
+		program
+			.command("new")
+			.description(help.new.description)
+			.argument("[path]", help.new.path)
+			.option("--name <name>", help.add.readme.name)
+			.option("--tagline <text>", help.add.readme.tagline)
+			.option("--summary <text>", help.add.readme.summary)
+			.option("--initial <letter>", help.add.icon.initial)
+			.option("--accent <name-or-hex>", help.add.icon.accent)
+			.option("--registries <list>", help.add.github.registries)
+			.option("--license <id>", help.new.license),
+	).action(async (folder: string | undefined, options) => {
+		await newProject(folder, options, ctx);
 	});
 
 	return program;

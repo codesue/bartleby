@@ -5,9 +5,11 @@ import path from "node:path";
 import { afterEach } from "vitest";
 import { run } from "../src/cli.js";
 import type { Context } from "../src/context.js";
+import type { GlobalIgnore } from "../src/gitignore.js";
 import { errors } from "../src/messages.js";
 import type {
 	ConfirmQuestion,
+	MultiselectQuestion,
 	Prompter,
 	SelectQuestion,
 	TextQuestion,
@@ -16,9 +18,10 @@ import type {
 type Answer = string | boolean;
 
 /**
- * Scripted answers, keyed by flag for text and select questions, and by
- * message for confirmations. A list answers the same key several times, in
- * order. Records every question asked.
+ * Scripted answers, keyed by flag for text, select and multiselect questions,
+ * and by message for confirmations. A multiselect answer is its values
+ * separated by commas, "" for none. A list answers the same key several
+ * times, in order. Records every question asked.
  */
 export class FakePrompter implements Prompter {
 	readonly asked: string[] = [];
@@ -49,6 +52,11 @@ export class FakePrompter implements Prompter {
 		return String(this.answer(question.flag, question.flag)) as T;
 	}
 
+	async multiselect<T extends string>(question: MultiselectQuestion<T>) {
+		const answer = String(this.answer(question.flag, question.flag));
+		return answer.split(",").filter(Boolean) as T[];
+	}
+
 	async confirm(question: ConfirmQuestion) {
 		return Boolean(this.answer(question.message));
 	}
@@ -68,6 +76,15 @@ export async function tempDir(): Promise<string> {
 	return dir;
 }
 
+/** A global gitignore that doesn't exist yet, in a home folder that does. */
+export const noGlobalIgnore: GlobalIgnore = {
+	file: "/home/me/.config/git/ignore",
+	home: "/home/me",
+	platform: "linux",
+	state: "noFolder",
+	ignoresDrafts: false,
+};
+
 export interface CliResult {
 	code: number;
 	stdout: string;
@@ -80,7 +97,13 @@ export async function cli(
 		cwd,
 		prompter = new FakePrompter({}, false),
 		now = new Date(2026, 11, 15),
-	}: { cwd: string; prompter?: Prompter; now?: Date },
+		globalIgnore = noGlobalIgnore,
+	}: {
+		cwd: string;
+		prompter?: Prompter;
+		now?: Date;
+		globalIgnore?: GlobalIgnore;
+	},
 ): Promise<CliResult> {
 	let stdout = "";
 	let stderr = "";
@@ -90,6 +113,7 @@ export async function cli(
 		stdout: { write: (text: string) => (stdout += text) },
 		stderr: { write: (text: string) => (stderr += text) },
 		now,
+		globalIgnore: async () => globalIgnore,
 	};
 	const code = await run(argv, ctx);
 	return { code, stdout, stderr };

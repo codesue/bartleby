@@ -57,6 +57,48 @@ const commands: Record<string, Case> = {
 		args: ["add", "icon", "B", "--accent", "blue", "--force"],
 		existing: { "icons/favicon.svg": "<svg/>" },
 	},
+	"add changelog": { args: ["add", "changelog"] },
+	"add changelog over an edited changelog": {
+		args: ["add", "changelog"],
+		existing: { "CHANGELOG.md": "# Changelog\n\n- Mine.\n" },
+	},
+	"add github": { args: ["add", "github", "--registries", "npm,pypi"] },
+	"add github with detected registries over an edited file": {
+		args: ["add", "github"],
+		existing: {
+			"package.json": "{}",
+			".github/dependabot.yml": "version: 2\n",
+			".bartleby.toml": 'name = "Demo"\n',
+		},
+	},
+	"add github --force over an edited file": {
+		args: ["add", "github", "--registries", "none", "--force"],
+		existing: { ".github/dependabot.yml": "version: 2\n" },
+	},
+	new: {
+		args: [
+			"new",
+			"demo",
+			...readme.slice(2),
+			"--initial",
+			"D",
+			"--accent",
+			"plum",
+			"--license",
+			"MIT",
+		],
+	},
+	"new in the current, empty folder": {
+		args: [
+			"new",
+			".",
+			...readme.slice(2),
+			"--initial",
+			"D",
+			"--accent",
+			"plum",
+		],
+	},
 };
 
 const listed = (stdout: string, pattern: RegExp) =>

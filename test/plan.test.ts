@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import type { Context } from "../src/context.js";
 import { BartlebyError } from "../src/errors.js";
 import { measureChange, Plan, run } from "../src/plan.js";
-import { FakePrompter, tempDir } from "./helpers.js";
+import { FakePrompter, noGlobalIgnore, tempDir } from "./helpers.js";
 
 function context(cwd: string, prompter = new FakePrompter({}, false)) {
 	const lines: string[] = [];
@@ -16,6 +16,7 @@ function context(cwd: string, prompter = new FakePrompter({}, false)) {
 		},
 		stderr: { write: () => {} },
 		now: new Date(2026, 11, 15),
+		globalIgnore: async () => noGlobalIgnore,
 	};
 	return { ctx, lines, prompter };
 }

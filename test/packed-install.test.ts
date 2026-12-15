@@ -2,7 +2,7 @@
 // runs it, to catch files left out of the package. Run with: npm run test:packed
 // The package file is left in .packed/ so CI can save it with the run.
 import { execSync } from "node:child_process";
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { packageRoot, packageVersion } from "../src/paths.js";
@@ -10,9 +10,10 @@ import { tempDir } from "./helpers.js";
 
 const packed = path.join(packageRoot, ".packed");
 
-function sh(command: string, cwd: string): string {
+function sh(command: string, cwd: string, env = process.env): string {
 	return execSync(command, {
 		cwd,
+		env,
 		encoding: "utf8",
 		stdio: ["ignore", "pipe", "pipe"],
 	});
@@ -45,7 +46,18 @@ describe("the packed package", () => {
 		expect(files).toContain("assets/bartleby.css");
 		expect(files).toContain("assets/fonts/Charter-Regular.otf");
 		expect(files).toContain("assets/fonts/Charter-LICENSE.txt");
-		expect(files).toContain("templates/readme/README.md.njk");
+		for (const template of [
+			"readme/README.md.njk",
+			"repo/CHANGELOG.md.njk",
+			"repo/.gitignore.njk",
+			"repo/.github/ISSUE_TEMPLATE/bug.md.njk",
+			"repo/.github/ISSUE_TEMPLATE/idea.md.njk",
+			"repo/.github/PULL_REQUEST_TEMPLATE.md.njk",
+			"repo/.github/dependabot.yml.njk",
+			"license/MIT.njk",
+			"license/Apache-2.0.njk",
+		])
+			expect(files).toContain(`templates/${template}`);
 		const outside = files.filter(
 			(file) =>
 				!/^(dist|assets|templates)\//.test(file) &&
@@ -99,6 +111,44 @@ describe("the packed package", () => {
 		]);
 		expect(await readFile(path.join(app, "icons/favicon.svg"), "utf8")).toBe(
 			await readFile(path.join(packageRoot, "icons/favicon.svg"), "utf8"),
+		);
+
+		// A fresh home folder, so the real global gitignore doesn't change the files.
+		const home = await tempDir();
+		const env: NodeJS.ProcessEnv = {
+			...process.env,
+			HOME: home,
+			USERPROFILE: home,
+			GIT_CONFIG_GLOBAL: path.join(home, ".gitconfig"),
+		};
+		delete env.XDG_CONFIG_HOME;
+		sh(
+			'npx --no-install bartleby new demo --name Demo --tagline "Does a thing." --summary "It does the thing for you." --initial D --accent moss --license MIT',
+			app,
+			env,
+		);
+		const demo = (await readdir(path.join(app, "demo"), { recursive: true }))
+			.map((entry) => entry.split("\\").join("/"))
+			.sort();
+		expect(demo).toEqual(
+			[
+				".bartleby.toml",
+				".github",
+				".github/ISSUE_TEMPLATE",
+				".github/ISSUE_TEMPLATE/bug.md",
+				".github/ISSUE_TEMPLATE/idea.md",
+				".github/PULL_REQUEST_TEMPLATE.md",
+				".github/dependabot.yml",
+				".gitignore",
+				"CHANGELOG.md",
+				"LICENSE",
+				"README.md",
+				"bartleby.css",
+				"icons",
+				"icons/apple-touch-icon.png",
+				"icons/favicon.png",
+				"icons/favicon.svg",
+			].sort(),
 		);
 	});
 });

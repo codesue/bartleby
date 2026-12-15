@@ -1,23 +1,99 @@
-// Renders every template with sample values. Each one must have a sample, match
-// its snapshot in test/snapshots/, be in Biome's format and pass the Markdown rules.
+// Renders every template with sample values. Each one must have a sample and
+// match its snapshot in test/snapshots/. Markdown and YAML must already be in
+// Biome's format, and Markdown must pass the Markdown rules.
+import { readFileSync } from "node:fs";
 import { readdir } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { LICENSES } from "../src/license.js";
 import { templatePath } from "../src/paths.js";
+import { ecosystems } from "../src/registries.js";
 import { render } from "../src/templates.js";
 import { biomeFormat, markdownProblems } from "./markdown.js";
 
-/** Sample values for each template, and the snapshot file it's compared with. */
-const samples: Record<string, { values: object; snapshot: string }> = {
-	"readme/README.md.njk": {
-		values: {
-			name: "Bartleby",
-			tagline: "A copy clerk for your projects.",
-			summary:
-				"Bartleby sets up new projects with the same README, styles and favicon, so each one looks and sounds like yours from the first commit.",
-			year: 2026,
-		},
-		snapshot: "snapshots/readme/README.md",
+const [mit, apache] = LICENSES;
+
+const readme = {
+	name: "Bartleby",
+	tagline: "A copy clerk for your projects.",
+	summary:
+		"Bartleby sets up new projects with the same README, styles and favicon, so each one looks and sounds like yours from the first commit.",
+	year: 2026,
+	author: "Suzen Fylke",
+};
+
+interface Sample {
+	template: string;
+	values: Record<string, unknown>;
+	/** Under test/snapshots/. */
+	snapshot: string;
+	/** False for a template that only loops over a list, which renders nothing without it. */
+	needsValues?: false;
+}
+
+/** Sample values for each template. Some templates have a sample with a license and one without. */
+const samples: Record<string, Sample> = {
+	"README without a license": {
+		template: "readme/README.md.njk",
+		values: { ...readme, license: null },
+		snapshot: "readme/README.md",
+	},
+	"README with a license": {
+		template: "readme/README.md.njk",
+		values: { ...readme, license: mit },
+		snapshot: "readme/README-licensed.md",
+	},
+	CHANGELOG: {
+		template: "repo/CHANGELOG.md.njk",
+		values: { name: "Bartleby" },
+		snapshot: "repo/CHANGELOG.md",
+	},
+	".gitignore": {
+		template: "repo/.gitignore.njk",
+		values: {},
+		snapshot: "repo/.gitignore",
+	},
+	"bug report": {
+		template: "repo/.github/ISSUE_TEMPLATE/bug.md.njk",
+		values: {},
+		snapshot: "repo/.github/ISSUE_TEMPLATE/bug.md",
+	},
+	idea: {
+		template: "repo/.github/ISSUE_TEMPLATE/idea.md.njk",
+		values: {},
+		snapshot: "repo/.github/ISSUE_TEMPLATE/idea.md",
+	},
+	"pull request template without a license": {
+		template: "repo/.github/PULL_REQUEST_TEMPLATE.md.njk",
+		values: { license: null },
+		snapshot: "repo/.github/PULL_REQUEST_TEMPLATE.md",
+	},
+	"pull request template with a license": {
+		template: "repo/.github/PULL_REQUEST_TEMPLATE.md.njk",
+		values: { license: mit },
+		snapshot: "repo/.github/PULL_REQUEST_TEMPLATE-licensed.md",
+	},
+	"dependabot.yml for npm and PyPI": {
+		template: "repo/.github/dependabot.yml.njk",
+		values: { ecosystems: ecosystems(["npm", "pypi"]) },
+		snapshot: "repo/.github/dependabot.yml",
+		needsValues: false,
+	},
+	"dependabot.yml for no registry": {
+		template: "repo/.github/dependabot.yml.njk",
+		values: { ecosystems: ecosystems([]) },
+		snapshot: "repo/.github/dependabot-none.yml",
+		needsValues: false,
+	},
+	"MIT license": {
+		template: mit?.template ?? "",
+		values: { year: 2026, author: "Suzen Fylke" },
+		snapshot: "license/MIT",
+	},
+	"Apache license": {
+		template: apache?.template ?? "",
+		values: {},
+		snapshot: "license/Apache-2.0",
 	},
 };
 
@@ -29,31 +105,49 @@ async function templates(): Promise<string[]> {
 		.sort();
 }
 
+const output = ({ template }: Sample) => path.basename(template, ".njk");
+const isMarkdown = (sample: Sample) => output(sample).endsWith(".md");
+const isYaml = (sample: Sample) => /\.ya?ml$/.test(output(sample));
+// Biome 2.6 reads front matter as a horizontal rule and a heading, and breaks
+// it, so Markdown that starts with front matter isn't formatted by Biome.
+const hasFrontMatter = (sample: Sample) =>
+	readFileSync(templatePath(sample.template), "utf8").startsWith("---\n");
+const needsValues = (sample: Sample) =>
+	sample.needsValues !== false &&
+	Object.keys(sample.values).some((key) => key !== "license");
+
 describe("templates", () => {
 	it("each have sample values", async () => {
-		expect(await templates()).toEqual(Object.keys(samples).sort());
+		const sampled = new Set(Object.values(samples).map((s) => s.template));
+		expect(await templates()).toEqual([...sampled].sort());
 	});
 
-	describe.each(Object.entries(samples))("%s", (name, { values, snapshot }) => {
+	// Each sample gets only the checks that apply to its kind of file.
+	describe.each(Object.entries(samples))("%s", (_name, sample) => {
+		const rendered = () => render(sample.template, { ...sample.values });
+
 		it("matches its snapshot", async () => {
-			await expect(await render(name, { ...values })).toMatchFileSnapshot(
-				snapshot,
+			await expect(await rendered()).toMatchFileSnapshot(
+				path.join("snapshots", sample.snapshot),
 			);
 		});
 
-		it("is already in Biome's format", async () => {
-			const text = await render(name, { ...values });
-			const file = path.basename(name, ".njk");
-			expect(biomeFormat(file, text)).toBe(text);
-		});
+		if (isYaml(sample) || (isMarkdown(sample) && !hasFrontMatter(sample)))
+			it("is already in Biome's format", async () => {
+				const text = await rendered();
+				expect(biomeFormat(output(sample), text)).toBe(text);
+			});
 
-		it("passes the Markdown rules", async () => {
-			const text = await render(name, { ...values });
-			expect(await markdownProblems(name, text)).toEqual([]);
-		});
+		if (isMarkdown(sample))
+			it("passes the Markdown rules", async () => {
+				expect(
+					await markdownProblems(sample.template, await rendered()),
+				).toEqual([]);
+			});
 
-		it("fails when a value is missing", async () => {
-			await expect(render(name, {})).rejects.toThrow(/undefined/);
-		});
+		if (needsValues(sample))
+			it("fails when a value is missing", async () => {
+				await expect(render(sample.template, {})).rejects.toThrow(/undefined/);
+			});
 	});
 });

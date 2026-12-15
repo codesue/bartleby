@@ -4,7 +4,7 @@ A copy clerk for your projects.
 
 Bartleby gives each of my projects the same styles, README, favicon and release routine, so it looks and sounds like mine from the first commit. I made it because I start a lot of projects and got tired of copying the same five files into each one.
 
-Bartleby is in development. For now it adds the shared styles, a README and a favicon; commands for new projects, blog posts and releases come next.
+Bartleby is in development. For now it makes new projects and adds the shared styles, a README, a favicon, a changelog and GitHub templates; commands for blog posts and releases come next.
 
 ## Install
 
@@ -19,12 +19,25 @@ npm install -g .
 ## Usage
 
 ```sh
+bartleby new [path]          # a new project folder with every part below
 bartleby add styles          # bartleby.css
 bartleby add readme          # README.md
 bartleby add icon [initial]  # favicon.svg, favicon.png, apple-touch-icon.png
+bartleby add changelog       # CHANGELOG.md
+bartleby add github          # issue and pull request templates, dependabot.yml
 ```
 
 In a terminal, each command asks for anything you leave out, saves your answers in `.bartleby.toml`, and asks before replacing a file. Add `--prefer-not` to see what it would write without writing anything, or `--help` to see its options.
+
+A new project has no license, and its README says so. Pass `--license MIT` or `--license Apache-2.0` to `bartleby new` to add one.
+
+Bartleby keeps drafts you paste somewhere else in `dead-letter-office/`, so `bartleby new` adds that folder to the project's `.gitignore`. To ignore it in every project instead, add it to your global gitignore. On macOS and Linux, with git's default settings:
+
+```sh
+mkdir -p ~/.config/git && echo 'dead-letter-office/' >> ~/.config/git/ignore
+```
+
+If your global gitignore is somewhere else, `bartleby new` prints the command for it.
 
 ## Contributing
 

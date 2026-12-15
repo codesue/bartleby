@@ -1,0 +1,9 @@
+# Opens pull requests that keep dependencies up to date.
+version: 2
+updates:
+{% for ecosystem in ecosystems %}
+  - package-ecosystem: {{ ecosystem }}
+    directory: /
+    schedule:
+      interval: weekly
+{% endfor %}

@@ -9,7 +9,13 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 - `bartleby add styles` copies `bartleby.css` into a project, or into the folder named by `--out`.
 - `bartleby add readme` writes `README.md` from a name, tagline and summary, with Install, Usage, Contributing and Copyright sections. In a terminal it asks for any value not passed as `--name`, `--tagline` or `--summary`.
 - `bartleby add icon` writes a project's favicons: its initial, as a capital, in Charter Regular on a rounded square of its accent color, as `favicon.svg`, a 32px `favicon.png` and a 180px `apple-touch-icon.png`. The letter is drawn as a path, so the icon looks the same everywhere and needs no installed fonts. It writes to `public/` if the project has one, `icons/` otherwise, or the folder named by `--out`, and warns when the letter's contrast with a custom color is below 4.5:1.
+- `bartleby add changelog` writes `CHANGELOG.md` in Keep a Changelog format, starting with an Unreleased section.
+- `bartleby add github` writes `.github/`: a bug report and an idea issue template, a pull request template and `dependabot.yml`. The Dependabot file lists GitHub Actions plus npm or pip, from the registries you pass to `--registries`, pick in a terminal, or Bartleby detects from `package.json` and `pyproject.toml`.
+- `bartleby new` makes a new project folder with every part: README, changelog, `bartleby.css`, favicons, `.github/`, `.gitignore` and `.bartleby.toml`, starting at version 0.1.0-dev.0. It only writes into a folder that doesn't exist yet or is empty.
+- `bartleby new --license MIT` or `--license Apache-2.0` adds a `LICENSE` file. The README then ends with a License section instead of the copyright notice, and the pull request template welcomes contributions.
+- `bartleby new` leaves `dead-letter-office/` out of the project's `.gitignore` when your global gitignore already ignores it. Otherwise it prints the command that adds it there.
 - Bartleby's own favicon, a B on blue, in `icons/`.
+- Bartleby's own issue and pull request templates, in `.github/`.
 - The free Bitstream Charter font, bundled with its license so the icon can be drawn anywhere.
 - `.bartleby.toml` holds a project's settings. Commands save the answers they're given there, so you aren't asked twice, and say which settings they saved.
 - `--prefer-not` on every command that writes shows what it would write and writes nothing.

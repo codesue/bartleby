@@ -179,6 +179,30 @@ describe("bartleby add readme", () => {
 		expect(result.stderr).toMatch(message);
 	});
 
+	it("ends with a License section when .bartleby.toml names a license", async () => {
+		const dir = await tempDir();
+		await writeFile(
+			path.join(dir, ".bartleby.toml"),
+			'license = "Apache-2.0"\n',
+		);
+		await cli(["add", "readme", ...flags], { cwd: dir });
+		const readme = await read(dir, "README.md");
+		expect(readme).toMatch(
+			/\n## License\n\nDemo is released under the \[Apache License 2\.0\]\(LICENSE\)\.\n$/,
+		);
+		expect(readme).not.toContain("Copyright");
+	});
+
+	it("explains a license it doesn't know in .bartleby.toml", async () => {
+		const dir = await tempDir();
+		await writeFile(path.join(dir, ".bartleby.toml"), 'license = "GPL"\n');
+		const result = await cli(["add", "readme", ...flags], { cwd: dir });
+		expect(result.code).toBe(1);
+		expect(result.stderr).toMatch(
+			/^Could not use license = "GPL" from \.bartleby\.toml: it should be one of MIT or Apache-2\.0/,
+		);
+	});
+
 	it("uses the current year in the copyright notice", async () => {
 		const dir = await tempDir();
 		await cli(["add", "readme", ...flags], {

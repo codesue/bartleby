@@ -10,8 +10,22 @@ export const CONFIG_FILE = ".bartleby.toml";
 const HEADER =
 	"# Bartleby's settings for this project. Bartleby commands read their defaults from here.\n\n";
 
+/** Until M4 adds the author setting, copyright notices name Suzen Fylke. */
+export const AUTHOR = "Suzen Fylke";
+
+/** The version a new project starts at. */
+export const FIRST_VERSION = "0.1.0-dev.0";
+
 /** Settings stored as text. Other keys in the file are kept as they are. */
-export type TextSetting = "name" | "tagline" | "summary" | "initial" | "accent";
+export type TextSetting =
+	"name" | "tagline" | "summary" | "initial" | "accent" | "license" | "version";
+
+/** Settings stored as a list of text. */
+export type ListSetting = "registries";
+
+export type Settings = Partial<
+	Record<TextSetting, string> & Record<ListSetting, string[]>
+>;
 
 export interface ProjectConfig {
 	/** Everything in the file, including keys this version doesn't use. */
@@ -52,6 +66,18 @@ export function textSetting(
 	return value.trim() || undefined;
 }
 
+/** A saved list setting, or undefined if it's missing. */
+export function listSetting(
+	config: ProjectConfig,
+	key: ListSetting,
+): string[] | undefined {
+	const value = config.raw[key];
+	if (value === undefined) return undefined;
+	if (!Array.isArray(value) || !value.every((item) => typeof item === "string"))
+		throw errors.badConfigList(CONFIG_FILE, key);
+	return value;
+}
+
 export interface ConfigUpdate {
 	contents: string;
 	/** The keys whose values change, in the order given. Empty when nothing changes. */
@@ -61,10 +87,16 @@ export interface ConfigUpdate {
 /** The file's contents with `values` saved in it. */
 export function updateConfig(
 	config: ProjectConfig,
-	values: Partial<Record<TextSetting, string>>,
+	settings: Settings,
 ): ConfigUpdate {
+	const values = Object.fromEntries(
+		Object.entries(settings).filter(([, value]) => value !== undefined),
+	);
 	const changed = Object.entries(values)
-		.filter(([key, value]) => config.raw[key] !== value)
+		.filter(
+			([key, value]) =>
+				JSON.stringify(config.raw[key]) !== JSON.stringify(value),
+		)
 		.map(([key]) => key);
 	// Leave the file exactly as it is, comments and all, when no value changes.
 	if (changed.length === 0 && config.text !== undefined)

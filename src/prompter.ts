@@ -19,6 +19,14 @@ export interface SelectQuestion<T extends string> {
 	initialValue?: T;
 }
 
+export interface MultiselectQuestion<T extends string> {
+	message: string;
+	flag: string;
+	options: { value: T; label?: string; hint?: string }[];
+	/** The options ticked to begin with. */
+	initialValues?: T[];
+}
+
 export interface ConfirmQuestion {
 	message: string;
 	initialValue?: boolean;
@@ -33,6 +41,8 @@ export interface Prompter {
 	readonly interactive: boolean;
 	text(question: TextQuestion): Promise<string>;
 	select<T extends string>(question: SelectQuestion<T>): Promise<T>;
+	/** Any number of options, including none. */
+	multiselect<T extends string>(question: MultiselectQuestion<T>): Promise<T[]>;
 	confirm(question: ConfirmQuestion): Promise<boolean>;
 }
 
@@ -73,6 +83,18 @@ export class ClackPrompter implements Prompter {
 		return unlessCanceled<T>(answer);
 	}
 
+	async multiselect<T extends string>(
+		question: MultiselectQuestion<T>,
+	): Promise<T[]> {
+		const answer = await clack.multiselect<T>({
+			message: question.message,
+			options: question.options as clack.Option<T>[],
+			initialValues: question.initialValues,
+			required: false,
+		});
+		return unlessCanceled<T[]>(answer);
+	}
+
 	async confirm(question: ConfirmQuestion): Promise<boolean> {
 		const answer = await clack.confirm({
 			message: question.message,
@@ -91,6 +113,12 @@ export class NonInteractivePrompter implements Prompter {
 	}
 
 	async select<T extends string>(question: SelectQuestion<T>): Promise<T> {
+		throw errors.missingValue(question.flag);
+	}
+
+	async multiselect<T extends string>(
+		question: MultiselectQuestion<T>,
+	): Promise<T[]> {
 		throw errors.missingValue(question.flag);
 	}
 

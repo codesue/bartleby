@@ -23,7 +23,9 @@ const emoji = /(?![©®™])\p{Extended_Pictographic}/gu;
 
 async function files(): Promise<string[]> {
 	const templates = (await readdir(templatePath(), { recursive: true }))
-		.filter((entry) => entry.endsWith(".njk"))
+		.map((entry) => entry.split("\\").join("/"))
+		// License texts are legal text, copied word for word.
+		.filter((entry) => entry.endsWith(".njk") && !entry.startsWith("license/"))
 		.map((entry) => templatePath(entry));
 	return [...templates, path.join(packageRoot, "src/messages.ts")];
 }
