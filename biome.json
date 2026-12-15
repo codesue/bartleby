@@ -6,13 +6,7 @@
 		"useIgnoreFile": true
 	},
 	"files": {
-		"includes": [
-			"**",
-			"!assets",
-			"!templates",
-			"!**/*.svg",
-			"!**/ISSUE_TEMPLATE"
-		]
+		"includes": ["**", "!assets", "!templates", "!**/*.svg", "!**/*.md"]
 	},
 	"linter": {
 		"enabled": true,

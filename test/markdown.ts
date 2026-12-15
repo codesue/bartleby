@@ -1,6 +1,5 @@
-// Checks Markdown the way `npm run check` does: Biome's formatting, and the
-// markdownlint rules in .markdownlint-cli2.jsonc.
-import { execFileSync } from "node:child_process";
+// Checks Markdown the way `npm run check` does, with the markdownlint rules in
+// .markdownlint-cli2.jsonc.
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { lint } from "markdownlint/promise";
@@ -28,15 +27,5 @@ export async function markdownProblems(
 	return (results[name] ?? []).map(
 		(error) =>
 			`${name}:${error.lineNumber} ${error.ruleNames[0]} ${error.ruleDescription}`,
-	);
-}
-
-/** The text as Biome would format it, using the repo's biome.json. */
-export function biomeFormat(name: string, text: string): string {
-	const biome = path.join(packageRoot, "node_modules/@biomejs/biome/bin/biome");
-	return execFileSync(
-		process.execPath,
-		[biome, "format", `--stdin-file-path=${name}`],
-		{ cwd: packageRoot, input: text, encoding: "utf8" },
 	);
 }

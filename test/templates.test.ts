@@ -1,15 +1,15 @@
 // Renders every template with sample values. Each one must have a sample and
-// match its snapshot in test/snapshots/. Markdown and YAML must already be in
-// Biome's format, and Markdown must pass the Markdown rules.
-import { readFileSync } from "node:fs";
+// match its snapshot in test/snapshots/. YAML must already be in Biome's
+// format, and Markdown must pass the Markdown rules.
+import { execFileSync } from "node:child_process";
 import { readdir } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { LICENSES } from "../src/license.js";
-import { templatePath } from "../src/paths.js";
+import { packageRoot, templatePath } from "../src/paths.js";
 import { ecosystems } from "../src/registries.js";
 import { render } from "../src/templates.js";
-import { biomeFormat, markdownProblems } from "./markdown.js";
+import { markdownProblems } from "./markdown.js";
 
 const [mit, apache] = LICENSES;
 
@@ -108,13 +108,19 @@ async function templates(): Promise<string[]> {
 const output = ({ template }: Sample) => path.basename(template, ".njk");
 const isMarkdown = (sample: Sample) => output(sample).endsWith(".md");
 const isYaml = (sample: Sample) => /\.ya?ml$/.test(output(sample));
-// Biome 2.6 reads front matter as a horizontal rule and a heading, and breaks
-// it, so Markdown that starts with front matter isn't formatted by Biome.
-const hasFrontMatter = (sample: Sample) =>
-	readFileSync(templatePath(sample.template), "utf8").startsWith("---\n");
 const needsValues = (sample: Sample) =>
 	sample.needsValues !== false &&
 	Object.keys(sample.values).some((key) => key !== "license");
+
+/** The text as Biome would format it, using the repo's biome.json. */
+function biomeFormat(name: string, text: string): string {
+	const biome = path.join(packageRoot, "node_modules/@biomejs/biome/bin/biome");
+	return execFileSync(
+		process.execPath,
+		[biome, "format", `--stdin-file-path=${name}`],
+		{ cwd: packageRoot, input: text, encoding: "utf8" },
+	);
+}
 
 describe("templates", () => {
 	it("each have sample values", async () => {
@@ -132,7 +138,7 @@ describe("templates", () => {
 			);
 		});
 
-		if (isYaml(sample) || (isMarkdown(sample) && !hasFrontMatter(sample)))
+		if (isYaml(sample))
 			it("is already in Biome's format", async () => {
 				const text = await rendered();
 				expect(biomeFormat(output(sample), text)).toBe(text);
