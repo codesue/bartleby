@@ -1,0 +1,333 @@
+/*
+ * bartleby.css: shared design tokens and base styles.
+ * A copy clerk for your projects. By Suzen Fylke.
+ *
+ * Usage
+ *   <html data-accent="moss">        pick an accent: blue (default), coral, moss, teal, plum
+ *   <html data-theme="dark">         force a theme; leave unset to follow the system
+ *
+ * Fonts are not bundled. Load Hanken Grotesk (Google Fonts or self-hosted).
+ * Charter is installed on Apple devices; self-host the free Charter files
+ * elsewhere. Charis SIL covers characters free Charter lacks (such as €).
+ */
+
+/* ---------- Tokens: light (default) ---------- */
+
+:root {
+  color-scheme: light dark;
+
+  /* Base */
+  --paper: #ffffff;
+  --surface: #f7f6f3;
+  --rule: #e8e6e1;
+  --ink: #1f1e1c;
+  --ink-muted: #66625c;
+
+  /* Accent palette: soft tones are for fills and marks, never text */
+  --blue-soft: #6fa0d8;
+  --coral-soft: #f08a6c;
+  --moss-soft: #8db872;
+  --teal-soft: #5fb8a8;
+  --plum-soft: #b88bc9;
+
+  /* Accent text tones: links, focus rings (AA on paper and surface) */
+  --blue: #2e6ab0;
+  --coral: #b9472a;
+  --moss: #477330;
+  --teal: #1f7a6c;
+  --plum: #844c9e;
+
+  /* Active accent (overridden by data-accent) */
+  --accent: var(--blue);
+  --accent-soft: var(--blue-soft);
+
+  /* Mark letter: the same dark ink in both themes */
+  --mark-ink: #1f1e1c;
+
+  /* Type */
+  --font-display: Charter, "Bitstream Charter", "Charis SIL", Georgia, serif;
+  --font-body: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --text-h1: 2.5rem;      /* 40px */
+  --text-h2: 1.875rem;    /* 30px */
+  --text-h3: 1.5rem;      /* 24px */
+  --text-lead: 1.25rem;   /* 20px */
+  --text-body: 1.0625rem; /* 17px */
+  --text-code: 0.9375rem; /* 15px */
+  --text-small: 0.875rem; /* 14px */
+
+  --leading-h1: 1.15;
+  --leading-h2: 1.25;
+  --leading-h3: 1.3;
+  --leading-lead: 1.5;
+  --leading-body: 1.6;
+  --leading-code: 1.5;
+  --leading-small: 1.5;
+
+  --measure: 66ch;
+
+  /* Spacing: 4px base */
+  --space-1: 0.25rem; /* 4px */
+  --space-2: 0.5rem;  /* 8px */
+  --space-3: 0.75rem; /* 12px */
+  --space-4: 1rem;    /* 16px */
+  --space-5: 1.5rem;  /* 24px */
+  --space-6: 2rem;    /* 32px */
+  --space-7: 3rem;    /* 48px */
+  --space-8: 4rem;    /* 64px */
+
+  /* Radii */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  --border: 1px solid var(--rule);
+}
+
+/* ---------- Tokens: dark ---------- */
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #262421;
+    --surface: #302d29;
+    --rule: #423e39;
+    --ink: #eeeae3;
+    --ink-muted: #a8a196;
+
+    --blue: #8fbceb;
+    --coral: #f4a28a;
+    --moss: #a8cf8f;
+    --teal: #86d1c3;
+    --plum: #cda6dd;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --paper: #262421;
+  --surface: #302d29;
+  --rule: #423e39;
+  --ink: #eeeae3;
+  --ink-muted: #a8a196;
+
+  --blue: #8fbceb;
+  --coral: #f4a28a;
+  --moss: #a8cf8f;
+  --teal: #86d1c3;
+  --plum: #cda6dd;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+/* ---------- Accent selection ---------- */
+
+[data-accent="blue"]  { --accent: var(--blue);  --accent-soft: var(--blue-soft); }
+[data-accent="coral"] { --accent: var(--coral); --accent-soft: var(--coral-soft); }
+[data-accent="moss"]  { --accent: var(--moss);  --accent-soft: var(--moss-soft); }
+[data-accent="teal"]  { --accent: var(--teal);  --accent-soft: var(--teal-soft); }
+[data-accent="plum"]  { --accent: var(--plum);  --accent-soft: var(--plum-soft); }
+
+/* ---------- Base ---------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  color: var(--ink);
+  margin: 0 0 var(--space-4);
+  text-wrap: balance;
+}
+
+h1 { font-size: var(--text-h1); line-height: var(--leading-h1); }
+h2 { font-size: var(--text-h2); line-height: var(--leading-h2); margin-top: var(--space-7); }
+h3 { font-size: var(--text-h3); line-height: var(--leading-h3); margin-top: var(--space-6); }
+
+h4,
+h5,
+h6 {
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  font-weight: 500;
+  margin: var(--space-5) 0 var(--space-2);
+}
+
+p,
+ul,
+ol,
+blockquote {
+  max-inline-size: var(--measure);
+  margin: 0 0 var(--space-4);
+}
+
+li + li {
+  margin-top: var(--space-1);
+}
+
+.lead {
+  font-size: var(--text-lead);
+  line-height: var(--leading-lead);
+}
+
+small,
+.muted {
+  font-size: var(--text-small);
+  line-height: var(--leading-small);
+  color: var(--ink-muted);
+}
+
+a {
+  color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent-soft) 40%, transparent);
+}
+
+hr {
+  border: 0;
+  border-top: var(--border);
+  margin: var(--space-7) 0;
+}
+
+blockquote {
+  padding-left: var(--space-4);
+  border-left: 2px solid var(--accent-soft);
+  color: var(--ink-muted);
+}
+
+/* ---------- Code ---------- */
+
+code,
+kbd,
+samp,
+pre {
+  font-family: var(--font-mono);
+  font-size: var(--text-code);
+}
+
+:not(pre) > code {
+  padding: 0.1em 0.35em;
+  background: var(--surface);
+  border: var(--border);
+  border-radius: var(--radius-sm);
+}
+
+pre {
+  margin: 0 0 var(--space-5);
+  padding: var(--space-4);
+  line-height: var(--leading-code);
+  background: var(--surface);
+  border: var(--border);
+  border-radius: var(--radius-md);
+  overflow-x: auto;
+}
+
+/* ---------- Media ---------- */
+
+img,
+video {
+  max-inline-size: 100%;
+  block-size: auto;
+  border-radius: var(--radius-lg);
+}
+
+/* ---------- Components ---------- */
+
+/* Tag: soft accent wash with accent text */
+.tag {
+  display: inline-block;
+  padding: 0.1em var(--space-2);
+  font-size: var(--text-small);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent-soft) 20%, transparent);
+  border-radius: var(--radius-sm);
+}
+
+/* Card: depth from surface on paper, no shadows */
+.card {
+  padding: var(--space-4);
+  background: var(--surface);
+  border: var(--border);
+  border-radius: var(--radius-md);
+}
+
+/*
+ * Mark: the project's initial on a rounded square of its soft accent.
+ * <span class="mark" style="--mark-size: 48px">B</span>
+ */
+.mark {
+  --mark-size: 2.5rem;
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--mark-size);
+  block-size: var(--mark-size);
+  border-radius: calc(var(--mark-size) * 0.22);
+  background: var(--accent-soft);
+  color: var(--mark-ink);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: calc(var(--mark-size) * 0.7);
+  line-height: 1;
+}
+
+/* Byline: last line of the site footer (READMEs use <sub> instead) */
+.byline {
+  font-size: var(--text-small);
+  color: var(--ink-muted);
+}
+
+/* Page container */
+.page {
+  max-inline-size: calc(var(--measure) + 2 * var(--space-5));
+  margin-inline: auto;
+  padding: var(--space-8) var(--space-5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}

@@ -1,0 +1,73 @@
+// The commander program. `run` takes its context as an argument so tests can
+// call it directly; bin.ts calls it with the real terminal.
+import { Command, CommanderError, Option } from "commander";
+import { addStyles } from "./commands/add/styles.js";
+import type { Context } from "./context.js";
+import {
+	BartlebyError,
+	CanceledError,
+	EXIT_ERROR,
+	EXIT_OK,
+	EXIT_USAGE,
+} from "./errors.js";
+import { help, report } from "./messages.js";
+import { packageVersion } from "./paths.js";
+
+/** Adds --prefer-not and --force, which every command that writes takes. */
+function writes(command: Command): Command {
+	return command
+		.addOption(new Option("--prefer-not", help.preferNot))
+		.addOption(new Option("--force", help.force));
+}
+
+export function buildProgram(ctx: Context): Command {
+	const program = new Command("bartleby")
+		.description(help.program)
+		.version(packageVersion(), "-V, --version", help.version)
+		.helpOption("-h, --help", help.help)
+		.helpCommand(false)
+		.showHelpAfterError(help.afterError)
+		.configureOutput({
+			writeOut: (text) => ctx.stdout.write(text),
+			writeErr: (text) => ctx.stderr.write(text),
+		})
+		.exitOverride();
+
+	const add = program
+		.command("add")
+		.description(help.add.description)
+		.helpCommand(false);
+
+	writes(
+		add
+			.command("styles")
+			.description(help.add.styles.description)
+			.option("--out <dir>", help.add.styles.out),
+	).action(async (options) => {
+		await addStyles(options, ctx);
+	});
+
+	return program;
+}
+
+/** Runs Bartleby with the given arguments (without `node` and the script) and returns the exit code. */
+export async function run(argv: string[], ctx: Context): Promise<number> {
+	try {
+		await buildProgram(ctx).parseAsync(argv, { from: "user" });
+		return EXIT_OK;
+	} catch (error) {
+		if (error instanceof CommanderError) {
+			// Help and --version end with exit code 0; anything else commander rejects is wrong usage.
+			return error.exitCode === 0 ? EXIT_OK : EXIT_USAGE;
+		}
+		if (error instanceof BartlebyError) {
+			ctx.stderr.write(`${error.message}\n`);
+			return error.exitCode;
+		}
+		if (error instanceof CanceledError) {
+			ctx.stderr.write(`${report.canceled}\n`);
+			return EXIT_ERROR;
+		}
+		throw error;
+	}
+}

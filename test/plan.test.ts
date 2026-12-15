@@ -1,0 +1,199 @@
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import type { Context } from "../src/context.js";
+import { BartlebyError } from "../src/errors.js";
+import { measureChange, Plan, run } from "../src/plan.js";
+import { FakePrompter, tempDir } from "./helpers.js";
+
+function context(cwd: string, prompter = new FakePrompter({}, false)) {
+	const lines: string[] = [];
+	const ctx: Context = {
+		cwd,
+		prompter,
+		stdout: {
+			write: (text: string) => lines.push(...text.trimEnd().split("\n")),
+		},
+		stderr: { write: () => {} },
+	};
+	return { ctx, lines, prompter };
+}
+
+describe("Plan", () => {
+	it("writes new files, creating folders as needed", async () => {
+		const dir = await tempDir();
+		const { ctx, lines } = context(dir);
+		await run(new Plan(dir).write("a/b/c.txt", "hello"), {}, ctx);
+		expect(await readFile(path.join(dir, "a/b/c.txt"), "utf8")).toBe("hello");
+		expect(lines).toEqual(["Wrote a/b/c.txt"]);
+	});
+
+	it("writes binary contents", async () => {
+		const dir = await tempDir();
+		const { ctx } = context(dir);
+		const bytes = new Uint8Array([0, 1, 2, 255]);
+		await run(new Plan(dir).write("x.bin", bytes), {}, ctx);
+		expect(new Uint8Array(await readFile(path.join(dir, "x.bin")))).toEqual(
+			bytes,
+		);
+	});
+
+	it("describes and writes nothing with --prefer-not", async () => {
+		const dir = await tempDir();
+		await writeFile(path.join(dir, "old.txt"), "old");
+		await writeFile(path.join(dir, "same.txt"), "same");
+		const { ctx, lines } = context(dir);
+		const plan = new Plan(dir)
+			.write("new.txt", "new")
+			.write("old.txt", "changed")
+			.write("same.txt", "same");
+		await run(plan, { preferNot: true }, ctx);
+		expect(lines).toEqual([
+			"Would write new.txt (new)",
+			"Would skip old.txt (exists; use --force to replace it)",
+			"Would leave same.txt as it is (no changes)",
+		]);
+		expect(await readFile(path.join(dir, "old.txt"), "utf8")).toBe("old");
+		await expect(readFile(path.join(dir, "new.txt"))).rejects.toThrow();
+	});
+
+	it("says it would replace with --prefer-not and --force", async () => {
+		const dir = await tempDir();
+		await writeFile(path.join(dir, "old.txt"), "old");
+		const { ctx, lines } = context(dir);
+		await run(
+			new Plan(dir).write("old.txt", "changed"),
+			{ preferNot: true, force: true },
+			ctx,
+		);
+		expect(lines).toEqual([
+			"Would replace old.txt (adds 1 line and removes 1 line)",
+		]);
+		expect(await readFile(path.join(dir, "old.txt"), "utf8")).toBe("old");
+	});
+
+	it("skips existing files outside a terminal without --force", async () => {
+		const dir = await tempDir();
+		await writeFile(path.join(dir, "old.txt"), "old");
+		const { ctx, lines, prompter } = context(dir);
+		await run(new Plan(dir).write("old.txt", "changed"), {}, ctx);
+		expect(lines).toEqual([
+			"Skipped old.txt (exists; use --force to replace it)",
+		]);
+		expect(prompter.asked).toEqual([]);
+		expect(await readFile(path.join(dir, "old.txt"), "utf8")).toBe("old");
+	});
+
+	it("replaces existing files with --force", async () => {
+		const dir = await tempDir();
+		await writeFile(path.join(dir, "old.txt"), "old");
+		const { ctx, lines } = context(dir);
+		await run(new Plan(dir).write("old.txt", "changed"), { force: true }, ctx);
+		expect(lines).toEqual([
+			"Replaced old.txt (adds 1 line and removes 1 line)",
+		]);
+		expect(await readFile(path.join(dir, "old.txt"), "utf8")).toBe("changed");
+	});
+
+	it("asks before replacing in a terminal", async () => {
+		const dir = await tempDir();
+		await writeFile(path.join(dir, "keep.txt"), "old");
+		await writeFile(path.join(dir, "swap.txt"), "old");
+		const prompter = new FakePrompter({
+			"keep.txt already exists. Replacing it adds 1 line and removes 1 line. Replace it?": false,
+			"swap.txt already exists. Replacing it adds 1 line and removes 1 line. Replace it?": true,
+		});
+		const { ctx, lines } = context(dir, prompter);
+		await run(
+			new Plan(dir).write("keep.txt", "new").write("swap.txt", "new"),
+			{},
+			ctx,
+		);
+		expect(lines).toEqual([
+			"Skipped keep.txt (you chose to keep it)",
+			"Replaced swap.txt (adds 1 line and removes 1 line)",
+		]);
+		expect(await readFile(path.join(dir, "keep.txt"), "utf8")).toBe("old");
+		expect(await readFile(path.join(dir, "swap.txt"), "utf8")).toBe("new");
+	});
+
+	it("does not ask about files whose contents already match", async () => {
+		const dir = await tempDir();
+		await writeFile(path.join(dir, "same.txt"), "same");
+		const { ctx, lines, prompter } = context(dir, new FakePrompter());
+		await run(new Plan(dir).write("same.txt", "same"), {}, ctx);
+		expect(prompter.asked).toEqual([]);
+		expect(lines).toEqual(["Left same.txt as it is (no changes)"]);
+	});
+
+	it("asks every question before writing anything", async () => {
+		const dir = await tempDir();
+		await writeFile(path.join(dir, "b.txt"), "old");
+		const prompter = new FakePrompter({
+			"b.txt already exists. Replacing it adds 1 line and removes 1 line. Replace it?": true,
+		});
+		let seenWhenAsked: string | undefined;
+		prompter.confirm = async (question) => {
+			seenWhenAsked = await readFile(path.join(dir, "a.txt"), "utf8").catch(
+				() => "missing",
+			);
+			return FakePrompter.prototype.confirm.call(prompter, question);
+		};
+		const { ctx } = context(dir, prompter);
+		await run(new Plan(dir).write("a.txt", "a").write("b.txt", "b"), {}, ctx);
+		expect(seenWhenAsked).toBe("missing");
+	});
+
+	it("names a folder that stands where a file should go", async () => {
+		const dir = await tempDir();
+		await mkdir(path.join(dir, "taken"));
+		const { ctx } = context(dir);
+		const error = await run(
+			new Plan(dir).write("taken", "x"),
+			{ preferNot: true },
+			ctx,
+		).catch((e) => e);
+		expect(error).toBeInstanceOf(BartlebyError);
+		expect(error.message).toContain("Could not write taken");
+	});
+
+	it("names a file that stands where a folder should go", async () => {
+		const dir = await tempDir();
+		await writeFile(path.join(dir, "out"), "a file");
+		const { ctx } = context(dir);
+		const error = await run(
+			new Plan(dir).write("out/x.txt", "x"),
+			{},
+			ctx,
+		).catch((e) => e);
+		expect(error).toBeInstanceOf(BartlebyError);
+		expect(error.why).toBe("out is a file, so it can't hold other files");
+	});
+
+	it("refuses to plan the same file twice", async () => {
+		const dir = await tempDir();
+		expect(() =>
+			new Plan(dir).write("a.txt", "1").write("./a.txt", "2"),
+		).toThrow();
+	});
+});
+
+describe("measureChange", () => {
+	const change = (a: string, b: string) =>
+		measureChange(Buffer.from(a), Buffer.from(b));
+
+	it("counts added and removed lines", () => {
+		expect(change("a\nb\nc\n", "a\nc\nd\ne\n")).toEqual({
+			added: 2,
+			removed: 1,
+		});
+	});
+
+	it("ignores a final newline and Windows line endings", () => {
+		expect(change("a\nb", "a\r\nb\r\n")).toEqual({ added: 0, removed: 0 });
+	});
+
+	it("treats files with NUL bytes as binary", () => {
+		expect(change("a", "\0png")).toBe("binary");
+	});
+});

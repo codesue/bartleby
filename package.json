@@ -1,0 +1,44 @@
+{
+	"name": "@codesue/bartleby",
+	"version": "0.1.0-dev.0",
+	"description": "A copy clerk for your projects.",
+	"author": "Suzen Fylke (https://suzenfylke.com)",
+	"license": "UNLICENSED",
+	"type": "module",
+	"bin": {
+		"bartleby": "dist/bin.js"
+	},
+	"exports": {
+		"./bartleby.css": "./assets/bartleby.css",
+		"./package.json": "./package.json"
+	},
+	"files": [
+		"dist",
+		"assets",
+		"templates"
+	],
+	"engines": {
+		"node": ">=22"
+	},
+	"scripts": {
+		"build": "tsc -p tsconfig.build.json",
+		"check": "tsc --noEmit && biome check && markdownlint-cli2",
+		"format": "biome check --write && markdownlint-cli2 --fix",
+		"lint": "biome lint && markdownlint-cli2",
+		"typecheck": "tsc --noEmit",
+		"test": "vitest run --project unit",
+		"test:packed": "vitest run --project packed",
+		"prepack": "npm run build"
+	},
+	"dependencies": {
+		"@clack/prompts": "^1.9.0",
+		"commander": "^15.1.0"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.6.11",
+		"@types/node": "^22.20.8",
+		"markdownlint-cli2": "0.24.2",
+		"typescript": "^7.0.2",
+		"vitest": "^5.1.2"
+	}
+}

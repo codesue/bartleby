@@ -1,0 +1,103 @@
+import { createHash } from "node:crypto";
+import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { afterEach } from "vitest";
+import { run } from "../src/cli.js";
+import type { Context } from "../src/context.js";
+import { errors } from "../src/messages.js";
+import type {
+	ConfirmQuestion,
+	Prompter,
+	SelectQuestion,
+	TextQuestion,
+} from "../src/prompter.js";
+
+/**
+ * Scripted answers, keyed by flag for text and select questions, and by
+ * message for confirmations. Records every question asked.
+ */
+export class FakePrompter implements Prompter {
+	readonly asked: string[] = [];
+
+	constructor(
+		private readonly answers: Record<string, string | boolean> = {},
+		readonly interactive = true,
+	) {}
+
+	private answer(key: string, flag?: string) {
+		this.asked.push(key);
+		if (!this.interactive) throw errors.missingValue(flag ?? key);
+		if (!(key in this.answers))
+			throw new Error(`FakePrompter has no answer for "${key}".`);
+		return this.answers[key];
+	}
+
+	async text(question: TextQuestion) {
+		return String(this.answer(question.flag, question.flag));
+	}
+
+	async select<T extends string>(question: SelectQuestion<T>) {
+		return String(this.answer(question.flag, question.flag)) as T;
+	}
+
+	async confirm(question: ConfirmQuestion) {
+		return Boolean(this.answer(question.message));
+	}
+}
+
+const made: string[] = [];
+afterEach(async () => {
+	await Promise.all(
+		made.splice(0).map((dir) => rm(dir, { recursive: true, force: true })),
+	);
+});
+
+/** An empty temporary folder, removed after the test. */
+export async function tempDir(): Promise<string> {
+	const dir = await mkdtemp(path.join(tmpdir(), "bartleby-test-"));
+	made.push(dir);
+	return dir;
+}
+
+export interface CliResult {
+	code: number;
+	stdout: string;
+	stderr: string;
+}
+
+export async function cli(
+	argv: string[],
+	{
+		cwd,
+		prompter = new FakePrompter({}, false),
+	}: { cwd: string; prompter?: Prompter },
+): Promise<CliResult> {
+	let stdout = "";
+	let stderr = "";
+	const ctx: Context = {
+		cwd,
+		prompter,
+		stdout: { write: (text: string) => (stdout += text) },
+		stderr: { write: (text: string) => (stderr += text) },
+	};
+	const code = await run(argv, ctx);
+	return { code, stdout, stderr };
+}
+
+/** Every file under `dir`, as forward-slash paths relative to it, mapped to a hash of its contents. */
+export async function snapshotTree(dir: string): Promise<Map<string, string>> {
+	const tree = new Map<string, string>();
+	for (const entry of await readdir(dir, {
+		recursive: true,
+		withFileTypes: true,
+	})) {
+		if (!entry.isFile()) continue;
+		const full = path.join(entry.parentPath, entry.name);
+		const hash = createHash("sha256")
+			.update(await readFile(full))
+			.digest("hex");
+		tree.set(path.relative(dir, full).split(path.sep).join("/"), hash);
+	}
+	return tree;
+}

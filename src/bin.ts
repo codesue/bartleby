@@ -1,0 +1,10 @@
+#!/usr/bin/env node
+import { run } from "./cli.js";
+import { createPrompter } from "./prompter.js";
+
+process.exitCode = await run(process.argv.slice(2), {
+	cwd: process.cwd(),
+	prompter: createPrompter(),
+	stdout: process.stdout,
+	stderr: process.stderr,
+});

@@ -1,0 +1,60 @@
+// Runs every command that writes, first with --prefer-not, then for real.
+// The dry run must change nothing and list exactly the files the real run writes.
+import { writeFile } from "node:fs/promises";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import { cli, snapshotTree, tempDir } from "./helpers.js";
+
+interface Case {
+	args: string[];
+	/** Files to create before running, to cover skips and replacements. */
+	existing?: Record<string, string>;
+}
+
+const commands: Record<string, Case> = {
+	"add styles": { args: ["add", "styles"] },
+	"add styles --out": { args: ["add", "styles", "--out", "public"] },
+	"add styles over an edited copy": {
+		args: ["add", "styles"],
+		existing: { "bartleby.css": "/* edited */" },
+	},
+	"add styles --force over an edited copy": {
+		args: ["add", "styles", "--force"],
+		existing: { "bartleby.css": "/* edited */" },
+	},
+};
+
+const listed = (stdout: string, pattern: RegExp) =>
+	stdout
+		.trim()
+		.split("\n")
+		.flatMap((line) => line.match(pattern)?.slice(1, 2) ?? [])
+		.sort();
+
+describe.each(Object.entries(commands))(
+	"bartleby %s",
+	(_name, { args, existing = {} }) => {
+		it("changes nothing with --prefer-not, and lists what the real run writes", async () => {
+			const dir = await tempDir();
+			for (const [file, contents] of Object.entries(existing))
+				await writeFile(path.join(dir, file), contents);
+
+			const before = await snapshotTree(dir);
+			const dry = await cli([...args, "--prefer-not"], { cwd: dir });
+			expect(dry.code).toBe(0);
+			expect(await snapshotTree(dir)).toEqual(before);
+
+			const real = await cli(args, { cwd: dir });
+			expect(real.code).toBe(0);
+			const after = await snapshotTree(dir);
+			const changed = [...after.keys()]
+				.filter((file) => after.get(file) !== before.get(file))
+				.sort();
+
+			expect(listed(dry.stdout, /^Would (?:write|replace) (\S+)/)).toEqual(
+				changed,
+			);
+			expect(listed(real.stdout, /^(?:Wrote|Replaced) (\S+)/)).toEqual(changed);
+		});
+	},
+);
