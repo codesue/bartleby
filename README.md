@@ -8,7 +8,7 @@ Bartleby is in development. For now it adds the shared styles; commands for READ
 
 ## Install
 
-Bartleby isn't on npm yet. It needs Node 22 or later. From a clone of this repo, build it and install the `bartleby` command:
+Bartleby isn't on npm yet. It needs Node 24 or later. From a clone of this repo, build it and install the `bartleby` command:
 
 ```sh
 npm install
