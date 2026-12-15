@@ -23,7 +23,7 @@
   --ink: #1f1e1c;
   --ink-muted: #66625c;
 
-  /* Accent palette: soft tones are for fills and marks, never text */
+  /* Accent palette: soft tones are for fills, never text */
   --blue-soft: #6fa0d8;
   --coral-soft: #f08a6c;
   --moss-soft: #8db872;
@@ -40,9 +40,6 @@
   /* Active accent (overridden by data-accent) */
   --accent: var(--blue);
   --accent-soft: var(--blue-soft);
-
-  /* Mark letter: the same dark ink in both themes */
-  --mark-ink: #1f1e1c;
 
   /* Type */
   --font-display: Charter, "Bitstream Charter", "Charis SIL", Georgia, serif;
@@ -288,25 +285,6 @@ video {
   background: var(--surface);
   border: var(--border);
   border-radius: var(--radius-md);
-}
-
-/*
- * Mark: the project's initial on a rounded square of its soft accent.
- * <span class="mark" style="--mark-size: 48px">B</span>
- */
-.mark {
-  --mark-size: 2.5rem;
-  display: inline-grid;
-  place-items: center;
-  inline-size: var(--mark-size);
-  block-size: var(--mark-size);
-  border-radius: calc(var(--mark-size) * 0.22);
-  background: var(--accent-soft);
-  color: var(--mark-ink);
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: calc(var(--mark-size) * 0.7);
-  line-height: 1;
 }
 
 /* Byline: last line of the site footer */
