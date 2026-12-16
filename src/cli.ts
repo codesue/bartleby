@@ -5,6 +5,7 @@ import { addChangelog } from "./commands/add/changelog.js";
 import { addGithub } from "./commands/add/github.js";
 import { addIcon } from "./commands/add/icon.js";
 import { addReadme } from "./commands/add/readme.js";
+import { addSite } from "./commands/add/site.js";
 import { addStyles } from "./commands/add/styles.js";
 import { draftPost } from "./commands/draft/post.js";
 import { newProject } from "./commands/new.js";
@@ -92,6 +93,21 @@ export function buildProgram(ctx: Context): Command {
 	});
 
 	writes(
+		add
+			.command("site")
+			.description(help.add.site.description)
+			.option("--name <name>", help.add.readme.name)
+			.option("--tagline <text>", help.add.readme.tagline)
+			.option("--summary <text>", help.add.readme.summary)
+			.option("--author <name>", help.add.readme.author)
+			.option("--author-website <url>", help.add.site.authorWebsite)
+			.option("--initial <letter>", help.add.icon.initial)
+			.option("--accent <name-or-hex>", help.add.icon.accent),
+	).action(async (options) => {
+		await addSite(options, ctx);
+	});
+
+	writes(
 		program
 			.command("new")
 			.description(help.new.description)
@@ -100,7 +116,7 @@ export function buildProgram(ctx: Context): Command {
 			.option("--tagline <text>", help.add.readme.tagline)
 			.option("--summary <text>", help.add.readme.summary)
 			.option("--author <name>", help.add.readme.author)
-			.option("--author-website <url>", help.new.authorWebsite)
+			.option("--author-website <url>", help.add.site.authorWebsite)
 			.option("--initial <letter>", help.add.icon.initial)
 			.option("--accent <name-or-hex>", help.add.icon.accent)
 			.option("--registries <list>", help.add.github.registries)

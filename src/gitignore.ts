@@ -10,6 +10,9 @@ import type { Plan } from "./plan.js";
 
 export const DRAFTS_FOLDER = "dead-letter-office/";
 
+/** Where `bartleby build site` writes the page. It's build output, so git ignores it. */
+export const SITE_FOLDER = "_site/";
+
 /** The global gitignore: where it is, what it holds, and the system it's on. */
 export interface GlobalIgnore {
 	/** Absolute path of the file git reads as the global gitignore. */
@@ -23,24 +26,63 @@ export interface GlobalIgnore {
 	ignoresDrafts: boolean;
 }
 
-const DRAFTS_PATTERNS = new Set(
-	["", "/", "**/"].flatMap((prefix) =>
-		["", "/", "/*", "/**"].map(
-			(suffix) => `${prefix}dead-letter-office${suffix}`,
+/** The lines that ignore `folder`, such as dead-letter-office/, /dead-letter-office and dead-letter-office/**. */
+function folderPatterns(folder: string): Set<string> {
+	const name = folder.replace(/\/$/, "");
+	return new Set(
+		["", "/", "**/"].flatMap((prefix) =>
+			["", "/", "/*", "/**"].map((suffix) => `${prefix}${name}${suffix}`),
 		),
-	),
-);
+	);
+}
 
-/** True when these gitignore lines ignore dead-letter-office/. A later "!" line undoes an earlier one. */
-export function ignoresDrafts(text: string): boolean {
+/** True when these gitignore lines ignore `folder`. A later "!" line undoes an earlier one. */
+function ignoresFolder(text: string, folder: string): boolean {
+	const patterns = folderPatterns(folder);
 	let ignored = false;
 	for (const raw of text.split(/\r?\n/)) {
 		const line = raw.trim();
-		if (DRAFTS_PATTERNS.has(line)) ignored = true;
-		else if (line.startsWith("!") && DRAFTS_PATTERNS.has(line.slice(1)))
+		if (patterns.has(line)) ignored = true;
+		else if (line.startsWith("!") && patterns.has(line.slice(1)))
 			ignored = false;
 	}
 	return ignored;
+}
+
+/** True when these gitignore lines ignore dead-letter-office/. */
+export function ignoresDrafts(text: string): boolean {
+	return ignoresFolder(text, DRAFTS_FOLDER);
+}
+
+/**
+ * Plans adding `folder` to the .gitignore in `root`, unless that .gitignore
+ * already ignores it. Every other line is kept. Returns true when it plans the line.
+ */
+async function planIgnore(
+	plan: Plan,
+	root: string,
+	folder: string,
+): Promise<boolean> {
+	const file = path.join(root, ".gitignore");
+	let text = "";
+	try {
+		text = await readFile(file, "utf8");
+	} catch (error) {
+		if ((error as NodeJS.ErrnoException).code !== "ENOENT")
+			throw errors.cannotReadFile(
+				plan.display(file),
+				describeFsError(error, "read"),
+			);
+	}
+	if (ignoresFolder(text, folder)) return false;
+	const separator = text === "" || text.endsWith("\n") ? "" : "\n";
+	plan.addLine(file, `${text}${separator}${folder}\n`, folder);
+	return true;
+}
+
+/** Plans adding _site/ to the .gitignore in `root`, unless it already ignores it. */
+export function planSiteIgnore(plan: Plan, root: string): Promise<boolean> {
+	return planIgnore(plan, root, SITE_FOLDER);
 }
 
 /**
@@ -54,21 +96,7 @@ export async function planDraftsIgnore(
 	global: GlobalIgnore,
 ): Promise<boolean> {
 	if (global.ignoresDrafts) return false;
-	const file = path.join(root, ".gitignore");
-	let text = "";
-	try {
-		text = await readFile(file, "utf8");
-	} catch (error) {
-		if ((error as NodeJS.ErrnoException).code !== "ENOENT")
-			throw errors.cannotReadFile(
-				plan.display(file),
-				describeFsError(error, "read"),
-			);
-	}
-	if (ignoresDrafts(text)) return false;
-	const separator = text === "" || text.endsWith("\n") ? "" : "\n";
-	plan.addLine(file, `${text}${separator}${DRAFTS_FOLDER}\n`, DRAFTS_FOLDER);
-	return true;
+	return planIgnore(plan, root, DRAFTS_FOLDER);
 }
 
 /** The path set by core.excludesFile in the global git config, or undefined. */

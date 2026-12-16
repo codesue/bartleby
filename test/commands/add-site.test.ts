@@ -1,0 +1,96 @@
+import { readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { parse } from "smol-toml";
+import { describe, expect, it } from "vitest";
+import { packageVersion } from "../../src/paths.js";
+import { cli, FakePrompter, snapshotTree, tempDir } from "../helpers.js";
+
+const flags = [
+	"--name",
+	"Demo",
+	"--tagline",
+	"Does a thing.",
+	"--summary",
+	"It does the thing for you.",
+	"--author",
+	"Suzen Fylke",
+	"--author-website",
+	"https://suzenfylke.com",
+	"--initial",
+	"d",
+	"--accent",
+	"teal",
+];
+
+const read = (dir: string, file: string) =>
+	readFile(path.join(dir, file), "utf8");
+
+describe("bartleby add site", () => {
+	it("writes the page and the workflow, ignores _site/ and saves the settings", async () => {
+		const dir = await tempDir();
+		const result = await cli(["add", "site", ...flags], { cwd: dir });
+		expect(result.code).toBe(0);
+		expect(result.stdout).toBe(
+			[
+				"Wrote site/index.md",
+				"Wrote .github/workflows/pages.yml",
+				"Wrote .gitignore (adds _site/)",
+				"Wrote .bartleby.toml (saves name, tagline, summary, author, author_website, initial and accent)",
+				"Next, before the page is first published, set Source to GitHub Actions in the repo's Settings, under Pages.",
+				"To preview the page, run bartleby build site and open _site/index.html.",
+				"",
+			].join("\n"),
+		);
+		expect(await read(dir, "site/index.md")).toMatch(
+			/^# Demo\n\nIt does the thing for you\.\n/,
+		);
+		expect(await read(dir, ".github/workflows/pages.yml")).toContain(
+			`npx --yes @codesue/bartleby@${packageVersion()} build site\n`,
+		);
+		expect(await read(dir, ".gitignore")).toBe("_site/\n");
+		expect(parse(await read(dir, ".bartleby.toml"))).toEqual({
+			name: "Demo",
+			tagline: "Does a thing.",
+			summary: "It does the thing for you.",
+			author: "Suzen Fylke",
+			author_website: "https://suzenfylke.com",
+			initial: "D",
+			accent: "teal",
+		});
+	});
+
+	it("leaves .gitignore alone when it already ignores _site/", async () => {
+		const dir = await tempDir();
+		await writeFile(path.join(dir, ".gitignore"), "node_modules/\n/_site\n");
+		const result = await cli(["add", "site", ...flags], { cwd: dir });
+		expect(result.code).toBe(0);
+		expect(result.stdout).not.toContain(".gitignore");
+		expect(await read(dir, ".gitignore")).toBe("node_modules/\n/_site\n");
+	});
+
+	it("asks only for the settings .bartleby.toml doesn't have", async () => {
+		const dir = await tempDir();
+		await writeFile(
+			path.join(dir, ".bartleby.toml"),
+			'name = "Demo"\ntagline = "Does a thing."\nsummary = "It does the thing for you."\nauthor = "Suzen Fylke"\n',
+		);
+		const prompter = new FakePrompter({
+			"--author-website": "https://suzenfylke.com",
+			"--initial": "D",
+			"--accent": "plum",
+		});
+		const result = await cli(["add", "site"], { cwd: dir, prompter });
+		expect(result.code).toBe(0);
+		expect(prompter.asked).toEqual([
+			"--author-website",
+			"--initial",
+			"--accent",
+		]);
+		expect([...(await snapshotTree(dir)).keys()].sort()).toEqual([
+			".bartleby.toml",
+			".github/workflows/pages.yml",
+			".gitignore",
+			"site/index.md",
+		]);
+	});
+});

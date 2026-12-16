@@ -105,6 +105,16 @@ const samples: Record<string, Sample> = {
 		snapshot: "repo/.github/dependabot-none.yml",
 		needsValues: false,
 	},
+	"project page": {
+		template: "site/index.md.njk",
+		values: { name: readme.name, summary: readme.summary },
+		snapshot: "site/index.md",
+	},
+	"Pages workflow": {
+		template: "site/.github/workflows/pages.yml.njk",
+		values: { version: "0.1.0" },
+		snapshot: "site/.github/workflows/pages.yml",
+	},
 	"MIT license": {
 		template: mit?.template ?? "",
 		values: { year: 2026, author: "Suzen Fylke" },

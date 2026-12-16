@@ -40,6 +40,12 @@ export const help = {
 			description:
 				"Add CHANGELOG.md, in Keep a Changelog format with an Unreleased section.",
 		},
+		site: {
+			description:
+				"Add a project page: site/index.md to edit, a GitHub Pages workflow that publishes it, and _site/ in .gitignore.",
+			authorWebsite:
+				"The author's website, which the byline on the project page links to. A full address, such as https://example.com.",
+		},
 		github: {
 			description:
 				"Add .github/: issue templates, a pull request template and dependabot.yml.",
@@ -67,8 +73,6 @@ export const help = {
 		path: "The folder to make, such as demo. It must not exist yet, or be empty.",
 		license:
 			"Add a LICENSE file: MIT or Apache-2.0. Without it, the project has no license and its README says so.",
-		authorWebsite:
-			"The author's website, which the byline on the project page links to. A full address, such as https://example.com.",
 	},
 } as const;
 
@@ -148,6 +152,11 @@ export const report = {
 		`Would leave out ${file} (your global gitignore already ignores dead-letter-office/)`,
 	globalIgnoreTip: (command: string) =>
 		`To ignore dead-letter-office/ in every project, add it to your global gitignore:\n  ${command}`,
+	/** After add site writes the workflow. */
+	pagesNext: [
+		"Next, before the page is first published, set Source to GitHub Actions in the repo's Settings, under Pages.",
+		"To preview the page, run bartleby build site and open _site/index.html.",
+	].join("\n"),
 	nextSteps: (commands: string[]) =>
 		["Next, start a git repository:", ...commands.map((c) => `  ${c}`)].join(
 			"\n",

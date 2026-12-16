@@ -85,6 +85,36 @@ const commands: Record<string, Case> = {
 		args: ["add", "github", "--registries", "none", "--force"],
 		existing: { ".github/dependabot.yml": "version: 2\n" },
 	},
+	"add site": {
+		args: [
+			"add",
+			"site",
+			...readme.slice(2),
+			"--author-website",
+			"https://suzenfylke.com",
+			"--initial",
+			"D",
+			"--accent",
+			"teal",
+		],
+	},
+	"add site over an edited page, with a .gitignore": {
+		args: [
+			"add",
+			"site",
+			...readme.slice(2),
+			"--author-website",
+			"https://suzenfylke.com",
+			"--initial",
+			"D",
+			"--accent",
+			"teal",
+		],
+		existing: {
+			"site/index.md": "# Mine\n",
+			".gitignore": "node_modules/\n",
+		},
+	},
 	new: {
 		args: [
 			"new",

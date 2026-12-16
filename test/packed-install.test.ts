@@ -68,6 +68,8 @@ describe("the packed package", () => {
 			"license/MIT.njk",
 			"license/Apache-2.0.njk",
 			"draft/post.md.njk",
+			"site/index.md.njk",
+			"site/.github/workflows/pages.yml.njk",
 		])
 			expect(files).toContain(`templates/${template}`);
 		const outside = files.filter(

@@ -1,0 +1,112 @@
+import path from "node:path";
+import {
+	CONFIG_FILE,
+	type ProjectConfig,
+	readProjectConfig,
+	type Settings,
+	updateConfig,
+} from "../../config.js";
+import type { Context } from "../../context.js";
+import { planSiteIgnore } from "../../gitignore.js";
+import { report } from "../../messages.js";
+import { packageVersion } from "../../paths.js";
+import { Plan, run, type WriteOptions } from "../../plan.js";
+import { render } from "../../templates.js";
+import { type IconValues, iconValues } from "./icon.js";
+import {
+	authorWebsiteValue,
+	type ReadmeOptions,
+	type ReadmeValues,
+	readmeValues,
+} from "./readme.js";
+
+export interface AddSiteOptions extends ReadmeOptions, WriteOptions {
+	authorWebsite?: string;
+	initial?: string;
+	accent?: string;
+}
+
+export interface SiteValues {
+	readme: ReadmeValues;
+	authorWebsite: string;
+	icon: IconValues;
+}
+
+/**
+ * Everything `build site` needs from .bartleby.toml, asking for any value that
+ * wasn't passed or saved: the README values, the author's website, the initial
+ * and the accent.
+ */
+export async function siteValues(
+	options: AddSiteOptions,
+	config: ProjectConfig,
+	root: string,
+	ctx: Context,
+): Promise<SiteValues> {
+	const readme = await readmeValues(options, config, root, ctx);
+	const authorWebsite = await authorWebsiteValue(
+		options.authorWebsite,
+		config,
+		ctx,
+	);
+	const icon = await iconValues(
+		options.initial,
+		options.accent,
+		config,
+		readme.name,
+		ctx,
+		"--initial",
+	);
+	return { readme, authorWebsite, icon };
+}
+
+/** The settings `build site` reads, as .bartleby.toml saves them. */
+export function siteSettings({
+	readme,
+	authorWebsite,
+	icon,
+}: SiteValues): Settings {
+	return {
+		...readme,
+		author_website: authorWebsite,
+		initial: icon.initial,
+		accent: icon.accent.setting,
+	};
+}
+
+/**
+ * Plans site/index.md, which starts with the name and summary, and the Pages
+ * workflow, pinned to this version of Bartleby.
+ */
+export async function planSite(
+	plan: Plan,
+	root: string,
+	{ name, summary }: { name: string; summary: string },
+): Promise<Plan> {
+	return plan
+		.write(
+			path.join(root, "site", "index.md"),
+			await render("site/index.md.njk", { name, summary }),
+		)
+		.write(
+			path.join(root, ".github", "workflows", "pages.yml"),
+			await render("site/.github/workflows/pages.yml.njk", {
+				version: packageVersion(),
+			}),
+		);
+}
+
+/**
+ * Writes site/index.md and the Pages workflow, adds _site/ to .gitignore,
+ * and saves what `build site` needs in .bartleby.toml.
+ */
+export async function addSite(options: AddSiteOptions, ctx: Context) {
+	const config = await readProjectConfig(ctx.cwd);
+	const values = await siteValues(options, config, ctx.cwd, ctx);
+	const settings = updateConfig(config, siteSettings(values));
+	const plan = await planSite(new Plan(ctx.cwd), ctx.cwd, values.readme);
+	await planSiteIgnore(plan, ctx.cwd);
+	plan.update(CONFIG_FILE, settings.contents, settings.changed);
+	await run(plan, options, ctx);
+	if (!options.preferNot) ctx.stdout.write(`${report.pagesNext}\n`);
+}
