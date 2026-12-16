@@ -17,6 +17,7 @@ import { planChangelog } from "./add/changelog.js";
 import { planGithub, registriesValue } from "./add/github.js";
 import { iconValues, planIcon } from "./add/icon.js";
 import {
+	authorWebsiteValue,
 	type ReadmeOptions,
 	readmeValues,
 	renderReadme,
@@ -24,6 +25,7 @@ import {
 import { planStyles } from "./add/styles.js";
 
 export interface NewOptions extends ReadmeOptions, WriteOptions {
+	authorWebsite?: string;
 	initial?: string;
 	accent?: string;
 	registries?: string;
@@ -94,6 +96,11 @@ export async function newProject(
 
 	const config: ProjectConfig = { raw: {} };
 	const readme = await readmeValues(options, config, root, ctx);
+	const authorWebsite = await authorWebsiteValue(
+		options.authorWebsite,
+		config,
+		ctx,
+	);
 	const icon = await iconValues(
 		options.initial,
 		options.accent,
@@ -126,6 +133,7 @@ export async function newProject(
 		);
 	const settings = updateConfig(config, {
 		...readme,
+		author_website: authorWebsite,
 		initial: icon.initial,
 		accent: icon.accent.setting,
 		registries,

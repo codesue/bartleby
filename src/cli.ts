@@ -100,6 +100,7 @@ export function buildProgram(ctx: Context): Command {
 			.option("--tagline <text>", help.add.readme.tagline)
 			.option("--summary <text>", help.add.readme.summary)
 			.option("--author <name>", help.add.readme.author)
+			.option("--author-website <url>", help.new.authorWebsite)
 			.option("--initial <letter>", help.add.icon.initial)
 			.option("--accent <name-or-hex>", help.add.icon.accent)
 			.option("--registries <list>", help.add.github.registries)

@@ -124,7 +124,7 @@ describe("the packed package", () => {
 		};
 		delete env.XDG_CONFIG_HOME;
 		sh(
-			'npx --no-install bartleby new demo --name Demo --tagline "Does a thing." --summary "It does the thing for you." --author "Suzen Fylke" --initial D --accent moss --license MIT',
+			'npx --no-install bartleby new demo --name Demo --tagline "Does a thing." --summary "It does the thing for you." --author "Suzen Fylke" --author-website https://suzenfylke.com --initial D --accent moss --license MIT',
 			app,
 			env,
 		);

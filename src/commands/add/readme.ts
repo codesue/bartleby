@@ -102,6 +102,64 @@ export async function readmeValues(
 	return { name, tagline, summary, author };
 }
 
+/** Whether `value` is a full web address, such as https://example.com. */
+function isWebsite(value: string): boolean {
+	if (!URL.canParse(value)) return false;
+	const url = new URL(value);
+	return (url.protocol === "https:" || url.protocol === "http:") && !!url.host;
+}
+
+/** The problem with an author website, if it has one. */
+function websiteProblem(
+	value: string,
+): "empty" | "multiline" | "notWebsite" | undefined {
+	const problem = lineProblem(value);
+	if (problem) return problem;
+	if (!isWebsite(value.trim())) return "notWebsite";
+	return undefined;
+}
+
+/**
+ * The author's website, which the byline on the project page links to: from
+ * --author-website, then .bartleby.toml, then a question. `new` and `add site`
+ * ask for it after the author; the README doesn't use it.
+ */
+export async function authorWebsiteValue(
+	flagValue: string | undefined,
+	config: ProjectConfig,
+	ctx: Context,
+): Promise<string> {
+	const flag = "--author-website";
+	if (flagValue !== undefined) {
+		const problem = websiteProblem(flagValue);
+		if (problem === "notWebsite")
+			throw errors.invalidWebsite(flag, flagValue.trim());
+		if (problem) throw errors.invalidValue(flag, problem);
+		return flagValue.trim();
+	}
+	const saved = textSetting(config, "author_website");
+	if (saved !== undefined) {
+		if (!isWebsite(saved))
+			throw errors.badSavedValue(
+				CONFIG_FILE,
+				"author_website",
+				saved,
+				"a full web address that starts with https:// or http://",
+			);
+		return saved;
+	}
+	const answer = await ctx.prompter.text({
+		message: questions.authorWebsite,
+		flag,
+		placeholder: questions.authorWebsiteHint,
+		validate: (value) => {
+			const problem = websiteProblem(value);
+			return problem && problems[problem];
+		},
+	});
+	return answer.trim();
+}
+
 /** README.md, ending with a License section if the project has one, else Copyright. */
 export function renderReadme(
 	values: ReadmeValues,

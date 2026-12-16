@@ -67,6 +67,8 @@ export const help = {
 		path: "The folder to make, such as demo. It must not exist yet, or be empty.",
 		license:
 			"Add a LICENSE file: MIT or Apache-2.0. Without it, the project has no license and its README says so.",
+		authorWebsite:
+			"The author's website, which the byline on the project page links to. A full address, such as https://example.com.",
 	},
 } as const;
 
@@ -182,6 +184,8 @@ export const questions = {
 	tags: "Which tags does it have?",
 	tagsHint: "Separated by commas, or leave it empty for none",
 	author: "What name goes in the copyright notice?",
+	authorWebsite: "Which website should the byline link to?",
+	authorWebsiteHint: "https://example.com",
 	replace: (file: string, change: Change) =>
 		`${file} already exists. Replacing it ${describeChange(change)}. Replace it?`,
 } as const;
@@ -196,6 +200,8 @@ export const problems = {
 	notHex: "Type a hex color, such as #8db872.",
 	notPath: "Type a folder name, such as demo.",
 	noSlug: "Use at least one letter or digit, so the post gets a file name.",
+	notWebsite:
+		"Type a full address that starts with https://, such as https://example.com.",
 } as const;
 
 /** Printed to stderr. Bartleby still writes the files. */
@@ -319,6 +325,13 @@ export const errors = {
 			`Missing a value for ${flag}`,
 			"Bartleby only asks questions when it runs in a terminal",
 			`Pass ${flag} with a value, or run the command in a terminal.`,
+			EXIT_USAGE,
+		),
+	invalidWebsite: (flag: string, value: string) =>
+		new BartlebyError(
+			`Could not use "${value}" as the author website`,
+			"it should be a full web address that starts with https:// or http://",
+			`Pass ${flag} with a full address, such as ${flag} https://example.com.`,
 			EXIT_USAGE,
 		),
 	invalidKind: (value: string) =>

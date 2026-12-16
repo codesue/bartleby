@@ -19,6 +19,7 @@ export type TextSetting =
 	| "tagline"
 	| "summary"
 	| "author"
+	| "author_website"
 	| "initial"
 	| "accent"
 	| "license"

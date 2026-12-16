@@ -19,6 +19,8 @@ const flags = [
 	"It does the thing for you.",
 	"--author",
 	"Suzen Fylke",
+	"--author-website",
+	"https://suzenfylke.com",
 	"--initial",
 	"d",
 	"--accent",
@@ -51,7 +53,7 @@ describe("bartleby new", () => {
 			[
 				...PARTS.map((file) => `Wrote demo/${file}`),
 				"Wrote demo/.gitignore",
-				"Wrote demo/.bartleby.toml (saves name, tagline, summary, author, initial, accent, registries and version)",
+				"Wrote demo/.bartleby.toml (saves name, tagline, summary, author, author_website, initial, accent, registries and version)",
 				"To ignore dead-letter-office/ in every project, add it to your global gitignore:",
 				"  mkdir -p ~/.config/git && echo 'dead-letter-office/' >> ~/.config/git/ignore",
 				"Next, start a git repository:",
@@ -70,6 +72,7 @@ describe("bartleby new", () => {
 			tagline: "Does a thing.",
 			summary: "It does the thing for you.",
 			author: "Suzen Fylke",
+			author_website: "https://suzenfylke.com",
 			initial: "D",
 			accent: "moss",
 			registries: [],
@@ -204,6 +207,7 @@ describe("bartleby new", () => {
 			"--tagline": "Does a thing.",
 			"--summary": "It does the thing for you.",
 			"--author": "Suzen Fylke",
+			"--author-website": "https://suzenfylke.com",
 			"--initial": "D",
 			"--accent": "teal",
 			"--registries": "npm",
@@ -216,6 +220,7 @@ describe("bartleby new", () => {
 			"--tagline",
 			"--summary",
 			"--author",
+			"--author-website",
 			"--initial",
 			"--accent",
 			"--registries",
@@ -236,11 +241,24 @@ describe("bartleby new", () => {
 
 	it("names --initial when it's missing outside a terminal", async () => {
 		const dir = await tempDir();
-		const result = await cli(["new", "demo", ...flags.slice(0, 8)], {
+		const result = await cli(["new", "demo", ...flags.slice(0, 10)], {
 			cwd: dir,
 		});
 		expect(result.code).toBe(2);
 		expect(result.stderr).toMatch(/^Missing a value for --initial/);
+	});
+
+	it("rejects an author website that isn't a full address", async () => {
+		const dir = await tempDir();
+		const result = await cli(
+			["new", "demo", ...flags, "--author-website", "suzenfylke.com"],
+			{ cwd: dir },
+		);
+		expect(result.code).toBe(2);
+		expect(result.stderr).toBe(
+			'Could not use "suzenfylke.com" as the author website: it should be a full web address that starts with https:// or http://.\nPass --author-website with a full address, such as --author-website https://example.com.\n',
+		);
+		expect((await snapshotTree(dir)).size).toBe(0);
 	});
 
 	it("uses no registry outside a terminal when none is given", async () => {
