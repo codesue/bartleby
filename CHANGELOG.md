@@ -14,6 +14,8 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 - `bartleby new` makes a new project folder with every part: README, changelog, `bartleby.css`, favicons, `.github/`, `.gitignore` and `.bartleby.toml`, starting at version 0.1.0-dev.0. It only writes into a folder that doesn't exist yet or is empty.
 - `bartleby new --license MIT` or `--license Apache-2.0` adds a `LICENSE` file. The README then ends with a License section instead of the copyright notice, and the pull request template welcomes contributions.
 - `bartleby new` leaves `dead-letter-office/` out of the project's `.gitignore` when your global gitignore already ignores it. Otherwise it prints the command that adds it there.
+- `bartleby draft post` writes a Markdown blog post as `dead-letter-office/<slug>.md`, or into the folder named by `--out`, with `draft: true` so it stays off your site until you change it. In a terminal it asks for the title, the kind (note, build or essay), a description and tags. Each kind comes with its own guidance in HTML comments. It warns when the description is over 160 characters, and adds `dead-letter-office/` to the project's `.gitignore` when git doesn't already ignore it.
+- `--author` on `bartleby add readme` and `bartleby new` sets the name in the copyright notice or license. It's saved in `.bartleby.toml` like the other answers, and asked for in a terminal when it's missing.
 - Bartleby's own favicon, a B on blue, in `icons/`.
 - Bartleby's own issue and pull request templates, in `.github/`.
 - The free Bitstream Charter font, bundled with its license so the icon can be drawn anywhere.

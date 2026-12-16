@@ -25,13 +25,16 @@ bartleby add readme          # README.md
 bartleby add icon [initial]  # favicon.svg, favicon.png, apple-touch-icon.png
 bartleby add changelog       # CHANGELOG.md
 bartleby add github          # issue and pull request templates, dependabot.yml
+bartleby draft post [title]  # a blog post draft in dead-letter-office/
 ```
 
 In a terminal, each command asks for anything you leave out, saves your answers in `.bartleby.toml`, and asks before replacing a file. Add `--prefer-not` to see what it would write without writing anything, or `--help` to see its options.
 
+`draft post` writes to `dead-letter-office/` unless you pass `--out`, such as `--out ~/code/blog/src/content/posts`. The post has `draft: true` in its front matter, so it stays off your site until you change that.
+
 A new project has no license, and its README says so. Pass `--license MIT` or `--license Apache-2.0` to `bartleby new` to add one.
 
-Bartleby keeps drafts you paste somewhere else in `dead-letter-office/`, so `bartleby new` adds that folder to the project's `.gitignore`. To ignore it in every project instead, add it to your global gitignore. On macOS and Linux, with git's default settings:
+Bartleby keeps drafts in `dead-letter-office/`, so `bartleby new` and `bartleby draft post` add that folder to the project's `.gitignore`. To ignore it in every project instead, add it to your global gitignore. On macOS and Linux, with git's default settings:
 
 ```sh
 mkdir -p ~/.config/git && echo 'dead-letter-office/' >> ~/.config/git/ignore
