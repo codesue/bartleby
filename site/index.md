@@ -72,7 +72,7 @@ The templates are written the way I'd explain something to a colleague: say what
 
 <div class="pairs" id="pairs"></div>
 <div class="vc">
-<label for="vc-in">Try some text of your own. This is the same check Bartleby's tests run on its templates.</label>
+<label for="vc-in">Try some text of your own. This is similar to the check Bartleby's tests run on its templates.</label>
 <textarea id="vc-in" spellcheck="false"></textarea>
 <div class="row"><span class="muted">Or load</span><button type="button" data-ex="0">a hyped tagline</button><button type="button" data-ex="1">a plain intro</button></div>
 <section class="hl" id="vc-hl" aria-label="Your text, with problems highlighted"></section>
