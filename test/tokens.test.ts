@@ -8,7 +8,19 @@ import {
 	resolveAccent,
 } from "../src/tokens.js";
 
+const css = (await readAsset("bartleby.css")).toString("utf8");
 const tones = await accentTones();
+
+/** A token's light and dark colors, from `--name: light-dark(#light, #dark);`. */
+function themeColors(name: string): { light: string; dark: string } {
+	const match = new RegExp(
+		`--${name}:\\s*light-dark\\((#[0-9a-f]{6}),\\s*(#[0-9a-f]{6})\\)`,
+		"i",
+	).exec(css);
+	if (!match?.[1] || !match[2])
+		throw new Error(`bartleby.css has no light-dark() colors for --${name}`);
+	return { light: match[1], dark: match[2] };
+}
 
 describe("accentTones", () => {
 	it("reads the five accents and their soft tones from bartleby.css", () => {
@@ -21,8 +33,7 @@ describe("accentTones", () => {
 		});
 	});
 
-	it("matches the accents the CSS lets a page pick", async () => {
-		const css = (await readAsset("bartleby.css")).toString("utf8");
+	it("matches the accents the CSS lets a page pick", () => {
 		const selectable = [...css.matchAll(/\[data-accent="([a-z]+)"\]/g)].map(
 			([, name]) => name,
 		);
@@ -33,6 +44,33 @@ describe("accentTones", () => {
 		for (const fill of tones.values())
 			expect(contrastRatio(INK, fill)).toBeGreaterThanOrEqual(6);
 	});
+});
+
+describe("INK", () => {
+	it("is bartleby.css's --accent-ink", () => {
+		const accentInk = /--accent-ink:\s*(#[0-9a-f]{6})\s*;/i.exec(css)?.[1];
+		expect(accentInk?.toLowerCase()).toBe(INK);
+	});
+});
+
+describe("text colors in bartleby.css", () => {
+	const text = ["ink", "ink-muted", ...tones.keys()];
+	const backgrounds = ["paper", "surface"];
+
+	it.each(text)(
+		"--%s passes AA on paper and surface in both themes",
+		(name) => {
+			const color = themeColors(name);
+			for (const background of backgrounds.map(themeColors)) {
+				expect(
+					contrastRatio(color.light, background.light),
+				).toBeGreaterThanOrEqual(4.5);
+				expect(
+					contrastRatio(color.dark, background.dark),
+				).toBeGreaterThanOrEqual(4.5);
+			}
+		},
+	);
 });
 
 describe("normalizeHex", () => {

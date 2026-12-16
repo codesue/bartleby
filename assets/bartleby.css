@@ -1,234 +1,314 @@
 /*
- * bartleby.css: shared design tokens and base styles.
+ * bartleby.css: design tokens, base styles, controls, components and a page
+ * layout for Bartleby projects.
  * A copy clerk for your projects. By Suzen Fylke.
  *
  * Usage
- *   <html data-accent="moss">        pick an accent: blue (default), coral, moss, teal, plum
- *   <html data-theme="dark">         force a theme; leave unset to follow the system
+ *   <html data-accent="moss">   pick an accent: blue (default), coral, moss, teal, plum
+ *   <html data-theme="dark">    force a theme; leave it unset to follow the system
  *
- * Fonts are not bundled. Load Hanken Grotesk (Google Fonts or self-hosted).
- * Charter is installed on Apple devices; self-host the free Charter files
- * elsewhere. Charis SIL covers characters free Charter lacks (such as €).
+ * Fonts load separately. Charter is installed on Apple devices; elsewhere,
+ * and for Hanken Grotesk and IBM Plex Mono, serve the web font files.
+ *
+ * Contents
+ *   Tokens
+ *   Accents
+ *   Base
+ *   Type
+ *   Spacing
+ *   Links and focus
+ *   Rules and quotes
+ *   Code
+ *   Tables
+ *   Media
+ *   Controls
+ *   Components
+ *   Page layout
+ *   Utilities
+ *   Motion
  */
 
-/* ---------- Tokens: light (default) ---------- */
+/* ---------- Tokens ---------- */
 
 :root {
-  color-scheme: light dark;
+	color-scheme: light dark;
 
-  /* Base */
-  --paper: #ffffff;
-  --surface: #f7f6f3;
-  --rule: #e8e6e1;
-  --ink: #1f1e1c;
-  --ink-muted: #66625c;
+	/*
+	 * Colors: white paper and near-black ink, with a slightly brown near-black
+	 * at night. Each color is light-dark(light theme, dark theme).
+	 */
+	--paper: light-dark(#ffffff, #262421);
+	--surface: light-dark(#f7f6f3, #302d29);
+	--rule: light-dark(#e8e6e1, #423e39);
+	--ink: light-dark(#1f1e1c, #eeeae3);
+	--ink-muted: light-dark(#66625c, #a8a196);
 
-  /* Accent palette: soft tones are for fills, never text */
-  --blue-soft: #6fa0d8;
-  --coral-soft: #f08a6c;
-  --moss-soft: #8db872;
-  --teal-soft: #5fb8a8;
-  --plum-soft: #b88bc9;
+	/* Ink on soft accent fills, such as tags and icons. It's the same in both themes. */
+	--accent-ink: #1f1e1c;
 
-  /* Accent text tones: links, focus rings (AA on paper and surface) */
-  --blue: #2e6ab0;
-  --coral: #b9472a;
-  --moss: #477330;
-  --teal: #1f7a6c;
-  --plum: #844c9e;
+	/* Soft accent tones fill tags, buttons and icons. They're never used for text. */
+	--blue-soft: #6fa0d8;
+	--coral-soft: #f08a6c;
+	--moss-soft: #8db872;
+	--teal-soft: #5fb8a8;
+	--plum-soft: #b88bc9;
 
-  /* Active accent (overridden by data-accent) */
-  --accent: var(--blue);
-  --accent-soft: var(--blue-soft);
+	/* Accent text tones are for links and focus rings. Each passes AA on paper and surface. */
+	--blue: light-dark(#2e6ab0, #8fbceb);
+	--coral: light-dark(#b9472a, #f4a28a);
+	--moss: light-dark(#477330, #a8cf8f);
+	--teal: light-dark(#1f7a6c, #86d1c3);
+	--plum: light-dark(#844c9e, #cda6dd);
 
-  /* Type */
-  --font-display: Charter, "Bitstream Charter", "Charis SIL", Georgia, serif;
-  --font-body: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+	/* The project's accent. data-accent picks another. */
+	--accent: var(--blue);
+	--accent-soft: var(--blue-soft);
 
-  --text-h1: 2.5rem;      /* 40px */
-  --text-h2: 1.875rem;    /* 30px */
-  --text-h3: 1.5rem;      /* 24px */
-  --text-lead: 1.25rem;   /* 20px */
-  --text-body: 1.0625rem; /* 17px */
-  --text-code: 0.9375rem; /* 15px */
-  --text-small: 0.875rem; /* 14px */
+	/* Type */
+	--font-display: Charter, "Bitstream Charter", "Charis SIL", Georgia, serif;
+	--font-body: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+	--font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --leading-h1: 1.15;
-  --leading-h2: 1.25;
-  --leading-h3: 1.3;
-  --leading-lead: 1.5;
-  --leading-body: 1.6;
-  --leading-code: 1.5;
-  --leading-small: 1.5;
+	--text-h1: 2.5rem; /* 40px */
+	--text-h2: 1.875rem; /* 30px */
+	--text-h3: 1.5rem; /* 24px */
+	--text-lead: 1.25rem; /* 20px */
+	--text-body: 1.0625rem; /* 17px */
+	--text-code: 0.9375rem; /* 15px */
+	--text-small: 0.875rem; /* 14px */
 
-  --measure: 66ch;
+	--leading-h1: 1.15;
+	--leading-h2: 1.25;
+	--leading-h3: 1.3;
+	--leading-lead: 1.5;
+	--leading-body: 1.6;
+	--leading-code: 1.5;
+	--leading-small: 1.5;
 
-  /* Spacing: 4px base */
-  --space-1: 0.25rem; /* 4px */
-  --space-2: 0.5rem;  /* 8px */
-  --space-3: 0.75rem; /* 12px */
-  --space-4: 1rem;    /* 16px */
-  --space-5: 1.5rem;  /* 24px */
-  --space-6: 2rem;    /* 32px */
-  --space-7: 3rem;    /* 48px */
-  --space-8: 4rem;    /* 64px */
+	/* About 70 characters a line in Hanken Grotesk. */
+	--measure: 62ch;
 
-  /* Radii */
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
+	/* Spacing, on a 4px base */
+	--space-1: 0.25rem; /* 4px */
+	--space-2: 0.5rem; /* 8px */
+	--space-3: 0.75rem; /* 12px */
+	--space-4: 1rem; /* 16px */
+	--space-5: 1.5rem; /* 24px */
+	--space-6: 2rem; /* 32px */
+	--space-7: 3rem; /* 48px */
+	--space-8: 4rem; /* 64px */
 
-  --border: 1px solid var(--rule);
-}
+	/* Radii and borders */
+	--radius-sm: 4px;
+	--radius-md: 8px;
+	--radius-lg: 12px;
 
-/* ---------- Tokens: dark ---------- */
+	--border: 1px solid var(--rule);
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --paper: #262421;
-    --surface: #302d29;
-    --rule: #423e39;
-    --ink: #eeeae3;
-    --ink-muted: #a8a196;
-
-    --blue: #8fbceb;
-    --coral: #f4a28a;
-    --moss: #a8cf8f;
-    --teal: #86d1c3;
-    --plum: #cda6dd;
-  }
-}
-
-:root[data-theme="dark"] {
-  color-scheme: dark;
-
-  --paper: #262421;
-  --surface: #302d29;
-  --rule: #423e39;
-  --ink: #eeeae3;
-  --ink-muted: #a8a196;
-
-  --blue: #8fbceb;
-  --coral: #f4a28a;
-  --moss: #a8cf8f;
-  --teal: #86d1c3;
-  --plum: #cda6dd;
+	/*
+	 * Page layout. The page holds the labels and the text, with gutters at the
+	 * sides that grow with the screen. Wide figures can reach past the text.
+	 */
+	--page-width: 55rem; /* 880px */
+	--page-gutter: max(6vw, 1.25rem);
+	--wide-width: 70rem; /* 1120px */
+	--label-width: 8.5rem; /* 136px */
+	--section-gap: 7.5rem; /* 120px, and 88px on phones */
 }
 
 :root[data-theme="light"] {
-  color-scheme: light;
+	color-scheme: light;
 }
 
-/* ---------- Accent selection ---------- */
+:root[data-theme="dark"] {
+	color-scheme: dark;
+}
 
-[data-accent="blue"]  { --accent: var(--blue);  --accent-soft: var(--blue-soft); }
-[data-accent="coral"] { --accent: var(--coral); --accent-soft: var(--coral-soft); }
-[data-accent="moss"]  { --accent: var(--moss);  --accent-soft: var(--moss-soft); }
-[data-accent="teal"]  { --accent: var(--teal);  --accent-soft: var(--teal-soft); }
-[data-accent="plum"]  { --accent: var(--plum);  --accent-soft: var(--plum-soft); }
+/* ---------- Accents ---------- */
+
+[data-accent="blue"] {
+	--accent: var(--blue);
+	--accent-soft: var(--blue-soft);
+}
+
+[data-accent="coral"] {
+	--accent: var(--coral);
+	--accent-soft: var(--coral-soft);
+}
+
+[data-accent="moss"] {
+	--accent: var(--moss);
+	--accent-soft: var(--moss-soft);
+}
+
+[data-accent="teal"] {
+	--accent: var(--teal);
+	--accent-soft: var(--teal-soft);
+}
+
+[data-accent="plum"] {
+	--accent: var(--plum);
+	--accent-soft: var(--plum-soft);
+}
 
 /* ---------- Base ---------- */
 
 *,
 *::before,
 *::after {
-  box-sizing: border-box;
+	box-sizing: border-box;
 }
 
+/* Phones keep the text size the page sets when they turn sideways. */
 html {
-  -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%;
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
 }
 
 body {
-  margin: 0;
-  background: var(--paper);
-  color: var(--ink);
-  font-family: var(--font-body);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+	margin: 0;
+	background: var(--paper);
+	color: var(--ink);
+	font-family: var(--font-body);
+	font-size: var(--text-body);
+	line-height: var(--leading-body);
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
 }
+
+/* ---------- Type ---------- */
 
 h1,
 h2,
 h3 {
-  font-family: var(--font-display);
-  font-weight: 400;
-  color: var(--ink);
-  margin: 0 0 var(--space-4);
-  text-wrap: balance;
+	font-family: var(--font-display);
+	font-weight: 400;
+	color: var(--ink);
+	text-wrap: balance;
 }
 
-h1 { font-size: var(--text-h1); line-height: var(--leading-h1); }
-h2 { font-size: var(--text-h2); line-height: var(--leading-h2); margin-top: var(--space-7); }
-h3 { font-size: var(--text-h3); line-height: var(--leading-h3); margin-top: var(--space-6); }
+h1 {
+	font-size: var(--text-h1);
+	line-height: var(--leading-h1);
+}
+
+h2 {
+	font-size: var(--text-h2);
+	line-height: var(--leading-h2);
+}
+
+h3 {
+	font-size: var(--text-h3);
+	line-height: var(--leading-h3);
+}
 
 h4,
 h5,
 h6 {
-  font-family: var(--font-body);
-  font-size: var(--text-body);
-  font-weight: 500;
-  margin: var(--space-5) 0 var(--space-2);
+	font-family: var(--font-body);
+	font-size: var(--text-body);
+	font-weight: 500;
 }
 
 p,
 ul,
 ol,
 blockquote {
-  max-inline-size: var(--measure);
-  margin: 0 0 var(--space-4);
+	max-inline-size: var(--measure);
 }
 
-li + li {
-  margin-top: var(--space-1);
+p,
+li {
+	text-wrap: pretty;
 }
 
 .lead {
-  font-size: var(--text-lead);
-  line-height: var(--leading-lead);
+	font-size: var(--text-lead);
+	line-height: var(--leading-lead);
 }
 
 small,
-.muted {
-  font-size: var(--text-small);
-  line-height: var(--leading-small);
-  color: var(--ink-muted);
+.small {
+	font-size: var(--text-small);
+	line-height: var(--leading-small);
 }
 
+.muted {
+	color: var(--ink-muted);
+}
+
+/* ---------- Spacing ---------- */
+
+/*
+ * Space goes above an element, never below, so the first element in a
+ * container needs no reset. :where() keeps these rules easy to override.
+ */
+:where(h1, h2, h3, h4, h5, h6, p, ul, ol, blockquote, pre, table, figure) {
+	margin: 0;
+}
+
+* + :where(p, ul, ol, blockquote, pre, table, figure) {
+	margin-block-start: var(--space-4);
+}
+
+/* The bigger the heading, the more space above it. */
+* + h2 {
+	margin-block-start: var(--space-7);
+}
+
+* + h3 {
+	margin-block-start: var(--space-6);
+}
+
+* + :is(h4, h5, h6) {
+	margin-block-start: var(--space-5);
+}
+
+/* A heading sits closer to the paragraph it introduces. */
+:is(h1, h2, h3, h4, h5, h6) + p {
+	margin-block-start: var(--space-3);
+}
+
+/* Only lists in prose. A list with a class is a component and sets its own spacing. */
+:where(ul, ol):not([class]) > li + li {
+	margin-block-start: var(--space-1);
+}
+
+/* ---------- Links and focus ---------- */
+
 a {
-  color: var(--accent);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
+	color: var(--accent);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
 }
 
 a:hover {
-  text-decoration-thickness: 2px;
+	text-decoration-thickness: 2px;
 }
 
+/* The outline follows the element's own corners. */
 :focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-  border-radius: var(--radius-sm);
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--accent-soft) 40%, transparent);
+	background: color-mix(in srgb, var(--accent-soft) 40%, transparent);
 }
 
+/* ---------- Rules and quotes ---------- */
+
 hr {
-  border: 0;
-  border-top: var(--border);
-  margin: var(--space-7) 0;
+	margin-block: var(--space-7);
+	margin-inline: 0;
+	border: 0;
+	border-block-start: var(--border);
 }
 
 blockquote {
-  padding-left: var(--space-4);
-  border-left: 2px solid var(--accent-soft);
-  color: var(--ink-muted);
+	padding-inline-start: var(--space-4);
+	color: var(--ink-muted);
+	border-inline-start: var(--border);
 }
 
 /* ---------- Code ---------- */
@@ -237,75 +317,280 @@ code,
 kbd,
 samp,
 pre {
-  font-family: var(--font-mono);
-  font-size: var(--text-code);
+	font-family: var(--font-mono);
+}
+
+/* Inline code is a little smaller than the text around it, even in a heading. */
+code,
+kbd,
+samp {
+	font-size: 0.9em;
 }
 
 :not(pre) > code {
-  padding: 0.1em 0.35em;
-  background: var(--surface);
-  border: var(--border);
-  border-radius: var(--radius-sm);
+	padding: 0.1em 0.35em;
+	background: var(--surface);
+	border: var(--border);
+	border-radius: var(--radius-sm);
 }
 
+/* Long lines scroll. overflow-inline would be the logical property, but few browsers support it yet. */
 pre {
-  margin: 0 0 var(--space-5);
-  padding: var(--space-4);
-  line-height: var(--leading-code);
-  background: var(--surface);
-  border: var(--border);
-  border-radius: var(--radius-md);
-  overflow-x: auto;
+	padding: var(--space-4);
+	font-size: var(--text-code);
+	line-height: var(--leading-code);
+	background: var(--surface);
+	border: var(--border);
+	border-radius: var(--radius-md);
+	overflow-x: auto;
+}
+
+pre code {
+	font-size: inherit;
+}
+
+/* ---------- Tables ---------- */
+
+table {
+	inline-size: 100%;
+	border-collapse: collapse;
+}
+
+th,
+td {
+	padding: var(--space-2) var(--space-3);
+	text-align: start;
+	vertical-align: top;
+	border-block-end: var(--border);
+}
+
+th {
+	font-weight: 600;
 }
 
 /* ---------- Media ---------- */
 
+/* Images and videos fit their container and keep their shape. */
 img,
 video {
-  max-inline-size: 100%;
-  block-size: auto;
-  border-radius: var(--radius-lg);
+	max-inline-size: 100%;
+	block-size: auto;
+	border-radius: var(--radius-lg);
+}
+
+/* ---------- Controls ---------- */
+
+/* Controls use the page's type, not the browser's. */
+button,
+input,
+select,
+textarea {
+	font: inherit;
+	color: inherit;
+}
+
+/* Buttons are at least 44px tall, the smallest comfortable touch target. */
+button,
+.button {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-2);
+	min-block-size: 44px;
+	padding: 0 var(--space-4);
+	color: var(--ink);
+	text-decoration: none;
+	background: var(--paper);
+	border: var(--border);
+	border-radius: var(--radius-md);
+	cursor: pointer;
+}
+
+button:hover,
+.button:hover {
+	background: var(--surface);
+}
+
+.button-primary {
+	color: var(--accent-ink);
+	background: var(--accent-soft);
+	border-color: transparent;
+}
+
+/* The primary button keeps its fill on hover, instead of turning surface like the others, and brightens a little. */
+.button-primary:hover {
+	background: var(--accent-soft);
+	filter: brightness(1.05);
+}
+
+/* At 16px or more, iOS doesn't zoom in when a field gets focus. */
+input:where([type="text"], [type="email"], [type="url"], [type="search"]),
+select,
+textarea {
+	inline-size: 100%;
+	min-block-size: 44px;
+	padding: var(--space-2) var(--space-3);
+	font-size: max(1rem, 16px);
+	background: var(--paper);
+	border: var(--border);
+	border-radius: var(--radius-sm);
+}
+
+/* A field's label is small and quiet, above the field. */
+label {
+	display: block;
+	font-size: var(--text-small);
+	color: var(--ink-muted);
 }
 
 /* ---------- Components ---------- */
 
-/* Tag: soft accent wash with accent text */
+/* A tag is a soft accent fill with dark ink, like the icon. */
 .tag {
-  display: inline-block;
-  padding: 0.1em var(--space-2);
-  font-size: var(--text-small);
-  color: var(--accent);
-  background: color-mix(in srgb, var(--accent-soft) 20%, transparent);
-  border-radius: var(--radius-sm);
+	display: inline-block;
+	padding: 0 var(--space-2);
+	font-size: var(--text-small);
+	line-height: 1.4;
+	color: var(--accent-ink);
+	background: var(--accent-soft);
+	border-radius: var(--radius-sm);
 }
 
-/* Card: depth from surface on paper, no shadows */
+/* A card stands out by its surface color, not a shadow. */
 .card {
-  padding: var(--space-4);
-  background: var(--surface);
-  border: var(--border);
-  border-radius: var(--radius-md);
+	padding: var(--space-4);
+	background: var(--surface);
+	border: var(--border);
+	border-radius: var(--radius-md);
 }
 
-/* Byline: last line of the site footer */
+/* The byline is the last line of the site footer. */
 .byline {
-  font-size: var(--text-small);
-  color: var(--ink-muted);
+	font-size: var(--text-small);
+	color: var(--ink-muted);
 }
 
-/* Page container */
+/* ---------- Page layout ---------- */
+
+/* One centered column. 128px of space above it on wide screens, down to 64px on phones. */
 .page {
-  max-inline-size: calc(var(--measure) + 2 * var(--space-5));
-  margin-inline: auto;
-  padding: var(--space-8) var(--space-5);
+	max-inline-size: calc(var(--page-width) + 2 * var(--page-gutter));
+	margin-inline: auto;
+	padding-block: clamp(4rem, 12vw, 8rem) var(--space-8);
+	padding-inline: var(--page-gutter);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    transition: none !important;
-    animation: none !important;
-  }
+/*
+ * A section has a small label on the left and its content on the right.
+ * Baseline alignment puts the label on the content's first line, whatever
+ * the fonts.
+ */
+.section {
+	display: grid;
+	grid-template-columns: var(--label-width) minmax(0, 1fr);
+	column-gap: var(--space-6);
+	align-items: baseline;
 }
+
+/* ~, not +, so a <style> or <script> between sections doesn't remove the gap. */
+.section ~ .section {
+	margin-block-start: var(--section-gap);
+}
+
+/* A label is often a heading, so it undoes the heading styles. */
+.section-label {
+	margin: 0;
+	font-family: var(--font-body);
+	font-size: var(--text-small);
+	font-weight: 400;
+	line-height: var(--leading-small);
+	color: var(--ink-muted);
+}
+
+/* Capped at the measure in body text, so smaller text inside still lines up with it. */
+.section-body {
+	grid-column: 2;
+	max-inline-size: var(--measure);
+}
+
+/*
+ * A figure wider than the text, up to --wide-width, centered on the page.
+ * --fit is that width, or the screen less its gutters if that's narrower.
+ */
+.wide {
+	--fit: min(var(--wide-width), 100vw - 2 * var(--page-gutter));
+	grid-column: 1 / -1;
+	inline-size: var(--fit);
+	margin-block: var(--space-7) 0;
+	margin-inline: calc((100% - var(--fit)) / 2) 0;
+}
+
+.wide figcaption {
+	max-inline-size: var(--page-width);
+	margin-block: var(--space-3) 0;
+	margin-inline: auto;
+	font-size: var(--text-small);
+	font-style: italic;
+	color: var(--ink-muted);
+	text-align: center;
+}
+
+/* Footer links and the byline share a line, and wrap on narrow screens. */
+.site-footer {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-4);
+	margin-block-start: var(--section-gap);
+	padding-block-start: var(--space-5);
+	font-size: var(--text-small);
+	color: var(--ink-muted);
+	border-block-start: var(--border);
+}
+
+/* On narrow screens, each label sits above its section, and sections sit closer together. */
+@media (max-width: 45rem) {
+	:root {
+		--section-gap: 5.5rem;
+	}
+
+	.section {
+		grid-template-columns: minmax(0, 1fr);
+		row-gap: var(--space-3);
+	}
+
+	.section-body {
+		grid-column: 1;
+	}
+
+	.wide {
+		margin-block-start: var(--space-5);
+	}
+}
+
+/* ---------- Utilities ---------- */
+
+/* Hidden on screen, but still read by screen readers. */
+.visually-hidden {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* ---------- Motion ---------- */
+
+/* For people who ask for less motion, nothing animates or scrolls smoothly. */
+/* biome-ignore-start lint/complexity/noImportantStyles: reduced motion must win over every component's animation */
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		scroll-behavior: auto !important;
+		transition: none !important;
+		animation: none !important;
+	}
+}
+/* biome-ignore-end lint/complexity/noImportantStyles: reduced motion must win over every component's animation */

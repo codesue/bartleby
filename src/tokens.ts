@@ -2,7 +2,7 @@
 // only copy of the design tokens. The icon generator only sees the hex color.
 import { readAsset } from "./paths.js";
 
-/** The letter's color on every icon: the light theme's --ink. */
+/** The letter's color on every icon, the same in both themes. bartleby.css calls it --accent-ink. */
 export const INK = "#1f1e1c";
 
 /** Below this contrast with the fill, Bartleby warns that the letter is hard to read. */

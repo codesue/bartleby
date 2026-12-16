@@ -22,4 +22,4 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 - `.bartleby.toml` holds a project's settings. Commands save the answers they're given there, so you aren't asked twice, and say which settings they saved.
 - `--prefer-not` on every command that writes shows what it would write and writes nothing.
 - `--force` replaces existing files without asking. Without it, Bartleby asks before replacing a file in a terminal, and skips the file outside one. The question says how many lines replacing the file would add and remove.
-- The design tokens and base styles in `bartleby.css`, exported as `@codesue/bartleby/bartleby.css`.
+- The design tokens and base styles in `bartleby.css`, exported as `@codesue/bartleby/bartleby.css`: light and dark themes that follow the system, five accents, type, spacing, tables, buttons and text fields, and a page layout with a small label beside each section.
