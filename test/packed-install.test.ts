@@ -154,16 +154,27 @@ describe("the packed package", () => {
 				".github/ISSUE_TEMPLATE/idea.md",
 				".github/PULL_REQUEST_TEMPLATE.md",
 				".github/dependabot.yml",
+				".github/workflows",
+				".github/workflows/pages.yml",
 				".gitignore",
 				"CHANGELOG.md",
 				"LICENSE",
 				"README.md",
-				"bartleby.css",
-				"icons",
-				"icons/apple-touch-icon.png",
-				"icons/favicon.png",
-				"icons/favicon.svg",
+				"site",
+				"site/index.md",
 			].sort(),
+		);
+
+		// The page builds from the installed package's templates, styles and fonts.
+		const built = sh(
+			"npx --no-install bartleby build site",
+			path.join(app, "demo"),
+			env,
+		);
+		expect(built).toContain("Wrote _site/index.html\n");
+		expect(built).toContain("Wrote _site/fonts/HankenGrotesk.woff2\n");
+		expect(await readFile(path.join(app, "demo/_site/bartleby.css"))).toEqual(
+			await readFile(installed),
 		);
 	});
 });

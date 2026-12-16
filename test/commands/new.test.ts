@@ -33,10 +33,8 @@ const read = (dir: string, file: string) =>
 const PARTS = [
 	"README.md",
 	"CHANGELOG.md",
-	"bartleby.css",
-	"icons/favicon.svg",
-	"icons/favicon.png",
-	"icons/apple-touch-icon.png",
+	"site/index.md",
+	".github/workflows/pages.yml",
 	".github/ISSUE_TEMPLATE/bug.md",
 	".github/ISSUE_TEMPLATE/idea.md",
 	".github/PULL_REQUEST_TEMPLATE.md",
@@ -59,6 +57,8 @@ describe("bartleby new", () => {
 				"Next, start a git repository:",
 				"  cd demo",
 				"  git init",
+				"Next, before the page is first published, set Source to GitHub Actions in the repo's Settings, under Pages.",
+				"To preview the page, run bartleby build site and open _site/index.html.",
 				"",
 			].join("\n"),
 		);
@@ -78,7 +78,9 @@ describe("bartleby new", () => {
 			registries: [],
 			version: "0.1.0-dev.0",
 		});
-		expect(await read(demo, ".gitignore")).toContain("dead-letter-office/\n");
+		expect(await read(demo, ".gitignore")).toMatch(
+			/^_site\/$[\s\S]*^dead-letter-office\/$/m,
+		);
 		expect(await read(demo, "README.md")).toContain("## Copyright");
 		expect(await read(demo, "CHANGELOG.md")).toContain(
 			"All notable changes to Demo",
@@ -96,8 +98,7 @@ describe("bartleby new", () => {
 		const add = (args: string[]) => cli(["add", ...args], { cwd: added });
 		await add(["readme", ...flags.slice(0, 8)]);
 		await add(["changelog"]);
-		await add(["styles"]);
-		await add(["icon", "d", "--accent", "moss"]);
+		await add(["site", ...flags]);
 		await add(["github", "--registries", "npm"]);
 
 		const fromNew = await snapshotTree(path.join(made, "demo"));
@@ -105,7 +106,7 @@ describe("bartleby new", () => {
 		for (const file of PARTS) expect(fromNew.get(file)).toBe(fromAdd.get(file));
 	});
 
-	it("leaves out .gitignore when the global gitignore covers dead-letter-office/", async () => {
+	it("leaves dead-letter-office/ out of .gitignore when the global gitignore covers it", async () => {
 		const dir = await tempDir();
 		const globalIgnore = { ...noGlobalIgnore, ignoresDrafts: true };
 		const result = await cli(["new", "demo", ...flags], {
@@ -113,11 +114,11 @@ describe("bartleby new", () => {
 			globalIgnore,
 		});
 		expect(result.stdout).toContain(
-			"Left out demo/.gitignore (your global gitignore already ignores dead-letter-office/)\n",
+			"Left dead-letter-office/ out of demo/.gitignore (your global gitignore already ignores it)\n",
 		);
 		expect(result.stdout).not.toContain("To ignore");
-		expect((await snapshotTree(path.join(dir, "demo"))).has(".gitignore")).toBe(
-			false,
+		expect(await read(path.join(dir, "demo"), ".gitignore")).not.toContain(
+			"dead-letter-office/",
 		);
 	});
 
@@ -195,7 +196,7 @@ describe("bartleby new", () => {
 		expect(result.code).toBe(0);
 		expect(result.stdout).toContain("Wrote README.md\n");
 		expect(result.stdout).toMatch(
-			/Next, start a git repository:\n {2}git init\n$/,
+			/Next, start a git repository:\n {2}git init\nNext, before the page/,
 		);
 	});
 

@@ -76,7 +76,7 @@ export const help = {
 	},
 	new: {
 		description:
-			"Make a new project folder with every part: README, changelog, styles, favicon and .github/.",
+			"Make a new project folder with every part: README, changelog, project page, Pages workflow and .github/.",
 		path: "The folder to make, such as demo. It must not exist yet, or be empty.",
 		license:
 			"Add a LICENSE file: MIT or Apache-2.0. Without it, the project has no license and its README says so.",
@@ -154,9 +154,9 @@ export const report = {
 	draftNextOut: "Next: write the post, then set draft to false to publish it.",
 	/** Printed when the global gitignore already covers what .gitignore would hold. */
 	gitignoreLeftOut: (file: string) =>
-		`Left out ${file} (your global gitignore already ignores dead-letter-office/)`,
+		`Left dead-letter-office/ out of ${file} (your global gitignore already ignores it)`,
 	gitignoreWouldLeaveOut: (file: string) =>
-		`Would leave out ${file} (your global gitignore already ignores dead-letter-office/)`,
+		`Would leave dead-letter-office/ out of ${file} (your global gitignore already ignores it)`,
 	globalIgnoreTip: (command: string) =>
 		`To ignore dead-letter-office/ in every project, add it to your global gitignore:\n  ${command}`,
 	/** After add site writes the workflow. */

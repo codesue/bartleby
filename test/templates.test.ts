@@ -70,8 +70,15 @@ const samples: Record<string, Sample> = {
 	},
 	".gitignore": {
 		template: "repo/.gitignore.njk",
-		values: {},
+		values: { drafts: true },
 		snapshot: "repo/.gitignore",
+		needsValues: false,
+	},
+	".gitignore when the global gitignore has dead-letter-office/": {
+		template: "repo/.gitignore.njk",
+		values: { drafts: false },
+		snapshot: "repo/.gitignore-no-drafts",
+		needsValues: false,
 	},
 	"bug report": {
 		template: "repo/.github/ISSUE_TEMPLATE/bug.md.njk",

@@ -15,14 +15,8 @@ import { parseRegistries } from "../registries.js";
 import { render } from "../templates.js";
 import { planChangelog } from "./add/changelog.js";
 import { planGithub, registriesValue } from "./add/github.js";
-import { iconValues, planIcon } from "./add/icon.js";
-import {
-	authorWebsiteValue,
-	type ReadmeOptions,
-	readmeValues,
-	renderReadme,
-} from "./add/readme.js";
-import { planStyles } from "./add/styles.js";
+import { type ReadmeOptions, renderReadme } from "./add/readme.js";
+import { planSite, siteSettings, siteValues } from "./add/site.js";
 
 export interface NewOptions extends ReadmeOptions, WriteOptions {
 	authorWebsite?: string;
@@ -95,20 +89,8 @@ export async function newProject(
 	await checkEmpty(root, shown);
 
 	const config: ProjectConfig = { raw: {} };
-	const readme = await readmeValues(options, config, root, ctx);
-	const authorWebsite = await authorWebsiteValue(
-		options.authorWebsite,
-		config,
-		ctx,
-	);
-	const icon = await iconValues(
-		options.initial,
-		options.accent,
-		config,
-		readme.name,
-		ctx,
-		"--initial",
-	);
+	const site = await siteValues(options, config, root, ctx);
+	const { readme } = site;
 	const registries = await registriesValue(
 		options.registries,
 		config,
@@ -123,19 +105,14 @@ export async function newProject(
 	);
 	await planChangelog(plan, root, readme.name);
 	if (license) await planLicense(plan, root, license, readme.author, ctx);
-	await planStyles(plan, root);
-	planIcon(plan, path.join(root, "icons"), icon, ctx);
+	await planSite(plan, root, readme);
 	await planGithub(plan, root, registries, license);
-	if (!global.ignoresDrafts)
-		plan.write(
-			path.join(root, ".gitignore"),
-			await render("repo/.gitignore.njk", {}),
-		);
+	plan.write(
+		path.join(root, ".gitignore"),
+		await render("repo/.gitignore.njk", { drafts: !global.ignoresDrafts }),
+	);
 	const settings = updateConfig(config, {
-		...readme,
-		author_website: authorWebsite,
-		initial: icon.initial,
-		accent: icon.accent.setting,
+		...siteSettings(site),
 		registries,
 		license: license?.id,
 		version: FIRST_VERSION,
@@ -162,7 +139,7 @@ export async function newProject(
 			root === ctx.cwd
 				? []
 				: [`cd ${SAFE_PATH.test(shown) ? shown : `"${shown}"`}`];
-		notes.push(report.nextSteps([...steps, "git init"]));
+		notes.push(report.nextSteps([...steps, "git init"]), report.pagesNext);
 	}
 	for (const note of notes) ctx.stdout.write(`${note}\n`);
 }
