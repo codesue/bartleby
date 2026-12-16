@@ -25,10 +25,14 @@ bartleby add readme          # README.md
 bartleby add icon [initial]  # favicon.svg, favicon.png, apple-touch-icon.png
 bartleby add changelog       # CHANGELOG.md
 bartleby add github          # issue and pull request templates, dependabot.yml
+bartleby add site            # site/index.md and a GitHub Pages workflow
+bartleby build site          # the project page, from site/index.md into _site/
 bartleby draft post [title]  # a blog post draft in dead-letter-office/
 ```
 
 In a terminal, each command asks for anything you leave out, saves your answers in `.bartleby.toml`, and asks before replacing a file. Add `--prefer-not` to see what it would write without writing anything, or `--help` to see its options.
+
+`build site` turns `site/index.md` into `_site/index.html`, with the styles, fonts and favicons the page needs. It never asks questions, so the Pages workflow can run it, and it replaces what's in `_site/` without asking, since nobody edits that folder. The workflow publishes the page when you push a version tag. Before its first run, set Source to GitHub Actions in the repo's Settings, under Pages.
 
 `draft post` writes to `dead-letter-office/` unless you pass `--out`, such as `--out ~/code/blog/src/content/posts`. The post has `draft: true` in its front matter, so it stays off your site until you change that.
 

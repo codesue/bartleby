@@ -3,6 +3,8 @@
 name = "Bartleby"
 tagline = "A copy clerk for your projects."
 summary = "Bartleby gives each of my projects the same styles, README, favicon and release routine, so it looks and sounds like mine from the first commit. I made it because I start a lot of projects and got tired of copying the same five files into each one."
+author = "Suzen Fylke"
+author_website = "https://suzenfylke.com"
 initial = "B"
 accent = "blue"
 registries = [ "npm" ]

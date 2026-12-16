@@ -524,6 +524,11 @@ label {
 	margin-inline: calc((100% - var(--fit)) / 2) 0;
 }
 
+/* Text after a wide figure gets the same space as the figure has above it. */
+.wide + .section-body {
+	margin-block-start: var(--space-7);
+}
+
 .wide figcaption {
 	max-inline-size: var(--page-width);
 	margin-block: var(--space-3) 0;
@@ -563,7 +568,8 @@ label {
 		grid-column: 1;
 	}
 
-	.wide {
+	.wide,
+	.wide + .section-body {
 		margin-block-start: var(--space-5);
 	}
 }

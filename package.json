@@ -28,6 +28,7 @@
 		"typecheck": "tsc --noEmit",
 		"test": "vitest run --project unit",
 		"test:packed": "vitest run --project packed",
+		"site": "npm run build && node dist/bin.js build site && html-validate _site/index.html",
 		"prepack": "npm run build"
 	},
 	"dependencies": {
