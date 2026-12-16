@@ -56,6 +56,7 @@ describe("the packed package", () => {
 			"repo/.github/dependabot.yml.njk",
 			"license/MIT.njk",
 			"license/Apache-2.0.njk",
+			"draft/post.md.njk",
 		])
 			expect(files).toContain(`templates/${template}`);
 		const outside = files.filter(

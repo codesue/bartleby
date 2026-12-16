@@ -5,6 +5,8 @@ import { readFile, stat } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
+import { describeFsError, errors } from "./messages.js";
+import type { Plan } from "./plan.js";
 
 export const DRAFTS_FOLDER = "dead-letter-office/";
 
@@ -39,6 +41,34 @@ export function ignoresDrafts(text: string): boolean {
 			ignored = false;
 	}
 	return ignored;
+}
+
+/**
+ * Plans adding dead-letter-office/ to the .gitignore in `root`, unless the
+ * global gitignore or that .gitignore already ignores it. Every other line is
+ * kept. Returns true when it plans the line.
+ */
+export async function planDraftsIgnore(
+	plan: Plan,
+	root: string,
+	global: GlobalIgnore,
+): Promise<boolean> {
+	if (global.ignoresDrafts) return false;
+	const file = path.join(root, ".gitignore");
+	let text = "";
+	try {
+		text = await readFile(file, "utf8");
+	} catch (error) {
+		if ((error as NodeJS.ErrnoException).code !== "ENOENT")
+			throw errors.cannotReadFile(
+				plan.display(file),
+				describeFsError(error, "read"),
+			);
+	}
+	if (ignoresDrafts(text)) return false;
+	const separator = text === "" || text.endsWith("\n") ? "" : "\n";
+	plan.addLine(file, `${text}${separator}${DRAFTS_FOLDER}\n`, DRAFTS_FOLDER);
+	return true;
 }
 
 /** The path set by core.excludesFile in the global git config, or undefined. */

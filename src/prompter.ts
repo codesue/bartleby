@@ -78,7 +78,8 @@ export class ClackPrompter implements Prompter {
 			initialValue: question.initialValue,
 			validate: validate && ((value) => validate(value ?? "")),
 		});
-		return unlessCanceled<string>(answer);
+		// clack gives undefined for an empty answer.
+		return unlessCanceled<string | undefined>(answer) ?? "";
 	}
 
 	async select<T extends string>(question: SelectQuestion<T>): Promise<T> {

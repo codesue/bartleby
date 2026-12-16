@@ -24,6 +24,14 @@ const readme = [
 	"Suzen Fylke",
 ];
 
+const post = [
+	"draft",
+	"post",
+	"Hello, World",
+	"--description",
+	"A first post.",
+];
+
 const commands: Record<string, Case> = {
 	"add styles": { args: ["add", "styles"] },
 	"add styles --out": { args: ["add", "styles", "--out", "public"] },
@@ -90,6 +98,26 @@ const commands: Record<string, Case> = {
 			"MIT",
 		],
 	},
+	"draft post": { args: post },
+	"draft post with a .gitignore that doesn't ignore drafts": {
+		args: post,
+		existing: { ".gitignore": "node_modules/" },
+	},
+	"draft post over an edited post": {
+		args: [...post, "--kind", "essay"],
+		existing: {
+			".gitignore": "dead-letter-office/\n",
+			"dead-letter-office/hello-world.md": "Mine.\n",
+		},
+	},
+	"draft post --force over an edited post": {
+		args: [...post, "--force"],
+		existing: {
+			".gitignore": "dead-letter-office/\n",
+			"dead-letter-office/hello-world.md": "Mine.\n",
+		},
+	},
+	"draft post --out": { args: [...post, "--out", "blog/posts"] },
 	"new in the current, empty folder": {
 		args: [
 			"new",

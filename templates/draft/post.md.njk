@@ -1,0 +1,45 @@
+---
+title: {{ title | dump | safe }}
+date: {{ date }}
+description: {{ description | dump | safe }}
+tags: {{ tags | dump | safe }}
+draft: true
+---
+
+{% if kind == "note" %}
+<!--
+A note: one idea, 150 to 400 words, no headings.
+Show the smallest thing that proves it: a command, a snippet or a number.
+Then say why it matters, or where it bit you. Stop there.
+-->
+{% elif kind == "build" %}
+<!--
+A build: something you made, 400 to 1,200 words.
+Start with what it is and who it's for, in two sentences.
+Next: a command and its output, a screenshot or a demo, before any explanation.
+-->
+
+## Why I built it
+
+<!-- What you did by hand before, and what it cost you. -->
+
+## How it works
+
+<!-- The one decision you'd defend in a code review. Every screenshot gets a caption. -->
+
+## What I'd do differently
+
+<!-- One honest tradeoff or limitation. Delete this section if there isn't one. -->
+
+## What's next
+
+<!-- Two or three things you'll do, or say plainly that you're done with it. -->
+{% elif kind == "essay" %}
+<!--
+An essay: one claim, 600 to 1,500 words.
+Start with something that happened, then the claim. Not the world at large.
+Headings, if any, state a point ("Errors are part of the interface"), not a topic ("Errors").
+Give the best argument against you its own section, in its strongest form.
+End by turning the claim toward the reader, not by summing up.
+-->
+{% endif %}

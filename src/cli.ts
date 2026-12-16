@@ -6,6 +6,7 @@ import { addGithub } from "./commands/add/github.js";
 import { addIcon } from "./commands/add/icon.js";
 import { addReadme } from "./commands/add/readme.js";
 import { addStyles } from "./commands/add/styles.js";
+import { draftPost } from "./commands/draft/post.js";
 import { newProject } from "./commands/new.js";
 import type { Context } from "./context.js";
 import {
@@ -105,6 +106,25 @@ export function buildProgram(ctx: Context): Command {
 			.option("--license <id>", help.new.license),
 	).action(async (folder: string | undefined, options) => {
 		await newProject(folder, options, ctx);
+	});
+
+	const draft = program
+		.command("draft")
+		.description(help.draft.description)
+		.helpCommand(false);
+
+	writes(
+		draft
+			.command("post")
+			.description(help.draft.post.description)
+			.argument("[title]", help.draft.post.title)
+			.option("--kind <kind>", help.draft.post.kind)
+			.option("--description <text>", help.draft.post.descriptionOption)
+			.option("--tags <list>", help.draft.post.tags)
+			.option("--date <date>", help.draft.post.date)
+			.option("--out <dir>", help.draft.post.out),
+	).action(async (title: string | undefined, options) => {
+		await draftPost(title, options, ctx);
 	});
 
 	return program;

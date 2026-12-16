@@ -199,3 +199,26 @@ describe("measureChange", () => {
 		expect(change("a", "\0png")).toBe("binary");
 	});
 });
+
+describe("Plan.display", () => {
+	const cwd = path.resolve("/work/project");
+	const plan = new Plan(cwd);
+	const slashes = (shown: string) => shown.split(path.sep).join("/");
+
+	it.each([
+		["a file in the working folder", path.join(cwd, "a/b.md"), "a/b.md"],
+		["the working folder itself", cwd, "."],
+		[
+			"a file whose name starts with two dots",
+			path.join(cwd, "..notes"),
+			"..notes",
+		],
+		[
+			"a file outside it, as an absolute path",
+			path.resolve("/work/blog/x.md"),
+			slashes(path.resolve("/work/blog/x.md")),
+		],
+	])("shows %s", (_name, absolute, shown) => {
+		expect(plan.display(absolute)).toBe(shown);
+	});
+});

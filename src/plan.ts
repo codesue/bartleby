@@ -22,6 +22,11 @@ export interface PlannedFile {
 	 * Bartleby updates these files without asking, and says what it saved.
 	 */
 	saves?: string[];
+	/**
+	 * Set for a file that only gains this line, such as dead-letter-office/
+	 * in .gitignore. Bartleby adds it without asking, and says what it added.
+	 */
+	adds?: string;
 }
 
 export type Status =
@@ -58,6 +63,14 @@ export class Plan {
 		return this.add({ path: filePath, contents, saves });
 	}
 
+	/**
+	 * Plans a file whose new contents are its old ones plus `line`. Like
+	 * update(), an existing file is changed without asking.
+	 */
+	addLine(filePath: string, contents: string, line: string): this {
+		return this.add({ path: filePath, contents, adds: line });
+	}
+
 	private add(file: PlannedFile): this {
 		const absolute = path.resolve(this.cwd, file.path);
 		if (this.files.some((planned) => planned.path === absolute)) {
@@ -67,9 +80,15 @@ export class Plan {
 		return this;
 	}
 
+	/** Relative to the working folder when it's inside it, else absolute. */
 	display(absolute: string): string {
-		const relative = path.relative(this.cwd, absolute) || ".";
-		return relative.split(path.sep).join("/");
+		const relative = path.relative(this.cwd, absolute);
+		const inside =
+			relative !== ".." &&
+			!relative.startsWith(`..${path.sep}`) &&
+			!path.isAbsolute(relative);
+		const shown = inside ? relative || "." : absolute;
+		return shown.split(path.sep).join("/");
 	}
 }
 
@@ -185,7 +204,7 @@ export async function decide(
 			outcomes.push({ file, display, status: "unchanged" });
 			continue;
 		}
-		if (file.saves) {
+		if (file.saves || file.adds) {
 			outcomes.push({ file, display, status: "update" });
 			continue;
 		}
@@ -210,9 +229,13 @@ export function describe(outcomes: Outcome[], preferNot: boolean): string[] {
 		const lines = preferNot ? report.dryRun : report.done;
 		switch (status) {
 			case "new":
-				return lines.new(display, file.saves);
+				return file.adds
+					? lines.newAdds(display, file.adds)
+					: lines.new(display, file.saves);
 			case "update":
-				return lines.update(display, file.saves ?? []);
+				return file.adds
+					? lines.updateAdds(display, file.adds)
+					: lines.update(display, file.saves ?? []);
 			case "replace":
 				return lines.replace(display, change);
 			case "skipDeclined":

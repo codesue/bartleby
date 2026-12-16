@@ -4,7 +4,9 @@
 import { execFileSync } from "node:child_process";
 import { readdir } from "node:fs/promises";
 import path from "node:path";
+import { load, YAML11_SCHEMA } from "js-yaml";
 import { describe, expect, it } from "vitest";
+import { KINDS } from "../src/commands/draft/post.js";
 import { LICENSES } from "../src/license.js";
 import { packageRoot, templatePath } from "../src/paths.js";
 import { ecosystems } from "../src/registries.js";
@@ -22,6 +24,14 @@ const readme = {
 	author: "Suzen Fylke",
 };
 
+/** A title full of quotes and a colon, to check the front matter stays valid YAML. */
+const post = {
+	title: `"Quotes" and 'apostrophes': a post's title, with a # and a \\`,
+	date: "2026-12-15",
+	description: 'Why npm leaves out a file named .gitignore, and the "fix".',
+	tags: ["npm", "packaging"],
+};
+
 interface Sample {
 	template: string;
 	values: Record<string, unknown>;
@@ -33,6 +43,16 @@ interface Sample {
 
 /** Sample values for each template. Some templates have a sample with a license and one without. */
 const samples: Record<string, Sample> = {
+	...Object.fromEntries(
+		KINDS.map((kind) => [
+			`post (${kind})`,
+			{
+				template: "draft/post.md.njk",
+				values: { ...post, kind },
+				snapshot: `draft/post-${kind}.md`,
+			},
+		]),
+	),
 	"README without a license": {
 		template: "readme/README.md.njk",
 		values: { ...readme, license: null },
@@ -121,6 +141,30 @@ function biomeFormat(name: string, text: string): string {
 		{ cwd: packageRoot, input: text, encoding: "utf8" },
 	);
 }
+
+describe("a post's front matter", () => {
+	it("has exactly title, date, description, tags and draft, with a real date and draft: true", async () => {
+		const text = await render("draft/post.md.njk", { ...post, kind: "note" });
+		const yaml = /^---\n([\s\S]*?)\n---\n/.exec(text)?.[1] ?? "";
+		// Astro reads front matter with js-yaml 4, whose default is YAML 1.1,
+		// where an unquoted 2026-12-15 is a date.
+		const data = load(yaml, { schema: YAML11_SCHEMA }) as Record<
+			string,
+			unknown
+		>;
+		expect(Object.keys(data).sort()).toEqual(
+			["date", "description", "draft", "tags", "title"].sort(),
+		);
+		expect(data).toMatchObject({
+			title: post.title,
+			description: post.description,
+			tags: post.tags,
+			draft: true,
+		});
+		expect(data.date).toBeInstanceOf(Date);
+		expect((data.date as Date).toISOString()).toBe("2026-12-15T00:00:00.000Z");
+	});
+});
 
 describe("templates", () => {
 	it("each have sample values", async () => {

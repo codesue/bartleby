@@ -47,6 +47,20 @@ export const help = {
 				"Where the project is published: npm, pypi, both separated by a comma, or none.",
 		},
 	},
+	draft: {
+		description: "Write a draft for you to finish, such as a blog post.",
+		post: {
+			description:
+				"Write a Markdown blog post, marked as a draft, into dead-letter-office/ or the folder you name with --out.",
+			title: "The post's title. The file name comes from it.",
+			kind: "note, build or essay. Each comes with its own guidance in comments. Defaults to note.",
+			descriptionOption:
+				"One sentence for search results and link previews, up to 160 characters.",
+			tags: "Tags separated by commas, such as css,typescript.",
+			date: "The post's date as YYYY-MM-DD. Defaults to today.",
+			out: "Folder to write to. Defaults to dead-letter-office.",
+		},
+	},
 	new: {
 		description:
 			"Make a new project folder with every part: README, changelog, styles, favicon and .github/.",
@@ -86,6 +100,10 @@ export const report = {
 			`Would write ${file} (${["new", saving(saves)].filter(Boolean).join("; ")})`,
 		update: (file: string, saves: string[]) =>
 			`Would update ${file} (${saving(saves)})`,
+		newAdds: (file: string, line: string) =>
+			`Would write ${file} (new; adds ${line})`,
+		updateAdds: (file: string, line: string) =>
+			`Would update ${file} (adds ${line})`,
 		path: "Where should the new project go?",
 		pathHint: "demo",
 		registries: "Where will it be published?",
@@ -101,6 +119,9 @@ export const report = {
 			saves?.length ? `Wrote ${file} (${saving(saves)})` : `Wrote ${file}`,
 		update: (file: string, saves: string[]) =>
 			`Updated ${file} (${saving(saves)})`,
+		newAdds: (file: string, line: string) => `Wrote ${file} (adds ${line})`,
+		updateAdds: (file: string, line: string) =>
+			`Updated ${file} (adds ${line})`,
 		path: "Where should the new project go?",
 		pathHint: "demo",
 		registries: "Where will it be published?",
@@ -113,6 +134,11 @@ export const report = {
 		skipDeclined: (file: string) => `Skipped ${file} (you chose to keep it)`,
 	},
 	canceled: "Canceled. Nothing was written.",
+	/** After a post is written to dead-letter-office/. */
+	draftNext:
+		"Next: write the post, then move it into your site and set draft to false to publish it.",
+	/** After a post is written to the folder named by --out. */
+	draftNextOut: "Next: write the post, then set draft to false to publish it.",
 	/** Printed when the global gitignore already covers what .gitignore would hold. */
 	gitignoreLeftOut: (file: string) =>
 		`Left out ${file} (your global gitignore already ignores dead-letter-office/)`,
@@ -143,6 +169,18 @@ export const questions = {
 	pathHint: "demo",
 	registries: "Where will it be published?",
 	registriesHint: "Pick none if it won't be published",
+	title: "What's the post's title?",
+	titleHint: "The file name comes from it",
+	kind: "What kind of post is it?",
+	kindHints: {
+		note: "One idea, 150 to 400 words",
+		build: "Something you made, 400 to 1,200 words",
+		essay: "One claim, 600 to 1,500 words",
+	},
+	description: "How would you describe it in one sentence?",
+	descriptionHint: "For search results and link previews, up to 160 characters",
+	tags: "Which tags does it have?",
+	tagsHint: "Separated by commas, or leave it empty for none",
 	author: "What name goes in the copyright notice?",
 	replace: (file: string, change: Change) =>
 		`${file} already exists. Replacing it ${describeChange(change)}. Replace it?`,
@@ -157,6 +195,7 @@ export const problems = {
 		"Charter doesn't have that letter. Try a letter from the Latin alphabet.",
 	notHex: "Type a hex color, such as #8db872.",
 	notPath: "Type a folder name, such as demo.",
+	noSlug: "Use at least one letter or digit, so the post gets a file name.",
 } as const;
 
 /** Printed to stderr. Bartleby still writes the files. */
@@ -164,6 +203,9 @@ export const warnings = {
 	/** `ratio` is rounded down, so 4.46 reads as 4.4 and never as 4.5. */
 	lowContrast: (color: string, ratio: number, minimum: number) =>
 		`Warning: the letter's contrast with ${color} is ${(Math.floor(ratio * 10) / 10).toFixed(1)}:1, below ${minimum}:1, so it may be hard to read. Pick a lighter --accent for a clearer icon.`,
+	/** `length` and `limit` are counts of characters. */
+	longDescription: (file: string, length: number, limit: number) =>
+		`Warning: the description in ${file} is ${length} characters, over ${limit}, so search results and link previews may cut it off.`,
 } as const;
 
 export const errors = {
@@ -277,6 +319,27 @@ export const errors = {
 			`Missing a value for ${flag}`,
 			"Bartleby only asks questions when it runs in a terminal",
 			`Pass ${flag} with a value, or run the command in a terminal.`,
+			EXIT_USAGE,
+		),
+	invalidKind: (value: string) =>
+		new BartlebyError(
+			`Could not use "${value}" as the kind`,
+			"Bartleby has guidance for note, build and essay",
+			"Pass --kind note, --kind build or --kind essay.",
+			EXIT_USAGE,
+		),
+	invalidDate: (value: string) =>
+		new BartlebyError(
+			`Could not use "${value}" as the date`,
+			"it should be a real day, written as YYYY-MM-DD",
+			"Pass a date such as 2026-12-16, or leave out --date to use today's.",
+			EXIT_USAGE,
+		),
+	emptySlug: (title: string) =>
+		new BartlebyError(
+			`Could not make a file name from "${title}"`,
+			"it has no letters or digits that can go in a URL",
+			"Use a title with at least one Latin letter or digit.",
 			EXIT_USAGE,
 		),
 	pathIsFolder: (file: string) =>
