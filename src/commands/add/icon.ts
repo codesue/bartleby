@@ -67,10 +67,9 @@ async function resolveInitial(
 		);
 	}
 
-	if (!ctx.prompter.interactive)
-		throw flag
-			? errors.missingValue(flag)
-			: errors.missingArgument("initial", "bartleby add icon B");
+	// With a flag, the prompter says what's missing: outside a terminal, the flag.
+	if (!ctx.prompter.interactive && !flag)
+		throw errors.missingArgument("initial", "bartleby add icon B");
 	const answer = await ctx.prompter.text({
 		message: questions.initial,
 		flag: flag ?? "initial",

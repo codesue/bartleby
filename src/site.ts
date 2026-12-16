@@ -1,0 +1,131 @@
+// Turns a project page's Markdown into the parts of its HTML page: the title
+// from the # heading, an intro, and a section for each ## heading.
+
+import type { Token } from "markdown-it";
+import MarkdownIt from "markdown-it";
+import { slugify } from "./slug.js";
+
+// HTML is allowed, so a page can hold a live demo.
+const markdown = new MarkdownIt({ html: true });
+
+/**
+ * A run of Markdown rendered as HTML. A wide part is an HTML block whose
+ * element has the class "wide", such as <figure class="wide">: it sits
+ * across the whole page rather than in the text column.
+ */
+export interface Part {
+	html: string;
+	wide: boolean;
+}
+
+export interface Section {
+	/** The section's id, from its label, such as "install". */
+	id: string;
+	/** The ## heading's text, as HTML. */
+	label: string;
+	parts: Part[];
+}
+
+export interface Page {
+	/** The # heading's text, for <title>. */
+	title: string;
+	/** The # heading's text, as HTML. */
+	titleHtml: string;
+	/** Everything before the first ## heading, apart from the title. */
+	intro: Part[];
+	sections: Section[];
+}
+
+/** A comment on its own, such as the guidance in a new page. It's left out of the HTML. */
+const COMMENT = /^<!--[\s\S]*?-->\s*$/;
+
+/** An HTML block whose first element has the class "wide". */
+const WIDE = /^<[a-z][\w-]*\b[^>]*\bclass\s*=\s*["'][^"']*\bwide\b/i;
+
+const isHeading = (token: Token | undefined, tag: string) =>
+	token?.type === "heading_open" && token.tag === tag && token.level === 0;
+
+/** Groups block tokens into parts, leaving out comments. */
+function toParts(tokens: Token[], env: Record<string, unknown>): Part[] {
+	const parts: Part[] = [];
+	let run: Token[] = [];
+	const flush = () => {
+		if (run.length === 0) return;
+		parts.push({
+			html: markdown.renderer.render(run, markdown.options, env).trimEnd(),
+			wide: false,
+		});
+		run = [];
+	};
+	for (const token of tokens) {
+		if (token.type === "html_block" && COMMENT.test(token.content.trim()))
+			continue;
+		if (token.type === "html_block" && WIDE.test(token.content.trim())) {
+			flush();
+			parts.push({ html: token.content.trimEnd(), wide: true });
+			continue;
+		}
+		run.push(token);
+	}
+	flush();
+	return parts;
+}
+
+/** A unique id for each label, such as "install", then "install-2". */
+function sectionId(label: string, taken: Set<string>): string {
+	const base = slugify(label) || "section";
+	let id = base;
+	for (let n = 2; taken.has(id); n++) id = `${base}-${n}`;
+	taken.add(id);
+	return id;
+}
+
+/**
+ * Splits the page's Markdown into its title, intro and sections. Undefined
+ * when it has no # heading before its first ## heading.
+ */
+export function parsePage(source: string): Page | undefined {
+	const env: Record<string, unknown> = {};
+	const tokens = markdown.parse(source, env);
+	const inline = (token: Token | undefined) => ({
+		text: token?.content ?? "",
+		html: markdown.renderer.renderInline(
+			token?.children ?? [],
+			markdown.options,
+			env,
+		),
+	});
+
+	let title: { text: string; html: string } | undefined;
+	const intro: Token[] = [];
+	const sections: { label: { text: string; html: string }; tokens: Token[] }[] =
+		[];
+	for (let i = 0; i < tokens.length; i++) {
+		const token = tokens[i];
+		if (!token) continue;
+		if (isHeading(token, "h1") && !title && sections.length === 0) {
+			title = inline(tokens[i + 1]);
+			i += 2;
+			continue;
+		}
+		if (isHeading(token, "h2")) {
+			sections.push({ label: inline(tokens[i + 1]), tokens: [] });
+			i += 2;
+			continue;
+		}
+		(sections.at(-1)?.tokens ?? intro).push(token);
+	}
+	if (!title) return undefined;
+
+	const taken = new Set<string>();
+	return {
+		title: title.text,
+		titleHtml: title.html,
+		intro: toParts(intro, env),
+		sections: sections.map(({ label, tokens }) => ({
+			id: sectionId(label.text, taken),
+			label: label.html,
+			parts: toParts(tokens, env),
+		})),
+	};
+}

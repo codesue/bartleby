@@ -7,6 +7,7 @@ import { addIcon } from "./commands/add/icon.js";
 import { addReadme } from "./commands/add/readme.js";
 import { addSite } from "./commands/add/site.js";
 import { addStyles } from "./commands/add/styles.js";
+import { buildSite } from "./commands/build/site.js";
 import { draftPost } from "./commands/draft/post.js";
 import { newProject } from "./commands/new.js";
 import type { Context } from "./context.js";
@@ -124,6 +125,20 @@ export function buildProgram(ctx: Context): Command {
 	).action(async (folder: string | undefined, options) => {
 		await newProject(folder, options, ctx);
 	});
+
+	const build = program
+		.command("build")
+		.description(help.build.description)
+		.helpCommand(false);
+
+	// build replaces its own output without asking, so it takes --prefer-not only.
+	build
+		.command("site")
+		.description(help.build.site.description)
+		.addOption(new Option("--prefer-not", help.preferNot))
+		.action(async (options) => {
+			await buildSite(options, ctx);
+		});
 
 	const draft = program
 		.command("draft")

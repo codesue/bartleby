@@ -1,6 +1,6 @@
-// Renders every template with sample values. Each one must have a sample and
-// match its snapshot in test/snapshots/. YAML must already be in Biome's
-// format, and Markdown must pass the Markdown rules.
+// Renders every Markdown and YAML template with sample values. Each one must
+// have a sample and match its snapshot in test/snapshots/. YAML must already
+// be in Biome's format, and Markdown must pass the Markdown rules.
 import { execFileSync } from "node:child_process";
 import { readdir } from "node:fs/promises";
 import path from "node:path";
@@ -127,11 +127,15 @@ const samples: Record<string, Sample> = {
 	},
 };
 
+/**
+ * Every template but the HTML ones, which are checked through the pages built
+ * from them: see the build site tests, which also run html-validate.
+ */
 async function templates(): Promise<string[]> {
 	const entries = await readdir(templatePath(), { recursive: true });
 	return entries
 		.map((entry) => entry.split("\\").join("/"))
-		.filter((entry) => entry.endsWith(".njk"))
+		.filter((entry) => entry.endsWith(".njk") && !entry.endsWith(".html.njk"))
 		.sort();
 }
 

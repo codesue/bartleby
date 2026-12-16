@@ -67,6 +67,13 @@ export const help = {
 			out: "Folder to write to. Defaults to dead-letter-office.",
 		},
 	},
+	build: {
+		description: "Build output from a part you edit, such as the project page.",
+		site: {
+			description:
+				"Build the project page from site/index.md into _site/, with its styles, fonts and favicons. Replaces what's in _site/ without asking.",
+		},
+	},
 	new: {
 		description:
 			"Make a new project folder with every part: README, changelog, styles, favicon and .github/.",
@@ -381,6 +388,38 @@ export const errors = {
 			`Could not write ${file}`,
 			reason,
 			"Check that you can write to that folder, then run the command again.",
+		),
+	badVersionFile: (file: string, reason: string) =>
+		new BartlebyError(
+			`Could not read the version from ${file}`,
+			reason,
+			`Fix ${file}, then run the command again.`,
+		),
+	/** `key` is the setting, such as author_website. */
+	missingSetting: (file: string, key: string) =>
+		new BartlebyError(
+			`Could not build the site: ${file} has no ${key}`,
+			"bartleby build site reads the page's settings from there, and never asks for them",
+			"Run bartleby add site in a terminal to save the settings, or pass them to it as flags, then run bartleby build site again.",
+		),
+	noSitePage: (file: string) =>
+		new BartlebyError(
+			`Could not build the site: there's no ${file}`,
+			"bartleby build site turns that file into the page",
+			"Run bartleby add site to write it, then run bartleby build site again.",
+		),
+	noSiteTitle: (file: string) =>
+		new BartlebyError(
+			`Could not build the site: ${file} has no # title`,
+			"the page's title comes from a # heading before the first ## heading",
+			`Start ${file} with a line such as # Lantern, then run bartleby build site again.`,
+		),
+	/** A file in site/ has the same name as one build site writes itself. */
+	siteFileClash: (file: string, output: string) =>
+		new BartlebyError(
+			`Could not copy ${file} into the site`,
+			`bartleby build site writes its own ${output}`,
+			`Rename or remove ${file}, then run bartleby build site again.`,
 		),
 	missingAsset: (file: string, reason: string) =>
 		new BartlebyError(

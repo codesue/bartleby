@@ -115,6 +115,16 @@ const commands: Record<string, Case> = {
 			".gitignore": "node_modules/\n",
 		},
 	},
+	"build site": {
+		args: ["build", "site"],
+		existing: {
+			".bartleby.toml":
+				'name = "Demo"\ntagline = "Does a thing."\nsummary = "It does the thing for you."\nauthor = "Suzen Fylke"\nauthor_website = "https://suzenfylke.com"\ninitial = "D"\naccent = "teal"\n',
+			"site/index.md": "# Demo\n\n## Install\n\nnpm install demo\n",
+			"site/demo.js": "// A demo.\n",
+			"_site/index.html": "<p>Edited.</p>\n",
+		},
+	},
 	new: {
 		args: [
 			"new",

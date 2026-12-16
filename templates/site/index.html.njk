@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"{% if accentName %} data-accent="{{ accentName }}"{% endif %}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ page.title }}</title>
+<meta name="description" content="{{ tagline }}">
+<meta name="generator" content="Bartleby {{ bartlebyVersion }}">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="bartleby.css">
+{% if accentFill %}
+<style>
+  /* A custom accent fills tags and buttons; links use ink, so they always pass contrast. */
+  :root {
+    --accent: var(--ink);
+    --accent-soft: {{ accentFill }};
+  }
+</style>
+{% endif %}
+</head>
+<body>
+<div class="page">
+<main>
+<header class="section">
+<div class="section-body">
+<h1>{{ page.titleHtml | safe }}</h1>
+<p class="muted">{{ tagline }}</p>
+{% if lead %}
+{{ lead | safe }}
+{% endif %}
+</div>
+{% for part in rest %}
+{% if part.wide %}
+{{ part.html | safe }}
+{% else %}
+<div class="section-body">
+{{ part.html | safe }}
+</div>
+{% endif %}
+{% endfor %}
+</header>
+{% for section in page.sections %}
+
+<section class="section" aria-labelledby="{{ section.id }}">
+<h2 class="section-label" id="{{ section.id }}">{{ section.label | safe }}</h2>
+{% for part in section.parts %}
+{% if part.wide %}
+{{ part.html | safe }}
+{% else %}
+<div class="section-body">
+{{ part.html | safe }}
+</div>
+{% endif %}
+{% endfor %}
+</section>
+{% endfor %}
+</main>
+
+<footer class="site-footer">
+<span>{{ page.title }}{% if version %} <span aria-hidden="true">·</span> {{ version }}{% endif %}</span>
+<span class="byline">By <a href="{{ authorWebsite }}">{{ author }}</a>.</span>
+</footer>
+</div>
+</body>
+</html>

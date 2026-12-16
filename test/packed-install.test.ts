@@ -70,6 +70,7 @@ describe("the packed package", () => {
 			"draft/post.md.njk",
 			"site/index.md.njk",
 			"site/.github/workflows/pages.yml.njk",
+			"site/index.html.njk",
 		])
 			expect(files).toContain(`templates/${template}`);
 		const outside = files.filter(
