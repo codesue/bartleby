@@ -1,7 +1,6 @@
 import { readdir, stat } from "node:fs/promises";
 import path from "node:path";
 import {
-	AUTHOR,
 	CONFIG_FILE,
 	FIRST_VERSION,
 	type ProjectConfig,
@@ -60,14 +59,12 @@ async function planLicense(
 	plan: Plan,
 	root: string,
 	license: License,
+	author: string,
 	ctx: Context,
 ): Promise<Plan> {
 	return plan.write(
 		path.join(root, "LICENSE"),
-		await render(license.template, {
-			year: ctx.now.getFullYear(),
-			author: AUTHOR,
-		}),
+		await render(license.template, { year: ctx.now.getFullYear(), author }),
 	);
 }
 
@@ -118,7 +115,7 @@ export async function newProject(
 		await renderReadme(readme, license, ctx),
 	);
 	await planChangelog(plan, root, readme.name);
-	if (license) await planLicense(plan, root, license, ctx);
+	if (license) await planLicense(plan, root, license, readme.author, ctx);
 	await planStyles(plan, root);
 	planIcon(plan, path.join(root, "icons"), icon, ctx);
 	await planGithub(plan, root, registries, license);

@@ -20,6 +20,8 @@ const readme = [
 	"Does a thing.",
 	"--summary",
 	"It does the thing for you.",
+	"--author",
+	"Suzen Fylke",
 ];
 
 const commands: Record<string, Case> = {

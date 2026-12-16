@@ -24,6 +24,8 @@ export const help = {
 			tagline: "One line that says what the project does.",
 			summary:
 				"Two or three sentences: what it does, who it's for and why you made it.",
+			author:
+				"Who holds the copyright: the name in the copyright notice or license.",
 		},
 		icon: {
 			description:
@@ -141,6 +143,7 @@ export const questions = {
 	pathHint: "demo",
 	registries: "Where will it be published?",
 	registriesHint: "Pick none if it won't be published",
+	author: "What name goes in the copyright notice?",
 	replace: (file: string, change: Change) =>
 		`${file} already exists. Replacing it ${describeChange(change)}. Replace it?`,
 } as const;

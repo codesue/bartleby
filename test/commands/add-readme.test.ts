@@ -13,6 +13,8 @@ const flags = [
 	"Does a thing.",
 	"--summary",
 	"It does the thing for you.",
+	"--author",
+	"Suzen Fylke",
 ];
 
 const read = (dir: string, file: string) =>
@@ -28,7 +30,7 @@ describe("bartleby add readme", () => {
 		expect(result).toEqual({
 			code: 0,
 			stdout:
-				"Wrote README.md\nWrote .bartleby.toml (saves name, tagline and summary)\n",
+				"Wrote README.md\nWrote .bartleby.toml (saves name, tagline, summary and author)\n",
 			stderr: "",
 		});
 		const readme = await read(dir, "README.md");
@@ -40,6 +42,7 @@ describe("bartleby add readme", () => {
 			name: "Demo",
 			tagline: "Does a thing.",
 			summary: "It does the thing for you.",
+			author: "Suzen Fylke",
 		});
 	});
 
@@ -50,6 +53,7 @@ describe("bartleby add readme", () => {
 			"--name": "Demo",
 			"--tagline": "Does a thing.",
 			"--summary": "It does the thing for you.",
+			"--author": "Ada Lovelace",
 		});
 		const text = prompter.text.bind(prompter);
 		prompter.text = async (question) => {
@@ -63,13 +67,20 @@ describe("bartleby add readme", () => {
 			questions.name,
 			questions.tagline,
 			questions.summary,
+			questions.author,
 		]);
 		expect(asked[0]?.initialValue).toBe(path.basename(dir));
 		const validate = asked[0]?.validate;
 		expect(validate?.("  ")).toBe(problems.empty);
 		expect(validate?.("one\ntwo")).toBe(problems.multiline);
 		expect(validate?.("Demo")).toBeUndefined();
-		expect(await settings(dir)).toMatchObject({ name: "Demo" });
+		expect(await settings(dir)).toMatchObject({
+			name: "Demo",
+			author: "Ada Lovelace",
+		});
+		expect(await read(dir, "README.md")).toContain(
+			"Copyright © 2026 Ada Lovelace. All rights reserved.",
+		);
 	});
 
 	it("doesn't ask again for values saved in .bartleby.toml", async () => {
@@ -99,7 +110,7 @@ describe("bartleby add readme", () => {
 	it("keeps other settings and leaves an unchanged file exactly as it is", async () => {
 		const dir = await tempDir();
 		const toml =
-			'# My notes\nname = "Demo"\ntagline = "Does a thing."\nsummary = "It does the thing for you."\naccent = "moss"\n';
+			'# My notes\nname = "Demo"\ntagline = "Does a thing."\nsummary = "It does the thing for you."\nauthor = "Suzen Fylke"\naccent = "moss"\n';
 		await writeFile(path.join(dir, ".bartleby.toml"), toml);
 
 		await cli(["add", "readme"], { cwd: dir });

@@ -1,6 +1,5 @@
 import path from "node:path";
 import {
-	AUTHOR,
 	CONFIG_FILE,
 	type ProjectConfig,
 	readProjectConfig,
@@ -12,13 +11,14 @@ import type { Context } from "../../context.js";
 import { type License, savedLicense } from "../../license.js";
 import { errors, problems, questions } from "../../messages.js";
 import { Plan, run, type WriteOptions } from "../../plan.js";
-import type { TextQuestion } from "../../prompter.js";
+import { lineProblem, type TextQuestion } from "../../prompter.js";
 import { render } from "../../templates.js";
 
 export interface ReadmeOptions {
 	name?: string;
 	tagline?: string;
 	summary?: string;
+	author?: string;
 }
 
 export interface AddReadmeOptions extends ReadmeOptions, WriteOptions {}
@@ -27,13 +27,8 @@ export interface ReadmeValues {
 	name: string;
 	tagline: string;
 	summary: string;
-}
-
-/** Returns the problem with a value, if it has one. */
-function problemWith(value: string): "empty" | "multiline" | undefined {
-	if (!value.trim()) return "empty";
-	if (/[\r\n]/.test(value)) return "multiline";
-	return undefined;
+	/** The name in the copyright notice or license. */
+	author: string;
 }
 
 /**
@@ -49,7 +44,7 @@ async function resolve(
 ): Promise<string> {
 	const flag = `--${key}`;
 	if (flagValue !== undefined) {
-		const problem = problemWith(flagValue);
+		const problem = lineProblem(flagValue);
 		if (problem) throw errors.invalidValue(flag, problem);
 		return flagValue.trim();
 	}
@@ -58,7 +53,7 @@ async function resolve(
 		...question,
 		flag,
 		validate: (value) => {
-			const problem = problemWith(value);
+			const problem = lineProblem(value);
 			return problem && problems[problem];
 		},
 	});
@@ -66,7 +61,7 @@ async function resolve(
 }
 
 /**
- * The name, tagline and summary, asking for any that weren't passed or saved.
+ * The name, tagline, summary and author, asking for any that weren't passed or saved.
  * `root` is the project folder, whose name is offered as the project's name.
  */
 export async function readmeValues(
@@ -97,7 +92,14 @@ export async function readmeValues(
 		{ message: questions.summary, placeholder: questions.summaryHint },
 		ctx,
 	);
-	return { name, tagline, summary };
+	const author = await resolve(
+		"author",
+		options.author,
+		saved("author"),
+		{ message: questions.author },
+		ctx,
+	);
+	return { name, tagline, summary, author };
 }
 
 /** README.md, ending with a License section if the project has one, else Copyright. */
@@ -110,13 +112,13 @@ export function renderReadme(
 		...values,
 		license: license ?? null,
 		year: ctx.now.getFullYear(),
-		author: AUTHOR,
+		author: values.author,
 	});
 }
 
 /**
- * Writes README.md from the name, tagline and summary, and saves them in
- * .bartleby.toml so running it again asks nothing.
+ * Writes README.md from the name, tagline, summary and author, and saves
+ * them in .bartleby.toml so running it again asks nothing.
  */
 export async function addReadme(options: AddReadmeOptions, ctx: Context) {
 	const config = await readProjectConfig(ctx.cwd);

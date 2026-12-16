@@ -58,7 +58,8 @@ export function buildProgram(ctx: Context): Command {
 			.description(help.add.readme.description)
 			.option("--name <name>", help.add.readme.name)
 			.option("--tagline <text>", help.add.readme.tagline)
-			.option("--summary <text>", help.add.readme.summary),
+			.option("--summary <text>", help.add.readme.summary)
+			.option("--author <name>", help.add.readme.author),
 	).action(async (options) => {
 		await addReadme(options, ctx);
 	});
@@ -97,6 +98,7 @@ export function buildProgram(ctx: Context): Command {
 			.option("--name <name>", help.add.readme.name)
 			.option("--tagline <text>", help.add.readme.tagline)
 			.option("--summary <text>", help.add.readme.summary)
+			.option("--author <name>", help.add.readme.author)
 			.option("--initial <letter>", help.add.icon.initial)
 			.option("--accent <name-or-hex>", help.add.icon.accent)
 			.option("--registries <list>", help.add.github.registries)

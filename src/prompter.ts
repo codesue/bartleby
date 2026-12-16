@@ -46,6 +46,13 @@ export interface Prompter {
 	confirm(question: ConfirmQuestion): Promise<boolean>;
 }
 
+/** The problem with a one-line text value, if it has one. */
+export function lineProblem(value: string): "empty" | "multiline" | undefined {
+	if (!value.trim()) return "empty";
+	if (/[\r\n]/.test(value)) return "multiline";
+	return undefined;
+}
+
 /** Asks only when the value wasn't passed as a flag. */
 export async function ask(
 	prompter: Prompter,

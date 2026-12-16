@@ -17,6 +17,8 @@ const flags = [
 	"Does a thing.",
 	"--summary",
 	"It does the thing for you.",
+	"--author",
+	"Suzen Fylke",
 	"--initial",
 	"d",
 	"--accent",
@@ -49,7 +51,7 @@ describe("bartleby new", () => {
 			[
 				...PARTS.map((file) => `Wrote demo/${file}`),
 				"Wrote demo/.gitignore",
-				"Wrote demo/.bartleby.toml (saves name, tagline, summary, initial, accent, registries and version)",
+				"Wrote demo/.bartleby.toml (saves name, tagline, summary, author, initial, accent, registries and version)",
 				"To ignore dead-letter-office/ in every project, add it to your global gitignore:",
 				"  mkdir -p ~/.config/git && echo 'dead-letter-office/' >> ~/.config/git/ignore",
 				"Next, start a git repository:",
@@ -67,6 +69,7 @@ describe("bartleby new", () => {
 			name: "Demo",
 			tagline: "Does a thing.",
 			summary: "It does the thing for you.",
+			author: "Suzen Fylke",
 			initial: "D",
 			accent: "moss",
 			registries: [],
@@ -88,7 +91,7 @@ describe("bartleby new", () => {
 
 		const added = await tempDir();
 		const add = (args: string[]) => cli(["add", ...args], { cwd: added });
-		await add(["readme", ...flags.slice(0, 6)]);
+		await add(["readme", ...flags.slice(0, 8)]);
 		await add(["changelog"]);
 		await add(["styles"]);
 		await add(["icon", "d", "--accent", "moss"]);
@@ -200,6 +203,7 @@ describe("bartleby new", () => {
 			"--name": "Demo",
 			"--tagline": "Does a thing.",
 			"--summary": "It does the thing for you.",
+			"--author": "Suzen Fylke",
 			"--initial": "D",
 			"--accent": "teal",
 			"--registries": "npm",
@@ -211,6 +215,7 @@ describe("bartleby new", () => {
 			"--name",
 			"--tagline",
 			"--summary",
+			"--author",
 			"--initial",
 			"--accent",
 			"--registries",
@@ -231,7 +236,7 @@ describe("bartleby new", () => {
 
 	it("names --initial when it's missing outside a terminal", async () => {
 		const dir = await tempDir();
-		const result = await cli(["new", "demo", ...flags.slice(0, 6)], {
+		const result = await cli(["new", "demo", ...flags.slice(0, 8)], {
 			cwd: dir,
 		});
 		expect(result.code).toBe(2);

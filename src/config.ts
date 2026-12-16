@@ -10,15 +10,19 @@ export const CONFIG_FILE = ".bartleby.toml";
 const HEADER =
 	"# Bartleby's settings for this project. Bartleby commands read their defaults from here.\n\n";
 
-/** Until M4 adds the author setting, copyright notices name Suzen Fylke. */
-export const AUTHOR = "Suzen Fylke";
-
 /** The version a new project starts at. */
 export const FIRST_VERSION = "0.1.0-dev.0";
 
 /** Settings stored as text. Other keys in the file are kept as they are. */
 export type TextSetting =
-	"name" | "tagline" | "summary" | "initial" | "accent" | "license" | "version";
+	| "name"
+	| "tagline"
+	| "summary"
+	| "author"
+	| "initial"
+	| "accent"
+	| "license"
+	| "version";
 
 /** Settings stored as a list of text. */
 export type ListSetting = "registries";
