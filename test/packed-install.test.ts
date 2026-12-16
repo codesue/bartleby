@@ -43,9 +43,20 @@ describe("the packed package", () => {
 		const files = pack.files.map((file) => file.path);
 		expect(files).toContain("package.json");
 		expect(files).toContain("dist/bin.js");
-		expect(files).toContain("assets/bartleby.css");
-		expect(files).toContain("assets/fonts/Charter-Regular.otf");
-		expect(files).toContain("assets/fonts/Charter-LICENSE.txt");
+		for (const asset of [
+			"bartleby.css",
+			"fonts.css",
+			"fonts/Charter-Regular.otf",
+			"fonts/Charter-Regular.woff2",
+			"fonts/Charter-LICENSE.txt",
+			"fonts/HankenGrotesk.woff2",
+			"fonts/HankenGrotesk-Italic.woff2",
+			"fonts/HankenGrotesk-OFL.txt",
+			"fonts/IBMPlexMono-Regular.woff2",
+			"fonts/IBMPlexMono-Medium.woff2",
+			"fonts/IBMPlexMono-OFL.txt",
+		])
+			expect(files).toContain(`assets/${asset}`);
 		for (const template of [
 			"readme/README.md.njk",
 			"repo/CHANGELOG.md.njk",
