@@ -15,6 +15,7 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 
 ### Fixed
 
+- Saving settings in `.bartleby.toml` keeps your comments and layout. Only the lines for settings that change are rewritten, and a new setting goes after the last one. A value that spans lines still gets the whole file rewritten.
 - The `cd` step that `bartleby new` prints, and the paths in the commands `bartleby release` prints, are quoted so a shell reads them as written, even with `$` or a quote in the name.
 - When version files disagree, the error says which version to set in each file, written the way that file writes versions. It no longer suggests deleting the version from `pyproject.toml`.
 - Errors about a folder or file in the way no longer suggest `--out` on commands that don't have it.

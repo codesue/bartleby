@@ -1,0 +1,58 @@
+import { parse } from "smol-toml";
+import { describe, expect, it } from "vitest";
+import { type Settings, updateConfig } from "../src/config.js";
+
+/** The file's new contents once `settings` are saved in `text`. */
+const save = (text: string, settings: Settings) =>
+	updateConfig({ raw: parse(text), text }, settings).contents;
+
+describe("updateConfig", () => {
+	it("changes only the lines for changed settings, keeping comments", () => {
+		const text = [
+			"# My notes",
+			'name = "Demo"  # what people see',
+			"",
+			"# The look",
+			"accent = 'moss'",
+			'registries = ["npm"]',
+			"",
+		].join("\n");
+		expect(
+			save(text, { name: "Lantern", accent: "moss", registries: ["pypi"] }),
+		).toBe(
+			[
+				"# My notes",
+				'name = "Lantern"  # what people see',
+				"",
+				"# The look",
+				"accent = 'moss'",
+				'registries = [ "pypi" ]',
+				"",
+			].join("\n"),
+		);
+	});
+
+	it("adds a new setting after the last one, before any table", () => {
+		const text = '# Mine\nname = "Demo"\n\n[tool.other]\nversion = "1"\n';
+		expect(save(text, { tagline: "Does a thing." })).toBe(
+			'# Mine\nname = "Demo"\ntagline = "Does a thing."\n\n[tool.other]\nversion = "1"\n',
+		);
+	});
+
+	it("adds a first setting after the comments at the top", () => {
+		expect(save("# Mine\n", { name: "Demo" })).toBe('# Mine\nname = "Demo"\n');
+	});
+
+	it("keeps Windows line endings", () => {
+		expect(save('# Mine\r\nname = "Demo"\r\n', { name: "Lantern" })).toBe(
+			'# Mine\r\nname = "Lantern"\r\n',
+		);
+	});
+
+	it("rewrites the file when a changed value spans lines", () => {
+		const text = '# Mine\nsummary = """\nTwo\nlines."""\n';
+		const saved = save(text, { summary: "One line." });
+		expect(saved).not.toContain("# Mine");
+		expect(parse(saved)).toEqual({ summary: "One line." });
+	});
+});

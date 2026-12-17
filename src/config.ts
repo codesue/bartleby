@@ -1,6 +1,7 @@
 // .bartleby.toml: a project's settings. Commands read their defaults from it
 // and save the answers they're given, so nothing is asked twice.
 import path from "node:path";
+import { isDeepStrictEqual } from "node:util";
 import { parse, stringify, TomlError } from "smol-toml";
 import { readIfExists } from "./files.js";
 import { errors } from "./messages.js";
@@ -82,7 +83,71 @@ export interface ConfigUpdate {
 	changed: string[];
 }
 
-/** The file's contents with `values` saved in it. */
+/** A TOML value on one line, with an optional comment after it. */
+const ONE_LINE_VALUE =
+	/^(\s*[A-Za-z0-9_-]+\s*=\s*)("(?:[^"\\]|\\.)*"|'[^']*'|\[[^[\]]*\]|[^\s#"'[]+)(\s*(?:#.*)?)$/;
+
+/**
+ * `text` with each of `values` saved by changing only its own line, or adding
+ * a line after the last top-level setting. Every other line, comments
+ * included, stays as it is. Undefined when a setting's line can't be changed
+ * on its own, such as a value that spans lines, so the caller rewrites the file.
+ */
+function editInPlace(
+	text: string,
+	raw: Record<string, unknown>,
+	values: Record<string, unknown>,
+): string | undefined {
+	const eol = text.includes("\r\n") ? "\r\n" : "\n";
+	const lines = text.split(/\r?\n/);
+	if (lines.at(-1) === "") lines.pop();
+	// Settings are top level: before the first [table] or [[array of tables]].
+	let tableAt = lines.findIndex((line) => /^\s*\[/.test(line));
+	if (tableAt === -1) tableAt = lines.length;
+
+	for (const [key, value] of Object.entries(values)) {
+		const written = stringify({ [key]: value }).trim();
+		const at = lines
+			.slice(0, tableAt)
+			.findIndex((line) => new RegExp(`^\\s*${key}\\s*=`).test(line));
+		if (at !== -1) {
+			const match = ONE_LINE_VALUE.exec(lines[at] ?? "");
+			if (!match) return undefined;
+			const [, , , comment = ""] = match;
+			lines[at] = `${written}${comment}`;
+			continue;
+		}
+		let after = -1;
+		for (let i = 0; i < tableAt; i++)
+			if (/^\s*[A-Za-z0-9_"'-]+\s*=/.test(lines[i] ?? "")) after = i;
+		const insertAt = after === -1 ? firstGap(lines, tableAt) : after + 1;
+		lines.splice(insertAt, 0, written);
+		tableAt++;
+	}
+
+	const edited = `${lines.join(eol)}${eol}`;
+	// Check the edit says what a full rewrite would, or don't use it.
+	try {
+		// smol-toml's tables have no prototype, so compare plain copies.
+		if (!isDeepStrictEqual({ ...parse(edited) }, { ...raw, ...values }))
+			return undefined;
+	} catch {
+		return undefined;
+	}
+	return edited;
+}
+
+/** Where a first setting goes before line `end`: after any comments at the top, before blank lines. */
+function firstGap(lines: string[], end: number): number {
+	let at = 0;
+	while (at < end && /^\s*#/.test(lines[at] ?? "")) at++;
+	return at;
+}
+
+/**
+ * The file's contents with `values` saved in it. An existing file keeps its
+ * comments and layout: only the lines for changed settings change.
+ */
 export function updateConfig(
 	config: ProjectConfig,
 	settings: Settings,
@@ -96,9 +161,15 @@ export function updateConfig(
 				JSON.stringify(config.raw[key]) !== JSON.stringify(value),
 		)
 		.map(([key]) => key);
-	// Leave the file exactly as it is, comments and all, when no value changes.
-	if (changed.length === 0 && config.text !== undefined)
-		return { contents: config.text, changed };
+	if (config.text !== undefined) {
+		// Leave the file exactly as it is when no value changes.
+		if (changed.length === 0) return { contents: config.text, changed };
+		const updates = Object.fromEntries(
+			changed.map((key) => [key, values[key]]),
+		);
+		const edited = editInPlace(config.text, config.raw, updates);
+		if (edited !== undefined) return { contents: edited, changed };
+	}
 	const contents = HEADER + stringify({ ...config.raw, ...values });
 	return { contents, changed };
 }
