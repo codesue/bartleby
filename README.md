@@ -4,16 +4,12 @@ A copy clerk for your projects.
 
 Bartleby gives each of my projects the same styles, README, favicon and release routine, so it looks and sounds like mine from the first commit. I made it because I start a lot of projects and got tired of copying the same five files into each one.
 
-Bartleby is in development. It isn't on npm yet, and the first release will be 0.1.0.
-
 ## Install
 
-It needs Node 24 or later. Until 0.1.0 is on npm, build it from a clone of this repo and install the `bartleby` command:
+It needs Node 24 or later.
 
 ```sh
-npm install
-npm run build
-npm install -g .
+npm install -g @codesue/bartleby
 ```
 
 ## Usage

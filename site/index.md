@@ -1,10 +1,10 @@
 # Bartleby
 
-I start a lot of projects, and every one begins the same way. I copy the README from the last one, fix the name in six places, dig up the stylesheet, export a favicon at three sizes and paste in the same note about pull requests. Scaffold a project myself? I prefer not to.
+I start a lot of projects, and every one begins the same way. I copy the README from the last one, fix the name in six places, dig up the stylesheet, export a favicon at three sizes and paste in the same note about pull requests. Scaffold a project myself? I would prefer not to.
 
 So Bartleby does it for me. One command gives a new project the same README, styles, favicon and GitHub templates as the others, each in its own accent color. From the first commit it looks and sounds like something I made, and it still looks like itself.
 
-<p class="aside muted">Bartleby is still in development; the first release will be 0.1.0. The demo below is a simulation.</p>
+<p class="aside muted">The demo below is a simulation.</p>
 
 ## Try it
 
@@ -82,7 +82,7 @@ The templates are written the way I'd explain something to a colleague: say what
 
 ## Install
 
-Once 0.1.0 is out, you'll install it from npm. It needs Node 24 or later.
+Install it from npm. It needs Node 24 or later.
 
 <div class="cl"><pre><code id="npmline">npm install -g @codesue/bartleby</code></pre><button type="button" id="copynpm">Copy</button></div>
 <ul class="cmds" id="cmds"></ul>
