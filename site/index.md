@@ -11,6 +11,7 @@ So Bartleby does it for me. One command gives a new project the same README, sty
 Give a project a name and an accent, then run the command. The terminal shows what Bartleby would say, and the files it writes show up underneath. Run `add icon` with a new accent to see how it asks before replacing anything.
 
 <link rel="stylesheet" href="demo.css">
+<script src="demo-data.js" defer></script>
 <script src="demo.js" defer></script>
 
 <figure class="wide" id="demo">

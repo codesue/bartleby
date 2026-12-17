@@ -1,0 +1,19 @@
+// Keeps the Try it demo on Bartleby's page in step with the real commands.
+// scripts/demo-data.ts records what bartleby new and bartleby add icon print
+// and write into site/demo-data.js, which the demo reads. This fails when a
+// template or message has changed since then.
+import { readFile } from "node:fs/promises";
+import { describe, expect, it } from "vitest";
+import { DEMO_FILE, demoData, demoScript } from "../scripts/demo-data.js";
+import { run } from "../src/cli.js";
+
+describe("site/demo-data.js", () => {
+	it("matches what the commands print and write", async () => {
+		const committed = await readFile(DEMO_FILE, "utf8");
+		const current = demoScript(await demoData(run));
+		expect(
+			current,
+			"site/demo-data.js is out of date. Run npm run demo to update it, then commit it.",
+		).toBe(committed);
+	});
+});

@@ -1,0 +1,348 @@
+// Written by scripts/demo-data.ts. Don't edit it: run npm run demo instead.
+window.BARTLEBY_DEMO = {
+	"new": {
+		"plain": {
+			"files": {
+				"done": [
+					"Wrote %name%/README.md",
+					"Wrote %name%/CHANGELOG.md",
+					"Wrote %name%/RELEASING.md",
+					"Wrote %name%/site/index.md",
+					"Wrote %name%/.github/workflows/pages.yml",
+					"Wrote %name%/.github/ISSUE_TEMPLATE/bug.md",
+					"Wrote %name%/.github/ISSUE_TEMPLATE/idea.md",
+					"Wrote %name%/.github/PULL_REQUEST_TEMPLATE.md",
+					"Wrote %name%/.github/dependabot.yml",
+					"Wrote %name%/.gitignore",
+					"Wrote %name%/.bartleby.toml (saves name, tagline, summary, author, author_website, initial, accent, registries and version)"
+				],
+				"dryRun": [
+					"Would write %name%/README.md (new)",
+					"Would write %name%/CHANGELOG.md (new)",
+					"Would write %name%/RELEASING.md (new)",
+					"Would write %name%/site/index.md (new)",
+					"Would write %name%/.github/workflows/pages.yml (new)",
+					"Would write %name%/.github/ISSUE_TEMPLATE/bug.md (new)",
+					"Would write %name%/.github/ISSUE_TEMPLATE/idea.md (new)",
+					"Would write %name%/.github/PULL_REQUEST_TEMPLATE.md (new)",
+					"Would write %name%/.github/dependabot.yml (new)",
+					"Would write %name%/.gitignore (new)",
+					"Would write %name%/.bartleby.toml (new; saves name, tagline, summary, author, author_website, initial, accent, registries and version)"
+				]
+			},
+			"notes": {
+				"done": [
+					"To ignore dead-letter-office/ in every project, add it to your global gitignore:",
+					"  mkdir -p ~/.config/git && echo 'dead-letter-office/' >> ~/.config/git/ignore",
+					"Next, start a git repository:",
+					"  cd %path%",
+					"  git init",
+					"Next, before the page is first published, set Source to GitHub Actions in the repo's Settings, under Pages.",
+					"To preview the page, run bartleby build site and open _site/index.html."
+				],
+				"dryRun": [
+					"To ignore dead-letter-office/ in every project, add it to your global gitignore:",
+					"  mkdir -p ~/.config/git && echo 'dead-letter-office/' >> ~/.config/git/ignore"
+				]
+			},
+			"contents": [
+				{
+					"path": "README.md",
+					"text": "# %name%\n\n%tagline%\n\n{{summary}}\n\n## Install\n\n<!-- How to install it, with the command in a sh code block. Add a sentence on requirements, if there are any. -->\n\n## Usage\n\n<!-- Start with the smallest real example in a sh code block, then say what it did. Add more as ### subheadings. -->\n\n## Contributing\n\nI'm not accepting pull requests for this project. It intentionally has no license, so I can't take in outside code. If you've found a bug or have an idea, please open an issue instead.\n\n## Copyright\n\nCopyright © %year% Suzen Fylke. All rights reserved.\n\nThis project intentionally does not have a license. The code is public so you can read it, but I haven't given permission to copy, change or redistribute it.\n"
+				},
+				{
+					"path": "CHANGELOG.md",
+					"text": "# Changelog\n\nAll notable changes to %name% are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).\n\n## Unreleased\n"
+				},
+				{
+					"path": "RELEASING.md",
+					"text": "# Releasing\n\nHow to release a new version of %name%.\n\n1. List what changed under Unreleased in `CHANGELOG.md`.\n2. Run `bartleby release`. It asks for the version, sets it in the version files, moves what's under Unreleased under the new version, and writes the release notes to `dead-letter-office/`.\n3. Check the release notes, then run the commands it prints: commit, tag, push, create the GitHub release and publish. Bartleby doesn't run them for you.\n4. If the release is worth announcing, run `bartleby draft microblog release --release-version <version>` and `bartleby draft newsletter release --release-version <version>`. Finish the drafts, then post and send them yourself.\n\nTo test a release candidate first, pass a version such as `0.1.0-rc.0` to `bartleby release`. It sets the version and writes release notes, and leaves what's under Unreleased where it is.\n\nFor a blog post about a release, such as a launch post, run `bartleby draft post release --release-version <version>`.\n"
+				},
+				{
+					"path": "site/index.md",
+					"text": "# %name%\n\n{{summary}}\n\n<!-- bartleby build site turns this file into _site/index.html. The tagline from .bartleby.toml goes under the title, and each ## heading starts a section with the heading as its label. -->\n\n<!-- Add a demo where it helps most, in its own section or under Usage: a command and its output in a sh code block, a screenshot, or HTML for a live demo. Keep its files, such as demo.js or images, in site/ next to this page. -->\n\n## Install\n\n<!-- How to install it, with the command in a sh code block. Add a sentence on requirements, if there are any. -->\n\n## Usage\n\n<!-- Start with the smallest real example in a sh code block, then say what it did. -->\n"
+				},
+				{
+					"path": ".github/workflows/pages.yml",
+					"text": "# Builds site/ with Bartleby %version% and publishes it with GitHub Pages,\n# when you push a version tag such as v0.1.0, or when you run it from the Actions tab.\n# Before the first run, set Source to GitHub Actions under Settings, Pages.\nname: Pages\n\non:\n  push:\n    tags:\n      - \"v*\"\n  workflow_dispatch:\n\npermissions:\n  contents: read\n  pages: write\n  id-token: write\n\n# One publish at a time, and a newer run waits rather than cancels.\nconcurrency:\n  group: pages\n  cancel-in-progress: false\n\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - uses: actions/setup-node@v7\n        with:\n          node-version: 24\n      - run: npx --yes @codesue/bartleby@%version% build site\n      - uses: actions/upload-pages-artifact@v5\n        with:\n          path: _site\n\n  deploy:\n    needs: build\n    runs-on: ubuntu-latest\n    environment:\n      name: github-pages\n      url: ${{ steps.deployment.outputs.page_url }}\n    steps:\n      - id: deployment\n        uses: actions/deploy-pages@v5\n"
+				},
+				{
+					"path": ".github/ISSUE_TEMPLATE/bug.md",
+					"text": "---\nname: Bug report\nabout: Something doesn't work the way the README says it should.\nlabels: bug\n---\n\n<!-- What did you do, what did you expect, and what happened instead? Paste any error message in full, and say which version and operating system you used. -->\n"
+				},
+				{
+					"path": ".github/ISSUE_TEMPLATE/idea.md",
+					"text": "---\nname: Idea\nabout: Suggest a change or a new feature.\nlabels: enhancement\n---\n\n<!-- What would you like it to do, and what would you use it for? If you work around it today, say how. -->\n"
+				},
+				{
+					"path": ".github/PULL_REQUEST_TEMPLATE.md",
+					"text": "<!-- I'm not accepting pull requests for this project. It intentionally has no license, so I can't take in outside code. If you've found a bug or have an idea, please open an issue instead. -->\n"
+				},
+				{
+					"path": ".github/dependabot.yml",
+					"text": "# Opens pull requests that keep dependencies up to date.\nversion: 2\nupdates:\n  - package-ecosystem: github-actions\n    directory: /\n    schedule:\n      interval: weekly\n"
+				},
+				{
+					"path": ".gitignore",
+					"text": "# The project page, built by bartleby build site.\n_site/\n\n# Drafts from Bartleby, such as release notes and announcements, to paste somewhere else.\ndead-letter-office/\n"
+				},
+				{
+					"path": ".bartleby.toml",
+					"text": "# Bartleby's settings for this project. Bartleby commands read their defaults from here.\n\nname = \"%name%\"\ntagline = \"%tagline%\"\nsummary = \"{{summary}}\"\nauthor = \"Suzen Fylke\"\nauthor_website = \"https://suzenfylke.com\"\ninitial = \"%initial%\"\naccent = \"%accent%\"\nregistries = []\nversion = \"0.1.0-dev.0\"\n"
+				}
+			],
+			"readme": "<h1>%name%</h1>\n<p class=\"sub\">%tagline%</p>\n<p><span class=\"tag\">{{summary}}</span></p>\n<h2>Install</h2>\n<p><span class=\"tag\">{{how to install it}}</span></p>\n<h2>Usage</h2>\n<p><span class=\"tag\">{{the smallest real example}}</span></p>\n<h2>Contributing</h2>\n<p>I'm not accepting pull requests for this project. It intentionally has no license, so I can't take in outside code. If you've found a bug or have an idea, please open an issue instead.</p>\n<h2>Copyright</h2>\n<p>Copyright © %year% Suzen Fylke. All rights reserved.</p>\n<p>This project intentionally does not have a license. The code is public so you can read it, but I haven't given permission to copy, change or redistribute it.</p>"
+		},
+		"licensed": {
+			"files": {
+				"done": [
+					"Wrote %name%/README.md",
+					"Wrote %name%/CHANGELOG.md",
+					"Wrote %name%/RELEASING.md",
+					"Wrote %name%/LICENSE",
+					"Wrote %name%/site/index.md",
+					"Wrote %name%/.github/workflows/pages.yml",
+					"Wrote %name%/.github/ISSUE_TEMPLATE/bug.md",
+					"Wrote %name%/.github/ISSUE_TEMPLATE/idea.md",
+					"Wrote %name%/.github/PULL_REQUEST_TEMPLATE.md",
+					"Wrote %name%/.github/dependabot.yml",
+					"Wrote %name%/.gitignore",
+					"Wrote %name%/.bartleby.toml (saves name, tagline, summary, author, author_website, initial, accent, registries, license and version)"
+				],
+				"dryRun": [
+					"Would write %name%/README.md (new)",
+					"Would write %name%/CHANGELOG.md (new)",
+					"Would write %name%/RELEASING.md (new)",
+					"Would write %name%/LICENSE (new)",
+					"Would write %name%/site/index.md (new)",
+					"Would write %name%/.github/workflows/pages.yml (new)",
+					"Would write %name%/.github/ISSUE_TEMPLATE/bug.md (new)",
+					"Would write %name%/.github/ISSUE_TEMPLATE/idea.md (new)",
+					"Would write %name%/.github/PULL_REQUEST_TEMPLATE.md (new)",
+					"Would write %name%/.github/dependabot.yml (new)",
+					"Would write %name%/.gitignore (new)",
+					"Would write %name%/.bartleby.toml (new; saves name, tagline, summary, author, author_website, initial, accent, registries, license and version)"
+				]
+			},
+			"notes": {
+				"done": [
+					"To ignore dead-letter-office/ in every project, add it to your global gitignore:",
+					"  mkdir -p ~/.config/git && echo 'dead-letter-office/' >> ~/.config/git/ignore",
+					"Next, start a git repository:",
+					"  cd %path%",
+					"  git init",
+					"Next, before the page is first published, set Source to GitHub Actions in the repo's Settings, under Pages.",
+					"To preview the page, run bartleby build site and open _site/index.html."
+				],
+				"dryRun": [
+					"To ignore dead-letter-office/ in every project, add it to your global gitignore:",
+					"  mkdir -p ~/.config/git && echo 'dead-letter-office/' >> ~/.config/git/ignore"
+				]
+			},
+			"contents": [
+				{
+					"path": "README.md",
+					"text": "# %name%\n\n%tagline%\n\n{{summary}}\n\n## Install\n\n<!-- How to install it, with the command in a sh code block. Add a sentence on requirements, if there are any. -->\n\n## Usage\n\n<!-- Start with the smallest real example in a sh code block, then say what it did. Add more as ### subheadings. -->\n\n## Contributing\n\nBug reports, ideas and pull requests are welcome. Before a large change, please open an issue so we can talk it over first.\n\n## License\n\n%name% is released under the [MIT License](LICENSE).\n"
+				},
+				{
+					"path": "CHANGELOG.md",
+					"text": "# Changelog\n\nAll notable changes to %name% are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).\n\n## Unreleased\n"
+				},
+				{
+					"path": "RELEASING.md",
+					"text": "# Releasing\n\nHow to release a new version of %name%.\n\n1. List what changed under Unreleased in `CHANGELOG.md`.\n2. Run `bartleby release`. It asks for the version, sets it in the version files, moves what's under Unreleased under the new version, and writes the release notes to `dead-letter-office/`.\n3. Check the release notes, then run the commands it prints: commit, tag, push, create the GitHub release and publish. Bartleby doesn't run them for you.\n4. If the release is worth announcing, run `bartleby draft microblog release --release-version <version>` and `bartleby draft newsletter release --release-version <version>`. Finish the drafts, then post and send them yourself.\n\nTo test a release candidate first, pass a version such as `0.1.0-rc.0` to `bartleby release`. It sets the version and writes release notes, and leaves what's under Unreleased where it is.\n\nFor a blog post about a release, such as a launch post, run `bartleby draft post release --release-version <version>`.\n"
+				},
+				{
+					"path": "LICENSE",
+					"text": "MIT License\n\nCopyright (c) %year% Suzen Fylke\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+				},
+				{
+					"path": "site/index.md",
+					"text": "# %name%\n\n{{summary}}\n\n<!-- bartleby build site turns this file into _site/index.html. The tagline from .bartleby.toml goes under the title, and each ## heading starts a section with the heading as its label. -->\n\n<!-- Add a demo where it helps most, in its own section or under Usage: a command and its output in a sh code block, a screenshot, or HTML for a live demo. Keep its files, such as demo.js or images, in site/ next to this page. -->\n\n## Install\n\n<!-- How to install it, with the command in a sh code block. Add a sentence on requirements, if there are any. -->\n\n## Usage\n\n<!-- Start with the smallest real example in a sh code block, then say what it did. -->\n"
+				},
+				{
+					"path": ".github/workflows/pages.yml",
+					"text": "# Builds site/ with Bartleby %version% and publishes it with GitHub Pages,\n# when you push a version tag such as v0.1.0, or when you run it from the Actions tab.\n# Before the first run, set Source to GitHub Actions under Settings, Pages.\nname: Pages\n\non:\n  push:\n    tags:\n      - \"v*\"\n  workflow_dispatch:\n\npermissions:\n  contents: read\n  pages: write\n  id-token: write\n\n# One publish at a time, and a newer run waits rather than cancels.\nconcurrency:\n  group: pages\n  cancel-in-progress: false\n\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - uses: actions/setup-node@v7\n        with:\n          node-version: 24\n      - run: npx --yes @codesue/bartleby@%version% build site\n      - uses: actions/upload-pages-artifact@v5\n        with:\n          path: _site\n\n  deploy:\n    needs: build\n    runs-on: ubuntu-latest\n    environment:\n      name: github-pages\n      url: ${{ steps.deployment.outputs.page_url }}\n    steps:\n      - id: deployment\n        uses: actions/deploy-pages@v5\n"
+				},
+				{
+					"path": ".github/ISSUE_TEMPLATE/bug.md",
+					"text": "---\nname: Bug report\nabout: Something doesn't work the way the README says it should.\nlabels: bug\n---\n\n<!-- What did you do, what did you expect, and what happened instead? Paste any error message in full, and say which version and operating system you used. -->\n"
+				},
+				{
+					"path": ".github/ISSUE_TEMPLATE/idea.md",
+					"text": "---\nname: Idea\nabout: Suggest a change or a new feature.\nlabels: enhancement\n---\n\n<!-- What would you like it to do, and what would you use it for? If you work around it today, say how. -->\n"
+				},
+				{
+					"path": ".github/PULL_REQUEST_TEMPLATE.md",
+					"text": "<!-- What does this change, and why? Link the issue it fixes, if there is one, and say how you tested it. -->\n"
+				},
+				{
+					"path": ".github/dependabot.yml",
+					"text": "# Opens pull requests that keep dependencies up to date.\nversion: 2\nupdates:\n  - package-ecosystem: github-actions\n    directory: /\n    schedule:\n      interval: weekly\n"
+				},
+				{
+					"path": ".gitignore",
+					"text": "# The project page, built by bartleby build site.\n_site/\n\n# Drafts from Bartleby, such as release notes and announcements, to paste somewhere else.\ndead-letter-office/\n"
+				},
+				{
+					"path": ".bartleby.toml",
+					"text": "# Bartleby's settings for this project. Bartleby commands read their defaults from here.\n\nname = \"%name%\"\ntagline = \"%tagline%\"\nsummary = \"{{summary}}\"\nauthor = \"Suzen Fylke\"\nauthor_website = \"https://suzenfylke.com\"\ninitial = \"%initial%\"\naccent = \"%accent%\"\nregistries = []\nlicense = \"MIT\"\nversion = \"0.1.0-dev.0\"\n"
+				}
+			],
+			"readme": "<h1>%name%</h1>\n<p class=\"sub\">%tagline%</p>\n<p><span class=\"tag\">{{summary}}</span></p>\n<h2>Install</h2>\n<p><span class=\"tag\">{{how to install it}}</span></p>\n<h2>Usage</h2>\n<p><span class=\"tag\">{{the smallest real example}}</span></p>\n<h2>Contributing</h2>\n<p>Bug reports, ideas and pull requests are welcome. Before a large change, please open an issue so we can talk it over first.</p>\n<h2>License</h2>\n<p>%name% is released under the <a href=\"#\">MIT License</a>.</p>"
+		}
+	},
+	"icon": {
+		"paths": [
+			"icons/favicon.svg",
+			"icons/favicon.png",
+			"icons/apple-touch-icon.png"
+		],
+		"first": {
+			"done": [
+				"Wrote icons/favicon.svg",
+				"Wrote icons/favicon.png",
+				"Wrote icons/apple-touch-icon.png"
+			],
+			"dryRun": [
+				"Would write icons/favicon.svg (new)",
+				"Would write icons/favicon.png (new)",
+				"Would write icons/apple-touch-icon.png (new)"
+			]
+		},
+		"same": {
+			"done": [
+				"Left icons/favicon.svg as it is (no changes)",
+				"Left icons/favicon.png as it is (no changes)",
+				"Left icons/apple-touch-icon.png as it is (no changes)"
+			],
+			"dryRun": [
+				"Would leave icons/favicon.svg as it is (no changes)",
+				"Would leave icons/favicon.png as it is (no changes)",
+				"Would leave icons/apple-touch-icon.png as it is (no changes)"
+			]
+		},
+		"replace": {
+			"initial": {
+				"questions": [
+					"icons/favicon.svg already exists. Replacing it adds 1 line and removes 1 line. Replace it?",
+					"icons/favicon.png already exists. Replacing it changes its contents. Replace it?",
+					"icons/apple-touch-icon.png already exists. Replacing it changes its contents. Replace it?"
+				],
+				"replaced": [
+					"Replaced icons/favicon.svg (adds 1 line and removes 1 line)",
+					"Replaced icons/favicon.png (changes its contents)",
+					"Replaced icons/apple-touch-icon.png (changes its contents)"
+				],
+				"kept": [
+					"Skipped icons/favicon.svg (you chose to keep it)",
+					"Skipped icons/favicon.png (you chose to keep it)",
+					"Skipped icons/apple-touch-icon.png (you chose to keep it)"
+				],
+				"dryRun": [
+					"Would skip icons/favicon.svg (exists; use --force to replace it)",
+					"Would skip icons/favicon.png (exists; use --force to replace it)",
+					"Would skip icons/apple-touch-icon.png (exists; use --force to replace it)"
+				]
+			},
+			"accent": {
+				"questions": [
+					"icons/favicon.svg already exists. Replacing it adds 1 line and removes 1 line. Replace it?",
+					"icons/favicon.png already exists. Replacing it changes its contents. Replace it?",
+					"icons/apple-touch-icon.png already exists. Replacing it changes its contents. Replace it?"
+				],
+				"replaced": [
+					"Replaced icons/favicon.svg (adds 1 line and removes 1 line)",
+					"Replaced icons/favicon.png (changes its contents)",
+					"Replaced icons/apple-touch-icon.png (changes its contents)"
+				],
+				"kept": [
+					"Skipped icons/favicon.svg (you chose to keep it)",
+					"Skipped icons/favicon.png (you chose to keep it)",
+					"Skipped icons/apple-touch-icon.png (you chose to keep it)"
+				],
+				"dryRun": [
+					"Would skip icons/favicon.svg (exists; use --force to replace it)",
+					"Would skip icons/favicon.png (exists; use --force to replace it)",
+					"Would skip icons/apple-touch-icon.png (exists; use --force to replace it)"
+				]
+			},
+			"both": {
+				"questions": [
+					"icons/favicon.svg already exists. Replacing it adds 2 lines and removes 2 lines. Replace it?",
+					"icons/favicon.png already exists. Replacing it changes its contents. Replace it?",
+					"icons/apple-touch-icon.png already exists. Replacing it changes its contents. Replace it?"
+				],
+				"replaced": [
+					"Replaced icons/favicon.svg (adds 2 lines and removes 2 lines)",
+					"Replaced icons/favicon.png (changes its contents)",
+					"Replaced icons/apple-touch-icon.png (changes its contents)"
+				],
+				"kept": [
+					"Skipped icons/favicon.svg (you chose to keep it)",
+					"Skipped icons/favicon.png (you chose to keep it)",
+					"Skipped icons/apple-touch-icon.png (you chose to keep it)"
+				],
+				"dryRun": [
+					"Would skip icons/favicon.svg (exists; use --force to replace it)",
+					"Would skip icons/favicon.png (exists; use --force to replace it)",
+					"Would skip icons/apple-touch-icon.png (exists; use --force to replace it)"
+				]
+			}
+		},
+		"config": {
+			"none": {
+				"done": [
+					"Left .bartleby.toml as it is (no changes)"
+				],
+				"dryRun": [
+					"Would leave .bartleby.toml as it is (no changes)"
+				]
+			},
+			"initial": {
+				"done": [
+					"Updated .bartleby.toml (saves initial)"
+				],
+				"dryRun": [
+					"Would update .bartleby.toml (saves initial)"
+				]
+			},
+			"accent": {
+				"done": [
+					"Updated .bartleby.toml (saves accent)"
+				],
+				"dryRun": [
+					"Would update .bartleby.toml (saves accent)"
+				]
+			},
+			"both": {
+				"done": [
+					"Updated .bartleby.toml (saves initial and accent)"
+				],
+				"dryRun": [
+					"Would update .bartleby.toml (saves initial and accent)"
+				]
+			}
+		},
+		"svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\">\n  <rect width=\"100\" height=\"100\" rx=\"22\" fill=\"%fill%\"/>\n  <path d=\"M…\" fill=\"#1f1e1c\"/>\n</svg>\n",
+		"lowContrast": "Warning: the letter's contrast with %fill% is %ratio%:1, below 4.5:1, so it may be hard to read. Pick a lighter --accent for a clearer icon."
+	},
+	"errors": {
+		"accent": [
+			"Could not use \"%value%\" as the accent: it isn't one of blue, coral, moss, teal or plum, or a hex color.",
+			"Pass an accent name, or a hex color such as 8db872. In a shell, quote a color that starts with #, as in --accent '#8db872'."
+		],
+		"initial": [
+			"Could not use \"%value%\" as the initial: it should be exactly one letter.",
+			"Pass one letter, such as B."
+		],
+		"notInFont": [
+			"Could not draw \"%value%\" on the icon: the bundled Charter font doesn't have that letter.",
+			"Pick a letter Charter has, such as one from the Latin alphabet."
+		],
+		"folderNotEmpty": [
+			"Could not make a new project in %name%: that folder already has files in it.",
+			"Pick a folder that doesn't exist yet, or run bartleby add in %name% to add parts to the project there."
+		]
+	}
+};
