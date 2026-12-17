@@ -419,12 +419,6 @@ export const errors = {
 			`line ${line} isn't valid TOML (${reason})`,
 			`Fix line ${line} of ${file}, then run the command again.`,
 		),
-	oldConfigFile: (old: string, file: string) =>
-		new BartlebyError(
-			`Could not use ${old}`,
-			`Bartleby now reads its settings from ${file}`,
-			`Rename the file, as in git mv ${old} ${file}, then run the command again.`,
-		),
 	badConfigValue: (file: string, key: string) =>
 		new BartlebyError(
 			`Could not read ${key} from ${file}`,

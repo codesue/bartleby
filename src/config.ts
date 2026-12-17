@@ -8,9 +8,6 @@ import { errors } from "./messages.js";
 
 export const CONFIG_FILE = "bartleby.toml";
 
-/** Where Bartleby 0.1.0 kept the settings. */
-const OLD_CONFIG_FILE = ".bartleby.toml";
-
 const HEADER =
 	"# Bartleby's settings for this project. Bartleby commands read their defaults from here.\n\n";
 
@@ -43,13 +40,7 @@ export interface ProjectConfig {
 
 export async function readProjectConfig(cwd: string): Promise<ProjectConfig> {
 	const text = await readIfExists(path.join(cwd, CONFIG_FILE), CONFIG_FILE);
-	if (text === undefined) {
-		// Rather than ask again for settings saved in the old file.
-		const old = path.join(cwd, OLD_CONFIG_FILE);
-		if ((await readIfExists(old, OLD_CONFIG_FILE)) !== undefined)
-			throw errors.oldConfigFile(OLD_CONFIG_FILE, CONFIG_FILE);
-		return { raw: {} };
-	}
+	if (text === undefined) return { raw: {} };
 	try {
 		return { raw: parse(text), text };
 	} catch (error) {

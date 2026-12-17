@@ -189,19 +189,6 @@ describe("bartleby add readme", () => {
 		expect(result.stderr).toMatch(message);
 	});
 
-	it("stops on a .bartleby.toml from 0.1.0, rather than ask for its settings again", async () => {
-		const dir = await tempDir();
-		await writeFile(path.join(dir, ".bartleby.toml"), 'name = "Demo"\n');
-		const result = await cli(["add", "readme", ...flags], { cwd: dir });
-		expect(result).toEqual({
-			code: 1,
-			stdout: "",
-			stderr:
-				"Could not use .bartleby.toml: Bartleby now reads its settings from bartleby.toml.\nRename the file, as in git mv .bartleby.toml bartleby.toml, then run the command again.\n",
-		});
-		await expect(read(dir, "README.md")).rejects.toThrow(/ENOENT/);
-	});
-
 	it("ends with a License section when bartleby.toml names a license", async () => {
 		const dir = await tempDir();
 		await writeFile(
