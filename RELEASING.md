@@ -2,49 +2,218 @@
 
 How to release a new version of Bartleby.
 
-Releases are cut from a release branch, one for each minor version, such as `release/0.1`. The release candidates, the release commit and the tag live there, so main never holds a release version. Afterward, the release is merged back into main with the next dev version.
+We cut releases from a release branch, one for each minor version, such as `release/0.1`. The release candidates, the release commit and the tag live there, so main never holds a release version. We land changes on main first and cherry-pick them onto the release branch. After a release, we bring the release commit into main with the next dev version.
+
+The commands below use 0.1.0 as the example. Change the versions to the ones you're releasing.
 
 ## Before the first release
 
 In the repo's Settings:
 
 1. Under Pages, set Source to GitHub Actions.
-2. Under Environments, open github-pages and add two deployment rules: a tag rule for `v*`, so a version tag can publish the page, and a branch rule for `release/*`, so the page can be republished from a release branch.
+2. Under Environments, open github-pages and add a tag rule with this pattern, so a version tag can publish the page:
+
+   ```text
+   v*
+   ```
+
+3. In the same environment, add a branch rule with this pattern, so we can republish the page from a release branch:
+
+   ```text
+   release/*
+   ```
 
 ## Release a new minor version
 
-1. List what changed under Unreleased in `CHANGELOG.md`, on main.
-2. Start the release branch: `git switch -c release/0.1 main`.
-3. Test a release candidate:
-   1. Run `bartleby release 0.1.0-rc.0`. It sets the version and writes release notes to `dead-letter-office/`, and leaves what's under Unreleased where it is.
-   2. Run the commit it prints, then `git push -u origin release/0.1`.
-   3. CI packs the package on every push. Download the `package` artifact from that run, unzip it and install the `.tgz` inside with `npm install -g`, then try it.
-   4. Run `npm publish --dry-run --tag next --access public` to see what npm would publish: the files, the version and who can install it. It publishes nothing. npm needs `--tag` for a candidate's version.
+### List what changed
 
-   Fix what you find on the release branch, and run `bartleby release 0.1.0-rc.1` for another candidate.
-4. On the release branch, make any change that's only true once the release is out, such as install steps that use npm.
-5. Run `bartleby release 0.1.0`. It sets the version, moves what's under Unreleased under 0.1.0 and writes the release notes.
-6. Check the release notes, then run the commands it prints: commit, tag, push, create the GitHub release and publish. Bartleby doesn't run them for you. Pushing the tag also publishes the project page.
-7. If the release is worth announcing, run `bartleby draft microblog release --release-version 0.1.0` and `bartleby draft newsletter release --release-version 0.1.0`. Finish the drafts, then post and send them yourself. For a blog post, such as a launch post, run `bartleby draft post release --release-version 0.1.0`.
+On main, list what changed under Unreleased in `CHANGELOG.md`.
 
-## Merge the release back into main
+### Start the release branch
 
-Main needs the release's changelog section and fixes, at the next dev version. Merge without committing, set the version, then commit once, so no commit on main has the release version:
+```sh
+git switch -c release/0.1 main
+```
+
+### Test a release candidate
+
+1. Set the version and write the release notes:
+
+   ```sh
+   bartleby release 0.1.0-rc.0
+   ```
+
+   `bartleby release` writes the notes to `dead-letter-office/0.1.0-rc.0/release-notes.md` and leaves what's under Unreleased where it is. Check the notes.
+
+2. Commit and push the new branch:
+
+   ```sh
+   git add package.json package-lock.json
+   git commit -m "chore: release 0.1.0-rc.0"
+   git push -u origin release/0.1
+   ```
+
+3. CI packs the package on every push. From that run's page, download the `package` artifact and unzip it. In the unzipped folder, install the package, then try it:
+
+   ```sh
+   npm install -g ./codesue-bartleby-0.1.0-rc.0.tgz
+   ```
+
+4. See what npm would publish:
+
+   ```sh
+   npm publish --dry-run --tag next --access public
+   ```
+
+   The dry run shows the files, the version and who can install the package, and publishes nothing. npm needs `--tag` for a candidate's version.
+
+### Optional: Fix what you find
+
+Fix the problem on main, then cherry-pick the fix onto the release branch and set the next candidate's version:
+
+```sh
+git switch release/0.1
+git cherry-pick COMMIT
+bartleby release 0.1.0-rc.1
+```
+
+Replace `COMMIT` with the fix's commit on main. Then commit, push and test again, from [Test a release candidate](#test-a-release-candidate), with `git push` in place of `git push -u origin release/0.1`.
+
+### Optional: Update what changes with the release
+
+On the release branch, make any change that's only true once the release is out, such as install steps that use npm.
+
+### Set the version
+
+```sh
+bartleby release 0.1.0
+```
+
+`bartleby release` sets the version, moves what's under Unreleased under 0.1.0 and writes the notes to `dead-letter-office/0.1.0/release-notes.md`. Check the notes.
+
+`bartleby release` also prints the commands for the next two steps. Bartleby doesn't run them for you.
+
+### Commit, tag and push
+
+```sh
+git add package.json package-lock.json CHANGELOG.md
+git commit -m "chore: release 0.1.0"
+git tag -a v0.1.0 -m "chore: release 0.1.0"
+git push --follow-tags
+```
+
+Pushing the tag also publishes the project page.
+
+### Publish
+
+```sh
+gh release create v0.1.0 --notes-file dead-letter-office/0.1.0/release-notes.md
+npm publish --access public
+```
+
+### Optional: Announce the release
+
+Draft a microblog post and a newsletter:
+
+```sh
+bartleby draft microblog release --release-version 0.1.0
+bartleby draft newsletter release --release-version 0.1.0
+```
+
+For a blog post, such as a launch post:
+
+```sh
+bartleby draft post release --release-version 0.1.0
+```
+
+Finish the drafts, then post and send them yourself.
+
+### Bring the release into main
+
+Follow [Bring a release into main](#bring-a-release-into-main).
+
+## Bring a release into main
+
+Main needs the release's changelog section, at the next dev version. To keep the release version out of main, we take the release commit without committing it, then commit once.
+
+### Switch to main
 
 ```sh
 git switch main
-git merge --no-ff --no-commit release/0.1
+```
+
+### Optional: Pick the release-only changes
+
+If you made changes on the release branch in [Update what changes with the release](#optional-update-what-changes-with-the-release), cherry-pick those commits:
+
+```sh
+git cherry-pick COMMIT
+```
+
+Replace `COMMIT` with the commit from the release branch. To pick several, list them all.
+
+### Take the release commit
+
+```sh
+git cherry-pick --no-commit v0.1.0
+```
+
+If `CHANGELOG.md` conflicts because main gained entries meanwhile, keep main's new entries under Unreleased and the release's section below them, holding only what the release shipped.
+
+### Keep main's version files
+
+```sh
+git restore --source=HEAD --staged --worktree package.json package-lock.json
+```
+
+Restoring the version files also settles any conflict in them.
+
+### Set the next dev version
+
+```sh
 bartleby release 0.2.0-dev.0
-git add package.json package-lock.json
-git commit -m "chore: merge release/0.1 and set version to 0.2.0-dev.0"
+```
+
+### Commit and push
+
+```sh
+git add CHANGELOG.md package.json package-lock.json
+git commit -m "chore: add 0.1.0 to the changelog and set version to 0.2.0-dev.0"
 git push
 ```
 
-If `CHANGELOG.md` conflicts because main gained entries meanwhile, keep both: main's entries under Unreleased, and the release's section below them. Resolve conflicts before running `bartleby release`, which stops when the version files disagree.
+Use these commands instead of the ones `bartleby release` prints, so the commit includes the changelog.
 
 ## Release a patch
 
-For a fix to 0.1, such as 0.1.1, fix it on `release/0.1` with its changelog entry under Unreleased, and release it there the same way, from step 5. Then merge `release/0.1` into main. Where the version files conflict, keep main's version.
+For a fix to 0.1, such as 0.1.1.
+
+### Fix the bug on main
+
+Fix the bug on main, with its changelog entry under Unreleased.
+
+### Pick the fix onto the release branch
+
+```sh
+git switch release/0.1
+git cherry-pick COMMIT
+```
+
+Replace `COMMIT` with the fix's commit on main. If `CHANGELOG.md` conflicts, keep only the fix's entry under Unreleased.
+
+### Release the patch
+
+Release 0.1.1 the same way as a minor version, from [Set the version](#set-the-version).
+
+### Bring the release into main
+
+Follow [Bring a release into main](#bring-a-release-into-main) with `v0.1.1` and the next dev version, such as `0.2.0-dev.1`. The fix's entry moves out of Unreleased into the 0.1.1 section. Commit with:
+
+```sh
+git add CHANGELOG.md package.json package-lock.json
+git commit -m "chore: add 0.1.1 to the changelog and set version to 0.2.0-dev.1"
+git push
+```
 
 ## Republish the page
 
