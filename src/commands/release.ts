@@ -97,7 +97,7 @@ async function askVersion(current: Version, ctx: Context): Promise<Version> {
 	return versionArgument(typed, current);
 }
 
-/** The registries saved in .bartleby.toml, or else the ones the project's files show. */
+/** The registries saved in bartleby.toml, or else the ones the project's files show. */
 async function releaseRegistries(
 	root: string,
 	config: ProjectConfig,

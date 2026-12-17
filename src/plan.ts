@@ -23,7 +23,7 @@ export type PlannedFile = {
 	contents: Contents;
 } & (
 	| { kind: "file" }
-	/** A settings file such as .bartleby.toml, and the settings it saves. */
+	/** A settings file such as bartleby.toml, and the settings it saves. */
 	| { kind: "settings"; saves: string[] }
 	/** A file that only gains this line, such as _site/ in .gitignore. */
 	| { kind: "line"; adds: string }

@@ -7,8 +7,7 @@ import { cli, FakePrompter, tempDir } from "../helpers.js";
 const read = (dir: string, file: string) =>
 	readFile(path.join(dir, file), "utf8");
 
-const settings = async (dir: string) =>
-	parse(await read(dir, ".bartleby.toml"));
+const settings = async (dir: string) => parse(await read(dir, "bartleby.toml"));
 
 /** The package-ecosystem lines of dependabot.yml. */
 const ecosystems = async (dir: string) =>
@@ -31,7 +30,7 @@ describe("bartleby add github", () => {
 				"Wrote .github/ISSUE_TEMPLATE/idea.md",
 				"Wrote .github/PULL_REQUEST_TEMPLATE.md",
 				"Wrote .github/dependabot.yml",
-				"Wrote .bartleby.toml (saves registries)",
+				"Wrote bartleby.toml (saves registries)",
 				"",
 			].join("\n"),
 			stderr: "",
@@ -94,24 +93,24 @@ describe("bartleby add github", () => {
 
 	it("doesn't ask again once the registries are saved", async () => {
 		const dir = await tempDir();
-		await writeFile(path.join(dir, ".bartleby.toml"), "registries = []\n");
+		await writeFile(path.join(dir, "bartleby.toml"), "registries = []\n");
 		const prompter = new FakePrompter();
 		const result = await cli(["add", "github"], { cwd: dir, prompter });
 		expect(prompter.asked).toEqual([]);
-		expect(result.stdout).toContain("Left .bartleby.toml as it is");
+		expect(result.stdout).toContain("Left bartleby.toml as it is");
 		expect(await ecosystems(dir)).toEqual(["github-actions"]);
 	});
 
 	it("explains a bad saved registry", async () => {
 		const dir = await tempDir();
 		await writeFile(
-			path.join(dir, ".bartleby.toml"),
+			path.join(dir, "bartleby.toml"),
 			'registries = ["cargo"]\n',
 		);
 		const result = await cli(["add", "github"], { cwd: dir });
 		expect(result.code).toBe(1);
 		expect(result.stderr).toMatch(
-			/^Could not use registries = "cargo" from \.bartleby\.toml/,
+			/^Could not use registries = "cargo" from bartleby\.toml/,
 		);
 	});
 
@@ -128,7 +127,7 @@ describe("bartleby add github", () => {
 
 	it("writes an ordinary pull request template when the project has a license", async () => {
 		const dir = await tempDir();
-		await writeFile(path.join(dir, ".bartleby.toml"), 'license = "MIT"\n');
+		await writeFile(path.join(dir, "bartleby.toml"), 'license = "MIT"\n');
 		await cli(["add", "github", "--registries", "none"], { cwd: dir });
 		const template = await read(dir, ".github/PULL_REQUEST_TEMPLATE.md");
 		expect(template).toContain("What does this change, and why?");

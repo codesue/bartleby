@@ -122,7 +122,7 @@ export interface DemoData {
 		paths: string[];
 		/** The first run, which writes the icon files. */
 		first: Report;
-		/** A run in a folder that isn't a project yet, which also writes .bartleby.toml. */
+		/** A run in a folder that isn't a project yet, which also writes bartleby.toml. */
 		alone: Report & { toml: string };
 		/** A run with the same values, which leaves them as they are. */
 		same: Report;
@@ -136,7 +136,7 @@ export interface DemoData {
 				dryRun: string[];
 			}
 		>;
-		/** The .bartleby.toml line, by which settings changed. */
+		/** The bartleby.toml line, by which settings changed. */
 		config: Record<"none" | "initial" | "accent" | "both", Report>;
 		/** favicon.svg, with the path shortened. */
 		svg: string;
@@ -208,7 +208,7 @@ function markNote(line: string): string {
 /** A file's contents with markers for the sample values, the year, and the version. */
 function markFile(file: string, text: string, version: string): string {
 	let marked = markSample(text);
-	if (file === ".bartleby.toml") {
+	if (file === "bartleby.toml") {
 		marked = swap(marked, /^initial = "L"$/m, 'initial = "%initial%"');
 		marked = swap(marked, /^accent = "teal"$/m, 'accent = "%accent%"');
 	}
@@ -428,7 +428,7 @@ export async function demoData(run: Run): Promise<DemoData> {
 		const aloneDir = await folder(made);
 		const aloneDry = await bartleby(run, [...alone, "--dry-run"], aloneDir);
 		const aloneDone = await bartleby(run, alone, aloneDir);
-		const toml = await readFile(path.join(aloneDir, ".bartleby.toml"), "utf8");
+		const toml = await readFile(path.join(aloneDir, "bartleby.toml"), "utf8");
 
 		// new with an empty path or tagline, as the demo passes an empty field.
 		const empty = async (argv: string[]) =>
@@ -449,7 +449,7 @@ export async function demoData(run: Run): Promise<DemoData> {
 				alone: {
 					done: aloneDone.stdout,
 					dryRun: aloneDry.stdout,
-					toml: markFile(".bartleby.toml", toml, pkg.version),
+					toml: markFile("bartleby.toml", toml, pkg.version),
 				},
 				same: {
 					done: same.stdout.slice(0, -1),

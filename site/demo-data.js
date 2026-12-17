@@ -14,7 +14,7 @@ window.BARTLEBY_DEMO = {
 					"Wrote %name%/.github/PULL_REQUEST_TEMPLATE.md",
 					"Wrote %name%/.github/dependabot.yml",
 					"Wrote %name%/.gitignore",
-					"Wrote %name%/.bartleby.toml (saves name, tagline, summary, author, author_website, initial, accent, registries, and version)"
+					"Wrote %name%/bartleby.toml (saves name, tagline, summary, author, author_website, initial, accent, registries, and version)"
 				],
 				"dryRun": [
 					"Would write %name%/README.md (new)",
@@ -27,7 +27,7 @@ window.BARTLEBY_DEMO = {
 					"Would write %name%/.github/PULL_REQUEST_TEMPLATE.md (new)",
 					"Would write %name%/.github/dependabot.yml (new)",
 					"Would write %name%/.gitignore (new)",
-					"Would write %name%/.bartleby.toml (new; saves name, tagline, summary, author, author_website, initial, accent, registries, and version)"
+					"Would write %name%/bartleby.toml (new; saves name, tagline, summary, author, author_website, initial, accent, registries, and version)"
 				]
 			},
 			"notes": {
@@ -57,7 +57,7 @@ window.BARTLEBY_DEMO = {
 				},
 				{
 					"path": "site/index.md",
-					"text": "# %name%\n\n{{summary}}\n\n<!-- bartleby build site turns this file into _site/index.html. The tagline from .bartleby.toml goes under the title, and each ## heading starts a section with the heading as its label. -->\n\n<!-- Add a demo where it helps most, in its own section or under Usage: a command and its output in a sh code block, a screenshot, or HTML for a live demo. Keep its files, such as demo.js or images, in site/ next to this page. -->\n\n## Install\n\n<!-- How to install it, with the command in a sh code block. Add a sentence on requirements, if there are any. -->\n\n## Usage\n\n<!-- Start with the smallest real example in a sh code block, then say what it did. -->\n"
+					"text": "# %name%\n\n{{summary}}\n\n<!-- bartleby build site turns this file into _site/index.html. The tagline from bartleby.toml goes under the title, and each ## heading starts a section with the heading as its label. -->\n\n<!-- Add a demo where it helps most, in its own section or under Usage: a command and its output in a sh code block, a screenshot, or HTML for a live demo. Keep its files, such as demo.js or images, in site/ next to this page. -->\n\n## Install\n\n<!-- How to install it, with the command in a sh code block. Add a sentence on requirements, if there are any. -->\n\n## Usage\n\n<!-- Start with the smallest real example in a sh code block, then say what it did. -->\n"
 				},
 				{
 					"path": ".github/workflows/pages.yml",
@@ -84,7 +84,7 @@ window.BARTLEBY_DEMO = {
 					"text": "# The project page, built by bartleby build site.\n_site/\n"
 				},
 				{
-					"path": ".bartleby.toml",
+					"path": "bartleby.toml",
 					"text": "# Bartleby's settings for this project. Bartleby commands read their defaults from here.\n\nname = \"%name%\"\ntagline = \"%tagline%\"\nsummary = \"{{summary}}\"\nauthor = \"Suzen Fylke\"\nauthor_website = \"https://suzenfylke.com\"\ninitial = \"%initial%\"\naccent = \"%accent%\"\nregistries = []\nversion = \"0.1.0-dev.0\"\n"
 				}
 			],
@@ -104,7 +104,7 @@ window.BARTLEBY_DEMO = {
 					"Wrote %name%/.github/PULL_REQUEST_TEMPLATE.md",
 					"Wrote %name%/.github/dependabot.yml",
 					"Wrote %name%/.gitignore",
-					"Wrote %name%/.bartleby.toml (saves name, tagline, summary, author, author_website, initial, accent, registries, license, and version)"
+					"Wrote %name%/bartleby.toml (saves name, tagline, summary, author, author_website, initial, accent, registries, license, and version)"
 				],
 				"dryRun": [
 					"Would write %name%/README.md (new)",
@@ -118,7 +118,7 @@ window.BARTLEBY_DEMO = {
 					"Would write %name%/.github/PULL_REQUEST_TEMPLATE.md (new)",
 					"Would write %name%/.github/dependabot.yml (new)",
 					"Would write %name%/.gitignore (new)",
-					"Would write %name%/.bartleby.toml (new; saves name, tagline, summary, author, author_website, initial, accent, registries, license, and version)"
+					"Would write %name%/bartleby.toml (new; saves name, tagline, summary, author, author_website, initial, accent, registries, license, and version)"
 				]
 			},
 			"notes": {
@@ -152,7 +152,7 @@ window.BARTLEBY_DEMO = {
 				},
 				{
 					"path": "site/index.md",
-					"text": "# %name%\n\n{{summary}}\n\n<!-- bartleby build site turns this file into _site/index.html. The tagline from .bartleby.toml goes under the title, and each ## heading starts a section with the heading as its label. -->\n\n<!-- Add a demo where it helps most, in its own section or under Usage: a command and its output in a sh code block, a screenshot, or HTML for a live demo. Keep its files, such as demo.js or images, in site/ next to this page. -->\n\n## Install\n\n<!-- How to install it, with the command in a sh code block. Add a sentence on requirements, if there are any. -->\n\n## Usage\n\n<!-- Start with the smallest real example in a sh code block, then say what it did. -->\n"
+					"text": "# %name%\n\n{{summary}}\n\n<!-- bartleby build site turns this file into _site/index.html. The tagline from bartleby.toml goes under the title, and each ## heading starts a section with the heading as its label. -->\n\n<!-- Add a demo where it helps most, in its own section or under Usage: a command and its output in a sh code block, a screenshot, or HTML for a live demo. Keep its files, such as demo.js or images, in site/ next to this page. -->\n\n## Install\n\n<!-- How to install it, with the command in a sh code block. Add a sentence on requirements, if there are any. -->\n\n## Usage\n\n<!-- Start with the smallest real example in a sh code block, then say what it did. -->\n"
 				},
 				{
 					"path": ".github/workflows/pages.yml",
@@ -179,7 +179,7 @@ window.BARTLEBY_DEMO = {
 					"text": "# The project page, built by bartleby build site.\n_site/\n"
 				},
 				{
-					"path": ".bartleby.toml",
+					"path": "bartleby.toml",
 					"text": "# Bartleby's settings for this project. Bartleby commands read their defaults from here.\n\nname = \"%name%\"\ntagline = \"%tagline%\"\nsummary = \"{{summary}}\"\nauthor = \"Suzen Fylke\"\nauthor_website = \"https://suzenfylke.com\"\ninitial = \"%initial%\"\naccent = \"%accent%\"\nregistries = []\nlicense = \"MIT\"\nversion = \"0.1.0-dev.0\"\n"
 				}
 			],
@@ -209,13 +209,13 @@ window.BARTLEBY_DEMO = {
 				"Wrote icons/favicon.svg",
 				"Wrote icons/favicon.png",
 				"Wrote icons/apple-touch-icon.png",
-				"Wrote .bartleby.toml (saves initial and accent)"
+				"Wrote bartleby.toml (saves initial and accent)"
 			],
 			"dryRun": [
 				"Would write icons/favicon.svg (new)",
 				"Would write icons/favicon.png (new)",
 				"Would write icons/apple-touch-icon.png (new)",
-				"Would write .bartleby.toml (new; saves initial and accent)"
+				"Would write bartleby.toml (new; saves initial and accent)"
 			],
 			"toml": "# Bartleby's settings for this project. Bartleby commands read their defaults from here.\n\ninitial = \"%initial%\"\naccent = \"%accent%\"\n"
 		},
@@ -302,34 +302,34 @@ window.BARTLEBY_DEMO = {
 		"config": {
 			"none": {
 				"done": [
-					"Left .bartleby.toml as it is (no changes)"
+					"Left bartleby.toml as it is (no changes)"
 				],
 				"dryRun": [
-					"Would leave .bartleby.toml as it is (no changes)"
+					"Would leave bartleby.toml as it is (no changes)"
 				]
 			},
 			"initial": {
 				"done": [
-					"Updated .bartleby.toml (saves initial)"
+					"Updated bartleby.toml (saves initial)"
 				],
 				"dryRun": [
-					"Would update .bartleby.toml (saves initial)"
+					"Would update bartleby.toml (saves initial)"
 				]
 			},
 			"accent": {
 				"done": [
-					"Updated .bartleby.toml (saves accent)"
+					"Updated bartleby.toml (saves accent)"
 				],
 				"dryRun": [
-					"Would update .bartleby.toml (saves accent)"
+					"Would update bartleby.toml (saves accent)"
 				]
 			},
 			"both": {
 				"done": [
-					"Updated .bartleby.toml (saves initial and accent)"
+					"Updated bartleby.toml (saves initial and accent)"
 				],
 				"dryRun": [
-					"Would update .bartleby.toml (saves initial and accent)"
+					"Would update bartleby.toml (saves initial and accent)"
 				]
 			}
 		},

@@ -11,8 +11,7 @@ const files = ["favicon.svg", "favicon.png", "apple-touch-icon.png"];
 const read = (dir: string, file: string) =>
 	readFile(path.join(dir, file), "utf8");
 
-const settings = async (dir: string) =>
-	parse(await read(dir, ".bartleby.toml"));
+const settings = async (dir: string) => parse(await read(dir, "bartleby.toml"));
 
 describe("bartleby add icon", () => {
 	it("writes the favicons to icons/ and saves the initial and accent", async () => {
@@ -27,7 +26,7 @@ describe("bartleby add icon", () => {
 			code: 0,
 			stdout: [
 				...files.map((file) => `Wrote icons/${file}`),
-				"Wrote .bartleby.toml (saves initial and accent)",
+				"Wrote bartleby.toml (saves initial and accent)",
 				"",
 			].join("\n"),
 			stderr: "",
@@ -61,12 +60,12 @@ describe("bartleby add icon", () => {
 
 	it("capitalizes a saved lowercase initial and saves the capital", async () => {
 		const dir = await tempDir();
-		await writeFile(path.join(dir, ".bartleby.toml"), 'initial = "b"\n');
+		await writeFile(path.join(dir, "bartleby.toml"), 'initial = "b"\n');
 		const result = await cli(["add", "icon", "--accent", "blue"], {
 			cwd: dir,
 		});
 		expect(result.stdout).toMatch(
-			/\nUpdated \.bartleby\.toml \(saves initial and accent\)\n$/,
+			/\nUpdated bartleby\.toml \(saves initial and accent\)\n$/,
 		);
 		expect(await settings(dir)).toMatchObject({ initial: "B" });
 	});
@@ -113,7 +112,7 @@ describe("bartleby add icon", () => {
 
 	it("asks for the initial and accent in a terminal", async () => {
 		const dir = await tempDir();
-		await writeFile(path.join(dir, ".bartleby.toml"), 'name = "wren"\n');
+		await writeFile(path.join(dir, "bartleby.toml"), 'name = "wren"\n');
 		const texts: TextQuestion[] = [];
 		const selects: SelectQuestion<string>[] = [];
 		const prompter = new FakePrompter({ "--initial": "w", "--accent": "moss" });
@@ -163,7 +162,7 @@ describe("bartleby add icon", () => {
 		expect(await settings(dir)).toMatchObject({ accent: "#c0ffee" });
 	});
 
-	it("doesn't ask again for values saved in .bartleby.toml", async () => {
+	it("doesn't ask again for values saved in bartleby.toml", async () => {
 		const dir = await tempDir();
 		await cli(["add", "icon", "--initial", "B", "--accent", "teal"], {
 			cwd: dir,
@@ -174,7 +173,7 @@ describe("bartleby add icon", () => {
 		expect(result.stdout).toBe(
 			[
 				...files.map((file) => `Left icons/${file} as it is (no changes)`),
-				"Left .bartleby.toml as it is (no changes)",
+				"Left bartleby.toml as it is (no changes)",
 				"",
 			].join("\n"),
 		);
@@ -193,7 +192,7 @@ describe("bartleby add icon", () => {
 				"Replaced icons/favicon.svg (adds 1 line and removes 1 line)",
 				"Replaced icons/favicon.png (changes its contents)",
 				"Replaced icons/apple-touch-icon.png (changes its contents)",
-				"Updated .bartleby.toml (saves initial)",
+				"Updated bartleby.toml (saves initial)",
 				"",
 			].join("\n"),
 		);
@@ -273,15 +272,15 @@ describe("bartleby add icon", () => {
 	it.each([
 		[
 			'initial = "BB"\n',
-			/^Could not use initial = "BB" from \.bartleby\.toml: it should be one letter/,
+			/^Could not use initial = "BB" from bartleby\.toml: it should be one letter/,
 		],
 		[
 			'accent = "wax"\n',
-			/^Could not use accent = "wax" from \.bartleby\.toml: it should be an accent name or a hex color/,
+			/^Could not use accent = "wax" from bartleby\.toml: it should be an accent name or a hex color/,
 		],
 	])("explains a bad saved value: %j", async (toml, message) => {
 		const dir = await tempDir();
-		await writeFile(path.join(dir, ".bartleby.toml"), toml);
+		await writeFile(path.join(dir, "bartleby.toml"), toml);
 		const flags = toml.startsWith("initial")
 			? ["--accent", "blue"]
 			: ["--initial", "B"];

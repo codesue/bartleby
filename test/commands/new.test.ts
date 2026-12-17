@@ -37,7 +37,7 @@ const PARTS = [
 ];
 
 describe("bartleby new", () => {
-	it("makes a folder with every part, .gitignore, and .bartleby.toml", async () => {
+	it("makes a folder with every part, .gitignore, and bartleby.toml", async () => {
 		const dir = await tempDir();
 		const result = await cli(["new", "demo", ...flags], { cwd: dir });
 		expect(result.code).toBe(0);
@@ -46,7 +46,7 @@ describe("bartleby new", () => {
 			[
 				...PARTS.map((file) => `Wrote demo/${file}`),
 				"Wrote demo/.gitignore",
-				"Wrote demo/.bartleby.toml (saves name, tagline, summary, author, author_website, initial, accent, registries, and version)",
+				"Wrote demo/bartleby.toml (saves name, tagline, summary, author, author_website, initial, accent, registries, and version)",
 				"Next, start a git repository:",
 				"  cd demo",
 				"  git init",
@@ -60,9 +60,9 @@ describe("bartleby new", () => {
 
 		const demo = path.join(dir, "demo");
 		expect([...(await snapshotTree(demo)).keys()].sort()).toEqual(
-			[...PARTS, ".gitignore", ".bartleby.toml"].sort(),
+			[...PARTS, ".gitignore", "bartleby.toml"].sort(),
 		);
-		expect(parse(await read(demo, ".bartleby.toml"))).toEqual({
+		expect(parse(await read(demo, "bartleby.toml"))).toEqual({
 			name: "Demo",
 			tagline: "Does a thing.",
 			summary: "It does the thing for you.",
@@ -126,7 +126,7 @@ describe("bartleby new", () => {
 			expect(
 				await read(demo, ".github/PULL_REQUEST_TEMPLATE.md"),
 			).not.toContain("not accepting");
-			expect(parse(await read(demo, ".bartleby.toml")).license).toBe(
+			expect(parse(await read(demo, "bartleby.toml")).license).toBe(
 				title === "MIT License" ? "MIT" : "Apache-2.0",
 			);
 		},
@@ -211,9 +211,7 @@ describe("bartleby new", () => {
 			"--accent",
 			"--registries",
 		]);
-		const settings = parse(
-			await read(path.join(dir, "demo"), ".bartleby.toml"),
-		);
+		const settings = parse(await read(path.join(dir, "demo"), "bartleby.toml"));
 		expect(settings).toMatchObject({ accent: "teal", registries: ["npm"] });
 	});
 

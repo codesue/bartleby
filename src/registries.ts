@@ -38,7 +38,7 @@ export function sortRegistries(values: Iterable<Registry>): Registry[] {
 	return REGISTRIES.filter((registry) => set.has(registry));
 }
 
-/** The registries saved in .bartleby.toml, or undefined if none are saved. An unknown one is an error. */
+/** The registries saved in bartleby.toml, or undefined if none are saved. An unknown one is an error. */
 export function savedRegistries(config: ProjectConfig): Registry[] | undefined {
 	const saved = listSetting(config, "registries");
 	if (saved === undefined) return undefined;

@@ -34,7 +34,7 @@ export interface SiteValues {
 }
 
 /**
- * Everything `build site` needs from .bartleby.toml, asking for any value that
+ * Everything `build site` needs from bartleby.toml, asking for any value that
  * wasn't passed or saved: the README values, the author's website, the initial,
  * and the accent.
  */
@@ -60,7 +60,7 @@ export async function siteValues(
 	return { readme, authorWebsite, icon };
 }
 
-/** The settings `build site` reads, as .bartleby.toml saves them. */
+/** The settings `build site` reads, as bartleby.toml saves them. */
 export function siteSettings({
 	readme,
 	authorWebsite,
@@ -110,7 +110,7 @@ export async function planSite(
 
 /**
  * Writes site/index.md and the Pages workflow, adds _site/ to .gitignore,
- * and saves what `build site` needs in .bartleby.toml.
+ * and saves what `build site` needs in bartleby.toml.
  */
 export async function addSite(options: AddSiteOptions, ctx: Context) {
 	const config = await readProjectConfig(ctx.cwd);

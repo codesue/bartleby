@@ -6,6 +6,7 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 
 ### Changed
 
+- Settings go in `bartleby.toml` instead of `.bartleby.toml`, so the file is easy to see. Where only `.bartleby.toml` exists, a command stops and says to rename it.
 - Drafts and release notes go in `.bartleby/drafts/` instead of `dead-letter-office/`. Bartleby writes `.bartleby/.gitignore`, which has git ignore the whole folder, so it no longer adds a line to the project's `.gitignore` or suggests one for your global gitignore. A project made with 0.1.0 keeps its `dead-letter-office/` folder and `.gitignore` line until you remove them.
 - A draft's file name keeps letters from scripts other than Latin, so a title such as "日本語のタイトル" gets a draft instead of an error. Latin letters still lose their accents. File names are cut at a word break after 60 characters, so a long title no longer makes a name the system can't save.
 - `--prefer-not` is now `--dry-run`, the name people look for. `--prefer-not` is no longer accepted.
@@ -18,7 +19,7 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 
 ### Fixed
 
-- Saving settings in `.bartleby.toml` keeps your comments and layout. Only the lines for settings that change are rewritten, and a new setting goes after the last one. A value that spans lines still gets the whole file rewritten.
+- Saving settings in `bartleby.toml` keeps your comments and layout. Only the lines for settings that change are rewritten, and a new setting goes after the last one. A value that spans lines still gets the whole file rewritten.
 - The `cd` step that `bartleby new` prints, and the paths in the commands `bartleby release` prints, are quoted so a shell reads them as written, even with `$` or a quote in the name.
 - When version files disagree, the error says which version to set in each file, written the way that file writes versions. It no longer suggests deleting the version from `pyproject.toml`.
 - Errors about a folder or file in the way no longer suggest `--out` on commands that don't have it.
@@ -27,7 +28,7 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 - A file Bartleby can't read is reported as a read problem, not a write problem.
 - `bartleby build site` needs only the settings the page uses: the tagline, author, author website, initial, and accent. It no longer stops when `name` or `summary` is missing.
 - `bartleby draft` with the `release` template stops before asking anything when there's no `CHANGELOG.md`.
-- `bartleby release` stops on a registry it doesn't know in `.bartleby.toml`, as `bartleby add github` does, instead of leaving it out silently.
+- `bartleby release` stops on a registry it doesn't know in `bartleby.toml`, as `bartleby add github` does, instead of leaving it out silently.
 - `bartleby release --help` says that only a release moves what's under Unreleased, and that a release or release candidate gets release notes.
 - The questions for a website or repository say that an `http://` address works too.
 

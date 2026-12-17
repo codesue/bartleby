@@ -46,14 +46,14 @@ const toml = (values: Record<string, string>) =>
 		.map(([key, value]) => `${key} = ${JSON.stringify(value)}`)
 		.join("\n");
 
-/** A project with .bartleby.toml and site/index.md, plus the files given. A null file is left out. */
+/** A project with bartleby.toml and site/index.md, plus the files given. A null file is left out. */
 async function project(
 	files: Record<string, string | null> = {},
 	values: Record<string, string> = settings,
 ): Promise<string> {
 	const dir = await tempDir();
 	const all = {
-		".bartleby.toml": toml(values),
+		"bartleby.toml": toml(values),
 		"site/index.md": page,
 		...files,
 	};
@@ -124,7 +124,7 @@ describe("bartleby build site", () => {
 		expect(await htmlProblems("index.html", html)).toEqual([]);
 	});
 
-	it("shows the version from package.json before the one in .bartleby.toml", async () => {
+	it("shows the version from package.json before the one in bartleby.toml", async () => {
 		const dir = await project({ "package.json": '{ "version": "2.3.4" }' });
 		await cli(["build", "site"], { cwd: dir });
 		expect(await read(dir, "_site/index.html")).toContain(
@@ -159,7 +159,7 @@ describe("bartleby build site", () => {
 			"a setting is missing",
 			{},
 			{ ...settings, author_website: "" },
-			"Could not build the site: .bartleby.toml has no author_website: bartleby build site reads the page's settings from there, and never asks for them.",
+			"Could not build the site: bartleby.toml has no author_website: bartleby build site reads the page's settings from there, and never asks for them.",
 		],
 		[
 			"there's no page",

@@ -1,4 +1,4 @@
-// Values commands take from a flag, then from .bartleby.toml, then from a
+// Values commands take from a flag, then from bartleby.toml, then from a
 // question, and the checks they share.
 import {
 	CONFIG_FILE,
@@ -18,7 +18,7 @@ export function lineFlag(flag: string, value: string): string {
 }
 
 /**
- * A one-line text setting from its flag, `--<key>`, then from .bartleby.toml,
+ * A one-line text setting from its flag, `--<key>`, then from bartleby.toml,
  * then from a question. A flag that is empty or spans lines is an error.
  */
 export async function textValue(
@@ -62,7 +62,7 @@ export function websiteProblem(
 
 /**
  * The author's website, which the byline on the project page links to: from
- * --author-website, then .bartleby.toml, then a question. The README doesn't
+ * --author-website, then bartleby.toml, then a question. The README doesn't
  * use it.
  */
 export async function authorWebsiteValue(

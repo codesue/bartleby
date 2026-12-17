@@ -42,7 +42,7 @@ export async function planChangelog(
 
 /**
  * Writes CHANGELOG.md and RELEASING.md, for the registries saved in
- * .bartleby.toml or else the ones the project's files show. Asks nothing.
+ * bartleby.toml or else the ones the project's files show. Asks nothing.
  */
 export async function addChangelog(options: WriteOptions, ctx: Context) {
 	const config = await readProjectConfig(ctx.cwd);

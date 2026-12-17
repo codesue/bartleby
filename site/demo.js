@@ -70,7 +70,7 @@
 	// The project's values as they appear in a file: TOML strings escape
 	// quotes and backslashes, as JSON strings do.
 	const fileValues = (path) => {
-		const toml = path === ".bartleby.toml";
+		const toml = path === "bartleby.toml";
 		const v = (s) => (toml ? JSON.stringify(s).slice(1, -1) : s);
 		return {
 			name: v(F.name),
@@ -277,19 +277,19 @@
 	// Which of the initial and accent changed.
 	const changes = (initial, accent) =>
 		initial ? (accent ? "both" : "initial") : accent ? "accent" : "none";
-	// The report line for .bartleby.toml after add icon.
+	// The report line for bartleby.toml after add icon.
 	const savedLine = async (f, a) => {
 		const which = changes(f.initial !== F.initial, a.key !== F.acc.key);
 		const saved = DATA.icon.config[which];
 		await R((f.dry ? saved.dryRun : saved.done)[0]);
 		if (!f.dry && which !== "none")
-			F.files.find((x) => x.p === ".bartleby.toml").st = "changed";
+			F.files.find((x) => x.p === "bartleby.toml").st = "changed";
 	};
 	async function doIcon(f) {
 		const a = await checkCommon(f);
 		if (!a) return;
 		await contrastWarn(a);
-		// Before new, add icon writes the icons and .bartleby.toml in the folder it's in.
+		// Before new, add icon writes the icons and bartleby.toml in the folder it's in.
 		if (!F) {
 			const alone = DATA.icon.alone;
 			for (const l of f.dry ? alone.dryRun : alone.done) await R(l);
@@ -301,7 +301,7 @@
 				acc: a,
 				initial: f.initial,
 				icon: { soft: a.soft, initial: f.initial },
-				files: [...ICONS, ".bartleby.toml"].map((p) => ({ p, st: "new" })),
+				files: [...ICONS, "bartleby.toml"].map((p) => ({ p, st: "new" })),
 			};
 			sel = ICONS[0];
 			renderFiles();
@@ -549,7 +549,7 @@
 		[
 			"An error",
 			"Error: invalid config",
-			"Could not read .bartleby.toml: line 4 isn't valid TOML (unfinished string). Fix line 4 of .bartleby.toml, then run the command again.",
+			"Could not read bartleby.toml: line 4 isn't valid TOML (unfinished string). Fix line 4 of bartleby.toml, then run the command again.",
 		],
 		[
 			"Release notes",

@@ -33,7 +33,7 @@ async function project(
 	await writeFile(path.join(cwd, "CHANGELOG.md"), CHANGELOG);
 	await mkdir(path.join(cwd, ".bartleby"));
 	await writeFile(path.join(cwd, ".bartleby/.gitignore"), "*\n");
-	await writeFile(path.join(cwd, ".bartleby.toml"), settings);
+	await writeFile(path.join(cwd, "bartleby.toml"), settings);
 	return {
 		cwd,
 		read: (file: string) => readFile(path.join(cwd, file), "utf8"),
@@ -152,9 +152,9 @@ describe("bartleby draft <format> release", () => {
 			{ cwd, prompter },
 		);
 		expect(result.stdout).toContain(
-			"Updated .bartleby.toml (saves name and repository)\n",
+			"Updated bartleby.toml (saves name and repository)\n",
 		);
-		expect(await read(".bartleby.toml")).toContain(
+		expect(await read("bartleby.toml")).toContain(
 			`repository = "${REPOSITORY}.git"`,
 		);
 		expect(await read(".bartleby/drafts/0.2.0/microblog.txt")).toContain(

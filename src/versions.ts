@@ -82,7 +82,7 @@ function versionText(value: unknown): string | undefined {
 
 /**
  * The project's version as its files write it: from package.json, then
- * pyproject.toml, then .bartleby.toml, which holds it until the project has a
+ * pyproject.toml, then bartleby.toml, which holds it until the project has a
  * version file. Undefined if none of them has one. Unlike readVersionFiles,
  * it takes any form of version and doesn't check that the files agree.
  */
@@ -238,7 +238,7 @@ export function writtenIn(file: string, version: Version): string {
 
 /**
  * The files `bartleby release` changes: package.json and package-lock.json,
- * pyproject.toml, and .bartleby.toml when it has a version or nothing else
+ * pyproject.toml, and bartleby.toml when it has a version or nothing else
  * does. Fails if they disagree, or if none of them has a version.
  */
 export async function readVersionFiles(
@@ -269,7 +269,7 @@ export async function readVersionFiles(
 		(file) => compareVersions(file.version, first.version) !== 0,
 	);
 	if (differs) {
-		// .bartleby.toml is always last, and only holds a version until a version file has one.
+		// bartleby.toml is always last, and only holds a version until a version file has one.
 		const fix =
 			differs.file === CONFIG_FILE
 				? "deleteB"

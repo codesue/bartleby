@@ -26,7 +26,7 @@ export interface AddGithubOptions extends WriteOptions {
 }
 
 /**
- * The registries from --registries, then from .bartleby.toml, then from a
+ * The registries from --registries, then from bartleby.toml, then from a
  * question that starts with the detected ones ticked. Outside a terminal,
  * the detected ones.
  */
@@ -81,7 +81,7 @@ export async function planGithub(
 	return plan;
 }
 
-/** Writes .github/ and saves the registries in .bartleby.toml. */
+/** Writes .github/ and saves the registries in bartleby.toml. */
 export async function addGithub(options: AddGithubOptions, ctx: Context) {
 	const config = await readProjectConfig(ctx.cwd);
 	const license = savedLicense(config);

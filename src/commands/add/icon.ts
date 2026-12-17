@@ -48,7 +48,7 @@ function checkInitial(
 }
 
 /**
- * The initial from --initial, then from .bartleby.toml, then from a
+ * The initial from --initial, then from bartleby.toml, then from a
  * question. A lowercase letter becomes its capital: "b" becomes "B".
  */
 async function resolveInitial(
@@ -88,7 +88,7 @@ async function resolveInitial(
 	return checked.initial;
 }
 
-/** The accent from --accent, then from .bartleby.toml, then from a question. */
+/** The accent from --accent, then from bartleby.toml, then from a question. */
 async function chooseAccent(
 	flag: string | undefined,
 	config: ProjectConfig,
@@ -197,7 +197,7 @@ export function planIcon(
 
 /**
  * Writes the favicon files for a project's initial and accent, and saves both
- * in .bartleby.toml so running it again asks nothing.
+ * in bartleby.toml so running it again asks nothing.
  */
 export async function addIcon(options: AddIconOptions, ctx: Context) {
 	const config = await readProjectConfig(ctx.cwd);

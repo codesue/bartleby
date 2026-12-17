@@ -76,7 +76,7 @@ export function repositoryFlag(value: string): string {
 	return value.trim();
 }
 
-/** The repository from .bartleby.toml, or a question if it isn't saved. */
+/** The repository from bartleby.toml, or a question if it isn't saved. */
 export async function repositoryValue(
 	config: ProjectConfig,
 	ctx: Context,

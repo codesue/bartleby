@@ -20,17 +20,16 @@ const flags = [
 const read = (dir: string, file: string) =>
 	readFile(path.join(dir, file), "utf8");
 
-const settings = async (dir: string) =>
-	parse(await read(dir, ".bartleby.toml"));
+const settings = async (dir: string) => parse(await read(dir, "bartleby.toml"));
 
 describe("bartleby add readme", () => {
-	it("writes README.md from the flags and saves them in .bartleby.toml", async () => {
+	it("writes README.md from the flags and saves them in bartleby.toml", async () => {
 		const dir = await tempDir();
 		const result = await cli(["add", "readme", ...flags], { cwd: dir });
 		expect(result).toEqual({
 			code: 0,
 			stdout:
-				"Wrote README.md\nWrote .bartleby.toml (saves name, tagline, summary, and author)\n",
+				"Wrote README.md\nWrote bartleby.toml (saves name, tagline, summary, and author)\n",
 			stderr: "",
 		});
 		const readme = await read(dir, "README.md");
@@ -83,14 +82,14 @@ describe("bartleby add readme", () => {
 		);
 	});
 
-	it("doesn't ask again for values saved in .bartleby.toml", async () => {
+	it("doesn't ask again for values saved in bartleby.toml", async () => {
 		const dir = await tempDir();
 		await cli(["add", "readme", ...flags], { cwd: dir });
 		const prompter = new FakePrompter();
 		const result = await cli(["add", "readme"], { cwd: dir, prompter });
 		expect(prompter.asked).toEqual([]);
 		expect(result.stdout).toBe(
-			"Left README.md as it is (no changes)\nLeft .bartleby.toml as it is (no changes)\n",
+			"Left README.md as it is (no changes)\nLeft bartleby.toml as it is (no changes)\n",
 		);
 	});
 
@@ -102,7 +101,7 @@ describe("bartleby add readme", () => {
 			{ cwd: dir },
 		);
 		expect(result.stdout).toBe(
-			"Replaced README.md (adds 1 line and removes 1 line)\nUpdated .bartleby.toml (saves tagline)\n",
+			"Replaced README.md (adds 1 line and removes 1 line)\nUpdated bartleby.toml (saves tagline)\n",
 		);
 		expect(await settings(dir)).toMatchObject({ tagline: "Does two things." });
 	});
@@ -111,10 +110,10 @@ describe("bartleby add readme", () => {
 		const dir = await tempDir();
 		const toml =
 			'# My notes\nname = "Demo"\ntagline = "Does a thing."\nsummary = "It does the thing for you."\nauthor = "Suzen Fylke"\naccent = "moss"\n';
-		await writeFile(path.join(dir, ".bartleby.toml"), toml);
+		await writeFile(path.join(dir, "bartleby.toml"), toml);
 
 		await cli(["add", "readme"], { cwd: dir });
-		expect(await read(dir, ".bartleby.toml")).toBe(toml);
+		expect(await read(dir, "bartleby.toml")).toBe(toml);
 
 		await cli(["add", "readme", "--name", "Other"], { cwd: dir });
 		expect(await settings(dir)).toMatchObject({
@@ -132,7 +131,7 @@ describe("bartleby add readme", () => {
 		});
 		const result = await cli(["add", "readme"], { cwd: dir, prompter });
 		expect(result.stdout).toBe(
-			"Skipped README.md (you chose to keep it)\nLeft .bartleby.toml as it is (no changes)\n",
+			"Skipped README.md (you chose to keep it)\nLeft bartleby.toml as it is (no changes)\n",
 		);
 		expect(await read(dir, "README.md")).toBe("# Demo\n");
 	});
@@ -176,24 +175,37 @@ describe("bartleby add readme", () => {
 	it.each([
 		[
 			'name = "Demo\n',
-			/^Could not read \.bartleby\.toml: line 1 isn't valid TOML/,
+			/^Could not read bartleby\.toml: line 1 isn't valid TOML/,
 		],
 		[
 			"name = 3\n",
-			/^Could not read name from \.bartleby\.toml: it should be text/,
+			/^Could not read name from bartleby\.toml: it should be text/,
 		],
-	])("explains a bad .bartleby.toml: %j", async (toml, message) => {
+	])("explains a bad bartleby.toml: %j", async (toml, message) => {
 		const dir = await tempDir();
-		await writeFile(path.join(dir, ".bartleby.toml"), toml);
+		await writeFile(path.join(dir, "bartleby.toml"), toml);
 		const result = await cli(["add", "readme", ...flags], { cwd: dir });
 		expect(result.code).toBe(1);
 		expect(result.stderr).toMatch(message);
 	});
 
-	it("ends with a License section when .bartleby.toml names a license", async () => {
+	it("stops on a .bartleby.toml from 0.1.0, rather than ask for its settings again", async () => {
+		const dir = await tempDir();
+		await writeFile(path.join(dir, ".bartleby.toml"), 'name = "Demo"\n');
+		const result = await cli(["add", "readme", ...flags], { cwd: dir });
+		expect(result).toEqual({
+			code: 1,
+			stdout: "",
+			stderr:
+				"Could not use .bartleby.toml: Bartleby now reads its settings from bartleby.toml.\nRename the file, as in git mv .bartleby.toml bartleby.toml, then run the command again.\n",
+		});
+		await expect(read(dir, "README.md")).rejects.toThrow(/ENOENT/);
+	});
+
+	it("ends with a License section when bartleby.toml names a license", async () => {
 		const dir = await tempDir();
 		await writeFile(
-			path.join(dir, ".bartleby.toml"),
+			path.join(dir, "bartleby.toml"),
 			'license = "Apache-2.0"\n',
 		);
 		await cli(["add", "readme", ...flags], { cwd: dir });
@@ -204,13 +216,13 @@ describe("bartleby add readme", () => {
 		expect(readme).not.toContain("Copyright");
 	});
 
-	it("explains a license it doesn't know in .bartleby.toml", async () => {
+	it("explains a license it doesn't know in bartleby.toml", async () => {
 		const dir = await tempDir();
-		await writeFile(path.join(dir, ".bartleby.toml"), 'license = "GPL"\n');
+		await writeFile(path.join(dir, "bartleby.toml"), 'license = "GPL"\n');
 		const result = await cli(["add", "readme", ...flags], { cwd: dir });
 		expect(result.code).toBe(1);
 		expect(result.stderr).toMatch(
-			/^Could not use license = "GPL" from \.bartleby\.toml: it should be one of MIT or Apache-2\.0/,
+			/^Could not use license = "GPL" from bartleby\.toml: it should be one of MIT or Apache-2\.0/,
 		);
 	});
 

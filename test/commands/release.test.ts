@@ -193,19 +193,19 @@ describe("bartleby release", () => {
 		);
 	});
 
-	it("for neither, sets the version in .bartleby.toml and lists no install", async () => {
+	it("for neither, sets the version in bartleby.toml and lists no install", async () => {
 		const { cwd, read } = await project({
-			".bartleby.toml": 'name = "Demo"\nversion = "0.1.0-dev.0"\n',
+			"bartleby.toml": 'name = "Demo"\nversion = "0.1.0-dev.0"\n',
 		});
 		const result = await cli(["release", "0.1.0"], { cwd });
 		expect(result.stdout).toContain(
-			"Updated .bartleby.toml (sets version to 0.1.0)\n",
+			"Updated bartleby.toml (sets version to 0.1.0)\n",
 		);
 		expect(result.stdout).toContain(
 			`  gh release create v0.1.0 --notes-file ${NOTES}\n`,
 		);
 		expect(result.stdout).not.toContain("publish");
-		expect(await read(".bartleby.toml")).toContain('version = "0.1.0"\n');
+		expect(await read("bartleby.toml")).toContain('version = "0.1.0"\n');
 		expect(await read(NOTES)).not.toContain("### Install");
 	});
 
@@ -226,13 +226,13 @@ describe("bartleby release", () => {
 	it("says the version comes from the tag when pyproject.toml has none", async () => {
 		const { cwd, read } = await project({
 			"pyproject.toml": '[project]\nname = "demo"\ndynamic = ["version"]\n',
-			".bartleby.toml": 'version = "0.1.0-dev.0"\n',
+			"bartleby.toml": 'version = "0.1.0-dev.0"\n',
 		});
 		const result = await cli(["release", "0.1.0"], { cwd });
 		expect(result.stdout).toContain(
 			"Left pyproject.toml as it is (its version comes from the git tag v0.1.0)\n",
 		);
-		expect(await read(".bartleby.toml")).toContain('version = "0.1.0"');
+		expect(await read("bartleby.toml")).toContain('version = "0.1.0"');
 	});
 
 	it("for a release candidate, writes release notes that say so and leaves Unreleased in place", async () => {
@@ -326,11 +326,11 @@ describe("bartleby release", () => {
 			name: "version files that disagree",
 			files: {
 				"package.json": packageJson({}),
-				".bartleby.toml": 'version = "0.0.9"\n',
+				"bartleby.toml": 'version = "0.0.9"\n',
 			},
 			args: ["0.1.0"],
 			error:
-				"Could not tell whether the version is 0.1.0-dev.0 or 0.0.9: package.json says 0.1.0-dev.0 and .bartleby.toml says 0.0.9.\nIf 0.1.0-dev.0 is right, delete the version line from .bartleby.toml.",
+				"Could not tell whether the version is 0.1.0-dev.0 or 0.0.9: package.json says 0.1.0-dev.0 and bartleby.toml says 0.0.9.\nIf 0.1.0-dev.0 is right, delete the version line from bartleby.toml.",
 			code: 1,
 		},
 		{
@@ -345,22 +345,22 @@ describe("bartleby release", () => {
 			code: 1,
 		},
 		{
-			name: "a registry it doesn't know in .bartleby.toml",
+			name: "a registry it doesn't know in bartleby.toml",
 			files: {
 				"package.json": packageJson({}),
-				".bartleby.toml": 'registries = ["cargo"]\n',
+				"bartleby.toml": 'registries = ["cargo"]\n',
 			},
 			args: ["0.1.0"],
 			error:
-				'Could not use registries = "cargo" from .bartleby.toml: it should be a list of "npm" and "pypi", or [] for none.',
+				'Could not use registries = "cargo" from bartleby.toml: it should be a list of "npm" and "pypi", or [] for none.',
 			code: 1,
 		},
 		{
 			name: "no version anywhere",
-			files: { ".bartleby.toml": 'name = "Demo"\n' },
+			files: { "bartleby.toml": 'name = "Demo"\n' },
 			args: ["0.1.0"],
 			error:
-				"Could not find the project's version in package.json, pyproject.toml, or .bartleby.toml",
+				"Could not find the project's version in package.json, pyproject.toml, or bartleby.toml",
 			code: 1,
 		},
 		{

@@ -88,7 +88,7 @@ export function renderReadme(
 
 /**
  * Writes README.md from the name, tagline, summary, and author, and saves
- * them in .bartleby.toml so running it again asks nothing.
+ * them in bartleby.toml so running it again asks nothing.
  */
 export async function addReadme(options: AddReadmeOptions, ctx: Context) {
 	const config = await readProjectConfig(ctx.cwd);

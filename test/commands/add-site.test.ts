@@ -34,7 +34,7 @@ describe("bartleby add site", () => {
 				"Wrote site/index.md",
 				"Wrote .github/workflows/pages.yml",
 				"Wrote .gitignore (adds _site/)",
-				"Wrote .bartleby.toml (saves name, tagline, summary, author, author_website, initial, and accent)",
+				"Wrote bartleby.toml (saves name, tagline, summary, author, author_website, initial, and accent)",
 				"Next, before the page is first published, change two settings in the repo's Settings:",
 				"  Under Pages, set Source to GitHub Actions.",
 				"  Under Environments, open github-pages and add a deployment tag rule for v*, so a version tag can publish the page.",
@@ -49,7 +49,7 @@ describe("bartleby add site", () => {
 			/npx --yes @codesue\/bartleby@\^\d+\.\d+\.0 build site\n/,
 		);
 		expect(await read(dir, ".gitignore")).toBe("_site/\n");
-		expect(parse(await read(dir, ".bartleby.toml"))).toEqual({
+		expect(parse(await read(dir, "bartleby.toml"))).toEqual({
 			name: "Demo",
 			tagline: "Does a thing.",
 			summary: "It does the thing for you.",
@@ -69,10 +69,10 @@ describe("bartleby add site", () => {
 		expect(await read(dir, ".gitignore")).toBe("node_modules/\n/_site\n");
 	});
 
-	it("asks only for the settings .bartleby.toml doesn't have", async () => {
+	it("asks only for the settings bartleby.toml doesn't have", async () => {
 		const dir = await tempDir();
 		await writeFile(
-			path.join(dir, ".bartleby.toml"),
+			path.join(dir, "bartleby.toml"),
 			'name = "Demo"\ntagline = "Does a thing."\nsummary = "It does the thing for you."\nauthor = "Suzen Fylke"\n',
 		);
 		const prompter = new FakePrompter({
@@ -88,9 +88,9 @@ describe("bartleby add site", () => {
 			"--accent",
 		]);
 		expect([...(await snapshotTree(dir)).keys()].sort()).toEqual([
-			".bartleby.toml",
 			".github/workflows/pages.yml",
 			".gitignore",
+			"bartleby.toml",
 			"site/index.md",
 		]);
 	});

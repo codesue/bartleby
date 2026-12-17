@@ -127,7 +127,7 @@ describe("the packed package", () => {
 		);
 		expect(readme.trim().split("\n")).toEqual([
 			"Wrote README.md",
-			"Wrote .bartleby.toml (saves name, tagline, summary, and author)",
+			"Wrote bartleby.toml (saves name, tagline, summary, and author)",
 		]);
 		expect(await readFile(path.join(app, "README.md"), "utf8")).toMatch(
 			/^# Demo\n/,
@@ -141,7 +141,7 @@ describe("the packed package", () => {
 			"Wrote icons/favicon.svg",
 			"Wrote icons/favicon.png",
 			"Wrote icons/apple-touch-icon.png",
-			"Updated .bartleby.toml (saves initial and accent)",
+			"Updated bartleby.toml (saves initial and accent)",
 		]);
 		expect(await readFile(path.join(app, "icons/favicon.svg"), "utf8")).toBe(
 			await readFile(path.join(packageRoot, "icons/favicon.svg"), "utf8"),
@@ -156,7 +156,7 @@ describe("the packed package", () => {
 			.sort();
 		expect(demo).toEqual(
 			[
-				".bartleby.toml",
+				"bartleby.toml",
 				".github",
 				".github/ISSUE_TEMPLATE",
 				".github/ISSUE_TEMPLATE/bug.md",

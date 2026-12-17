@@ -4,7 +4,7 @@ import { CONFIG_FILE, type ProjectConfig, textSetting } from "./config.js";
 import { errors, listWords } from "./messages.js";
 
 export interface License {
-	/** The SPDX identifier, as passed to --license and saved in .bartleby.toml. */
+	/** The SPDX identifier, as passed to --license and saved in bartleby.toml. */
 	id: string;
 	/** The name the README links to LICENSE with. */
 	title: string;

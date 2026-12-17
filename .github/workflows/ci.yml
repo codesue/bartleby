@@ -114,7 +114,7 @@ jobs:
           path: |
             ${{ runner.temp }}/scratch
             !${{ runner.temp }}/scratch/project/.git
-          # The projects hold dot files and folders such as .bartleby.toml and .github/.
+          # The projects hold dot files and folders such as .github/ and .gitignore.
           include-hidden-files: true
       - name: Check that npm would publish the tested package
         run: |

@@ -31,7 +31,7 @@ const SOURCE = "site";
 const PAGE = "index.md";
 
 /**
- * Never asks: a setting that isn't in .bartleby.toml is an error naming it,
+ * Never asks: a setting that isn't in bartleby.toml is an error naming it,
  * so the Pages workflow can't stall on a question.
  */
 class SettingsOnly implements Prompter {
@@ -91,7 +91,7 @@ async function otherFiles(root: string): Promise<string[]> {
 }
 
 /**
- * The settings the page uses, all from .bartleby.toml: the tagline, the
+ * The settings the page uses, all from bartleby.toml: the tagline, the
  * author and their website for the byline, and the icon's initial and accent.
  * `title` is the page's # heading, which an initial question would offer from.
  */

@@ -57,7 +57,7 @@ export const help = {
 			["bartleby new lantern --dry-run", "show what it would write"],
 		]),
 		icon: examples([
-			["bartleby add icon", "from .bartleby.toml"],
+			["bartleby add icon", "from bartleby.toml"],
 			[
 				"bartleby add icon --initial L --accent moss",
 				"an L on the moss accent",
@@ -419,6 +419,12 @@ export const errors = {
 			`line ${line} isn't valid TOML (${reason})`,
 			`Fix line ${line} of ${file}, then run the command again.`,
 		),
+	oldConfigFile: (old: string, file: string) =>
+		new BartlebyError(
+			`Could not use ${old}`,
+			`Bartleby now reads its settings from ${file}`,
+			`Rename the file, as in git mv ${old} ${file}, then run the command again.`,
+		),
 	badConfigValue: (file: string, key: string) =>
 		new BartlebyError(
 			`Could not read ${key} from ${file}`,
@@ -623,7 +629,7 @@ export const errors = {
 	/**
 	 * Each file's version as the file writes it. `fix` says how to make them
 	 * agree: each version written the way the other file writes versions, or,
-	 * when `fileB` is .bartleby.toml, deleting its version line.
+	 * when `fileB` is bartleby.toml, deleting its version line.
 	 */
 	versionsDisagree: (
 		fileA: string,
