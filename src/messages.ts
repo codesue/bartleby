@@ -273,7 +273,9 @@ export const report = {
 		`To ignore dead-letter-office/ in every project, add it to your global gitignore:\n  ${command}`,
 	/** After add site writes the workflow. */
 	pagesNext: [
-		"Next, before the page is first published, set Source to GitHub Actions in the repo's Settings, under Pages.",
+		"Next, before the page is first published, change two settings in the repo's Settings:",
+		"  Under Pages, set Source to GitHub Actions.",
+		"  Under Environments, open github-pages and add a deployment tag rule for v*, so a version tag can publish the page.",
 		"To preview the page, run bartleby build site and open _site/index.html.",
 	].join("\n"),
 	/** pyproject.toml declares dynamic = ["version"]. */

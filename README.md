@@ -35,7 +35,7 @@ bartleby release [version]            # a new version, a changelog entry and rel
 
 In a terminal, each command asks for anything you leave out, saves your answers in `.bartleby.toml`, and asks before replacing a file. Add `--no-input` to turn the questions off, `--prefer-not` to see what it would write without writing anything, or `--help` to see its options and examples.
 
-`build site` turns `site/index.md` into `_site/index.html`, with the styles, fonts and favicons the page needs. It never asks questions, so the Pages workflow can run it, and it replaces what's in `_site/` without asking, since nobody edits that folder. The workflow publishes the page when you push a version tag. Before its first run, set Source to GitHub Actions in the repo's Settings, under Pages.
+`build site` turns `site/index.md` into `_site/index.html`, with the styles, fonts and favicons the page needs. It never asks questions, so the Pages workflow can run it, and it replaces what's in `_site/` without asking, since nobody edits that folder. The workflow publishes the page when you push a version tag. Before its first run, set Source to GitHub Actions in the repo's Settings, under Pages, and under Environments, add a deployment tag rule for `v*` to github-pages.
 
 Each draft takes a template, as in `bartleby draft post note`, and `bartleby draft post --help` lists them. `draft post` writes to `dead-letter-office/` unless you pass `--out`, such as `--out ~/code/blog/src/content/posts`. The post has `draft: true` in its front matter, so it stays off your site until you change that.
 
