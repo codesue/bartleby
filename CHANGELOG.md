@@ -6,25 +6,25 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 
 ### Changed
 
-- Settings go in `bartleby.toml` instead of `.bartleby.toml`, so the file is easy to see.
-- Drafts and release notes go in `.bartleby/drafts/` instead of `dead-letter-office/`. Bartleby writes `.bartleby/.gitignore`, which has git ignore the whole folder, so it no longer adds a line to the project's `.gitignore` or suggests one for your global gitignore.
+- Settings go in `bartleby.toml` instead of `.bartleby.toml`, so the file is easy to see. In a project made with 0.1.0, rename yours with `git mv .bartleby.toml bartleby.toml`, or Bartleby asks for your settings again.
+- Drafts and release notes go in `.bartleby/drafts/` instead of `dead-letter-office/`, and git ignores them without a line in your `.gitignore`. In a project made with 0.1.0, your next draft or release sets this up. After that, move your old drafts into `.bartleby/drafts/` and remove `dead-letter-office/` from `.gitignore`.
 - A draft's file name keeps letters from scripts other than Latin, so a title such as "日本語のタイトル" gets a draft instead of an error. Latin letters still lose their accents. File names are cut at a word break after 60 characters, so a long title no longer makes a name the system can't save.
 - `--prefer-not` is now `--dry-run`, the name people look for. `--prefer-not` is no longer accepted.
 - The Pages workflow that `bartleby add site` and `bartleby new` write runs the newest Bartleby release in a range, such as `^0.2.0`, instead of one exact version. A project made with a dev build or a release candidate no longer pins a version that npm doesn't have.
 - `bartleby add styles` also copies `fonts.css` and the web fonts it loads, into `fonts/` beside it. The package exports `fonts.css` and the fonts, as it does `bartleby.css`.
 - A release candidate's release notes start by saying it's a candidate, and which release it comes before. The `RELEASING.md` that `bartleby add changelog` and `bartleby new` write says how to try a candidate from npm or PyPI, without touching the version you use.
-- When a workflow in `.github/workflows/` publishes the release, `bartleby release` says that pushing the tag starts it, instead of listing a publish command to run. It still prints the commands that publish by hand. For a workflow that runs `npm stage publish`, those are the staging and approval commands.
+- When a workflow in `.github/workflows/` publishes the release, `bartleby release` says that pushing the tag starts it, instead of listing a publish command to run. It still prints the commands that publish by hand.
 - After a release, the first version `bartleby release` offers is the next minor version's dev version, such as 0.2.0-dev.0 after 0.1.0. From a dev version, it offers it after the release and the candidate. The `RELEASING.md` that `bartleby add changelog` writes now sets the next dev version after each release.
 - `bartleby add icon` takes the initial as `--initial`, like `bartleby new` and `bartleby add site`. Run `bartleby add icon --initial B` instead of `bartleby add icon B`.
 
 ### Fixed
 
-- Saving settings in `bartleby.toml` keeps your comments and layout. Only the lines for settings that change are rewritten, and a new setting goes after the last one. A value that spans lines still gets the whole file rewritten.
+- Saving settings in `bartleby.toml` keeps your comments and layout.
 - The `cd` step that `bartleby new` prints, and the paths in the commands `bartleby release` prints, are quoted so a shell reads them as written, even with `$` or a quote in the name.
 - When version files disagree, the error says which version to set in each file, written the way that file writes versions. It no longer suggests deleting the version from `pyproject.toml`.
 - Errors about a folder or file in the way no longer suggest `--out` on commands that don't have it.
 - `--dry-run` in a terminal says it would ask before replacing a file, and how much would change, instead of saying it would skip the file.
-- When a write fails partway, the files written before it are already listed.
+- When a file can't be written, the output still lists the files written before it.
 - A file Bartleby can't read is reported as a read problem, not a write problem.
 - `bartleby build site` needs only the settings the page uses: the tagline, author, author website, initial, and accent. It no longer stops when `name` or `summary` is missing.
 - `bartleby draft` with the `release` template stops before asking anything when there's no `CHANGELOG.md`.
@@ -59,8 +59,3 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 - `--help` shows examples for `bartleby` and for `new`, `add icon`, each `draft` format, and `release`, and `bartleby --help` ends with links to the repository and its issues.
 - The design tokens and base styles in `bartleby.css`, exported as `@codesue/bartleby/bartleby.css`: light and dark themes that follow the system, five accents, type, spacing, tables, buttons, and text fields, and a page layout with a small label beside each section.
 - Web fonts, served with the page instead of from a font service: Charter, Hanken Grotesk (roman and italic) and IBM Plex Mono (regular and medium), as WOFF2 with their licenses.
-- The free Bitstream Charter font, bundled with its license so the icon can be drawn anywhere.
-- Bartleby's own page, in `site/`, ported from the design export, with its Try it demo: a simulation of `bartleby new` and `bartleby add icon` for the name, tagline, and accent you choose. `npm run site` builds it with `bartleby build site`, and CI builds it on every push and checks it with html-validate.
-- Bartleby's own favicon, a B on blue, in `icons/`.
-- Bartleby's own issue and pull request templates, in `.github/`.
-- Bartleby's own `RELEASING.md`.
