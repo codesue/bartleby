@@ -32,8 +32,6 @@ window.BARTLEBY_DEMO = {
 			},
 			"notes": {
 				"done": [
-					"To ignore dead-letter-office/ in every project, add it to your global gitignore:",
-					"  mkdir -p ~/.config/git && echo 'dead-letter-office/' >> ~/.config/git/ignore",
 					"Next, start a git repository:",
 					"  cd %path%",
 					"  git init",
@@ -42,10 +40,7 @@ window.BARTLEBY_DEMO = {
 					"  Under Environments, open github-pages and add a deployment tag rule for v*, so a version tag can publish the page.",
 					"To preview the page, run bartleby build site and open _site/index.html."
 				],
-				"dryRun": [
-					"To ignore dead-letter-office/ in every project, add it to your global gitignore:",
-					"  mkdir -p ~/.config/git && echo 'dead-letter-office/' >> ~/.config/git/ignore"
-				]
+				"dryRun": []
 			},
 			"contents": [
 				{
@@ -58,7 +53,7 @@ window.BARTLEBY_DEMO = {
 				},
 				{
 					"path": "RELEASING.md",
-					"text": "# Releasing\n\nHow to release a new version of %name%.\n\n## List what changed\n\nList what changed since the last version under Unreleased in `CHANGELOG.md`.\n\n## Optional: Test a release candidate\n\nSet a candidate's version and write its release notes:\n\n```sh\nbartleby release 0.1.0-rc.0\n```\n\nReplace `0.1.0-rc.0` with the candidate's version. `bartleby release` leaves what's under Unreleased where it is, and says in the release notes that this is a candidate. Run the commands it prints.\n\n## Set the version\n\n```sh\nbartleby release\n```\n\n`bartleby release` asks for the version, sets the version in the version files, moves what's under Unreleased under the new version, and writes the release notes to `dead-letter-office/`.\n\n## Commit, tag, and publish\n\nCheck the release notes, then run the commands `bartleby release` printed: commit, tag, push, create the GitHub release, and publish. Bartleby doesn't run them for you. If a workflow in `.github/workflows/` publishes the release, `bartleby release` says so, and also prints the commands to publish by hand, for when the workflow can't.\n\n## Set the next dev version\n\n```sh\nbartleby release\n```\n\nChoose the dev version it offers first, such as 0.2.0-dev.0, so the version files don't show the next changes as part of the release. Run the commands it prints.\n\n## Optional: Announce the release\n\nDraft a microblog post and a newsletter:\n\n```sh\nbartleby draft microblog release --release-version VERSION\nbartleby draft newsletter release --release-version VERSION\n```\n\nFor a blog post, such as a launch post:\n\n```sh\nbartleby draft post release --release-version VERSION\n```\n\nReplace `VERSION` with the version you released, such as `0.1.0`. Finish the drafts, then post and send them yourself.\n"
+					"text": "# Releasing\n\nHow to release a new version of %name%.\n\n## List what changed\n\nList what changed since the last version under Unreleased in `CHANGELOG.md`.\n\n## Optional: Test a release candidate\n\nSet a candidate's version and write its release notes:\n\n```sh\nbartleby release 0.1.0-rc.0\n```\n\nReplace `0.1.0-rc.0` with the candidate's version. `bartleby release` leaves what's under Unreleased where it is, and says in the release notes that this is a candidate. Run the commands it prints.\n\n## Set the version\n\n```sh\nbartleby release\n```\n\n`bartleby release` asks for the version, sets the version in the version files, moves what's under Unreleased under the new version, and writes the release notes to `.bartleby/drafts/`.\n\n## Commit, tag, and publish\n\nCheck the release notes, then run the commands `bartleby release` printed: commit, tag, push, create the GitHub release, and publish. Bartleby doesn't run them for you. If a workflow in `.github/workflows/` publishes the release, `bartleby release` says so, and also prints the commands to publish by hand, for when the workflow can't.\n\n## Set the next dev version\n\n```sh\nbartleby release\n```\n\nChoose the dev version it offers first, such as 0.2.0-dev.0, so the version files don't show the next changes as part of the release. Run the commands it prints.\n\n## Optional: Announce the release\n\nDraft a microblog post and a newsletter:\n\n```sh\nbartleby draft microblog release --release-version VERSION\nbartleby draft newsletter release --release-version VERSION\n```\n\nFor a blog post, such as a launch post:\n\n```sh\nbartleby draft post release --release-version VERSION\n```\n\nReplace `VERSION` with the version you released, such as `0.1.0`. Finish the drafts, then post and send them yourself.\n"
 				},
 				{
 					"path": "site/index.md",
@@ -86,7 +81,7 @@ window.BARTLEBY_DEMO = {
 				},
 				{
 					"path": ".gitignore",
-					"text": "# The project page, built by bartleby build site.\n_site/\n\n# Drafts from Bartleby, such as release notes and announcements, to paste somewhere else.\ndead-letter-office/\n"
+					"text": "# The project page, built by bartleby build site.\n_site/\n"
 				},
 				{
 					"path": ".bartleby.toml",
@@ -128,8 +123,6 @@ window.BARTLEBY_DEMO = {
 			},
 			"notes": {
 				"done": [
-					"To ignore dead-letter-office/ in every project, add it to your global gitignore:",
-					"  mkdir -p ~/.config/git && echo 'dead-letter-office/' >> ~/.config/git/ignore",
 					"Next, start a git repository:",
 					"  cd %path%",
 					"  git init",
@@ -138,10 +131,7 @@ window.BARTLEBY_DEMO = {
 					"  Under Environments, open github-pages and add a deployment tag rule for v*, so a version tag can publish the page.",
 					"To preview the page, run bartleby build site and open _site/index.html."
 				],
-				"dryRun": [
-					"To ignore dead-letter-office/ in every project, add it to your global gitignore:",
-					"  mkdir -p ~/.config/git && echo 'dead-letter-office/' >> ~/.config/git/ignore"
-				]
+				"dryRun": []
 			},
 			"contents": [
 				{
@@ -154,7 +144,7 @@ window.BARTLEBY_DEMO = {
 				},
 				{
 					"path": "RELEASING.md",
-					"text": "# Releasing\n\nHow to release a new version of %name%.\n\n## List what changed\n\nList what changed since the last version under Unreleased in `CHANGELOG.md`.\n\n## Optional: Test a release candidate\n\nSet a candidate's version and write its release notes:\n\n```sh\nbartleby release 0.1.0-rc.0\n```\n\nReplace `0.1.0-rc.0` with the candidate's version. `bartleby release` leaves what's under Unreleased where it is, and says in the release notes that this is a candidate. Run the commands it prints.\n\n## Set the version\n\n```sh\nbartleby release\n```\n\n`bartleby release` asks for the version, sets the version in the version files, moves what's under Unreleased under the new version, and writes the release notes to `dead-letter-office/`.\n\n## Commit, tag, and publish\n\nCheck the release notes, then run the commands `bartleby release` printed: commit, tag, push, create the GitHub release, and publish. Bartleby doesn't run them for you. If a workflow in `.github/workflows/` publishes the release, `bartleby release` says so, and also prints the commands to publish by hand, for when the workflow can't.\n\n## Set the next dev version\n\n```sh\nbartleby release\n```\n\nChoose the dev version it offers first, such as 0.2.0-dev.0, so the version files don't show the next changes as part of the release. Run the commands it prints.\n\n## Optional: Announce the release\n\nDraft a microblog post and a newsletter:\n\n```sh\nbartleby draft microblog release --release-version VERSION\nbartleby draft newsletter release --release-version VERSION\n```\n\nFor a blog post, such as a launch post:\n\n```sh\nbartleby draft post release --release-version VERSION\n```\n\nReplace `VERSION` with the version you released, such as `0.1.0`. Finish the drafts, then post and send them yourself.\n"
+					"text": "# Releasing\n\nHow to release a new version of %name%.\n\n## List what changed\n\nList what changed since the last version under Unreleased in `CHANGELOG.md`.\n\n## Optional: Test a release candidate\n\nSet a candidate's version and write its release notes:\n\n```sh\nbartleby release 0.1.0-rc.0\n```\n\nReplace `0.1.0-rc.0` with the candidate's version. `bartleby release` leaves what's under Unreleased where it is, and says in the release notes that this is a candidate. Run the commands it prints.\n\n## Set the version\n\n```sh\nbartleby release\n```\n\n`bartleby release` asks for the version, sets the version in the version files, moves what's under Unreleased under the new version, and writes the release notes to `.bartleby/drafts/`.\n\n## Commit, tag, and publish\n\nCheck the release notes, then run the commands `bartleby release` printed: commit, tag, push, create the GitHub release, and publish. Bartleby doesn't run them for you. If a workflow in `.github/workflows/` publishes the release, `bartleby release` says so, and also prints the commands to publish by hand, for when the workflow can't.\n\n## Set the next dev version\n\n```sh\nbartleby release\n```\n\nChoose the dev version it offers first, such as 0.2.0-dev.0, so the version files don't show the next changes as part of the release. Run the commands it prints.\n\n## Optional: Announce the release\n\nDraft a microblog post and a newsletter:\n\n```sh\nbartleby draft microblog release --release-version VERSION\nbartleby draft newsletter release --release-version VERSION\n```\n\nFor a blog post, such as a launch post:\n\n```sh\nbartleby draft post release --release-version VERSION\n```\n\nReplace `VERSION` with the version you released, such as `0.1.0`. Finish the drafts, then post and send them yourself.\n"
 				},
 				{
 					"path": "LICENSE",
@@ -186,7 +176,7 @@ window.BARTLEBY_DEMO = {
 				},
 				{
 					"path": ".gitignore",
-					"text": "# The project page, built by bartleby build site.\n_site/\n\n# Drafts from Bartleby, such as release notes and announcements, to paste somewhere else.\ndead-letter-office/\n"
+					"text": "# The project page, built by bartleby build site.\n_site/\n"
 				},
 				{
 					"path": ".bartleby.toml",

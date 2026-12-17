@@ -12,7 +12,6 @@ import path from "node:path";
 import MarkdownIt from "markdown-it";
 import type { run as runCli } from "../src/cli.js";
 import type { Context } from "../src/context.js";
-import type { GlobalIgnore } from "../src/gitignore.js";
 import type { Prompter } from "../src/prompter.js";
 
 type Run = typeof runCli;
@@ -48,15 +47,6 @@ const DARK = "#333333";
 
 /** A fixed date, so the data doesn't change with the year. */
 const NOW = new Date(2026, 11, 15);
-
-/** A global gitignore that doesn't ignore dead-letter-office/, as for most people. */
-const GLOBAL_IGNORE: GlobalIgnore = {
-	file: "/home/me/.config/git/ignore",
-	home: "/home/me",
-	platform: "linux",
-	state: "noFolder",
-	ignoresDrafts: false,
-};
 
 /** Short labels for the guidance comments in README.md, by the section they're in. */
 const README_LABELS: Record<string, string> = {
@@ -176,7 +166,6 @@ async function bartleby(
 		stdout: { write: (text: string) => (stdout += text) },
 		stderr: { write: (text: string) => (stderr += text) },
 		now: NOW,
-		globalIgnore: async () => GLOBAL_IGNORE,
 	};
 	const exit = await run(argv, ctx);
 	if (exit !== code)

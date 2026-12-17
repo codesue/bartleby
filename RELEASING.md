@@ -70,7 +70,7 @@ git switch -c release/0.1 main
    bartleby release 0.1.0-rc.0
    ```
 
-   `bartleby release` writes the notes to `dead-letter-office/0.1.0-rc.0/release-notes.md` and leaves what's under Unreleased where it is. Check the notes.
+   `bartleby release` writes the notes to `.bartleby/drafts/0.1.0-rc.0/release-notes.md` and leaves what's under Unreleased where it is. Check the notes.
 
 2. Commit and push the new branch:
 
@@ -129,7 +129,7 @@ On the release branch, make any change that's only true once the release is out,
 bartleby release 0.1.0
 ```
 
-`bartleby release` sets the version, moves what's under Unreleased under 0.1.0, and writes the notes to `dead-letter-office/0.1.0/release-notes.md`. Check the notes.
+`bartleby release` sets the version, moves what's under Unreleased under 0.1.0, and writes the notes to `.bartleby/drafts/0.1.0/release-notes.md`. Check the notes.
 
 `bartleby release` also prints the commands for the next two steps, and says that pushing the tag starts the Publish workflow. Bartleby doesn't run them for you. It also prints `npm stage publish`, which stages the release by hand: use it only if a release ever has to be cut without the workflow, then approve it as in [Publish](#publish).
 
@@ -160,7 +160,7 @@ Pushing the tag also publishes the project page and starts the Publish workflow.
 4. Create the GitHub release:
 
    ```sh
-   gh release create v0.1.0 --notes-file dead-letter-office/0.1.0/release-notes.md
+   gh release create v0.1.0 --notes-file .bartleby/drafts/0.1.0/release-notes.md
    ```
 
 ### Optional: Announce the release

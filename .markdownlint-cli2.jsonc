@@ -14,10 +14,5 @@
 		"MD024": { "siblings_only": true }
 	},
 	"globs": ["**/*.md"],
-	"ignores": [
-		"node_modules/**",
-		"dist/**",
-		"dead-letter-office/**",
-		".packed/**"
-	]
+	"ignores": ["node_modules/**", "dist/**", ".bartleby/**", ".packed/**"]
 }

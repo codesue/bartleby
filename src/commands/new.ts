@@ -2,7 +2,6 @@ import { readdir, stat } from "node:fs/promises";
 import path from "node:path";
 import { CONFIG_FILE, type ProjectConfig, updateConfig } from "../config.js";
 import type { Context } from "../context.js";
-import { addDraftsCommand } from "../gitignore.js";
 import { type License, licenseFromFlag } from "../license.js";
 import { errors, problems, questions, report } from "../messages.js";
 import { Plan, runPlan, type WriteOptions } from "../plan.js";
@@ -101,7 +100,6 @@ export async function newProject(
 		root,
 		ctx,
 	);
-	const global = await ctx.globalIgnore();
 
 	plan.write(
 		path.join(root, "README.md"),
@@ -113,7 +111,7 @@ export async function newProject(
 	await planGithub(plan, root, registries, license);
 	plan.write(
 		path.join(root, ".gitignore"),
-		await render("repo/.gitignore.njk", { drafts: !global.ignoresDrafts }),
+		await render("repo/.gitignore.njk", {}),
 	);
 	const settings = updateConfig(config, {
 		...siteSettings(site),
@@ -127,20 +125,9 @@ export async function newProject(
 		settings.changed,
 	);
 
-	const dryRun = options.dryRun ?? false;
 	await runPlan(plan, options, ctx);
-
-	const gitignore = plan.display(path.join(root, ".gitignore"));
-	const notes = global.ignoresDrafts
-		? [
-				dryRun
-					? report.gitignoreWouldLeaveOut(gitignore)
-					: report.gitignoreLeftOut(gitignore),
-			]
-		: [report.globalIgnoreTip(addDraftsCommand(global))];
-	if (!dryRun) {
-		const steps = root === ctx.cwd ? [] : [`cd ${shellQuote(shown)}`];
-		notes.push(report.nextSteps([...steps, "git init"]), report.pagesNext);
-	}
-	for (const note of notes) ctx.stdout.write(`${note}\n`);
+	if (options.dryRun) return;
+	const steps = root === ctx.cwd ? [] : [`cd ${shellQuote(shown)}`];
+	ctx.stdout.write(`${report.nextSteps([...steps, "git init"])}\n`);
+	ctx.stdout.write(`${report.pagesNext}\n`);
 }

@@ -6,6 +6,7 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 
 ### Changed
 
+- Drafts and release notes go in `.bartleby/drafts/` instead of `dead-letter-office/`. Bartleby writes `.bartleby/.gitignore`, which has git ignore the whole folder, so it no longer adds a line to the project's `.gitignore` or suggests one for your global gitignore. A project made with 0.1.0 keeps its `dead-letter-office/` folder and `.gitignore` line until you remove them.
 - A draft's file name keeps letters from scripts other than Latin, so a title such as "日本語のタイトル" gets a draft instead of an error. Latin letters still lose their accents. File names are cut at a word break after 60 characters, so a long title no longer makes a name the system can't save.
 - `--prefer-not` is now `--dry-run`, the name people look for. `--prefer-not` is no longer accepted.
 - The Pages workflow that `bartleby add site` and `bartleby new` write runs the newest Bartleby release in a range, such as `^0.2.0`, instead of one exact version. A project made with a dev build or a release candidate no longer pins a version that npm doesn't have.

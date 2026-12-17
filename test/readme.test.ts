@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
 import { buildProgram } from "../src/cli.js";
 import { packageRoot } from "../src/paths.js";
-import { cli, FakePrompter, noGlobalIgnore, tempDir } from "./helpers.js";
+import { cli, FakePrompter, tempDir } from "./helpers.js";
 
 /** The lines of the first sh code block under ## Usage in README.md. */
 async function usageLines(): Promise<string[]> {
@@ -48,7 +48,6 @@ describe("README.md", () => {
 			stdout: { write: () => true },
 			stderr: { write: () => true },
 			now: new Date(),
-			globalIgnore: async () => noGlobalIgnore,
 		});
 		const commands = program.commands.flatMap((command) =>
 			command.commands.length === 0

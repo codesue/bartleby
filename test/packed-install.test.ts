@@ -11,10 +11,9 @@ import { tempDir } from "./helpers.js";
 
 const packed = path.join(packageRoot, ".packed");
 
-function sh(command: string, cwd: string, env = process.env): string {
+function sh(command: string, cwd: string): string {
 	return execSync(command, {
 		cwd,
-		env,
 		encoding: "utf8",
 		stdio: ["ignore", "pipe", "pipe"],
 	});
@@ -148,19 +147,9 @@ describe("the packed package", () => {
 			await readFile(path.join(packageRoot, "icons/favicon.svg"), "utf8"),
 		);
 
-		// A fresh home folder, so the real global gitignore doesn't change the files.
-		const home = await tempDir();
-		const env: NodeJS.ProcessEnv = {
-			...process.env,
-			HOME: home,
-			USERPROFILE: home,
-			GIT_CONFIG_GLOBAL: path.join(home, ".gitconfig"),
-		};
-		delete env.XDG_CONFIG_HOME;
 		sh(
 			'npx --no-install bartleby new demo --name Demo --tagline "Does a thing." --summary "It does the thing for you." --author "Suzen Fylke" --author-website https://suzenfylke.com --initial D --accent moss --license MIT',
 			app,
-			env,
 		);
 		const demo = (await readdir(path.join(app, "demo"), { recursive: true }))
 			.map((entry) => entry.split("\\").join("/"))
@@ -190,7 +179,6 @@ describe("the packed package", () => {
 		const built = sh(
 			"npx --no-install bartleby build site",
 			path.join(app, "demo"),
-			env,
 		);
 		expect(built).toContain("Wrote _site/index.html\n");
 		expect(built).toContain("Wrote _site/fonts/HankenGrotesk.woff2\n");

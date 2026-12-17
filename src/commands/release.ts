@@ -14,9 +14,9 @@ import { type ProjectConfig, readProjectConfig } from "../config.js";
 import type { Context } from "../context.js";
 import { readIfExists } from "../files.js";
 import {
-	addDraftsCommand,
+	BARTLEBY_FOLDER,
 	DRAFTS_FOLDER,
-	planDraftsIgnore,
+	planBartlebyIgnore,
 } from "../gitignore.js";
 import { localDate } from "../inputs.js";
 import {
@@ -26,7 +26,7 @@ import {
 	questions,
 	report,
 } from "../messages.js";
-import { Plan, runPlan, type WriteOptions } from "../plan.js";
+import { isInside, Plan, runPlan, type WriteOptions } from "../plan.js";
 import {
 	detectRegistries,
 	REGISTRY_LABELS,
@@ -267,8 +267,6 @@ export async function release(
 		);
 
 	let notes: string | undefined;
-	let addsIgnore = false;
-	const global = await ctx.globalIgnore();
 	const registries = await releaseRegistries(root, config);
 	if (version.stage !== "dev") {
 		const changelog = await readChangelog(root);
@@ -303,7 +301,7 @@ export async function release(
 						: null,
 			}),
 		);
-		addsIgnore = await planDraftsIgnore(plan, root, global);
+		await planBartlebyIgnore(plan, root);
 	}
 
 	const publishers =
@@ -312,15 +310,16 @@ export async function release(
 	const shownNotes = notes && plan.display(notes);
 	const lines: string[] = [];
 	if (versionFromTag) lines.push(report.versionFromTag(`v${formatted}`));
-	if (addsIgnore) lines.push(report.globalIgnoreTip(addDraftsCommand(global)));
 	if (!options.dryRun) {
-		// The files to commit: everything it changed, except the drafts git ignores.
+		// The files to commit: everything it changed, except what's in .bartleby/,
+		// which git ignores.
+		const bartleby = path.join(root, BARTLEBY_FOLDER);
 		const changed = outcomes
 			.filter(
 				(outcome) =>
 					outcome.status !== "unchanged" &&
 					!outcome.status.startsWith("skip") &&
-					outcome.file.path !== notes,
+					!isInside(bartleby, outcome.file.path),
 			)
 			.map((outcome) => shellQuote(outcome.display));
 		const commit =

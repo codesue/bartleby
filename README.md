@@ -33,19 +33,13 @@ In a terminal, each command asks for anything you leave out, saves your answers 
 
 `build site` turns `site/index.md` into `_site/index.html`, with the styles, fonts, and favicons the page needs. It never asks questions, so the Pages workflow can run it, and it replaces what's in `_site/` without asking, since nobody edits that folder. The workflow publishes the page when you push a version tag. Before its first run, set Source to GitHub Actions in the repo's Settings, under Pages, and under Environments, add a deployment tag rule for `v*` to github-pages.
 
-Each draft takes a template, as in `bartleby draft post note`, and `bartleby draft post --help` lists them. `draft post` writes to `dead-letter-office/` unless you pass `--out`, such as `--out ~/code/blog/src/content/posts`. The post has `draft: true` in its front matter, so it stays off your site until you change that.
+Each draft takes a template, as in `bartleby draft post note`, and `bartleby draft post --help` lists them. `draft post` writes to `.bartleby/drafts/` unless you pass `--out`, such as `--out ~/code/blog/src/content/posts`. The post has `draft: true` in its front matter, so it stays off your site until you change that.
 
-`release` sets the version in `package.json`, `pyproject.toml`, or `.bartleby.toml`, moves what's under Unreleased in `CHANGELOG.md` under it, and writes release notes to `dead-letter-office/`. A release candidate, such as `0.1.0-rc.0`, gets release notes and leaves Unreleased in place, and a dev version only changes the version. `release` then prints the git, GitHub, and publish commands to run, and never runs them. When a workflow in `.github/workflows/` publishes the release, `release` says so, and still prints the commands that publish by hand. `RELEASING.md` has the whole checklist. To write about a release, run `draft post release`, `draft microblog release`, or `draft newsletter release` with `--release-version 0.1.0`. Those drafts go in `dead-letter-office/0.1.0/`, beside the release notes.
+`release` sets the version in `package.json`, `pyproject.toml`, or `.bartleby.toml`, moves what's under Unreleased in `CHANGELOG.md` under it, and writes release notes to `.bartleby/drafts/`. A release candidate, such as `0.1.0-rc.0`, gets release notes and leaves Unreleased in place, and a dev version only changes the version. `release` then prints the git, GitHub, and publish commands to run, and never runs them. When a workflow in `.github/workflows/` publishes the release, `release` says so, and still prints the commands that publish by hand. `RELEASING.md` has the whole checklist. To write about a release, run `draft post release`, `draft microblog release`, or `draft newsletter release` with `--release-version 0.1.0`. Those drafts go in `.bartleby/drafts/0.1.0/`, beside the release notes.
 
 A new project has no license, and its README says so. Pass `--license MIT` or `--license Apache-2.0` to `bartleby new` to add one.
 
-Bartleby keeps drafts in `dead-letter-office/`, so `bartleby new` and `bartleby draft post` add that folder to the project's `.gitignore`. To ignore it in every project instead, add it to your global gitignore. On macOS and Linux, with git's default settings:
-
-```sh
-mkdir -p ~/.config/git && echo 'dead-letter-office/' >> ~/.config/git/ignore
-```
-
-If your global gitignore is somewhere else, `bartleby new` prints the command for it.
+Bartleby keeps drafts in `.bartleby/drafts/`. The first time it writes there, it adds `.bartleby/.gitignore`, which has git ignore the whole folder, so the project's own `.gitignore` needs no line for it.
 
 ## Contributing
 

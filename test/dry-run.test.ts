@@ -172,22 +172,18 @@ const commands: Record<string, Case> = {
 		],
 	},
 	"draft post": { args: post },
-	"draft post with a .gitignore that doesn't ignore drafts": {
-		args: post,
-		existing: { ".gitignore": "node_modules/" },
-	},
 	"draft post over an edited post": {
 		args: ["draft", "post", "essay", ...post.slice(3)],
 		existing: {
-			".gitignore": "dead-letter-office/\n",
-			"dead-letter-office/hello-world.md": "Mine.\n",
+			".bartleby/.gitignore": "*\n",
+			".bartleby/drafts/hello-world.md": "Mine.\n",
 		},
 	},
 	"draft post --force over an edited post": {
 		args: [...post, "--force"],
 		existing: {
-			".gitignore": "dead-letter-office/\n",
-			"dead-letter-office/hello-world.md": "Mine.\n",
+			".bartleby/.gitignore": "*\n",
+			".bartleby/drafts/hello-world.md": "Mine.\n",
 		},
 	},
 	"draft post --out": { args: [...post, "--out", "blog/posts"] },
@@ -196,8 +192,8 @@ const commands: Record<string, Case> = {
 		args: ["release", "0.1.0-rc.0"],
 		existing: {
 			...releasable,
-			".gitignore": "dead-letter-office/\n",
-			"dead-letter-office/0.1.0-rc.0/release-notes.md": "Mine.\n",
+			".bartleby/.gitignore": "*\n",
+			".bartleby/drafts/0.1.0-rc.0/release-notes.md": "Mine.\n",
 		},
 	},
 	"release of a dev version": {

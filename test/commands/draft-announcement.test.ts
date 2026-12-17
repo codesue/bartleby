@@ -1,4 +1,4 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import type { TextQuestion } from "../../src/prompter.js";
@@ -25,13 +25,14 @@ const CHANGELOG = [
 const REPOSITORY = "https://github.com/me/demo";
 const LINK = `${REPOSITORY}/releases/tag/v0.2.0`;
 
-/** A project with a changelog and saved settings, whose .gitignore ignores drafts. */
+/** A project with a changelog, saved settings, and .bartleby/.gitignore. */
 async function project(
 	settings = `name = "Demo"\nrepository = "${REPOSITORY}"\n`,
 ) {
 	const cwd = await tempDir();
 	await writeFile(path.join(cwd, "CHANGELOG.md"), CHANGELOG);
-	await writeFile(path.join(cwd, ".gitignore"), "dead-letter-office/\n");
+	await mkdir(path.join(cwd, ".bartleby"));
+	await writeFile(path.join(cwd, ".bartleby/.gitignore"), "*\n");
 	await writeFile(path.join(cwd, ".bartleby.toml"), settings);
 	return {
 		cwd,
@@ -49,10 +50,10 @@ describe("bartleby draft <format> release", () => {
 		expect(result).toEqual({
 			code: 0,
 			stdout:
-				"Wrote dead-letter-office/0.2.0/microblog.txt\nNext: finish the post, then post it yourself.\n",
+				"Wrote .bartleby/drafts/0.2.0/microblog.txt\nNext: finish the post, then post it yourself.\n",
 			stderr: "",
 		});
-		expect(await read("dead-letter-office/0.2.0/microblog.txt")).toBe(
+		expect(await read(".bartleby/drafts/0.2.0/microblog.txt")).toBe(
 			[
 				"Demo 0.2.0 is out.",
 				"",
@@ -71,7 +72,7 @@ describe("bartleby draft <format> release", () => {
 			["draft", "newsletter", "release", "--release-version", "v0.2.0"],
 			{ cwd },
 		);
-		const text = await read("dead-letter-office/0.2.0/newsletter.md");
+		const text = await read(".bartleby/drafts/0.2.0/newsletter.md");
 		expect(text).toMatch(/^# Demo 0\.2\.0\n/);
 		expect(text).toContain(
 			"### Added\n\n- `demo greet` says hello, as in the [docs](https://example.com/docs).\n- **Bold** colors.\n\n",
@@ -87,9 +88,9 @@ describe("bartleby draft <format> release", () => {
 			cwd,
 		});
 		expect(result.stdout).toBe(
-			"Wrote dead-letter-office/0.2.0/demo-0-2-0.md\nNext: write the post, then move it into your site and set draft to false to publish it.\n",
+			"Wrote .bartleby/drafts/0.2.0/demo-0-2-0.md\nNext: write the post, then move it into your site and set draft to false to publish it.\n",
 		);
-		const text = await read("dead-letter-office/0.2.0/demo-0-2-0.md");
+		const text = await read(".bartleby/drafts/0.2.0/demo-0-2-0.md");
 		expect(text).toContain('title: "Demo 0.2.0"\n');
 		expect(text).toContain("- **Bold** colors.\n");
 		expect(text).toContain(`[release notes](${LINK})`);
@@ -97,7 +98,7 @@ describe("bartleby draft <format> release", () => {
 		await cli([...post, "--description", "D.", "--title", "Hello again"], {
 			cwd,
 		});
-		expect(await read("dead-letter-office/0.2.0/hello-again.md")).toContain(
+		expect(await read(".bartleby/drafts/0.2.0/hello-again.md")).toContain(
 			'title: "Hello again"\n',
 		);
 	});
@@ -114,10 +115,10 @@ describe("bartleby draft <format> release", () => {
 			{ cwd },
 		);
 		expect(result.code).toBe(0);
-		const text = await read("dead-letter-office/0.2.0/microblog.txt");
+		const text = await read(".bartleby/drafts/0.2.0/microblog.txt");
 		expect(text).toContain(long);
 		expect(result.stderr).toBe(
-			`Warning: dead-letter-office/0.2.0/microblog.txt is ${text.trim().length} characters, over Bluesky's limit of 300. Shorten it before you post it.\n`,
+			`Warning: .bartleby/drafts/0.2.0/microblog.txt is ${text.trim().length} characters, over Bluesky's limit of 300. Shorten it before you post it.\n`,
 		);
 	});
 
@@ -135,7 +136,7 @@ describe("bartleby draft <format> release", () => {
 		expect(version?.initialValue).toBe("0.2.0");
 		expect(version?.validate?.("0.3.0-rc.0")).toMatch(/^Type a release/);
 		expect(version?.validate?.("0.3.0")).toBeUndefined();
-		expect(await read("dead-letter-office/0.1.0/newsletter.md")).toContain(
+		expect(await read(".bartleby/drafts/0.1.0/newsletter.md")).toContain(
 			"- The first release.",
 		);
 	});
@@ -156,7 +157,7 @@ describe("bartleby draft <format> release", () => {
 		expect(await read(".bartleby.toml")).toContain(
 			`repository = "${REPOSITORY}.git"`,
 		);
-		expect(await read("dead-letter-office/0.2.0/microblog.txt")).toContain(
+		expect(await read(".bartleby/drafts/0.2.0/microblog.txt")).toContain(
 			`\n${LINK}\n`,
 		);
 	});
@@ -216,7 +217,7 @@ describe("bartleby draft <format> note", () => {
 		await cli(["draft", "microblog", "note", "--subject", "New icons"], {
 			cwd,
 		});
-		expect(await read("dead-letter-office/new-icons-microblog.txt")).toBe(
+		expect(await read(".bartleby/drafts/new-icons-microblog.txt")).toBe(
 			"New icons\n",
 		);
 	});
@@ -225,7 +226,7 @@ describe("bartleby draft <format> note", () => {
 		const { cwd, read } = await project();
 		const prompter = new FakePrompter({ "--subject": " New icons " });
 		await cli(["draft", "newsletter", "note"], { cwd, prompter });
-		expect(await read("dead-letter-office/new-icons-newsletter.md")).toMatch(
+		expect(await read(".bartleby/drafts/new-icons-newsletter.md")).toMatch(
 			/^# New icons\n/,
 		);
 	});

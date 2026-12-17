@@ -5,7 +5,6 @@ import path from "node:path";
 import { afterEach } from "vitest";
 import { run } from "../src/cli.js";
 import type { Context } from "../src/context.js";
-import type { GlobalIgnore } from "../src/gitignore.js";
 import { errors } from "../src/messages.js";
 import type {
 	ConfirmQuestion,
@@ -76,15 +75,6 @@ export async function tempDir(): Promise<string> {
 	return dir;
 }
 
-/** A global gitignore that doesn't exist yet, in a home folder that does. */
-export const noGlobalIgnore: GlobalIgnore = {
-	file: "/home/me/.config/git/ignore",
-	home: "/home/me",
-	platform: "linux",
-	state: "noFolder",
-	ignoresDrafts: false,
-};
-
 export interface CliResult {
 	code: number;
 	stdout: string;
@@ -97,12 +87,10 @@ export async function cli(
 		cwd,
 		prompter = new FakePrompter({}, false),
 		now = new Date(2026, 11, 15),
-		globalIgnore = noGlobalIgnore,
 	}: {
 		cwd: string;
 		prompter?: Prompter;
 		now?: Date;
-		globalIgnore?: GlobalIgnore;
 	},
 ): Promise<CliResult> {
 	let stdout = "";
@@ -113,7 +101,6 @@ export async function cli(
 		stdout: { write: (text: string) => (stdout += text) },
 		stderr: { write: (text: string) => (stderr += text) },
 		now,
-		globalIgnore: async () => globalIgnore,
 	};
 	const code = await run(argv, ctx);
 	return { code, stdout, stderr };

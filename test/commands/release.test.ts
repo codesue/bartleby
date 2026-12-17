@@ -18,14 +18,14 @@ const CHANGELOG = [
 	"",
 ].join("\n");
 
-const NOTES = "dead-letter-office/0.1.0/release-notes.md";
+const NOTES = ".bartleby/drafts/0.1.0/release-notes.md";
 
-/** A project with these files, a changelog with something under Unreleased, and a .gitignore that ignores drafts. */
+/** A project with these files, a changelog with something under Unreleased, and .bartleby/.gitignore. */
 async function project(files: Record<string, string>) {
 	const cwd = await tempDir();
 	const all: Record<string, string> = {
 		"CHANGELOG.md": CHANGELOG,
-		".gitignore": "dead-letter-office/\n",
+		".bartleby/.gitignore": "*\n",
 		...files,
 	};
 	for (const [file, contents] of Object.entries(all)) {
@@ -238,7 +238,7 @@ describe("bartleby release", () => {
 	it("for a release candidate, writes release notes that say so and leaves Unreleased in place", async () => {
 		const { cwd, read } = await project({ "package.json": packageJson({}) });
 		const result = await cli(["release", "0.1.0-rc.0"], { cwd });
-		const notes = "dead-letter-office/0.1.0-rc.0/release-notes.md";
+		const notes = ".bartleby/drafts/0.1.0-rc.0/release-notes.md";
 		expect(result.stdout).toBe(
 			[
 				"Updated package.json (sets version to 0.1.0-rc.0)",

@@ -1,44 +1,43 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { problems, questions } from "../../src/messages.js";
 import type { TextQuestion } from "../../src/prompter.js";
-import { cli, FakePrompter, noGlobalIgnore, tempDir } from "../helpers.js";
+import { cli, FakePrompter, tempDir } from "../helpers.js";
 
 const TITLE = "npm won't ship a file named .gitignore";
 const SLUG = "npm-wont-ship-a-file-named-gitignore";
-const SHOWN = `dead-letter-office/${SLUG}.md`;
+const SHOWN = `.bartleby/drafts/${SLUG}.md`;
 const NEXT =
 	"Next: write the post, then move it into your site and set draft to false to publish it.\n";
 const NEXT_OUT =
 	"Next: write the post, then set draft to false to publish it.\n";
-const TIP =
-	"To ignore dead-letter-office/ in every project, add it to your global gitignore:\n  mkdir -p ~/.config/git && echo 'dead-letter-office/' >> ~/.config/git/ignore\n";
 
 /** draft post note with a title and description, so nothing is asked. */
 const note = ["draft", "post", "note", "--title", TITLE];
 const flags = ["--description", "Why npm leaves out .gitignore."];
-const globallyIgnored = { ...noGlobalIgnore, ignoresDrafts: true };
 
 const read = (...parts: string[]) => readFile(path.join(...parts), "utf8");
 
-/** A project whose .gitignore already ignores dead-letter-office/, so only the post is written. */
+/** A project that already has .bartleby/.gitignore, so only the post is written. */
 async function project() {
 	const cwd = await tempDir();
-	await writeFile(path.join(cwd, ".gitignore"), "dead-letter-office/\n");
+	await mkdir(path.join(cwd, ".bartleby"));
+	await writeFile(path.join(cwd, ".bartleby/.gitignore"), "*\n");
 	return { cwd, post: path.join(cwd, SHOWN) };
 }
 
 describe("bartleby draft post", () => {
-	it("writes the post to dead-letter-office/ as a draft dated today, and has git ignore that folder", async () => {
+	it("writes the post to .bartleby/drafts/ as a draft dated today, and has git ignore .bartleby/", async () => {
 		const cwd = await tempDir();
 		const result = await cli([...note, ...flags], { cwd });
 		expect(result).toEqual({
 			code: 0,
-			stdout: `Wrote ${SHOWN}\nWrote .gitignore (adds dead-letter-office/)\n${TIP}${NEXT}`,
+			stdout: `Wrote ${SHOWN}\nWrote .bartleby/.gitignore\n${NEXT}`,
 			stderr: "",
 		});
-		expect(await read(cwd, ".gitignore")).toBe("dead-letter-office/\n");
+		expect(await read(cwd, ".bartleby/.gitignore")).toMatch(/^\*$/m);
+		await expect(read(cwd, ".gitignore")).rejects.toThrow(/ENOENT/);
 		expect(await read(cwd, SHOWN)).toBe(
 			[
 				"---",
@@ -135,7 +134,7 @@ describe("bartleby draft post", () => {
 	});
 
 	describe("--out", () => {
-		it("writes to that folder instead, and leaves .gitignore alone", async () => {
+		it("writes to that folder instead, with no .bartleby/.gitignore", async () => {
 			const cwd = await tempDir();
 			const result = await cli([...note, ...flags, "--out", "site/posts"], {
 				cwd,
@@ -148,50 +147,18 @@ describe("bartleby draft post", () => {
 			expect(await read(cwd, `site/posts/${SLUG}.md`)).toContain(
 				"draft: true\n",
 			);
-			await expect(read(cwd, ".gitignore")).rejects.toThrow(/ENOENT/);
+			await expect(read(cwd, ".bartleby/.gitignore")).rejects.toThrow(/ENOENT/);
 		});
 
-		it("treats --out dead-letter-office like the default", async () => {
+		it("treats --out .bartleby/drafts like the default", async () => {
 			const cwd = await tempDir();
 			const result = await cli(
-				[...note, ...flags, "--out", "dead-letter-office"],
+				[...note, ...flags, "--out", ".bartleby/drafts"],
 				{ cwd },
 			);
 			expect(result.stdout).toBe(
-				`Wrote ${SHOWN}\nWrote .gitignore (adds dead-letter-office/)\n${TIP}${NEXT}`,
+				`Wrote ${SHOWN}\nWrote .bartleby/.gitignore\n${NEXT}`,
 			);
-		});
-	});
-
-	describe("ignoring dead-letter-office/", () => {
-		it("adds the line to an existing .gitignore, keeping every other line", async () => {
-			const cwd = await tempDir();
-			await writeFile(path.join(cwd, ".gitignore"), "node_modules/\ndist/");
-			const result = await cli([...note, ...flags], { cwd });
-			expect(result.stdout).toContain(
-				"Updated .gitignore (adds dead-letter-office/)\n",
-			);
-			expect(await read(cwd, ".gitignore")).toBe(
-				"node_modules/\ndist/\ndead-letter-office/\n",
-			);
-		});
-
-		it("leaves a .gitignore that already ignores it alone, with no tip", async () => {
-			const { cwd } = await project();
-			await writeFile(path.join(cwd, ".gitignore"), "/dead-letter-office\n");
-			const result = await cli([...note, ...flags], { cwd });
-			expect(result.stdout).toBe(`Wrote ${SHOWN}\n${NEXT}`);
-			expect(await read(cwd, ".gitignore")).toBe("/dead-letter-office\n");
-		});
-
-		it("writes no .gitignore when the global gitignore already ignores it", async () => {
-			const cwd = await tempDir();
-			const result = await cli([...note, ...flags], {
-				cwd,
-				globalIgnore: globallyIgnored,
-			});
-			expect(result.stdout).toBe(`Wrote ${SHOWN}\n${NEXT}`);
-			await expect(read(cwd, ".gitignore")).rejects.toThrow(/ENOENT/);
 		});
 	});
 

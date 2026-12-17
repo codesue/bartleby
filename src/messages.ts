@@ -47,7 +47,7 @@ export const help = {
 				"bartleby add icon --initial L --accent moss",
 				"favicons for the project you're in",
 			],
-			["bartleby draft post note", "a blog post in dead-letter-office/"],
+			["bartleby draft post note", "a blog post in .bartleby/drafts/"],
 			["bartleby release 0.1.0", "set the version and write release notes"],
 			["bartleby new lantern --dry-run", "show what it would write"],
 		]),
@@ -141,15 +141,15 @@ export const help = {
 			"Write a draft for you to finish: a blog post, a microblog post, or a newsletter.",
 		post: {
 			description:
-				"Write a Markdown blog post, marked as a draft, into dead-letter-office/ or the folder you name with --out. Pick a template.",
+				"Write a Markdown blog post, marked as a draft, into .bartleby/drafts/ or the folder you name with --out. Pick a template.",
 		},
 		microblog: {
 			description:
-				"Write a plain-text post for Mastodon and Bluesky into dead-letter-office/. Pick a template.",
+				"Write a plain-text post for Mastodon and Bluesky into .bartleby/drafts/. Pick a template.",
 		},
 		newsletter: {
 			description:
-				"Write a Markdown newsletter post into dead-letter-office/. Pick a template.",
+				"Write a Markdown newsletter post into .bartleby/drafts/. Pick a template.",
 		},
 		/** Each template's help, in each format it comes in. */
 		templates: {
@@ -177,7 +177,7 @@ export const help = {
 			"One sentence for search results and link previews, up to 160 characters.",
 		tags: "Tags separated by commas, such as css,typescript.",
 		date: "The post's date as YYYY-MM-DD. Defaults to today.",
-		out: "Folder to write to, instead of dead-letter-office/.",
+		out: "Folder to write to, instead of .bartleby/drafts/.",
 		subject: "What it's about. The file name comes from it.",
 		releaseVersion:
 			"The release it's about, such as 0.1.0. What changed comes from its section in CHANGELOG.md.",
@@ -194,7 +194,7 @@ export const help = {
 	},
 	release: {
 		description:
-			"Set a new version in the version files. A release also moves what's under Unreleased in CHANGELOG.md under it, and a release or release candidate gets release notes in dead-letter-office/. Prints the git, GitHub, and publish commands to run, and never runs them.",
+			"Set a new version in the version files. A release also moves what's under Unreleased in CHANGELOG.md under it, and a release or release candidate gets release notes in .bartleby/drafts/. Prints the git, GitHub, and publish commands to run, and never runs them.",
 		version: "The new version, such as 0.1.0, 0.1.0-rc.0, or 0.2.0-dev.0.",
 	},
 	new: {
@@ -272,18 +272,11 @@ export const report = {
 		skipDeclined: (file: string) => `Skipped ${file} (you chose to keep it)`,
 	},
 	canceled: "Canceled. Nothing was written.",
-	/** After a post is written to dead-letter-office/. */
+	/** After a post is written to .bartleby/drafts/. */
 	draftNext:
 		"Next: write the post, then move it into your site and set draft to false to publish it.",
 	/** After a post is written to the folder named by --out. */
 	draftNextOut: "Next: write the post, then set draft to false to publish it.",
-	/** Printed when the global gitignore already covers what .gitignore would hold. */
-	gitignoreLeftOut: (file: string) =>
-		`Left dead-letter-office/ out of ${file} (your global gitignore already ignores it)`,
-	gitignoreWouldLeaveOut: (file: string) =>
-		`Would leave dead-letter-office/ out of ${file} (your global gitignore already ignores it)`,
-	globalIgnoreTip: (command: string) =>
-		`To ignore dead-letter-office/ in every project, add it to your global gitignore:\n  ${command}`,
 	/** After add site writes the workflow. */
 	pagesNext: [
 		"Next, before the page is first published, change two settings in the repo's Settings:",

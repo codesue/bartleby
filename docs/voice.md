@@ -8,7 +8,7 @@ Bartleby projects sound like a knowledgeable colleague: plain, specific, and war
 - **Speak as a person.** "I" for yourself, "you" for the reader. In docs about how the project is run, such as `RELEASING.md`, "we" states its policy, as in "We cut releases from a release branch", even when one person runs it.
 - **Evidence over adjectives.** A command, a number, or a screenshot beats "powerful" or "fast".
 - **Welcome, then be exact.** One sentence orients a newcomer; everything after it is precise.
-- **One wry line per page, at most.** Never in errors, warnings, or anything someone reads while stuck, and never in the tool's own output. "I would prefer not to" suits a blog post about Bartleby, not its CLI. Names can carry the joke instead: unsent announcement drafts go to a `dead-letter-office/` folder, and the message only says where.
+- **One wry line per page, at most.** Never in errors, warnings, or anything someone reads while stuck, and never in the tool's own output. "I would prefer not to" suits a blog post about Bartleby, not its CLI. The name Bartleby already carries the joke, so flags, folders, and messages stay plain.
 - **Errors say what, why, and what next.** Name the file or value, the cause, and the fix.
 - **Short and active.** Sentences under 25 words, active voice, sentence-case headings, no emoji in prose.
 - **Serial comma.** A list of three or more gets a comma before "and" or "or": "the name, tagline, and summary".

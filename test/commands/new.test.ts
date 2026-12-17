@@ -2,13 +2,7 @@ import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parse } from "smol-toml";
 import { describe, expect, it } from "vitest";
-import {
-	cli,
-	FakePrompter,
-	noGlobalIgnore,
-	snapshotTree,
-	tempDir,
-} from "../helpers.js";
+import { cli, FakePrompter, snapshotTree, tempDir } from "../helpers.js";
 
 const flags = [
 	"--name",
@@ -53,8 +47,6 @@ describe("bartleby new", () => {
 				...PARTS.map((file) => `Wrote demo/${file}`),
 				"Wrote demo/.gitignore",
 				"Wrote demo/.bartleby.toml (saves name, tagline, summary, author, author_website, initial, accent, registries, and version)",
-				"To ignore dead-letter-office/ in every project, add it to your global gitignore:",
-				"  mkdir -p ~/.config/git && echo 'dead-letter-office/' >> ~/.config/git/ignore",
 				"Next, start a git repository:",
 				"  cd demo",
 				"  git init",
@@ -81,9 +73,7 @@ describe("bartleby new", () => {
 			registries: [],
 			version: "0.1.0-dev.0",
 		});
-		expect(await read(demo, ".gitignore")).toMatch(
-			/^_site\/$[\s\S]*^dead-letter-office\/$/m,
-		);
+		expect(await read(demo, ".gitignore")).toMatch(/^_site\/$/m);
 		expect(await read(demo, "README.md")).toContain("## Copyright");
 		expect(await read(demo, "CHANGELOG.md")).toContain(
 			"All notable changes to Demo",
@@ -108,22 +98,6 @@ describe("bartleby new", () => {
 		const fromNew = await snapshotTree(path.join(made, "demo"));
 		const fromAdd = await snapshotTree(added);
 		for (const file of PARTS) expect(fromNew.get(file)).toBe(fromAdd.get(file));
-	});
-
-	it("leaves dead-letter-office/ out of .gitignore when the global gitignore covers it", async () => {
-		const dir = await tempDir();
-		const globalIgnore = { ...noGlobalIgnore, ignoresDrafts: true };
-		const result = await cli(["new", "demo", ...flags], {
-			cwd: dir,
-			globalIgnore,
-		});
-		expect(result.stdout).toContain(
-			"Left dead-letter-office/ out of demo/.gitignore (your global gitignore already ignores it)\n",
-		);
-		expect(result.stdout).not.toContain("To ignore");
-		expect(await read(path.join(dir, "demo"), ".gitignore")).not.toContain(
-			"dead-letter-office/",
-		);
 	});
 
 	it.each([

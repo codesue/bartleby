@@ -4,8 +4,8 @@ import { shellQuote } from "../src/shell.js";
 
 describe("shellQuote", () => {
 	it("leaves a plain path as it is", () => {
-		expect(shellQuote("dead-letter-office/0.1.0/release-notes.md")).toBe(
-			"dead-letter-office/0.1.0/release-notes.md",
+		expect(shellQuote(".bartleby/drafts/0.1.0/release-notes.md")).toBe(
+			".bartleby/drafts/0.1.0/release-notes.md",
 		);
 	});
 

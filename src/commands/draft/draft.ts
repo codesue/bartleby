@@ -1,5 +1,5 @@
 // bartleby draft <format> <template>: one draft for you to finish, in
-// dead-letter-office/ or, for a post, the folder named by --out. Bartleby
+// .bartleby/drafts/ or, for a post, the folder named by --out. Bartleby
 // never publishes, posts, or sends it.
 import path from "node:path";
 import {
@@ -16,11 +16,7 @@ import {
 	updateConfig,
 } from "../../config.js";
 import type { Context } from "../../context.js";
-import {
-	addDraftsCommand,
-	DRAFTS_FOLDER,
-	planDraftsIgnore,
-} from "../../gitignore.js";
+import { DRAFTS_FOLDER, planBartlebyIgnore } from "../../gitignore.js";
 import { lineFlag, localDate, textValue } from "../../inputs.js";
 import {
 	errors,
@@ -69,7 +65,7 @@ export interface DraftOptions extends WriteOptions {
 	description?: string;
 	tags?: string;
 	date?: string;
-	/** The folder a post goes in. Defaults to dead-letter-office/. */
+	/** The folder a post goes in. Defaults to .bartleby/drafts/. */
 	out?: string;
 	subject?: string;
 	releaseVersion?: string;
@@ -272,10 +268,10 @@ async function postValues(
 }
 
 /**
- * Writes one draft: a post to dead-letter-office/<slug>.md (or <out>/<slug>.md),
+ * Writes one draft: a post to .bartleby/drafts/<slug>.md (or <out>/<slug>.md),
  * a microblog post or newsletter about a subject to
- * dead-letter-office/<slug>-<format>.<extension>, and any draft about a
- * release into dead-letter-office/<version>/, beside its release notes.
+ * .bartleby/drafts/<slug>-<format>.<extension>, and any draft about a
+ * release into .bartleby/drafts/<version>/, beside its release notes.
  */
 export async function draft(
 	format: Format,
@@ -341,9 +337,7 @@ export async function draft(
 			plan.update(CONFIG_FILE, settings.contents, settings.changed);
 	}
 	const inDrafts = isInside(drafts, file);
-	const global = await ctx.globalIgnore();
-	const addsIgnore =
-		inDrafts && (await planDraftsIgnore(plan, ctx.cwd, global));
+	if (inDrafts) await planBartlebyIgnore(plan, ctx.cwd);
 
 	const outcomes = await runPlan(plan, options, ctx);
 	if (post) {
@@ -360,8 +354,6 @@ export async function draft(
 				`${warnings.longMicroblog(plan.display(file), length, MICROBLOG_LIMIT)}\n`,
 			);
 	}
-	if (addsIgnore)
-		ctx.stdout.write(`${report.globalIgnoreTip(addDraftsCommand(global))}\n`);
 	const written = outcomes.some(
 		(outcome) =>
 			outcome.file.path === file &&
