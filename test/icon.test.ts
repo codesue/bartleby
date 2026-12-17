@@ -7,10 +7,28 @@ import {
 	PNG_SIZES,
 	toInitial,
 } from "../src/icon.js";
-import { readPng } from "./png.js";
 
 const font = await loadCharter();
 const blue = "#6fa0d8";
+
+/**
+ * A PNG's size, from its header, and its RGBA pixels. resvg decodes it by
+ * drawing it at full size in an SVG.
+ */
+function readPng(png: Uint8Array) {
+	const bytes = Buffer.from(png);
+	const width = bytes.readUInt32BE(16);
+	const height = bytes.readUInt32BE(20);
+	const svg =
+		`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">` +
+		`<image href="data:image/png;base64,${bytes.toString("base64")}" width="${width}" height="${height}"/></svg>`;
+	const { pixels } = new Resvg(svg).render();
+	const pixel = (x: number, y: number) => {
+		const at = (y * width + x) * 4;
+		return [...pixels.subarray(at, at + 4)];
+	};
+	return { width, height, pixel };
+}
 
 /** The y coordinates in an SVG path's data, read pairwise from its numbers. */
 function pathYs(svg: string): number[] {
