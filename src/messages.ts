@@ -331,7 +331,6 @@ export const questions = {
 	path: "Where should the new project go?",
 	pathHint: "demo",
 	registries: "Where will it be published?",
-	registriesHint: "Pick none if it won't be published",
 	title: "What's the post's title?",
 	titleHint: "The file name comes from it",
 	description: "How would you describe it in one sentence?",
