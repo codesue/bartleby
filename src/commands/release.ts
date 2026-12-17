@@ -287,7 +287,21 @@ export async function release(
 				: [];
 		plan.write(
 			notes,
-			await render("release/release-notes.md.njk", { changes, installs }),
+			await render("release/release-notes.md.njk", {
+				changes,
+				installs,
+				candidate:
+					version.stage === "rc"
+						? {
+								version: formatted,
+								release: formatVersion({
+									...version,
+									stage: "release",
+									number: 0,
+								}),
+							}
+						: null,
+			}),
 		);
 		addsIgnore = await planDraftsIgnore(plan, root, global);
 	}

@@ -1,3 +1,7 @@
+{% if candidate %}
+This is release candidate {{ candidate.version }}, to test before {{ candidate.release }}.
+
+{% endif %}
 {{ changes }}
 {% if installs.length %}
 

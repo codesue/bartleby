@@ -107,7 +107,7 @@ export async function newProject(
 		path.join(root, "README.md"),
 		await renderReadme(readme, license, ctx),
 	);
-	await planChangelog(plan, root, readme.name);
+	await planChangelog(plan, root, readme.name, registries);
 	if (license) await planLicense(plan, root, license, readme.author, ctx);
 	await planSite(plan, root, readme);
 	await planGithub(plan, root, registries, license);

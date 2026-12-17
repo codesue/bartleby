@@ -14,7 +14,34 @@ Set a candidate's version and write its release notes:
 bartleby release 0.1.0-rc.0
 ```
 
-Replace `0.1.0-rc.0` with the candidate's version. `bartleby release` leaves what's under Unreleased where it is. Run the commands it prints, then try the candidate.
+Replace `0.1.0-rc.0` with the candidate's version. `bartleby release` leaves what's under Unreleased where it is, and says in the release notes that this is a candidate. Run the commands it prints.
+{% if "npm" in registries %}
+
+To try the npm package, pack it into a new folder next to the project and install it there, so the version you use day to day stays as it is:
+
+```sh
+mkdir -p ../candidate-npm
+npm pack --pack-destination ../candidate-npm
+cd ../candidate-npm
+npm init -y
+npm install ./*.tgz
+```
+
+`npm init -y` gives the folder its own `package.json`, so npm installs the candidate there and not in a project above it. Try the candidate, such as with `npx`, then delete the folder.
+{% endif %}
+{% if "pypi" in registries %}
+
+To try the Python package, build it in a new virtual environment next to the project and install it there:
+
+```sh
+python -m venv ../candidate-pypi
+../candidate-pypi/bin/pip install build
+../candidate-pypi/bin/python -m build --wheel --outdir ../candidate-pypi/dist
+../candidate-pypi/bin/pip install ../candidate-pypi/dist/*.whl
+```
+
+Try the candidate with `../candidate-pypi/bin/python`, then delete the folder.
+{% endif %}
 
 ## Set the version
 

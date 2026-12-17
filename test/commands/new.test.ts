@@ -100,9 +100,10 @@ describe("bartleby new", () => {
 		const added = await tempDir();
 		const add = (args: string[]) => cli(["add", ...args], { cwd: added });
 		await add(["readme", ...flags.slice(0, 8)]);
+		// add github saves the registries, which add changelog then reads.
+		await add(["github", "--registries", "npm"]);
 		await add(["changelog"]);
 		await add(["site", ...flags]);
-		await add(["github", "--registries", "npm"]);
 
 		const fromNew = await snapshotTree(path.join(made, "demo"));
 		const fromAdd = await snapshotTree(added);

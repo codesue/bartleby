@@ -235,7 +235,7 @@ describe("bartleby release", () => {
 		expect(await read(".bartleby.toml")).toContain('version = "0.1.0"');
 	});
 
-	it("for a release candidate, writes release notes and leaves Unreleased in place", async () => {
+	it("for a release candidate, writes release notes that say so and leaves Unreleased in place", async () => {
 		const { cwd, read } = await project({ "package.json": packageJson({}) });
 		const result = await cli(["release", "0.1.0-rc.0"], { cwd });
 		const notes = "dead-letter-office/0.1.0-rc.0/release-notes.md";
@@ -252,7 +252,7 @@ describe("bartleby release", () => {
 		);
 		expect(await read("CHANGELOG.md")).toBe(CHANGELOG);
 		expect(await read(notes)).toBe(
-			"### Added\n\n- `demo` prints a greeting.\n",
+			"This is release candidate 0.1.0-rc.0, to test before 0.1.0.\n\n### Added\n\n- `demo` prints a greeting.\n",
 		);
 	});
 

@@ -109,13 +109,14 @@ const samples: Record<string, Sample> = {
 	},
 	RELEASING: {
 		template: "repo/RELEASING.md.njk",
-		values: { name: "Bartleby" },
+		values: { name: "Bartleby", registries: ["npm", "pypi"] },
 		snapshot: "repo/RELEASING.md",
 	},
 	"release notes": {
 		template: "release/release-notes.md.njk",
 		values: {
 			changes: changes,
+			candidate: null,
 			installs: [
 				"npm install -g @codesue/bartleby@0.1.0",
 				"pip install bartleby==0.1.0",
@@ -125,8 +126,17 @@ const samples: Record<string, Sample> = {
 	},
 	"release notes with nothing to install": {
 		template: "release/release-notes.md.njk",
-		values: { changes: changes, installs: [] },
+		values: { changes: changes, candidate: null, installs: [] },
 		snapshot: "release/release-notes-no-install.md",
+	},
+	"release notes for a candidate": {
+		template: "release/release-notes.md.njk",
+		values: {
+			changes: changes,
+			candidate: { version: "0.1.0-rc.0", release: "0.1.0" },
+			installs: [],
+		},
+		snapshot: "release/release-notes-candidate.md",
 	},
 	".gitignore": {
 		template: "repo/.gitignore.njk",
