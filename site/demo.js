@@ -59,6 +59,8 @@
 	const DATA = window.BARTLEBY_DEMO;
 	// The version that built this page, which is the version the page is for.
 	const VERSION = $('meta[name="generator"]').content.replace(/^Bartleby /, "");
+	// The Pages workflow runs the newest release in this version's range, such as ^0.2.0.
+	const RANGE = `^${VERSION.split(/[.-]/).slice(0, 2).join(".")}.0`;
 	const fillIn = (text, values) =>
 		text.replace(/%(\w+)%/g, (all, key) => (key in values ? values[key] : all));
 	// new quotes a folder name with spaces or symbols in it after cd.
@@ -74,7 +76,7 @@
 			initial: v(F.initial),
 			accent: v(F.acc.key),
 			year: YEAR,
-			version: VERSION,
+			range: RANGE,
 		};
 	};
 	const mark = (ch, fill, size, label) =>

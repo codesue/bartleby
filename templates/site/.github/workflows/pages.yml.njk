@@ -1,4 +1,4 @@
-# Builds site/ with Bartleby {{ version }} and publishes it with GitHub Pages,
+# Builds site/ with the newest Bartleby release in {{ bartlebyRange }} and publishes it with GitHub Pages,
 # when you push a version tag such as v0.1.0, or when you run it from the Actions tab.
 # Before the first run, set Source to GitHub Actions under Settings, Pages, and add
 # a deployment tag rule for v* under Settings, Environments, github-pages.
@@ -28,7 +28,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - run: npx --yes @codesue/bartleby@{{ version }} build site
+      - run: npx --yes @codesue/bartleby@{{ bartlebyRange }} build site
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site

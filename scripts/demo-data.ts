@@ -223,11 +223,14 @@ function markFile(file: string, text: string, version: string): string {
 		marked = swap(marked, /^initial = "L"$/m, 'initial = "%initial%"');
 		marked = swap(marked, /^accent = "teal"$/m, 'accent = "%accent%"');
 	}
-	// The workflow pins Bartleby's version, which demo.js reads from the page,
-	// so the data doesn't change with each version.
+	// The workflow runs a range of Bartleby versions, such as ^0.2.0, which
+	// demo.js works out from the page's version, so the data doesn't change
+	// with each version.
 	if (file === ".github/workflows/pages.yml") {
-		marked = swap(marked, `Bartleby ${version} `, "Bartleby %version% ");
-		marked = swap(marked, `bartleby@${version} `, "bartleby@%version% ");
+		const [major, minor] = version.split(/[.-]/);
+		const range = `^${major}.${minor}.0`;
+		marked = swap(marked, ` ${range} `, " %range% ");
+		marked = swap(marked, `bartleby@${range} `, "bartleby@%range% ");
 	}
 	return marked.replaceAll(String(NOW.getFullYear()), "%year%");
 }

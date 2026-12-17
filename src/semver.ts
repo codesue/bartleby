@@ -125,3 +125,12 @@ export function nextVersions(current: Version): NextVersion[] {
 	if (current.stage === "dev") choices.push(nextDev);
 	return choices;
 }
+
+/**
+ * The npm range for `version`'s minor version, such as ^0.2.0 for 0.2.0,
+ * 0.2.3 or 0.2.0-dev.1. It holds that release and every later one npm treats
+ * as compatible, but no dev versions or candidates.
+ */
+export function caretRange(version: Version): string {
+	return `^${version.major}.${version.minor}.0`;
+}

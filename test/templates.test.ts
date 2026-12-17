@@ -189,7 +189,7 @@ const samples: Record<string, Sample> = {
 	},
 	"Pages workflow": {
 		template: "site/.github/workflows/pages.yml.njk",
-		values: { version: "0.1.0" },
+		values: { bartlebyRange: "^0.1.0" },
 		snapshot: "site/.github/workflows/pages.yml",
 	},
 	"MIT license": {

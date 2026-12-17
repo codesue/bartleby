@@ -2,7 +2,6 @@ import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parse } from "smol-toml";
 import { describe, expect, it } from "vitest";
-import { packageVersion } from "../../src/paths.js";
 import { cli, FakePrompter, snapshotTree, tempDir } from "../helpers.js";
 
 const flags = [
@@ -46,8 +45,8 @@ describe("bartleby add site", () => {
 		expect(await read(dir, "site/index.md")).toMatch(
 			/^# Demo\n\nIt does the thing for you\.\n/,
 		);
-		expect(await read(dir, ".github/workflows/pages.yml")).toContain(
-			`npx --yes @codesue/bartleby@${packageVersion()} build site\n`,
+		expect(await read(dir, ".github/workflows/pages.yml")).toMatch(
+			/npx --yes @codesue\/bartleby@\^\d+\.\d+\.0 build site\n/,
 		);
 		expect(await read(dir, ".gitignore")).toBe("_site/\n");
 		expect(parse(await read(dir, ".bartleby.toml"))).toEqual({

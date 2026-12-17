@@ -12,6 +12,7 @@ import { authorWebsiteValue } from "../../inputs.js";
 import { report } from "../../messages.js";
 import { packageVersion } from "../../paths.js";
 import { Plan, runPlan, type WriteOptions } from "../../plan.js";
+import { caretRange, parseVersion } from "../../semver.js";
 import { render } from "../../templates.js";
 import { type IconValues, iconValues } from "./icon.js";
 import {
@@ -73,9 +74,21 @@ export function siteSettings({
 	};
 }
 
+/** The running Bartleby's version. */
+function bartlebyVersion() {
+	const version = parseVersion(packageVersion());
+	if (!version)
+		throw new Error(
+			`Bartleby's own version, ${packageVersion()}, isn't one it can read.`,
+		);
+	return version;
+}
+
 /**
  * Plans site/index.md, which starts with the name and summary, and the Pages
- * workflow, pinned to this version of Bartleby.
+ * workflow. The workflow runs the newest Bartleby release in this version's
+ * range, such as ^0.2.0, so a dev build or candidate writes a range that works
+ * once its release is out.
  */
 export async function planSite(
 	plan: Plan,
@@ -90,7 +103,7 @@ export async function planSite(
 		.write(
 			path.join(root, ".github", "workflows", "pages.yml"),
 			await render("site/.github/workflows/pages.yml.njk", {
-				version: packageVersion(),
+				bartlebyRange: caretRange(bartlebyVersion()),
 			}),
 		);
 }
