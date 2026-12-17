@@ -226,7 +226,7 @@ describe("bartleby draft post", () => {
 			};
 			await cli(["draft", "post", "note"], { cwd, prompter });
 			const [title, description, tags] = asked;
-			expect(title?.validate?.("日本語")).toBe(problems.noSlug);
+			expect(title?.validate?.("!!!")).toBe(problems.noSlug);
 			expect(title?.validate?.("  ")).toBe(problems.empty);
 			expect(title?.validate?.(TITLE)).toBeUndefined();
 			expect(description?.placeholder).toBe(questions.descriptionHint);
@@ -251,7 +251,7 @@ describe("bartleby draft post", () => {
 	describe("errors", () => {
 		it("when the title gives an empty file name", async () => {
 			const result = await cli(
-				["draft", "post", "note", "--title", "日本語", ...flags],
+				["draft", "post", "note", "--title", "!!!", ...flags],
 				{
 					cwd: await tempDir(),
 				},
@@ -260,7 +260,7 @@ describe("bartleby draft post", () => {
 				code: 2,
 				stdout: "",
 				stderr:
-					'Could not make a file name from "日本語": it has no letters or digits that can go in a URL.\nUse a title with at least one Latin letter or digit.\n',
+					'Could not make a file name from "!!!": it has no letters or digits.\nUse a title with at least one letter or digit.\n',
 			});
 		});
 

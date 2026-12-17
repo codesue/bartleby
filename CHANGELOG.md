@@ -6,6 +6,7 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 
 ### Changed
 
+- A draft's file name keeps letters from scripts other than Latin, so a title such as "日本語のタイトル" gets a draft instead of an error. Latin letters still lose their accents. File names are cut at a word break after 60 characters, so a long title no longer makes a name the system can't save.
 - `--prefer-not` is now `--dry-run`, the name people look for. `--prefer-not` is no longer accepted.
 - The Pages workflow that `bartleby add site` and `bartleby new` write runs the newest Bartleby release in a range, such as `^0.2.0`, instead of one exact version. A project made with a dev build or a release candidate no longer pins a version that npm doesn't have.
 - `bartleby add styles` also copies `fonts.css` and the web fonts it loads, into `fonts/` beside it. The package exports `fonts.css` and the fonts, as it does `bartleby.css`.

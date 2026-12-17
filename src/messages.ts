@@ -546,8 +546,8 @@ export const errors = {
 	emptySlug: (title: string) =>
 		new BartlebyError(
 			`Could not make a file name from "${title}"`,
-			"it has no letters or digits that can go in a URL",
-			"Use a title with at least one Latin letter or digit.",
+			"it has no letters or digits",
+			"Use a title with at least one letter or digit.",
 			EXIT_USAGE,
 		),
 	pathIsFolder: (file: string) =>
