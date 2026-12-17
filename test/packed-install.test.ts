@@ -132,7 +132,10 @@ describe("the packed package", () => {
 			/^# Demo\n/,
 		);
 
-		const icon = sh("npx --no-install bartleby add icon B --accent blue", app);
+		const icon = sh(
+			"npx --no-install bartleby add icon --initial B --accent blue",
+			app,
+		);
 		expect(icon.trim().split("\n")).toEqual([
 			"Wrote icons/favicon.svg",
 			"Wrote icons/favicon.png",

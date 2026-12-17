@@ -4,6 +4,10 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 
 ## Unreleased
 
+### Changed
+
+- `bartleby add icon` takes the initial as `--initial`, like `bartleby new` and `bartleby add site`. Run `bartleby add icon --initial B` instead of `bartleby add icon B`.
+
 ### Fixed
 
 - The `cd` step that `bartleby new` prints, and the paths in the commands `bartleby release` prints, are quoted so a shell reads them as written, even with `$` or a quote in the name.

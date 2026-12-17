@@ -17,9 +17,12 @@ const settings = async (dir: string) =>
 describe("bartleby add icon", () => {
 	it("writes the favicons to icons/ and saves the initial and accent", async () => {
 		const dir = await tempDir();
-		const result = await cli(["add", "icon", "B", "--accent", "moss"], {
-			cwd: dir,
-		});
+		const result = await cli(
+			["add", "icon", "--initial", "B", "--accent", "moss"],
+			{
+				cwd: dir,
+			},
+		);
 		expect(result).toEqual({
 			code: 0,
 			stdout: [
@@ -35,7 +38,9 @@ describe("bartleby add icon", () => {
 
 	it("writes the initial as a capital", async () => {
 		const dir = await tempDir();
-		await cli(["add", "icon", "b", "--accent", "blue"], { cwd: dir });
+		await cli(["add", "icon", "--initial", "b", "--accent", "blue"], {
+			cwd: dir,
+		});
 		expect(await settings(dir)).toMatchObject({ initial: "B" });
 		expect(await read(dir, "icons/favicon.svg")).toBe(
 			await read(path.join(import.meta.dirname, "../.."), "icons/favicon.svg"),
@@ -44,9 +49,12 @@ describe("bartleby add icon", () => {
 
 	it("keeps a letter whose capital isn't one letter, such as ß", async () => {
 		const dir = await tempDir();
-		const result = await cli(["add", "icon", "ß", "--accent", "blue"], {
-			cwd: dir,
-		});
+		const result = await cli(
+			["add", "icon", "--initial", "ß", "--accent", "blue"],
+			{
+				cwd: dir,
+			},
+		);
 		expect(result.code).toBe(0);
 		expect(await settings(dir)).toMatchObject({ initial: "ß" });
 	});
@@ -66,9 +74,12 @@ describe("bartleby add icon", () => {
 	it("writes to public/ when the project has one", async () => {
 		const dir = await tempDir();
 		await mkdir(path.join(dir, "public"));
-		const result = await cli(["add", "icon", "B", "--accent", "blue"], {
-			cwd: dir,
-		});
+		const result = await cli(
+			["add", "icon", "--initial", "B", "--accent", "blue"],
+			{
+				cwd: dir,
+			},
+		);
 		expect(result.stdout).toMatch(/^Wrote public\/favicon\.svg\n/);
 	});
 
@@ -76,7 +87,16 @@ describe("bartleby add icon", () => {
 		const dir = await tempDir();
 		await mkdir(path.join(dir, "public"));
 		const result = await cli(
-			["add", "icon", "B", "--accent", "blue", "--out", "static/img"],
+			[
+				"add",
+				"icon",
+				"--initial",
+				"B",
+				"--accent",
+				"blue",
+				"--out",
+				"static/img",
+			],
 			{ cwd: dir },
 		);
 		expect(result.stdout).toMatch(/^Wrote static\/img\/favicon\.svg\n/);
@@ -84,7 +104,9 @@ describe("bartleby add icon", () => {
 
 	it("saves a hex accent in lowercase, with its #", async () => {
 		const dir = await tempDir();
-		await cli(["add", "icon", "B", "--accent", "ABC"], { cwd: dir });
+		await cli(["add", "icon", "--initial", "B", "--accent", "ABC"], {
+			cwd: dir,
+		});
 		expect(await settings(dir)).toMatchObject({ accent: "#aabbcc" });
 		expect(await read(dir, "icons/favicon.svg")).toContain('fill="#aabbcc"');
 	});
@@ -94,7 +116,7 @@ describe("bartleby add icon", () => {
 		await writeFile(path.join(dir, ".bartleby.toml"), 'name = "wren"\n');
 		const texts: TextQuestion[] = [];
 		const selects: SelectQuestion<string>[] = [];
-		const prompter = new FakePrompter({ initial: "w", "--accent": "moss" });
+		const prompter = new FakePrompter({ "--initial": "w", "--accent": "moss" });
 		const text = prompter.text.bind(prompter);
 		const select = prompter.select.bind(prompter);
 		prompter.text = async (question) => {
@@ -132,18 +154,20 @@ describe("bartleby add icon", () => {
 	it("asks for a hex color when you pick a custom accent", async () => {
 		const dir = await tempDir();
 		const prompter = new FakePrompter({
-			initial: "B",
+			"--initial": "B",
 			"--accent": ["custom", "#C0FFEE"],
 		});
 		const result = await cli(["add", "icon"], { cwd: dir, prompter });
 		expect(result.code).toBe(0);
-		expect(prompter.asked).toEqual(["initial", "--accent", "--accent"]);
+		expect(prompter.asked).toEqual(["--initial", "--accent", "--accent"]);
 		expect(await settings(dir)).toMatchObject({ accent: "#c0ffee" });
 	});
 
 	it("doesn't ask again for values saved in .bartleby.toml", async () => {
 		const dir = await tempDir();
-		await cli(["add", "icon", "B", "--accent", "teal"], { cwd: dir });
+		await cli(["add", "icon", "--initial", "B", "--accent", "teal"], {
+			cwd: dir,
+		});
 		const prompter = new FakePrompter();
 		const result = await cli(["add", "icon"], { cwd: dir, prompter });
 		expect(prompter.asked).toEqual([]);
@@ -158,8 +182,12 @@ describe("bartleby add icon", () => {
 
 	it("says a changed icon changes the PNGs' contents", async () => {
 		const dir = await tempDir();
-		await cli(["add", "icon", "B", "--accent", "teal"], { cwd: dir });
-		const result = await cli(["add", "icon", "C", "--force"], { cwd: dir });
+		await cli(["add", "icon", "--initial", "B", "--accent", "teal"], {
+			cwd: dir,
+		});
+		const result = await cli(["add", "icon", "--initial", "C", "--force"], {
+			cwd: dir,
+		});
 		expect(result.stdout).toBe(
 			[
 				"Replaced icons/favicon.svg (adds 1 line and removes 1 line)",
@@ -173,9 +201,12 @@ describe("bartleby add icon", () => {
 
 	it("warns about low contrast and still writes the files", async () => {
 		const dir = await tempDir();
-		const result = await cli(["add", "icon", "B", "--accent", "#333"], {
-			cwd: dir,
-		});
+		const result = await cli(
+			["add", "icon", "--initial", "B", "--accent", "#333"],
+			{
+				cwd: dir,
+			},
+		);
 		expect(result.code).toBe(0);
 		expect(result.stderr).toBe(
 			"Warning: the letter's contrast with #333333 is 1.3:1, below 4.5:1, so it may be hard to read. Pick a lighter --accent for a clearer icon.\n",
@@ -183,20 +214,20 @@ describe("bartleby add icon", () => {
 		expect(result.stdout).toMatch(/^Wrote icons\/favicon\.svg\n/);
 	});
 
-	it("names the initial argument when it's missing outside a terminal", async () => {
+	it("names --initial when it's missing outside a terminal", async () => {
 		const dir = await tempDir();
 		const result = await cli(["add", "icon", "--accent", "blue"], {
 			cwd: dir,
 		});
 		expect(result.code).toBe(2);
 		expect(result.stderr).toBe(
-			"Missing the initial: Bartleby only asks questions when it runs in a terminal.\nPass it after the command, as in bartleby add icon B, or run the command in a terminal.\n",
+			"Missing a value for --initial: Bartleby only asks questions when it runs in a terminal.\nPass --initial with a value, or run the command in a terminal.\n",
 		);
 	});
 
 	it("names --accent when it's missing outside a terminal", async () => {
 		const dir = await tempDir();
-		const result = await cli(["add", "icon", "B"], { cwd: dir });
+		const result = await cli(["add", "icon", "--initial", "B"], { cwd: dir });
 		expect(result.code).toBe(2);
 		expect(result.stderr).toMatch(/^Missing a value for --accent/);
 	});
@@ -215,18 +246,24 @@ describe("bartleby add icon", () => {
 		],
 	])("rejects the initial %j", async (initial, code, message) => {
 		const dir = await tempDir();
-		const result = await cli(["add", "icon", initial, "--accent", "blue"], {
-			cwd: dir,
-		});
+		const result = await cli(
+			["add", "icon", "--initial", initial, "--accent", "blue"],
+			{
+				cwd: dir,
+			},
+		);
 		expect(result.code).toBe(code);
 		expect(result.stderr).toMatch(message);
 	});
 
 	it("rejects an accent that is neither a name nor a hex color", async () => {
 		const dir = await tempDir();
-		const result = await cli(["add", "icon", "B", "--accent", "wax"], {
-			cwd: dir,
-		});
+		const result = await cli(
+			["add", "icon", "--initial", "B", "--accent", "wax"],
+			{
+				cwd: dir,
+			},
+		);
 		expect(result.code).toBe(2);
 		expect(result.stderr).toMatch(
 			/^Could not use "wax" as the accent: it isn't one of blue, coral, moss, teal or plum, or a hex color\./,
@@ -245,7 +282,9 @@ describe("bartleby add icon", () => {
 	])("explains a bad saved value: %j", async (toml, message) => {
 		const dir = await tempDir();
 		await writeFile(path.join(dir, ".bartleby.toml"), toml);
-		const flags = toml.startsWith("initial") ? ["--accent", "blue"] : ["B"];
+		const flags = toml.startsWith("initial")
+			? ["--accent", "blue"]
+			: ["--initial", "B"];
 		const result = await cli(["add", "icon", ...flags], { cwd: dir });
 		expect(result.code).toBe(1);
 		expect(result.stderr).toMatch(message);

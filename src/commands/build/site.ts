@@ -132,7 +132,6 @@ async function pageSettings(
 		config,
 		title,
 		settingsOnly,
-		"--initial",
 	);
 	return { tagline, author, authorWebsite, icon };
 }

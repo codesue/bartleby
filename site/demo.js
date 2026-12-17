@@ -119,7 +119,7 @@
 						"--initial",
 						q(f.initial),
 					]
-				: ["bartleby add icon", q(f.initial), "--accent", acc];
+				: ["bartleby add icon --initial", q(f.initial), "--accent", acc];
 		if (f.cmd === "new" && f.license) p.push("--license MIT");
 		if (f.dry) p.push("--prefer-not");
 		return p.join(" ");

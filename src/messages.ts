@@ -44,7 +44,7 @@ export const help = {
 		program: examples([
 			["bartleby new lantern", "a new project in lantern/"],
 			[
-				"bartleby add icon L --accent moss",
+				"bartleby add icon --initial L --accent moss",
 				"favicons for the project you're in",
 			],
 			["bartleby draft post note", "a blog post in dead-letter-office/"],
@@ -58,8 +58,14 @@ export const help = {
 		]),
 		icon: examples([
 			["bartleby add icon", "from .bartleby.toml"],
-			["bartleby add icon L --accent moss", "an L on the moss accent"],
-			["bartleby add icon L --accent '#e0b84c'", "a custom color, quoted"],
+			[
+				"bartleby add icon --initial L --accent moss",
+				"an L on the moss accent",
+			],
+			[
+				"bartleby add icon --initial L --accent '#e0b84c'",
+				"a custom color, quoted",
+			],
 			["bartleby add icon --out static", "into static/"],
 		]),
 		post: examples([

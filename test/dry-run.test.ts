@@ -74,19 +74,28 @@ const commands: Record<string, Case> = {
 			".bartleby.toml": 'name = "Old"\n',
 		},
 	},
-	"add icon": { args: ["add", "icon", "B", "--accent", "blue"] },
+	"add icon": { args: ["add", "icon", "--initial", "B", "--accent", "blue"] },
 	"add icon --out": {
-		args: ["add", "icon", "B", "--accent", "#8db872", "--out", "public"],
+		args: [
+			"add",
+			"icon",
+			"--initial",
+			"B",
+			"--accent",
+			"#8db872",
+			"--out",
+			"public",
+		],
 	},
 	"add icon over an edited favicon": {
-		args: ["add", "icon", "B", "--accent", "blue"],
+		args: ["add", "icon", "--initial", "B", "--accent", "blue"],
 		existing: {
 			"icons/favicon.svg": "<svg/>",
 			".bartleby.toml": 'initial = "C"\n',
 		},
 	},
 	"add icon --force over an edited favicon": {
-		args: ["add", "icon", "B", "--accent", "blue", "--force"],
+		args: ["add", "icon", "--initial", "B", "--accent", "blue", "--force"],
 		existing: { "icons/favicon.svg": "<svg/>" },
 	},
 	"add changelog": { args: ["add", "changelog"] },

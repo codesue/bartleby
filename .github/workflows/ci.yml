@@ -85,7 +85,7 @@ jobs:
           echo '{ "name": "demo", "version": "0.0.0", "private": true }' > package.json
 
           b add readme --name Demo --tagline "Does a thing." --summary "It does the thing for you." --author "Suzen Fylke" --no-input
-          b add icon D --accent moss --no-input
+          b add icon --initial D --accent moss --no-input
           b add styles --no-input
           b add changelog --no-input
           b add github --registries npm --no-input

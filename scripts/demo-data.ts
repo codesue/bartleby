@@ -329,6 +329,7 @@ async function newProject(
 const icon = (initial: string, accent: string) => [
 	"add",
 	"icon",
+	"--initial",
 	initial,
 	"--accent",
 	accent,

@@ -55,7 +55,6 @@ export async function siteValues(
 		config,
 		readme.name,
 		ctx,
-		"--initial",
 	);
 	return { readme, authorWebsite, icon };
 }

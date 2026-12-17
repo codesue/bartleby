@@ -74,7 +74,7 @@ describe("bartleby", () => {
 		await writeFile(path.join(dir, "icons", "favicon.svg"), "<svg/>");
 		const prompter = new FakePrompter({});
 		const result = await cli(
-			["add", "icon", "B", "--accent", "blue", "--no-input"],
+			["add", "icon", "--initial", "B", "--accent", "blue", "--no-input"],
 			{ cwd: dir, prompter },
 		);
 		expect(prompter.asked).toEqual([]);

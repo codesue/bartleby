@@ -29,6 +29,7 @@ import {
 } from "../../tokens.js";
 
 export interface AddIconOptions extends WriteOptions {
+	initial?: string;
 	accent?: string;
 	out?: string;
 }
@@ -47,24 +48,23 @@ function checkInitial(
 }
 
 /**
- * The initial from the argument, then from .bartleby.toml, then from a
+ * The initial from --initial, then from .bartleby.toml, then from a
  * question. A lowercase letter becomes its capital: "b" becomes "B".
  */
 async function resolveInitial(
 	font: Font,
-	argument: string | undefined,
+	flag: string | undefined,
 	config: ProjectConfig,
 	name: string,
 	ctx: Context,
-	flag?: string,
 ): Promise<string> {
-	const given = argument ?? textSetting(config, "initial");
+	const given = flag ?? textSetting(config, "initial");
 	if (given !== undefined) {
 		const checked = checkInitial(font, given);
 		if ("initial" in checked) return checked.initial;
 		if (checked.problem === "notInCharter")
 			throw errors.letterNotInFont(toInitial(given) ?? given);
-		if (argument !== undefined) throw errors.invalidInitial(argument);
+		if (flag !== undefined) throw errors.invalidInitial(flag);
 		throw errors.badSavedValue(
 			CONFIG_FILE,
 			"initial",
@@ -73,16 +73,9 @@ async function resolveInitial(
 		);
 	}
 
-	// With a flag, the prompter says what's missing: outside a terminal, the flag.
-	if (!ctx.prompter.interactive && !flag)
-		throw errors.missingArgument(
-			"initial",
-			"bartleby add icon B",
-			ctx.prompter.noInput,
-		);
 	const answer = await ctx.prompter.text({
 		message: questions.initial,
-		flag: flag ?? "initial",
+		flag: "--initial",
 		setting: "initial",
 		initialValue: name.match(/\p{L}/u)?.[0]?.toUpperCase(),
 		validate: (value) => {
@@ -171,23 +164,14 @@ export interface IconValues {
  * question about the initial offers the first letter of `name`.
  */
 export async function iconValues(
-	initialArgument: string | undefined,
+	initialFlag: string | undefined,
 	accentFlag: string | undefined,
 	config: ProjectConfig,
 	name: string,
 	ctx: Context,
-	/** The flag that passes the initial, if it isn't an argument, as in `bartleby new --initial`. */
-	initialFlag?: string,
 ): Promise<IconValues> {
 	const font = await loadCharter();
-	const initial = await resolveInitial(
-		font,
-		initialArgument,
-		config,
-		name,
-		ctx,
-		initialFlag,
-	);
+	const initial = await resolveInitial(font, initialFlag, config, name, ctx);
 	const accent = await chooseAccent(accentFlag, config, ctx);
 	return { initial, accent, font };
 }
@@ -215,15 +199,11 @@ export function planIcon(
  * Writes the favicon files for a project's initial and accent, and saves both
  * in .bartleby.toml so running it again asks nothing.
  */
-export async function addIcon(
-	initialArgument: string | undefined,
-	options: AddIconOptions,
-	ctx: Context,
-) {
+export async function addIcon(options: AddIconOptions, ctx: Context) {
 	const config = await readProjectConfig(ctx.cwd);
 	const name = textSetting(config, "name") ?? path.basename(ctx.cwd);
 	const values = await iconValues(
-		initialArgument,
+		options.initial,
 		options.accent,
 		config,
 		name,

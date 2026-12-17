@@ -127,12 +127,12 @@ export function buildProgram(outerCtx: Context): Command {
 		add
 			.command("icon")
 			.description(help.add.icon.description)
-			.argument("[initial]", help.add.icon.initial)
+			.option("--initial <letter>", help.add.icon.initial)
 			.option("--accent <name-or-hex>", help.add.icon.accent)
 			.option("--out <dir>", help.add.icon.out)
 			.addHelpText("after", `\n${help.examples.icon}`),
-	).action(async (initial: string | undefined, options) => {
-		await addIcon(initial, options, ctx);
+	).action(async (options) => {
+		await addIcon(options, ctx);
 	});
 
 	writes(

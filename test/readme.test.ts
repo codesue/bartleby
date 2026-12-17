@@ -14,7 +14,7 @@ async function usageLines(): Promise<string[]> {
 	return block.split("\n");
 }
 
-/** "bartleby add icon [initial]  # favicon.svg, ..." → "bartleby add icon [initial]" */
+/** "bartleby release [version]  # a new version, ..." → "bartleby release [version]" */
 const synopsis = (line: string) => line.split("#")[0]?.trim() ?? "";
 
 /** The command's words, without "bartleby" and its arguments: ["add", "icon"]. */

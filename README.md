@@ -18,7 +18,7 @@ npm install -g @codesue/bartleby
 bartleby new [path]                   # a new project folder: readme, changelog, github and site
 bartleby add styles                   # bartleby.css
 bartleby add readme                   # README.md
-bartleby add icon [initial]           # favicon.svg, favicon.png, apple-touch-icon.png
+bartleby add icon                     # favicon.svg, favicon.png, apple-touch-icon.png
 bartleby add changelog                # CHANGELOG.md and RELEASING.md
 bartleby add github                   # issue and pull request templates, dependabot.yml
 bartleby add site                     # site/index.md and a GitHub Pages workflow
