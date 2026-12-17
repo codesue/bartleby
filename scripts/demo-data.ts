@@ -132,6 +132,8 @@ export interface DemoData {
 		paths: string[];
 		/** The first run, which writes the icon files. */
 		first: Report;
+		/** A run in a folder that isn't a project yet, which also writes .bartleby.toml. */
+		alone: Report & { toml: string };
 		/** A run with the same values, which leaves them as they are. */
 		same: Report;
 		/** A run with a changed initial, accent or both. */
@@ -153,7 +155,7 @@ export interface DemoData {
 	};
 	/** Each error's lines, with %value% for the value that was wrong. */
 	errors: Record<
-		"accent" | "initial" | "notInFont" | "folderNotEmpty",
+		"accent" | "initial" | "notInFont" | "folderNotEmpty" | "path" | "tagline",
 		string[]
 	>;
 }
@@ -428,11 +430,34 @@ export async function demoData(run: Run): Promise<DemoData> {
 			await bartleby(run, icon("Ж", SAMPLE.accent), project, { code: 1 })
 		).stderr.map((line) => line.replaceAll("Ж", "%value%"));
 
+		// add icon in a folder that isn't a project yet.
+		const alone = icon(SAMPLE.initial, SAMPLE.accent);
+		const aloneDir = await folder(made);
+		const aloneDry = await bartleby(run, [...alone, "--prefer-not"], aloneDir);
+		const aloneDone = await bartleby(run, alone, aloneDir);
+		const toml = await readFile(path.join(aloneDir, ".bartleby.toml"), "utf8");
+
+		// new with an empty path or tagline, as the demo passes an empty field.
+		const empty = async (argv: string[]) =>
+			(await bartleby(run, argv, await folder(made), { code: 2 })).stderr;
+		const withTagline = (tagline: string) => {
+			const argv = [...plain.argv];
+			argv[argv.indexOf("--tagline") + 1] = tagline;
+			return argv;
+		};
+		const emptyPath = await empty(["new", "", ...plain.argv.slice(2)]);
+		const emptyTagline = await empty(withTagline(""));
+
 		return {
 			new: { plain: plain.data, licensed: licensed.data },
 			icon: {
 				paths,
 				first,
+				alone: {
+					done: aloneDone.stdout,
+					dryRun: aloneDry.stdout,
+					toml: markFile(".bartleby.toml", toml, pkg.version),
+				},
 				same: {
 					done: same.stdout.slice(0, -1),
 					dryRun: sameDry.stdout.slice(0, -1),
@@ -447,6 +472,8 @@ export async function demoData(run: Run): Promise<DemoData> {
 				initial: await error("LL", icon("LL", SAMPLE.accent)),
 				notInFont,
 				folderNotEmpty: notEmpty.stderr.map(markSample),
+				path: emptyPath,
+				tagline: emptyTagline,
 			},
 		};
 	} finally {

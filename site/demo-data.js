@@ -37,7 +37,9 @@ window.BARTLEBY_DEMO = {
 					"Next, start a git repository:",
 					"  cd %path%",
 					"  git init",
-					"Next, before the page is first published, set Source to GitHub Actions in the repo's Settings, under Pages.",
+					"Next, before the page is first published, change two settings in the repo's Settings:",
+					"  Under Pages, set Source to GitHub Actions.",
+					"  Under Environments, open github-pages and add a deployment tag rule for v*, so a version tag can publish the page.",
 					"To preview the page, run bartleby build site and open _site/index.html."
 				],
 				"dryRun": [
@@ -64,7 +66,7 @@ window.BARTLEBY_DEMO = {
 				},
 				{
 					"path": ".github/workflows/pages.yml",
-					"text": "# Builds site/ with Bartleby %version% and publishes it with GitHub Pages,\n# when you push a version tag such as v0.1.0, or when you run it from the Actions tab.\n# Before the first run, set Source to GitHub Actions under Settings, Pages.\nname: Pages\n\non:\n  push:\n    tags:\n      - \"v*\"\n  workflow_dispatch:\n\npermissions:\n  contents: read\n  pages: write\n  id-token: write\n\n# One publish at a time, and a newer run waits rather than cancels.\nconcurrency:\n  group: pages\n  cancel-in-progress: false\n\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - uses: actions/setup-node@v7\n        with:\n          node-version: 24\n      - run: npx --yes @codesue/bartleby@%version% build site\n      - uses: actions/upload-pages-artifact@v5\n        with:\n          path: _site\n\n  deploy:\n    needs: build\n    runs-on: ubuntu-latest\n    environment:\n      name: github-pages\n      url: ${{ steps.deployment.outputs.page_url }}\n    steps:\n      - id: deployment\n        uses: actions/deploy-pages@v5\n"
+					"text": "# Builds site/ with Bartleby %version% and publishes it with GitHub Pages,\n# when you push a version tag such as v0.1.0, or when you run it from the Actions tab.\n# Before the first run, set Source to GitHub Actions under Settings, Pages, and add\n# a deployment tag rule for v* under Settings, Environments, github-pages.\nname: Pages\n\non:\n  push:\n    tags:\n      - \"v*\"\n  workflow_dispatch:\n\npermissions:\n  contents: read\n  pages: write\n  id-token: write\n\n# One publish at a time, and a newer run waits rather than cancels.\nconcurrency:\n  group: pages\n  cancel-in-progress: false\n\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - uses: actions/setup-node@v7\n        with:\n          node-version: 24\n      - run: npx --yes @codesue/bartleby@%version% build site\n      - uses: actions/upload-pages-artifact@v5\n        with:\n          path: _site\n\n  deploy:\n    needs: build\n    runs-on: ubuntu-latest\n    environment:\n      name: github-pages\n      url: ${{ steps.deployment.outputs.page_url }}\n    steps:\n      - id: deployment\n        uses: actions/deploy-pages@v5\n"
 				},
 				{
 					"path": ".github/ISSUE_TEMPLATE/bug.md",
@@ -131,7 +133,9 @@ window.BARTLEBY_DEMO = {
 					"Next, start a git repository:",
 					"  cd %path%",
 					"  git init",
-					"Next, before the page is first published, set Source to GitHub Actions in the repo's Settings, under Pages.",
+					"Next, before the page is first published, change two settings in the repo's Settings:",
+					"  Under Pages, set Source to GitHub Actions.",
+					"  Under Environments, open github-pages and add a deployment tag rule for v*, so a version tag can publish the page.",
 					"To preview the page, run bartleby build site and open _site/index.html."
 				],
 				"dryRun": [
@@ -162,7 +166,7 @@ window.BARTLEBY_DEMO = {
 				},
 				{
 					"path": ".github/workflows/pages.yml",
-					"text": "# Builds site/ with Bartleby %version% and publishes it with GitHub Pages,\n# when you push a version tag such as v0.1.0, or when you run it from the Actions tab.\n# Before the first run, set Source to GitHub Actions under Settings, Pages.\nname: Pages\n\non:\n  push:\n    tags:\n      - \"v*\"\n  workflow_dispatch:\n\npermissions:\n  contents: read\n  pages: write\n  id-token: write\n\n# One publish at a time, and a newer run waits rather than cancels.\nconcurrency:\n  group: pages\n  cancel-in-progress: false\n\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - uses: actions/setup-node@v7\n        with:\n          node-version: 24\n      - run: npx --yes @codesue/bartleby@%version% build site\n      - uses: actions/upload-pages-artifact@v5\n        with:\n          path: _site\n\n  deploy:\n    needs: build\n    runs-on: ubuntu-latest\n    environment:\n      name: github-pages\n      url: ${{ steps.deployment.outputs.page_url }}\n    steps:\n      - id: deployment\n        uses: actions/deploy-pages@v5\n"
+					"text": "# Builds site/ with Bartleby %version% and publishes it with GitHub Pages,\n# when you push a version tag such as v0.1.0, or when you run it from the Actions tab.\n# Before the first run, set Source to GitHub Actions under Settings, Pages, and add\n# a deployment tag rule for v* under Settings, Environments, github-pages.\nname: Pages\n\non:\n  push:\n    tags:\n      - \"v*\"\n  workflow_dispatch:\n\npermissions:\n  contents: read\n  pages: write\n  id-token: write\n\n# One publish at a time, and a newer run waits rather than cancels.\nconcurrency:\n  group: pages\n  cancel-in-progress: false\n\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - uses: actions/setup-node@v7\n        with:\n          node-version: 24\n      - run: npx --yes @codesue/bartleby@%version% build site\n      - uses: actions/upload-pages-artifact@v5\n        with:\n          path: _site\n\n  deploy:\n    needs: build\n    runs-on: ubuntu-latest\n    environment:\n      name: github-pages\n      url: ${{ steps.deployment.outputs.page_url }}\n    steps:\n      - id: deployment\n        uses: actions/deploy-pages@v5\n"
 				},
 				{
 					"path": ".github/ISSUE_TEMPLATE/bug.md",
@@ -209,6 +213,21 @@ window.BARTLEBY_DEMO = {
 				"Would write icons/favicon.png (new)",
 				"Would write icons/apple-touch-icon.png (new)"
 			]
+		},
+		"alone": {
+			"done": [
+				"Wrote icons/favicon.svg",
+				"Wrote icons/favicon.png",
+				"Wrote icons/apple-touch-icon.png",
+				"Wrote .bartleby.toml (saves initial and accent)"
+			],
+			"dryRun": [
+				"Would write icons/favicon.svg (new)",
+				"Would write icons/favicon.png (new)",
+				"Would write icons/apple-touch-icon.png (new)",
+				"Would write .bartleby.toml (new; saves initial and accent)"
+			],
+			"toml": "# Bartleby's settings for this project. Bartleby commands read their defaults from here.\n\ninitial = \"%initial%\"\naccent = \"%accent%\"\n"
 		},
 		"same": {
 			"done": [
@@ -343,6 +362,14 @@ window.BARTLEBY_DEMO = {
 		"folderNotEmpty": [
 			"Could not make a new project in %name%: that folder already has files in it.",
 			"Pick a folder that doesn't exist yet, or run bartleby add in %name% to add parts to the project there."
+		],
+		"path": [
+			"Could not use \"\" as the path: it has no folder name in it.",
+			"Pass a folder name, as in bartleby new demo."
+		],
+		"tagline": [
+			"Could not use the value of --tagline: it's empty.",
+			"Pass --tagline with some text, or leave it out to be asked in a terminal."
 		]
 	}
 };

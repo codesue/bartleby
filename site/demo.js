@@ -164,10 +164,6 @@
 		line(
 			`<span class="l ${cls}">${esc(txt)}${tail ? ` <span class="m">${esc(tail)}</span>` : ""}</span>`,
 		);
-	const err = async (what, next) => {
-		await L(what, "w");
-		await L(next);
-	};
 	out.innerHTML = '<span class="now" id="now"></span>';
 	$("#flags").addEventListener("input", paint);
 	$("#flags").addEventListener("change", paint);
@@ -223,13 +219,6 @@
 	};
 	// add icon checks the initial before the accent.
 	const checkCommon = async (f) => {
-		if (!f.initial) {
-			await err(
-				"Could not draw an icon: no initial given.",
-				"Pass one letter to --initial, such as L.",
-			);
-			return null;
-		}
 		if ([...f.initial].length !== 1 || !/^\p{L}$/u.test(f.initial)) {
 			await fail(DATA.errors.initial, { value: f.initial });
 			return null;
@@ -256,18 +245,10 @@
 			);
 	};
 	async function doNew(f) {
-		if (!f.name)
-			return err(
-				"Could not make a project: no name given.",
-				"Pass a path, such as bartleby new lantern.",
-			);
+		if (!f.name) return fail(DATA.errors.path, {});
 		if (F && F.name === f.name)
 			return fail(DATA.errors.folderNotEmpty, { name: f.name });
-		if (!f.tagline)
-			return err(
-				"Could not write README.md: no tagline given.",
-				"Pass one line that says what it does to --tagline.",
-			);
+		if (!f.tagline) return fail(DATA.errors.tagline, {});
 		const a = await checkCommon(f);
 		if (!a) return;
 		const made = NEW(f.license);
@@ -301,14 +282,27 @@
 			F.files.find((x) => x.p === ".bartleby.toml").st = "changed";
 	};
 	async function doIcon(f) {
-		if (!F)
-			return err(
-				"Could not find .bartleby.toml here: this folder isn't a Bartleby project yet.",
-				"Run bartleby new first, or pass --out to name the folder for the icons.",
-			);
 		const a = await checkCommon(f);
 		if (!a) return;
 		await contrastWarn(a);
+		// Before new, add icon writes the icons and .bartleby.toml in the folder it's in.
+		if (!F) {
+			const alone = DATA.icon.alone;
+			for (const l of f.dry ? alone.dryRun : alone.done) await R(l);
+			if (f.dry) return;
+			F = {
+				name: "",
+				tagline: "",
+				alone: true,
+				acc: a,
+				initial: f.initial,
+				icon: { soft: a.soft, initial: f.initial },
+				files: [...ICONS, ".bartleby.toml"].map((p) => ({ p, st: "new" })),
+			};
+			sel = ICONS[0];
+			renderFiles();
+			return;
+		}
 		if (!F.icon) {
 			const first = DATA.icon.first;
 			for (const l of f.dry ? first.dryRun : first.done) await R(l);
@@ -370,14 +364,16 @@
 	};
 	const text = (p) =>
 		fillIn(
-			NEW(F.license).contents.find((x) => x.path === p).text,
+			F.alone
+				? DATA.icon.alone.toml
+				: NEW(F.license).contents.find((x) => x.path === p).text,
 			fileValues(p),
 		);
 	const viewFor = (p) => {
 		if (p === "README.md") return readme();
 		if (p.endsWith(".png")) {
 			const big = p.includes("apple");
-			return `<div class="pngs"><figure>${mark(F.icon.initial, F.icon.soft, big ? 180 : 32, `${F.name} icon`)}<figcaption>${big ? "180" : "32"} px, rendered from favicon.svg</figcaption></figure></div>`;
+			return `<div class="pngs"><figure>${mark(F.icon.initial, F.icon.soft, big ? 180 : 32, F.alone ? "Icon" : `${F.name} icon`)}<figcaption>${big ? "180" : "32"} px, rendered from favicon.svg</figcaption></figure></div>`;
 		}
 		if (p.endsWith(".svg"))
 			return `<div class="pngs">${[96, 48, 24].map((s) => `<figure>${mark(F.icon.initial, F.icon.soft, s)}<figcaption>${s} px</figcaption></figure>`).join("")}</div><pre style="margin-top:var(--space-5)"><code>${esc(fillIn(DATA.icon.svg, { fill: F.icon.soft }))}</code></pre><p class="cap">The letter is Charter's outline, written as a path, so it looks the same everywhere without fonts. The path is shortened here.</p>`;
@@ -409,7 +405,7 @@
 			})
 			.join("");
 		const any = F.files.some((x) => x.st === "changed");
-		box.innerHTML = `<div class="fh"><span class="n">${esc(F.name)}/</span><span class="c">${F.files.length} files</span></div>
+		box.innerHTML = `<div class="fh"><span class="n">${F.alone ? "." : esc(F.name)}/</span><span class="c">${F.files.length} files</span></div>
     <div class="ex"><div><ul class="tree" aria-label="Files">${rows}</ul><p class="legend"><span><i style="background:var(--accent-f)"></i>new</span>${any ? '<span><i style="background:#F08A6C"></i>changed</span>' : ""}</p></div>
     <section class="view" id="view" tabindex="0" aria-label="${esc(sel)}">${viewFor(sel)}</section></div>`;
 	};
