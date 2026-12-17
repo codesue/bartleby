@@ -142,10 +142,33 @@ async function installCommands(
 	return commands;
 }
 
+/**
+ * The command that publishes to npm. npm publishes a scoped package, such as
+ * @codesue/bartleby, as private unless told otherwise, so a scoped package
+ * gets --access public, unless package.json's publishConfig sets the access.
+ */
+async function npmPublishCommand(root: string): Promise<string> {
+	const text = await readOptional(path.join(root, "package.json"));
+	const manifest = text
+		? (JSON.parse(text) as {
+				name?: unknown;
+				publishConfig?: { access?: unknown };
+			})
+		: {};
+	const scoped =
+		typeof manifest.name === "string" && manifest.name.startsWith("@");
+	if (!scoped) return "npm publish";
+	if (manifest.publishConfig?.access !== undefined) return "npm publish";
+	return "npm publish --access public";
+}
+
 /** The commands that publish the release to each registry. */
-function publishCommands(registries: Registry[]): string[] {
+async function publishCommands(
+	root: string,
+	registries: Registry[],
+): Promise<string[]> {
 	const commands: string[] = [];
-	if (registries.includes("npm")) commands.push("npm publish");
+	if (registries.includes("npm")) commands.push(await npmPublishCommand(root));
 	if (registries.includes("pypi"))
 		commands.push("python -m build && python -m twine upload dist/*");
 	return commands;
@@ -248,7 +271,7 @@ export async function release(
 				`git tag -a ${tag} -m "${commit}"`,
 				"git push --follow-tags",
 				`gh release create ${tag} --notes-file ${shellPath(plan.display(notes ?? ""))}`,
-				...publishCommands(registries),
+				...(await publishCommands(root, registries)),
 			);
 		}
 		lines.push(report.releaseNext(notes && plan.display(notes), commands));

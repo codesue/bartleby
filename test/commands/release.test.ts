@@ -87,7 +87,9 @@ describe("bartleby release", () => {
 				"Updated package-lock.json (sets version to 0.1.0)",
 				"Updated CHANGELOG.md (moves Unreleased under 0.1.0)",
 				`Wrote ${NOTES}`,
-				next("package.json package-lock.json CHANGELOG.md", ["npm publish"]),
+				next("package.json package-lock.json CHANGELOG.md", [
+					"npm publish --access public",
+				]),
 			].join("\n"),
 			stderr: "",
 		});
@@ -128,12 +130,23 @@ describe("bartleby release", () => {
 		const result = await cli(["release", "0.1.0"], { cwd });
 		expect(result.stdout).toContain(
 			next("package.json pyproject.toml CHANGELOG.md", [
-				"npm publish",
+				"npm publish --access public",
 				"python -m build && python -m twine upload dist/*",
 			]),
 		);
 		expect(await read(NOTES)).toContain(
 			"npm install @me/demo@0.1.0\npip install demo==0.1.0\n",
+		);
+	});
+
+	it.each([
+		["an unscoped package", { name: "demo" }],
+		["publishConfig sets the access", { publishConfig: { access: "public" } }],
+	])("prints a plain npm publish for %s", async (_, fields) => {
+		const { cwd } = await project({ "package.json": packageJson(fields) });
+		const result = await cli(["release", "0.1.0"], { cwd });
+		expect(result.stdout).toContain(
+			`  gh release create v0.1.0 --notes-file ${NOTES}\n  npm publish\n`,
 		);
 	});
 
