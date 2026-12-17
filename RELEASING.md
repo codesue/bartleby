@@ -8,6 +8,8 @@ The commands below use 0.1.0 as the example. Change the versions to the ones you
 
 ## Before the first release
 
+### Set up the project page
+
 In the repo's Settings:
 
 1. Under Pages, set Source to GitHub Actions.
@@ -22,6 +24,31 @@ In the repo's Settings:
    ```text
    release/*
    ```
+
+### Set up publishing to npm
+
+The Publish workflow, `publish.yml`, stages each release on npm. npm's trusted publishing lets it sign in without a stored token, and adds provenance to every release from a public repo. Trusted publishing only works for a package that's already on npm, so the first version is published by hand.
+
+1. Create the `npm` environment and limit it to version tags:
+
+   ```sh
+   gh api -X PUT repos/codesue/bartleby/environments/npm -F 'deployment_branch_policy[protected_branches]=false' -F 'deployment_branch_policy[custom_branch_policies]=true'
+   gh api -X POST repos/codesue/bartleby/environments/npm/deployment-branch-policies -f name='v*' -f type=tag
+   ```
+
+   GitHub only adds a tag rule to an environment that uses custom rules, so the first command creates `npm` with custom rules in place of the protected-branches limit. The second adds a rule for tags that match `v*`.
+
+2. In the repo's Settings, under Environments, open `npm` and add required reviewers.
+
+3. Add the workflow as the package's trusted publisher. This needs npm 11.15.0 or later and asks for your two-factor code:
+
+   ```sh
+   npm trust github @codesue/bartleby --file publish.yml --repo codesue/bartleby --env npm --allow-stage-publish
+   ```
+
+   The publisher can stage a version but not publish one, so a version is only public once you approve it on npm.
+
+4. On npmjs.com, open the package's Settings. Under Publishing access, choose Require two-factor authentication and disallow tokens.
 
 ## Release a new minor version
 
@@ -91,7 +118,7 @@ bartleby release 0.1.0
 
 `bartleby release` sets the version, moves what's under Unreleased under 0.1.0 and writes the notes to `dead-letter-office/0.1.0/release-notes.md`. Check the notes.
 
-`bartleby release` also prints the commands for the next two steps. Bartleby doesn't run them for you.
+`bartleby release` also prints the commands for the next two steps. Bartleby doesn't run them for you. Skip the `npm publish` command it prints: the Publish workflow publishes Bartleby.
 
 ### Commit, tag and push
 
@@ -102,14 +129,26 @@ git tag -a v0.1.0 -m "chore: release 0.1.0"
 git push --follow-tags
 ```
 
-Pushing the tag also publishes the project page.
+Pushing the tag also publishes the project page and starts the Publish workflow.
 
 ### Publish
 
-```sh
-gh release create v0.1.0 --notes-file dead-letter-office/0.1.0/release-notes.md
-npm publish --access public
-```
+1. Wait for CI to pass on the tag.
+2. Open the Publish run from the Actions tab, select Review deployments, check `npm` and approve it. The run stages 0.1.0 on npm, where it stays private.
+3. Find the staged version's ID, then approve it. npm asks for your two-factor code:
+
+   ```sh
+   npm stage list @codesue/bartleby
+   npm stage approve STAGE_ID
+   ```
+
+   Replace `STAGE_ID` with the ID from the list. You can also approve it on npmjs.com.
+
+4. Create the GitHub release:
+
+   ```sh
+   gh release create v0.1.0 --notes-file dead-letter-office/0.1.0/release-notes.md
+   ```
 
 ### Optional: Announce the release
 
