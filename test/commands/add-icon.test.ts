@@ -42,7 +42,10 @@ describe("bartleby add icon", () => {
 		});
 		expect(await settings(dir)).toMatchObject({ initial: "B" });
 		expect(await read(dir, "icons/favicon.svg")).toBe(
-			await read(path.join(import.meta.dirname, "../.."), "icons/favicon.svg"),
+			await read(
+				path.join(import.meta.dirname, ".."),
+				"snapshots/icon/favicon.svg",
+			),
 		);
 	});
 

@@ -144,7 +144,10 @@ describe("the packed package", () => {
 			"Updated bartleby.toml (saves initial and accent)",
 		]);
 		expect(await readFile(path.join(app, "icons/favicon.svg"), "utf8")).toBe(
-			await readFile(path.join(packageRoot, "icons/favicon.svg"), "utf8"),
+			await readFile(
+				path.join(packageRoot, "test/snapshots/icon/favicon.svg"),
+				"utf8",
+			),
 		);
 
 		sh(
