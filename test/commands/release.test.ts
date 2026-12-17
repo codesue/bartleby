@@ -106,6 +106,17 @@ describe("bartleby release", () => {
 		);
 	});
 
+	it("writes .bartleby/.gitignore in a project without one, and leaves it out of git add", async () => {
+		const cwd = await tempDir();
+		await writeFile(path.join(cwd, "CHANGELOG.md"), CHANGELOG);
+		await writeFile(path.join(cwd, "package.json"), packageJson({}));
+		const result = await cli(["release", "0.1.0"], { cwd });
+		expect(result.stdout).toContain(
+			`Wrote ${NOTES}\nWrote .bartleby/.gitignore\n`,
+		);
+		expect(result.stdout).toContain("  git add package.json CHANGELOG.md\n");
+	});
+
 	it("for PyPI, sets the [project] version in PyPI's format and keeps the rest of pyproject.toml", async () => {
 		const { cwd, read } = await project({ "pyproject.toml": pyproject });
 		const result = await cli(["release", "0.1.0"], { cwd });
