@@ -43,7 +43,8 @@ function versionArgument(value: string, current: Version): Version {
 	const version = parseVersion(value);
 	if (!version) throw errors.invalidVersion(value.trim());
 	if (compareVersions(version, current) <= 0) {
-		const [suggestion] = nextVersions(current);
+		// A release to suggest, not the dev version that comes first after one.
+		const suggestion = nextVersions(current).find(({ kind }) => kind !== "dev");
 		throw errors.versionNotNewer(
 			formatVersion(version),
 			formatVersion(current),

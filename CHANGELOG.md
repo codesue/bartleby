@@ -6,6 +6,7 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 
 ### Changed
 
+- After a release, the first version `bartleby release` offers is the next minor version's dev version, such as 0.2.0-dev.0 after 0.1.0. From a dev version, it offers it after the release and the candidate. The `RELEASING.md` that `bartleby add changelog` writes now sets the next dev version after each release.
 - `bartleby add icon` takes the initial as `--initial`, like `bartleby new` and `bartleby add site`. Run `bartleby add icon --initial B` instead of `bartleby add icon B`.
 
 ### Fixed

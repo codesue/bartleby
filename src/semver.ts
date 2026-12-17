@@ -80,39 +80,48 @@ export function compareVersions(a: Version, b: Version): number {
 export interface NextVersion {
 	version: Version;
 	/** Which choice this is, such as "the release" or "minor". */
-	kind: "release" | "candidate" | "patch" | "minor" | "major";
+	kind: "dev" | "release" | "candidate" | "patch" | "minor" | "major";
 }
 
 /**
- * The versions `bartleby release` offers after `current`. From a dev version
- * or a candidate: the release and the next candidate. From a release: the
- * next patch, minor and major release.
+ * The versions `bartleby release` offers after `current`. From a candidate:
+ * the release and the next candidate. From a dev version: those, then the
+ * next minor version's first dev version, for main once a release branch
+ * has its release. From a release: that dev version first, for the work that
+ * comes next, then the next patch, minor and major release.
  */
 export function nextVersions(current: Version): NextVersion[] {
 	const { major, minor, patch } = current;
-	if (current.stage !== "release") {
-		const candidate = current.stage === "rc" ? current.number + 1 : 0;
+	const nextDev: NextVersion = {
+		kind: "dev",
+		version: { major, minor: minor + 1, patch: 0, stage: "dev", number: 0 },
+	};
+	if (current.stage === "release") {
+		const release = (major: number, minor: number, patch: number): Version => ({
+			major,
+			minor,
+			patch,
+			stage: "release",
+			number: 0,
+		});
 		return [
-			{
-				kind: "release",
-				version: { major, minor, patch, stage: "release", number: 0 },
-			},
-			{
-				kind: "candidate",
-				version: { major, minor, patch, stage: "rc", number: candidate },
-			},
+			nextDev,
+			{ kind: "patch", version: release(major, minor, patch + 1) },
+			{ kind: "minor", version: release(major, minor + 1, 0) },
+			{ kind: "major", version: release(major + 1, 0, 0) },
 		];
 	}
-	const release = (major: number, minor: number, patch: number): Version => ({
-		major,
-		minor,
-		patch,
-		stage: "release",
-		number: 0,
-	});
-	return [
-		{ kind: "patch", version: release(major, minor, patch + 1) },
-		{ kind: "minor", version: release(major, minor + 1, 0) },
-		{ kind: "major", version: release(major + 1, 0, 0) },
+	const candidate = current.stage === "rc" ? current.number + 1 : 0;
+	const choices: NextVersion[] = [
+		{
+			kind: "release",
+			version: { major, minor, patch, stage: "release", number: 0 },
+		},
+		{
+			kind: "candidate",
+			version: { major, minor, patch, stage: "rc", number: candidate },
+		},
 	];
+	if (current.stage === "dev") choices.push(nextDev);
+	return choices;
 }

@@ -259,11 +259,11 @@ Release 0.1.1 the same way as a minor version, from [Set the version](#set-the-v
 
 ### Bring the release into main
 
-Follow [Bring a release into main](#bring-a-release-into-main) with `v0.1.1` and the next dev version, such as `0.2.0-dev.1`. The fix's entry moves out of Unreleased into the 0.1.1 section. Commit with:
+Follow [Bring a release into main](#bring-a-release-into-main) with `v0.1.1`, but skip [Set the next dev version](#set-the-next-dev-version): main keeps its dev version, such as 0.2.0-dev.0. The fix's entry moves out of Unreleased into the 0.1.1 section. Commit with:
 
 ```sh
-git add CHANGELOG.md package.json package-lock.json
-git commit -m "chore: add 0.1.1 to the changelog and set version to 0.2.0-dev.1"
+git add CHANGELOG.md
+git commit -m "chore: add 0.1.1 to the changelog"
 git push
 ```
 

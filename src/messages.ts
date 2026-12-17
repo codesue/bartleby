@@ -335,6 +335,7 @@ export const questions = {
 	authorWebsiteHint: "https://example.com",
 	version: "Which version is this?",
 	versionHints: {
+		dev: "The next dev version, for the work that comes next",
 		release: "The release",
 		candidate: "A release candidate, to test before the release",
 		patch: "Patch: fixes only",

@@ -28,6 +28,14 @@ bartleby release
 
 Check the release notes, then run the commands `bartleby release` printed: commit, tag, push, create the GitHub release and publish. Bartleby doesn't run them for you.
 
+## Set the next dev version
+
+```sh
+bartleby release
+```
+
+Choose the dev version it offers first, such as 0.2.0-dev.0, so the version files don't show the next changes as part of the release. Run the commands it prints.
+
 ## Optional: Announce the release
 
 Draft a microblog post and a newsletter:
