@@ -2,7 +2,7 @@
 
 How to release a new version of Bartleby.
 
-We cut releases from a release branch, one for each minor version, such as `release/0.1`. The release candidates, the release commit and the tag live there, so main never holds a release version. We land changes on main first and cherry-pick them onto the release branch. After a release, we bring the release commit into main with the next dev version.
+We cut releases from a release branch, one for each minor version, such as `release/0.1`. The release candidates, the release commit, and the tag live there, so main never holds a release version. We land changes on main first and cherry-pick them onto the release branch. After a release, we bring the release commit into main with the next dev version.
 
 The commands below use 0.1.0 as the example. Change the versions to the ones you're releasing.
 
@@ -117,7 +117,7 @@ git cherry-pick COMMIT
 bartleby release 0.1.0-rc.1
 ```
 
-Replace `COMMIT` with the fix's commit on main. Then commit, push and test again, from [Test a release candidate](#test-a-release-candidate), with `git push` in place of `git push -u origin release/0.1`.
+Replace `COMMIT` with the fix's commit on main. Then commit, push, and test again, from [Test a release candidate](#test-a-release-candidate), with `git push` in place of `git push -u origin release/0.1`.
 
 ### Optional: Update what changes with the release
 
@@ -129,11 +129,11 @@ On the release branch, make any change that's only true once the release is out,
 bartleby release 0.1.0
 ```
 
-`bartleby release` sets the version, moves what's under Unreleased under 0.1.0 and writes the notes to `dead-letter-office/0.1.0/release-notes.md`. Check the notes.
+`bartleby release` sets the version, moves what's under Unreleased under 0.1.0, and writes the notes to `dead-letter-office/0.1.0/release-notes.md`. Check the notes.
 
 `bartleby release` also prints the commands for the next two steps, and says that pushing the tag starts the Publish workflow. Bartleby doesn't run them for you. It also prints `npm stage publish`, which stages the release by hand: use it only if a release ever has to be cut without the workflow, then approve it as in [Publish](#publish).
 
-### Commit, tag and push
+### Commit, tag, and push
 
 ```sh
 git add package.json package-lock.json CHANGELOG.md
@@ -147,7 +147,7 @@ Pushing the tag also publishes the project page and starts the Publish workflow.
 ### Publish
 
 1. Wait for CI to pass on the tag.
-2. Open the Publish run from the Actions tab, select Review deployments, check `npm` and approve it. The run stages 0.1.0 on npm, where it stays private.
+2. Open the Publish run from the Actions tab, select Review deployments, check `npm`, and approve it. The run stages 0.1.0 on npm, where it stays private.
 3. Find the staged version's ID, then approve it. npm asks for your two-factor code:
 
    ```sh

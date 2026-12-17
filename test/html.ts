@@ -1,5 +1,5 @@
 // Checks built pages with the html-validate rules in .htmlvalidate.json, the
-// same ones `npm run site` uses: valid HTML, accessibility basics and the
+// same ones `npm run site` uses: valid HTML, accessibility basics, and the
 // document's head.
 import { readFileSync } from "node:fs";
 import path from "node:path";

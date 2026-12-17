@@ -14,7 +14,7 @@ window.BARTLEBY_DEMO = {
 					"Wrote %name%/.github/PULL_REQUEST_TEMPLATE.md",
 					"Wrote %name%/.github/dependabot.yml",
 					"Wrote %name%/.gitignore",
-					"Wrote %name%/.bartleby.toml (saves name, tagline, summary, author, author_website, initial, accent, registries and version)"
+					"Wrote %name%/.bartleby.toml (saves name, tagline, summary, author, author_website, initial, accent, registries, and version)"
 				],
 				"dryRun": [
 					"Would write %name%/README.md (new)",
@@ -27,7 +27,7 @@ window.BARTLEBY_DEMO = {
 					"Would write %name%/.github/PULL_REQUEST_TEMPLATE.md (new)",
 					"Would write %name%/.github/dependabot.yml (new)",
 					"Would write %name%/.gitignore (new)",
-					"Would write %name%/.bartleby.toml (new; saves name, tagline, summary, author, author_website, initial, accent, registries and version)"
+					"Would write %name%/.bartleby.toml (new; saves name, tagline, summary, author, author_website, initial, accent, registries, and version)"
 				]
 			},
 			"notes": {
@@ -50,7 +50,7 @@ window.BARTLEBY_DEMO = {
 			"contents": [
 				{
 					"path": "README.md",
-					"text": "# %name%\n\n%tagline%\n\n{{summary}}\n\n## Install\n\n<!-- How to install it, with the command in a sh code block. Add a sentence on requirements, if there are any. -->\n\n## Usage\n\n<!-- Start with the smallest real example in a sh code block, then say what it did. Add more as ### subheadings. -->\n\n## Contributing\n\nI'm not accepting pull requests for this project. It intentionally has no license, so I can't take in outside code. If you've found a bug or have an idea, please open an issue instead.\n\n## Copyright\n\nCopyright © %year% Suzen Fylke. All rights reserved.\n\nThis project intentionally does not have a license. The code is public so you can read it, but I haven't given permission to copy, change or redistribute it.\n"
+					"text": "# %name%\n\n%tagline%\n\n{{summary}}\n\n## Install\n\n<!-- How to install it, with the command in a sh code block. Add a sentence on requirements, if there are any. -->\n\n## Usage\n\n<!-- Start with the smallest real example in a sh code block, then say what it did. Add more as ### subheadings. -->\n\n## Contributing\n\nI'm not accepting pull requests for this project. It intentionally has no license, so I can't take in outside code. If you've found a bug or have an idea, please open an issue instead.\n\n## Copyright\n\nCopyright © %year% Suzen Fylke. All rights reserved.\n\nThis project intentionally does not have a license. The code is public so you can read it, but I haven't given permission to copy, change, or redistribute it.\n"
 				},
 				{
 					"path": "CHANGELOG.md",
@@ -58,7 +58,7 @@ window.BARTLEBY_DEMO = {
 				},
 				{
 					"path": "RELEASING.md",
-					"text": "# Releasing\n\nHow to release a new version of %name%.\n\n## List what changed\n\nList what changed since the last version under Unreleased in `CHANGELOG.md`.\n\n## Optional: Test a release candidate\n\nSet a candidate's version and write its release notes:\n\n```sh\nbartleby release 0.1.0-rc.0\n```\n\nReplace `0.1.0-rc.0` with the candidate's version. `bartleby release` leaves what's under Unreleased where it is, and says in the release notes that this is a candidate. Run the commands it prints.\n\n## Set the version\n\n```sh\nbartleby release\n```\n\n`bartleby release` asks for the version, sets the version in the version files, moves what's under Unreleased under the new version and writes the release notes to `dead-letter-office/`.\n\n## Commit, tag and publish\n\nCheck the release notes, then run the commands `bartleby release` printed: commit, tag, push, create the GitHub release and publish. Bartleby doesn't run them for you. If a workflow in `.github/workflows/` publishes the release, `bartleby release` says so, and also prints the commands to publish by hand, for when the workflow can't.\n\n## Set the next dev version\n\n```sh\nbartleby release\n```\n\nChoose the dev version it offers first, such as 0.2.0-dev.0, so the version files don't show the next changes as part of the release. Run the commands it prints.\n\n## Optional: Announce the release\n\nDraft a microblog post and a newsletter:\n\n```sh\nbartleby draft microblog release --release-version VERSION\nbartleby draft newsletter release --release-version VERSION\n```\n\nFor a blog post, such as a launch post:\n\n```sh\nbartleby draft post release --release-version VERSION\n```\n\nReplace `VERSION` with the version you released, such as `0.1.0`. Finish the drafts, then post and send them yourself.\n"
+					"text": "# Releasing\n\nHow to release a new version of %name%.\n\n## List what changed\n\nList what changed since the last version under Unreleased in `CHANGELOG.md`.\n\n## Optional: Test a release candidate\n\nSet a candidate's version and write its release notes:\n\n```sh\nbartleby release 0.1.0-rc.0\n```\n\nReplace `0.1.0-rc.0` with the candidate's version. `bartleby release` leaves what's under Unreleased where it is, and says in the release notes that this is a candidate. Run the commands it prints.\n\n## Set the version\n\n```sh\nbartleby release\n```\n\n`bartleby release` asks for the version, sets the version in the version files, moves what's under Unreleased under the new version, and writes the release notes to `dead-letter-office/`.\n\n## Commit, tag, and publish\n\nCheck the release notes, then run the commands `bartleby release` printed: commit, tag, push, create the GitHub release, and publish. Bartleby doesn't run them for you. If a workflow in `.github/workflows/` publishes the release, `bartleby release` says so, and also prints the commands to publish by hand, for when the workflow can't.\n\n## Set the next dev version\n\n```sh\nbartleby release\n```\n\nChoose the dev version it offers first, such as 0.2.0-dev.0, so the version files don't show the next changes as part of the release. Run the commands it prints.\n\n## Optional: Announce the release\n\nDraft a microblog post and a newsletter:\n\n```sh\nbartleby draft microblog release --release-version VERSION\nbartleby draft newsletter release --release-version VERSION\n```\n\nFor a blog post, such as a launch post:\n\n```sh\nbartleby draft post release --release-version VERSION\n```\n\nReplace `VERSION` with the version you released, such as `0.1.0`. Finish the drafts, then post and send them yourself.\n"
 				},
 				{
 					"path": "site/index.md",
@@ -93,7 +93,7 @@ window.BARTLEBY_DEMO = {
 					"text": "# Bartleby's settings for this project. Bartleby commands read their defaults from here.\n\nname = \"%name%\"\ntagline = \"%tagline%\"\nsummary = \"{{summary}}\"\nauthor = \"Suzen Fylke\"\nauthor_website = \"https://suzenfylke.com\"\ninitial = \"%initial%\"\naccent = \"%accent%\"\nregistries = []\nversion = \"0.1.0-dev.0\"\n"
 				}
 			],
-			"readme": "<h1>%name%</h1>\n<p class=\"sub\">%tagline%</p>\n<p><span class=\"tag\">{{summary}}</span></p>\n<h2>Install</h2>\n<p><span class=\"tag\">{{how to install it}}</span></p>\n<h2>Usage</h2>\n<p><span class=\"tag\">{{the smallest real example}}</span></p>\n<h2>Contributing</h2>\n<p>I'm not accepting pull requests for this project. It intentionally has no license, so I can't take in outside code. If you've found a bug or have an idea, please open an issue instead.</p>\n<h2>Copyright</h2>\n<p>Copyright © %year% Suzen Fylke. All rights reserved.</p>\n<p>This project intentionally does not have a license. The code is public so you can read it, but I haven't given permission to copy, change or redistribute it.</p>"
+			"readme": "<h1>%name%</h1>\n<p class=\"sub\">%tagline%</p>\n<p><span class=\"tag\">{{summary}}</span></p>\n<h2>Install</h2>\n<p><span class=\"tag\">{{how to install it}}</span></p>\n<h2>Usage</h2>\n<p><span class=\"tag\">{{the smallest real example}}</span></p>\n<h2>Contributing</h2>\n<p>I'm not accepting pull requests for this project. It intentionally has no license, so I can't take in outside code. If you've found a bug or have an idea, please open an issue instead.</p>\n<h2>Copyright</h2>\n<p>Copyright © %year% Suzen Fylke. All rights reserved.</p>\n<p>This project intentionally does not have a license. The code is public so you can read it, but I haven't given permission to copy, change, or redistribute it.</p>"
 		},
 		"licensed": {
 			"files": {
@@ -109,7 +109,7 @@ window.BARTLEBY_DEMO = {
 					"Wrote %name%/.github/PULL_REQUEST_TEMPLATE.md",
 					"Wrote %name%/.github/dependabot.yml",
 					"Wrote %name%/.gitignore",
-					"Wrote %name%/.bartleby.toml (saves name, tagline, summary, author, author_website, initial, accent, registries, license and version)"
+					"Wrote %name%/.bartleby.toml (saves name, tagline, summary, author, author_website, initial, accent, registries, license, and version)"
 				],
 				"dryRun": [
 					"Would write %name%/README.md (new)",
@@ -123,7 +123,7 @@ window.BARTLEBY_DEMO = {
 					"Would write %name%/.github/PULL_REQUEST_TEMPLATE.md (new)",
 					"Would write %name%/.github/dependabot.yml (new)",
 					"Would write %name%/.gitignore (new)",
-					"Would write %name%/.bartleby.toml (new; saves name, tagline, summary, author, author_website, initial, accent, registries, license and version)"
+					"Would write %name%/.bartleby.toml (new; saves name, tagline, summary, author, author_website, initial, accent, registries, license, and version)"
 				]
 			},
 			"notes": {
@@ -146,7 +146,7 @@ window.BARTLEBY_DEMO = {
 			"contents": [
 				{
 					"path": "README.md",
-					"text": "# %name%\n\n%tagline%\n\n{{summary}}\n\n## Install\n\n<!-- How to install it, with the command in a sh code block. Add a sentence on requirements, if there are any. -->\n\n## Usage\n\n<!-- Start with the smallest real example in a sh code block, then say what it did. Add more as ### subheadings. -->\n\n## Contributing\n\nBug reports, ideas and pull requests are welcome. Before a large change, please open an issue so we can talk it over first.\n\n## License\n\n%name% is released under the [MIT License](LICENSE).\n"
+					"text": "# %name%\n\n%tagline%\n\n{{summary}}\n\n## Install\n\n<!-- How to install it, with the command in a sh code block. Add a sentence on requirements, if there are any. -->\n\n## Usage\n\n<!-- Start with the smallest real example in a sh code block, then say what it did. Add more as ### subheadings. -->\n\n## Contributing\n\nBug reports, ideas, and pull requests are welcome. Before a large change, please open an issue so we can talk it over first.\n\n## License\n\n%name% is released under the [MIT License](LICENSE).\n"
 				},
 				{
 					"path": "CHANGELOG.md",
@@ -154,7 +154,7 @@ window.BARTLEBY_DEMO = {
 				},
 				{
 					"path": "RELEASING.md",
-					"text": "# Releasing\n\nHow to release a new version of %name%.\n\n## List what changed\n\nList what changed since the last version under Unreleased in `CHANGELOG.md`.\n\n## Optional: Test a release candidate\n\nSet a candidate's version and write its release notes:\n\n```sh\nbartleby release 0.1.0-rc.0\n```\n\nReplace `0.1.0-rc.0` with the candidate's version. `bartleby release` leaves what's under Unreleased where it is, and says in the release notes that this is a candidate. Run the commands it prints.\n\n## Set the version\n\n```sh\nbartleby release\n```\n\n`bartleby release` asks for the version, sets the version in the version files, moves what's under Unreleased under the new version and writes the release notes to `dead-letter-office/`.\n\n## Commit, tag and publish\n\nCheck the release notes, then run the commands `bartleby release` printed: commit, tag, push, create the GitHub release and publish. Bartleby doesn't run them for you. If a workflow in `.github/workflows/` publishes the release, `bartleby release` says so, and also prints the commands to publish by hand, for when the workflow can't.\n\n## Set the next dev version\n\n```sh\nbartleby release\n```\n\nChoose the dev version it offers first, such as 0.2.0-dev.0, so the version files don't show the next changes as part of the release. Run the commands it prints.\n\n## Optional: Announce the release\n\nDraft a microblog post and a newsletter:\n\n```sh\nbartleby draft microblog release --release-version VERSION\nbartleby draft newsletter release --release-version VERSION\n```\n\nFor a blog post, such as a launch post:\n\n```sh\nbartleby draft post release --release-version VERSION\n```\n\nReplace `VERSION` with the version you released, such as `0.1.0`. Finish the drafts, then post and send them yourself.\n"
+					"text": "# Releasing\n\nHow to release a new version of %name%.\n\n## List what changed\n\nList what changed since the last version under Unreleased in `CHANGELOG.md`.\n\n## Optional: Test a release candidate\n\nSet a candidate's version and write its release notes:\n\n```sh\nbartleby release 0.1.0-rc.0\n```\n\nReplace `0.1.0-rc.0` with the candidate's version. `bartleby release` leaves what's under Unreleased where it is, and says in the release notes that this is a candidate. Run the commands it prints.\n\n## Set the version\n\n```sh\nbartleby release\n```\n\n`bartleby release` asks for the version, sets the version in the version files, moves what's under Unreleased under the new version, and writes the release notes to `dead-letter-office/`.\n\n## Commit, tag, and publish\n\nCheck the release notes, then run the commands `bartleby release` printed: commit, tag, push, create the GitHub release, and publish. Bartleby doesn't run them for you. If a workflow in `.github/workflows/` publishes the release, `bartleby release` says so, and also prints the commands to publish by hand, for when the workflow can't.\n\n## Set the next dev version\n\n```sh\nbartleby release\n```\n\nChoose the dev version it offers first, such as 0.2.0-dev.0, so the version files don't show the next changes as part of the release. Run the commands it prints.\n\n## Optional: Announce the release\n\nDraft a microblog post and a newsletter:\n\n```sh\nbartleby draft microblog release --release-version VERSION\nbartleby draft newsletter release --release-version VERSION\n```\n\nFor a blog post, such as a launch post:\n\n```sh\nbartleby draft post release --release-version VERSION\n```\n\nReplace `VERSION` with the version you released, such as `0.1.0`. Finish the drafts, then post and send them yourself.\n"
 				},
 				{
 					"path": "LICENSE",
@@ -193,7 +193,7 @@ window.BARTLEBY_DEMO = {
 					"text": "# Bartleby's settings for this project. Bartleby commands read their defaults from here.\n\nname = \"%name%\"\ntagline = \"%tagline%\"\nsummary = \"{{summary}}\"\nauthor = \"Suzen Fylke\"\nauthor_website = \"https://suzenfylke.com\"\ninitial = \"%initial%\"\naccent = \"%accent%\"\nregistries = []\nlicense = \"MIT\"\nversion = \"0.1.0-dev.0\"\n"
 				}
 			],
-			"readme": "<h1>%name%</h1>\n<p class=\"sub\">%tagline%</p>\n<p><span class=\"tag\">{{summary}}</span></p>\n<h2>Install</h2>\n<p><span class=\"tag\">{{how to install it}}</span></p>\n<h2>Usage</h2>\n<p><span class=\"tag\">{{the smallest real example}}</span></p>\n<h2>Contributing</h2>\n<p>Bug reports, ideas and pull requests are welcome. Before a large change, please open an issue so we can talk it over first.</p>\n<h2>License</h2>\n<p>%name% is released under the <a href=\"#\">MIT License</a>.</p>"
+			"readme": "<h1>%name%</h1>\n<p class=\"sub\">%tagline%</p>\n<p><span class=\"tag\">{{summary}}</span></p>\n<h2>Install</h2>\n<p><span class=\"tag\">{{how to install it}}</span></p>\n<h2>Usage</h2>\n<p><span class=\"tag\">{{the smallest real example}}</span></p>\n<h2>Contributing</h2>\n<p>Bug reports, ideas, and pull requests are welcome. Before a large change, please open an issue so we can talk it over first.</p>\n<h2>License</h2>\n<p>%name% is released under the <a href=\"#\">MIT License</a>.</p>"
 		}
 	},
 	"icon": {
@@ -348,7 +348,7 @@ window.BARTLEBY_DEMO = {
 	},
 	"errors": {
 		"accent": [
-			"Could not use \"%value%\" as the accent: it isn't one of blue, coral, moss, teal or plum, or a hex color.",
+			"Could not use \"%value%\" as the accent: it isn't one of blue, coral, moss, teal, or plum, or a hex color.",
 			"Pass an accent name, or a hex color such as 8db872. In a shell, quote a color that starts with #, as in --accent '#8db872'."
 		],
 		"initial": [

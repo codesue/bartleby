@@ -56,7 +56,7 @@ export async function registriesValue(
 	return sortRegistries(answer);
 }
 
-/** Plans the issue templates, the pull request template and dependabot.yml in `root`/.github. */
+/** Plans the issue templates, the pull request template, and dependabot.yml in `root`/.github. */
 export async function planGithub(
 	plan: Plan,
 	root: string,

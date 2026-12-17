@@ -2,7 +2,7 @@
 
 A copy clerk for your projects.
 
-Bartleby sets up new projects with the same README, styles and favicon, so each one looks and sounds like yours from the first commit.
+Bartleby sets up new projects with the same README, styles, and favicon, so each one looks and sounds like yours from the first commit.
 
 ## Install
 
@@ -20,4 +20,4 @@ I'm not accepting pull requests for this project. It intentionally has no licens
 
 Copyright © 2026 Suzen Fylke. All rights reserved.
 
-This project intentionally does not have a license. The code is public so you can read it, but I haven't given permission to copy, change or redistribute it.
+This project intentionally does not have a license. The code is public so you can read it, but I haven't given permission to copy, change, or redistribute it.

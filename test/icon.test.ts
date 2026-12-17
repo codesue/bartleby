@@ -46,7 +46,7 @@ describe("iconSvg", () => {
 		expect(svg).toContain('viewBox="0 0 100 100"');
 	});
 
-	it("has rounded corners, the given fill and the ink-colored letter", () => {
+	it("has rounded corners, the given fill, and the ink-colored letter", () => {
 		expect(svg).toMatch(/<rect [^>]*rx="22" fill="#6fa0d8"\/>/);
 		expect(svg).toMatch(/<path d="[^"]+" fill="#1f1e1c"\/>/i);
 	});

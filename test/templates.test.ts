@@ -25,7 +25,7 @@ const readme = {
 	name: "Bartleby",
 	tagline: "A copy clerk for your projects.",
 	summary:
-		"Bartleby sets up new projects with the same README, styles and favicon, so each one looks and sounds like yours from the first commit.",
+		"Bartleby sets up new projects with the same README, styles, and favicon, so each one looks and sounds like yours from the first commit.",
 	year: 2026,
 	author: "Suzen Fylke",
 };
@@ -234,7 +234,7 @@ function biomeFormat(name: string, text: string): string {
 }
 
 describe("a post's front matter", () => {
-	it("has exactly title, date, description, tags and draft, with a real date and draft: true", async () => {
+	it("has exactly title, date, description, tags, and draft, with a real date and draft: true", async () => {
 		const text = await render("draft/post.md.njk", draftValues("post", "note"));
 		const yaml = /^---\n([\s\S]*?)\n---\n/.exec(text)?.[1] ?? "";
 		// Astro reads front matter with js-yaml 4, whose default is YAML 1.1,

@@ -22,7 +22,7 @@ jobs:
       - run: npm test
 
   packed-install:
-    # Packs the package, installs it into an empty folder and runs it.
+    # Packs the package, installs it into an empty folder, and runs it.
     # On a release branch, the release-candidate job tests the package file it saves.
     name: Packed install
     runs-on: ubuntu-latest

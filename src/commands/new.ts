@@ -71,7 +71,7 @@ async function planLicense(
 
 /**
  * Makes a new project folder with a README, changelog, project page, Pages
- * workflow and .github/, plus .gitignore and .bartleby.toml, and LICENSE only
+ * workflow, and .github/, plus .gitignore and .bartleby.toml, and LICENSE only
  * with --license. The styles and favicons come with the page, from build site.
  */
 export async function newProject(

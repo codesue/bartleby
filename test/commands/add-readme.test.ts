@@ -30,7 +30,7 @@ describe("bartleby add readme", () => {
 		expect(result).toEqual({
 			code: 0,
 			stdout:
-				"Wrote README.md\nWrote .bartleby.toml (saves name, tagline, summary and author)\n",
+				"Wrote README.md\nWrote .bartleby.toml (saves name, tagline, summary, and author)\n",
 			stderr: "",
 		});
 		const readme = await read(dir, "README.md");

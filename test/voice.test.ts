@@ -18,7 +18,7 @@ const banned = [
 	"robust",
 ];
 const bannedWord = new RegExp(`\\b(?:${banned.join("|")})\\b`, "gi");
-// Pictographs, except ©, ® and ™, which Unicode counts but which are text.
+// Pictographs, except ©, ®, and ™, which Unicode counts but which are text.
 const emoji = /(?![©®™])\p{Extended_Pictographic}/gu;
 
 async function files(): Promise<string[]> {

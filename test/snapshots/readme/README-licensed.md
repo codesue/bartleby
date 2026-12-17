@@ -2,7 +2,7 @@
 
 A copy clerk for your projects.
 
-Bartleby sets up new projects with the same README, styles and favicon, so each one looks and sounds like yours from the first commit.
+Bartleby sets up new projects with the same README, styles, and favicon, so each one looks and sounds like yours from the first commit.
 
 ## Install
 
@@ -14,7 +14,7 @@ Bartleby sets up new projects with the same README, styles and favicon, so each 
 
 ## Contributing
 
-Bug reports, ideas and pull requests are welcome. Before a large change, please open an issue so we can talk it over first.
+Bug reports, ideas, and pull requests are welcome. Before a large change, please open an issue so we can talk it over first.
 
 ## License
 

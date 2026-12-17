@@ -297,7 +297,7 @@ describe("bartleby release", () => {
 			files: { "package.json": packageJson({}) },
 			args: ["0.1.0-beta.1"],
 			error:
-				'Could not use "0.1.0-beta.1" as the version: Bartleby writes versions such as 0.1.0, 0.1.0-rc.0 and 0.2.0-dev.0.',
+				'Could not use "0.1.0-beta.1" as the version: Bartleby writes versions such as 0.1.0, 0.1.0-rc.0, and 0.2.0-dev.0.',
 			code: 2,
 		},
 		{
@@ -360,7 +360,7 @@ describe("bartleby release", () => {
 			files: { ".bartleby.toml": 'name = "Demo"\n' },
 			args: ["0.1.0"],
 			error:
-				"Could not find the project's version in package.json, pyproject.toml or .bartleby.toml",
+				"Could not find the project's version in package.json, pyproject.toml, or .bartleby.toml",
 			code: 1,
 		},
 		{

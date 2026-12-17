@@ -30,7 +30,7 @@ import { packageVersion } from "./paths.js";
 import { NonInteractivePrompter } from "./prompter.js";
 
 /**
- * Adds --prefer-not, --force and --no-input, which every command that writes
+ * Adds --prefer-not, --force, and --no-input, which every command that writes
  * takes.
  */
 function writes(command: Command): Command {
@@ -40,7 +40,7 @@ function writes(command: Command): Command {
 		.addOption(new Option("--no-input", help.noInput));
 }
 
-/** Adds the flags for what a README says about a project, which add readme, add site and new take. */
+/** Adds the flags for what a README says about a project, which add readme, add site, and new take. */
 function readmeOptions(command: Command): Command {
 	return command
 		.option("--name <name>", help.add.readme.name)

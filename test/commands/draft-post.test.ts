@@ -51,7 +51,7 @@ describe("bartleby draft post", () => {
 				"",
 				"<!--",
 				"A note: one idea, 150 to 400 words, no headings.",
-				"Show the smallest thing that proves it: a command, a snippet or a number.",
+				"Show the smallest thing that proves it: a command, a snippet, or a number.",
 				"Then say why it matters, or where it bit you. Stop there.",
 				"-->",
 				"",
@@ -59,7 +59,7 @@ describe("bartleby draft post", () => {
 		);
 	});
 
-	it("takes a template, --tags and --date", async () => {
+	it("takes a template, --tags, and --date", async () => {
 		const { cwd, post } = await project();
 		const result = await cli(
 			[
@@ -196,7 +196,7 @@ describe("bartleby draft post", () => {
 	});
 
 	describe("in a terminal", () => {
-		it("asks for the title, description and tags, in that order, and not where to write", async () => {
+		it("asks for the title, description, and tags, in that order, and not where to write", async () => {
 			const { cwd, post } = await project();
 			const prompter = new FakePrompter({
 				"--title": TITLE,

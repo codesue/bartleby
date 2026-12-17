@@ -35,7 +35,7 @@ export interface SiteValues {
 
 /**
  * Everything `build site` needs from .bartleby.toml, asking for any value that
- * wasn't passed or saved: the README values, the author's website, the initial
+ * wasn't passed or saved: the README values, the author's website, the initial,
  * and the accent.
  */
 export async function siteValues(

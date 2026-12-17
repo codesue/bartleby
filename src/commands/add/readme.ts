@@ -32,7 +32,7 @@ export interface ReadmeValues {
 }
 
 /**
- * The name, tagline, summary and author, asking for any that weren't passed or saved.
+ * The name, tagline, summary, and author, asking for any that weren't passed or saved.
  * `root` is the project folder, whose name is offered as the project's name.
  */
 export async function readmeValues(
@@ -87,7 +87,7 @@ export function renderReadme(
 }
 
 /**
- * Writes README.md from the name, tagline, summary and author, and saves
+ * Writes README.md from the name, tagline, summary, and author, and saves
  * them in .bartleby.toml so running it again asks nothing.
  */
 export async function addReadme(options: AddReadmeOptions, ctx: Context) {

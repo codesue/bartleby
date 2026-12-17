@@ -112,7 +112,7 @@ export function releaseLink(repository: string, version: string): string {
 	return `${base}/releases/tag/v${version}`;
 }
 
-/** The list items in a changelog section, as plain text: no backticks, link targets or emphasis. */
+/** The list items in a changelog section, as plain text: no backticks, link targets, or emphasis. */
 export function plainChanges(markdown: string): string[] {
 	return markdown
 		.split(/\r?\n/)

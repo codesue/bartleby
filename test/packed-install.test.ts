@@ -1,4 +1,4 @@
-// Packs Bartleby with npm pack, installs the result into an empty folder and
+// Packs Bartleby with npm pack, installs the result into an empty folder, and
 // runs it, to catch files left out of the package or packed by mistake.
 // Run with: npm run test:packed
 // The package file is left in .packed/ so CI can save it with the run.
@@ -51,7 +51,7 @@ async function builtFiles(): Promise<string[]> {
 }
 
 describe("the packed package", () => {
-	it("holds exactly package.json, README.md, dist/, assets/ and templates/", async () => {
+	it("holds exactly package.json, README.md, dist/, assets/, and templates/", async () => {
 		const assets = [
 			"bartleby.css",
 			"fonts.css",
@@ -128,7 +128,7 @@ describe("the packed package", () => {
 		);
 		expect(readme.trim().split("\n")).toEqual([
 			"Wrote README.md",
-			"Wrote .bartleby.toml (saves name, tagline, summary and author)",
+			"Wrote .bartleby.toml (saves name, tagline, summary, and author)",
 		]);
 		expect(await readFile(path.join(app, "README.md"), "utf8")).toMatch(
 			/^# Demo\n/,
@@ -186,7 +186,7 @@ describe("the packed package", () => {
 			].sort(),
 		);
 
-		// The page builds from the installed package's templates, styles and fonts.
+		// The page builds from the installed package's templates, styles, and fonts.
 		const built = sh(
 			"npx --no-install bartleby build site",
 			path.join(app, "demo"),

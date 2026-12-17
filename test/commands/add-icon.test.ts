@@ -266,7 +266,7 @@ describe("bartleby add icon", () => {
 		);
 		expect(result.code).toBe(2);
 		expect(result.stderr).toMatch(
-			/^Could not use "wax" as the accent: it isn't one of blue, coral, moss, teal or plum, or a hex color\./,
+			/^Could not use "wax" as the accent: it isn't one of blue, coral, moss, teal, or plum, or a hex color\./,
 		);
 	});
 

@@ -1,6 +1,6 @@
 // bartleby draft <format> <template>: one draft for you to finish, in
 // dead-letter-office/ or, for a post, the folder named by --out. Bartleby
-// never publishes, posts or sends it.
+// never publishes, posts, or sends it.
 import path from "node:path";
 import {
 	CHANGELOG_FILE,
@@ -115,7 +115,7 @@ export interface DraftTemplate {
 
 /**
  * Every draft command is a template in a format, such as `draft post note`.
- * To add a template, add a row here, a branch to each format's .njk file
+ * To add a template, add a row here, a branch to each format's .njk file,
  * and its help to help.draft.templates.
  */
 export const TEMPLATES: DraftTemplate[] = [
@@ -173,7 +173,7 @@ interface Release {
 	link: string;
 }
 
-/** What a draft about a release needs: the project's name, the changes and the link to the notes. */
+/** What a draft about a release needs: the project's name, the changes, and the link to the notes. */
 async function releaseValues(
 	flags: Flags,
 	config: ProjectConfig,
@@ -222,7 +222,7 @@ interface Post {
 }
 
 /**
- * A post's title, description and tags, asking for any that weren't passed.
+ * A post's title, description, and tags, asking for any that weren't passed.
  * A post about a release is titled after it, as in "Demo 0.1.0", unless you
  * say otherwise.
  */

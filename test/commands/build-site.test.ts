@@ -86,7 +86,7 @@ const FILES = [
 ];
 
 describe("bartleby build site", () => {
-	it("builds the page, styles, fonts and favicons into _site/", async () => {
+	it("builds the page, styles, fonts, and favicons into _site/", async () => {
 		const dir = await project();
 		const result = await cli(["build", "site"], { cwd: dir });
 		expect(result.code).toBe(0);

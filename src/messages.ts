@@ -29,7 +29,7 @@ export const help = {
 	/** After an error in a command, such as bartleby new. */
 	afterCommandError: (command: string) =>
 		`(Run ${command} --help to see how to use it.)`,
-	/** Headings for the parts, formats and templates listed under add, build and draft. */
+	/** Headings for the parts, formats, and templates listed under add, build, and draft. */
 	partsHeading: "Parts:",
 	formatsHeading: "Formats:",
 	templatesHeading: "Templates:",
@@ -102,11 +102,11 @@ export const help = {
 		},
 		readme: {
 			description:
-				"Add README.md: name, tagline, summary, install, usage, contributing and copyright.",
+				"Add README.md: name, tagline, summary, install, usage, contributing, and copyright.",
 			name: "The project's name as people see it, such as Bartleby. It's the README's title.",
 			tagline: "One line that says what the project does.",
 			summary:
-				"Two or three sentences: what it does, who it's for and why you made it.",
+				"Two or three sentences: what it does, who it's for, and why you made it.",
 			author:
 				"Who holds the copyright: the name in the copyright notice or license.",
 		},
@@ -116,7 +116,7 @@ export const help = {
 			initial:
 				"The letter on the icon, such as B. Lowercase letters become capitals.",
 			accent:
-				"An accent name (blue, coral, moss, teal or plum) or a hex color such as 8db872.",
+				"An accent name (blue, coral, moss, teal, or plum) or a hex color such as 8db872.",
 			out: "Folder to write to. Defaults to public/ if there is one, else icons/.",
 		},
 		changelog: {
@@ -131,14 +131,14 @@ export const help = {
 		},
 		github: {
 			description:
-				"Add .github/: issue templates, a pull request template and dependabot.yml.",
+				"Add .github/: issue templates, a pull request template, and dependabot.yml.",
 			registries:
 				"Where the project is published: npm, pypi, both separated by a comma, or none.",
 		},
 	},
 	draft: {
 		description:
-			"Write a draft for you to finish: a blog post, a microblog post or a newsletter.",
+			"Write a draft for you to finish: a blog post, a microblog post, or a newsletter.",
 		post: {
 			description:
 				"Write a Markdown blog post, marked as a draft, into dead-letter-office/ or the folder you name with --out. Pick a template.",
@@ -189,17 +189,17 @@ export const help = {
 		description: "Build output from a part you edit, such as the project page.",
 		site: {
 			description:
-				"Build the project page from site/index.md into _site/, with its styles, fonts and favicons. Replaces what's in _site/ without asking.",
+				"Build the project page from site/index.md into _site/, with its styles, fonts, and favicons. Replaces what's in _site/ without asking.",
 		},
 	},
 	release: {
 		description:
-			"Set a new version in the version files. A release also moves what's under Unreleased in CHANGELOG.md under it, and a release or release candidate gets release notes in dead-letter-office/. Prints the git, GitHub and publish commands to run, and never runs them.",
-		version: "The new version, such as 0.1.0, 0.1.0-rc.0 or 0.2.0-dev.0.",
+			"Set a new version in the version files. A release also moves what's under Unreleased in CHANGELOG.md under it, and a release or release candidate gets release notes in dead-letter-office/. Prints the git, GitHub, and publish commands to run, and never runs them.",
+		version: "The new version, such as 0.1.0, 0.1.0-rc.0, or 0.2.0-dev.0.",
 	},
 	new: {
 		description:
-			"Make a new project folder with every part: README, changelog, project page, Pages workflow and .github/.",
+			"Make a new project folder with every part: README, changelog, project page, Pages workflow, and .github/.",
 		path: "The folder to make, such as demo. It must not exist yet, or be empty.",
 		license:
 			"Add a LICENSE file: MIT or Apache-2.0. Without it, the project has no license and its README says so.",
@@ -220,13 +220,14 @@ export function describeChange(change: Change): string {
 	return parts.join(" and ") || "changes only whitespace at line ends";
 }
 
-/** "name", "name and tagline", "name, tagline and summary", or with "or". */
+/** "name", "name and tagline", "name, tagline, and summary", or with "or". */
 export function listWords(
 	words: string[],
 	joiner: "and" | "or" = "and",
 ): string {
 	if (words.length <= 1) return words.join("");
-	return `${words.slice(0, -1).join(", ")} ${joiner} ${words.at(-1)}`;
+	if (words.length === 2) return `${words[0]} ${joiner} ${words[1]}`;
+	return `${words.slice(0, -1).join(", ")}, ${joiner} ${words.at(-1)}`;
 }
 
 const saving = (saves: string[] | undefined) =>
@@ -327,7 +328,7 @@ export const questions = {
 	taglineHint: "One line that says what it does",
 	summary: "What does it do?",
 	summaryHint:
-		"Two or three sentences: what it does, who it's for and why you made it",
+		"Two or three sentences: what it does, who it's for, and why you made it",
 	initial: "Which letter goes on the icon?",
 	accent: "Which accent color?",
 	customAccent: "A custom hex color",
@@ -384,7 +385,7 @@ export const problems = {
 		"Type a full address that starts with https:// or http://, such as https://example.com.",
 	notRepository:
 		"Type a full address that starts with https:// or http://, such as https://github.com/you/project.",
-	notVersion: "Type a version such as 0.1.0, 0.1.0-rc.0 or 0.2.0-dev.0.",
+	notVersion: "Type a version such as 0.1.0, 0.1.0-rc.0, or 0.2.0-dev.0.",
 	notNewer: (current: string) => `Type a version after ${current}.`,
 	notRelease:
 		"Type a release, such as 0.1.0, not a release candidate or dev version.",
@@ -609,7 +610,7 @@ export const errors = {
 	invalidVersion: (value: string) =>
 		new BartlebyError(
 			`Could not use "${value}" as the version`,
-			"Bartleby writes versions such as 0.1.0, 0.1.0-rc.0 and 0.2.0-dev.0",
+			"Bartleby writes versions such as 0.1.0, 0.1.0-rc.0, and 0.2.0-dev.0",
 			"Pass a version in one of those forms, such as bartleby release 0.1.0.",
 			EXIT_USAGE,
 		),
@@ -617,12 +618,12 @@ export const errors = {
 	unknownVersionForm: (file: string, value: string) =>
 		new BartlebyError(
 			`Could not read the version in ${file}`,
-			`Bartleby reads versions such as 0.1.0, 0.1.0-rc.0 and 0.1.0-dev.0, and "${value}" isn't one`,
+			`Bartleby reads versions such as 0.1.0, 0.1.0-rc.0, and 0.1.0-dev.0, and "${value}" isn't one`,
 			`Change it in ${file} to one of those forms, then run the command again.`,
 		),
 	noVersion: (file: string) =>
 		new BartlebyError(
-			`Could not find the project's version in package.json, pyproject.toml or ${file}`,
+			`Could not find the project's version in package.json, pyproject.toml, or ${file}`,
 			"none of them has one",
 			`Add version = "0.1.0-dev.0" to ${file}, or a version to package.json or pyproject.toml, then run the command again.`,
 		),

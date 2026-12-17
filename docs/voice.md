@@ -1,16 +1,17 @@
 # Voice guide
 
-Bartleby projects sound like a knowledgeable colleague: plain, specific and warm, with one wry line where it doesn't get in the way. Every template and every message Bartleby prints follows this guide. `test/voice.test.ts` checks the templates and `src/messages.ts` for the words to avoid and for emoji.
+Bartleby projects sound like a knowledgeable colleague: plain, specific, and warm, with one wry line where it doesn't get in the way. Every template and every message Bartleby prints follows this guide. `test/voice.test.ts` checks the templates and `src/messages.ts` for the words to avoid and for emoji.
 
 ## Tone rules
 
-- **Open with what it does.** The first sentence of a README, post or release says what the thing does, in plain words.
+- **Open with what it does.** The first sentence of a README, post, or release says what the thing does, in plain words.
 - **Speak as a person.** "I" for yourself, "you" for the reader. In docs about how the project is run, such as `RELEASING.md`, "we" states its policy, as in "We cut releases from a release branch", even when one person runs it.
-- **Evidence over adjectives.** A command, a number or a screenshot beats "powerful" or "fast".
+- **Evidence over adjectives.** A command, a number, or a screenshot beats "powerful" or "fast".
 - **Welcome, then be exact.** One sentence orients a newcomer; everything after it is precise.
-- **One wry line per page, at most.** Never in errors, warnings or anything someone reads while stuck, and never in the tool's own output. "I would prefer not to" suits a blog post about Bartleby, not its CLI. Names can carry the joke instead: unsent announcement drafts go to a `dead-letter-office/` folder, and the message only says where.
-- **Errors say what, why and what next.** Name the file or value, the cause, and the fix.
+- **One wry line per page, at most.** Never in errors, warnings, or anything someone reads while stuck, and never in the tool's own output. "I would prefer not to" suits a blog post about Bartleby, not its CLI. Names can carry the joke instead: unsent announcement drafts go to a `dead-letter-office/` folder, and the message only says where.
+- **Errors say what, why, and what next.** Name the file or value, the cause, and the fix.
 - **Short and active.** Sentences under 25 words, active voice, sentence-case headings, no emoji in prose.
+- **Serial comma.** A list of three or more gets a comma before "and" or "or": "the name, tagline, and summary".
 
 ## Words to avoid
 

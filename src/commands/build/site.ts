@@ -140,7 +140,7 @@ function introParts(page: Page) {
 
 /**
  * Builds the project page into _site/: index.html from site/index.md, with
- * bartleby.css, fonts.css, the fonts and the favicons, and a copy of every
+ * bartleby.css, fonts.css, the fonts, and the favicons, and a copy of every
  * other file in site/. Replaces files in _site/ without asking, because
  * nobody edits them.
  */

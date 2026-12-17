@@ -34,12 +34,12 @@ function fromMatch(match: RegExpExecArray | null): Version | undefined {
 	};
 }
 
-/** Reads 0.1.0, 0.1.0-dev.0 or 0.1.0-rc.0, with or without a leading v. */
+/** Reads 0.1.0, 0.1.0-dev.0, or 0.1.0-rc.0, with or without a leading v. */
 export function parseVersion(text: string): Version | undefined {
 	return fromMatch(NPM.exec(text.trim()));
 }
 
-/** Reads PyPI's forms: 0.1.0, 0.1.0.dev0 or 0.1.0rc0. */
+/** Reads PyPI's forms: 0.1.0, 0.1.0.dev0, or 0.1.0rc0. */
 export function parsePypiVersion(text: string): Version | undefined {
 	return fromMatch(PYPI.exec(text.trim()));
 }
@@ -51,7 +51,7 @@ export function formatVersion(version: Version): string {
 	return `${core}-${version.stage}.${version.number}`;
 }
 
-/** PyPI's form: 0.1.0.dev0, 0.1.0rc0 or 0.1.0. */
+/** PyPI's form: 0.1.0.dev0, 0.1.0rc0, or 0.1.0. */
 export function formatPypiVersion(version: Version): string {
 	const core = `${version.major}.${version.minor}.${version.patch}`;
 	if (version.stage === "dev") return `${core}.dev${version.number}`;
@@ -88,7 +88,7 @@ export interface NextVersion {
  * the release and the next candidate. From a dev version: those, then the
  * next minor version's first dev version, for main once a release branch
  * has its release. From a release: that dev version first, for the work that
- * comes next, then the next patch, minor and major release.
+ * comes next, then the next patch, minor, and major release.
  */
 export function nextVersions(current: Version): NextVersion[] {
 	const { major, minor, patch } = current;
@@ -128,7 +128,7 @@ export function nextVersions(current: Version): NextVersion[] {
 
 /**
  * The npm range for `version`'s minor version, such as ^0.2.0 for 0.2.0,
- * 0.2.3 or 0.2.0-dev.1. It holds that release and every later one npm treats
+ * 0.2.3, or 0.2.0-dev.1. It holds that release and every later one npm treats
  * as compatible, but no dev versions or candidates.
  */
 export function caretRange(version: Version): string {

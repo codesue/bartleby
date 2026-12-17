@@ -161,7 +161,7 @@ describe("findGlobalIgnore", () => {
 		["noFinalNewline", "*.log"],
 	] as const;
 
-	/** Sets up the global gitignore in `state`, pastes the printed command and checks that git then ignores the folder. */
+	/** Sets up the global gitignore in `state`, pastes the printed command, and checks that git then ignores the folder. */
 	async function check(
 		platform: NodeJS.Platform,
 		state: GlobalIgnore["state"],

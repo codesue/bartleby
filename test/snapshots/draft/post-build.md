@@ -9,7 +9,7 @@ draft: true
 <!--
 A build: something you made, 400 to 1,200 words.
 Start with what it is and who it's for, in two sentences.
-Next: a command and its output, a screenshot or a demo, before any explanation.
+Next: a command and its output, a screenshot, or a demo, before any explanation.
 -->
 
 ## Why I built it

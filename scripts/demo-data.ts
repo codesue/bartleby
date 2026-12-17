@@ -136,7 +136,7 @@ export interface DemoData {
 		alone: Report & { toml: string };
 		/** A run with the same values, which leaves them as they are. */
 		same: Report;
-		/** A run with a changed initial, accent or both. */
+		/** A run with a changed initial, accent, or both. */
 		replace: Record<
 			"initial" | "accent" | "both",
 			{
@@ -216,7 +216,7 @@ function markNote(line: string): string {
 	return markSample(line).replace(/^ {2}cd %name%$/, "  cd %path%");
 }
 
-/** A file's contents with markers for the sample values, the year and the version. */
+/** A file's contents with markers for the sample values, the year, and the version. */
 function markFile(file: string, text: string, version: string): string {
 	let marked = markSample(text);
 	if (file === ".bartleby.toml") {

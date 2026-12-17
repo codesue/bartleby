@@ -121,7 +121,7 @@ export interface VersionFiles {
 	pyproject?: { name?: unknown };
 }
 
-/** JSON in the same indentation, line endings and final newline as `text`. */
+/** JSON in the same indentation, line endings, and final newline as `text`. */
 function sameJsonStyle(text: string, data: unknown): string {
 	const indent = /^([ \t]+)"/m.exec(text)?.[1] ?? "\t";
 	let json = JSON.stringify(data, null, indent);

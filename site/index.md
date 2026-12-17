@@ -1,8 +1,8 @@
 # Bartleby
 
-I start a lot of projects, and every one begins the same way. I copy the README from the last one, fix the name in six places, dig up the stylesheet, export a favicon at three sizes and paste in the same note about pull requests. Scaffold a project myself? I would prefer not to.
+I start a lot of projects, and every one begins the same way. I copy the README from the last one, fix the name in six places, dig up the stylesheet, export a favicon at three sizes, and paste in the same note about pull requests. Scaffold a project myself? I would prefer not to.
 
-So Bartleby does it for me. One command gives a new project the same README, styles, favicon and GitHub templates as the others, each in its own accent color. From the first commit it looks and sounds like something I made, and it still looks like itself.
+So Bartleby does it for me. One command gives a new project the same README, styles, favicon, and GitHub templates as the others, each in its own accent color. From the first commit it looks and sounds like something I made, and it still looks like itself.
 
 <p class="aside muted">The demo below is a simulation.</p>
 
@@ -49,7 +49,7 @@ Give a project a name and an accent, then run the command. The terminal shows wh
 
 ## The look
 
-Every project gets the same paper-and-ink base, the same three typefaces and a byline at the bottom of the site. The accent is the only thing that changes.
+Every project gets the same paper-and-ink base, the same three typefaces, and a byline at the bottom of the site. The accent is the only thing that changes.
 
 <figure class="wide" id="look">
 <div class="panel" id="look-panel">

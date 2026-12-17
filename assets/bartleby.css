@@ -1,5 +1,5 @@
 /*
- * bartleby.css: design tokens, base styles, controls, components and a page
+ * bartleby.css: design tokens, base styles, controls, components, and a page
  * layout for Bartleby projects.
  * A copy clerk for your projects. By Suzen Fylke.
  *
@@ -46,7 +46,7 @@
 	/* Ink on soft accent fills, such as tags and icons. It's the same in both themes. */
 	--accent-ink: #1f1e1c;
 
-	/* Soft accent tones fill tags, buttons and icons. They're never used for text. */
+	/* Soft accent tones fill tags, buttons, and icons. They're never used for text. */
 	--blue-soft: #6fa0d8;
 	--coral-soft: #f08a6c;
 	--moss-soft: #8db872;

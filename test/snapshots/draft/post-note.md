@@ -8,6 +8,6 @@ draft: true
 
 <!--
 A note: one idea, 150 to 400 words, no headings.
-Show the smallest thing that proves it: a command, a snippet or a number.
+Show the smallest thing that proves it: a command, a snippet, or a number.
 Then say why it matters, or where it bit you. Stop there.
 -->

@@ -25,7 +25,7 @@ const read = (dir: string, file: string) =>
 	readFile(path.join(dir, file), "utf8");
 
 describe("bartleby add site", () => {
-	it("writes the page and the workflow, ignores _site/ and saves the settings", async () => {
+	it("writes the page and the workflow, ignores _site/, and saves the settings", async () => {
 		const dir = await tempDir();
 		const result = await cli(["add", "site", ...flags], { cwd: dir });
 		expect(result.code).toBe(0);
@@ -34,7 +34,7 @@ describe("bartleby add site", () => {
 				"Wrote site/index.md",
 				"Wrote .github/workflows/pages.yml",
 				"Wrote .gitignore (adds _site/)",
-				"Wrote .bartleby.toml (saves name, tagline, summary, author, author_website, initial and accent)",
+				"Wrote .bartleby.toml (saves name, tagline, summary, author, author_website, initial, and accent)",
 				"Next, before the page is first published, change two settings in the repo's Settings:",
 				"  Under Pages, set Source to GitHub Actions.",
 				"  Under Environments, open github-pages and add a deployment tag rule for v*, so a version tag can publish the page.",

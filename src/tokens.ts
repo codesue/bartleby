@@ -1,6 +1,6 @@
 // Accent colors, read from the bundled bartleby.css, which holds the design
 // tokens. INK and the lists of accent names in the help, the CSS's usage
-// comment and the site demo are copies; test/tokens.test.ts checks them
+// comment, and the site demo are copies; test/tokens.test.ts checks them
 // against it. The icon generator only sees the hex color.
 import { readAsset } from "./paths.js";
 
@@ -33,7 +33,7 @@ export async function accentTones(): Promise<Map<string, string>> {
 	return tones;
 }
 
-/** "#ABC", "abc" or "#aabbcc" as "#aabbcc"; undefined if it isn't a hex color. */
+/** "#ABC", "abc", or "#aabbcc" as "#aabbcc"; undefined if it isn't a hex color. */
 export function normalizeHex(value: string): string | undefined {
 	const match = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(value.trim());
 	const digits = match?.[1]?.toLowerCase();

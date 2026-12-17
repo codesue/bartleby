@@ -81,7 +81,7 @@ function sectionId(label: string, taken: Set<string>): string {
 }
 
 /**
- * Splits the page's Markdown into its title, intro and sections. Undefined
+ * Splits the page's Markdown into its title, intro, and sections. Undefined
  * when it has no # heading before its first ## heading.
  */
 export function parsePage(source: string): Page | undefined {

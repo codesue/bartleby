@@ -1,4 +1,4 @@
-// The Try it demo, The look, The voice and Install on Bartleby's own page,
+// The Try it demo, The look, The voice, and Install on Bartleby's own page,
 // ported from the design export. The demo is a simulation of Bartleby's output.
 // What Bartleby prints and writes comes from demo-data.js, which
 // scripts/demo-data.ts records from the real commands (npm run demo).
@@ -474,7 +474,7 @@
 			"Teal",
 			"#5FB8A8",
 			"Bright and exact",
-			"For things you check, measure or learn from",
+			"For things you check, measure, or learn from",
 		],
 		[
 			"Moss",
@@ -492,7 +492,7 @@
 			"Plum",
 			"#B88BC9",
 			"Quiet and literary",
-			"For things you read, write or make",
+			"For things you read, write, or make",
 		],
 	];
 	const LOOK_BASE = [
@@ -513,7 +513,7 @@
 			"Muted ink",
 			"#66625C",
 			"#A8A196",
-			"Captions, dates and anything secondary",
+			"Captions, dates, and anything secondary",
 		],
 		["Ink", "#1F1E1C", "#EEEAE3", "Everything meant to be read"],
 	];
@@ -572,7 +572,7 @@
 	const EMOJI = /\p{Extended_Pictographic}\uFE0F?/gu;
 	const EX = [
 		"🚀 Bartleby is a blazingly fast, powerful toolkit that supercharges your workflow! Simply run the following command to get started.",
-		"I start a lot of projects, and every one begins the same way. Bartleby gives a new project the same README, styles and favicon as the others, so it looks like mine from the first commit.",
+		"I start a lot of projects, and every one begins the same way. Bartleby gives a new project the same README, styles, and favicon as the others, so it looks like mine from the first commit.",
 	];
 	const check = () => {
 		const t = $("#vc-in").value;
@@ -619,7 +619,7 @@
 		["bartleby new", "Makes a new folder with every part in it."],
 		[
 			"bartleby add",
-			"Adds one part to a project you already have, or updates it: styles, readme, icon, changelog, github or site.",
+			"Adds one part to a project you already have, or updates it: styles, readme, icon, changelog, github, or site.",
 		],
 		[
 			"bartleby build",
@@ -631,7 +631,7 @@
 		],
 		[
 			"bartleby release",
-			"Bumps the version, updates the changelog and writes release notes. It prints the git commands and leaves tagging and publishing to you.",
+			"Bumps the version, updates the changelog, and writes release notes. It prints the git commands and leaves tagging and publishing to you.",
 		],
 	];
 	$("#cmds").innerHTML = CMDS.map(

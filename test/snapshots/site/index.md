@@ -1,6 +1,6 @@
 # Bartleby
 
-Bartleby sets up new projects with the same README, styles and favicon, so each one looks and sounds like yours from the first commit.
+Bartleby sets up new projects with the same README, styles, and favicon, so each one looks and sounds like yours from the first commit.
 
 <!-- bartleby build site turns this file into _site/index.html. The tagline from .bartleby.toml goes under the title, and each ## heading starts a section with the heading as its label. -->
 

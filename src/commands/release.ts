@@ -179,7 +179,7 @@ async function workflowFiles(root: string): Promise<string[]> {
 
 /**
  * The first workflow, by file name, that publishes to each registry, read
- * from the lines that run npm publish, npm stage publish, twine upload or
+ * from the lines that run npm publish, npm stage publish, twine upload, or
  * the PyPI publish action. Comments and dry runs don't count.
  */
 async function ciPublishers(

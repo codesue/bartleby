@@ -28,7 +28,7 @@ export interface GlobalIgnore {
 	ignoresDrafts: boolean;
 }
 
-/** The lines that ignore `folder`, such as dead-letter-office/, /dead-letter-office and dead-letter-office/**. */
+/** The lines that ignore `folder`, such as dead-letter-office/, /dead-letter-office, and dead-letter-office/**. */
 function folderPatterns(folder: string): Set<string> {
 	const name = folder.replace(/\/$/, "");
 	return new Set(

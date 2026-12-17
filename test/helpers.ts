@@ -18,7 +18,7 @@ import type {
 type Answer = string | boolean;
 
 /**
- * Scripted answers, keyed by flag for text, select and multiselect questions,
+ * Scripted answers, keyed by flag for text, select, and multiselect questions,
  * and by message for confirmations. A multiselect answer is its values
  * separated by commas, "" for none. A list answers the same key several
  * times, in order. Records every question asked.

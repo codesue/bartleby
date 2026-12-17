@@ -43,7 +43,7 @@ const PARTS = [
 ];
 
 describe("bartleby new", () => {
-	it("makes a folder with every part, .gitignore and .bartleby.toml", async () => {
+	it("makes a folder with every part, .gitignore, and .bartleby.toml", async () => {
 		const dir = await tempDir();
 		const result = await cli(["new", "demo", ...flags], { cwd: dir });
 		expect(result.code).toBe(0);
@@ -52,7 +52,7 @@ describe("bartleby new", () => {
 			[
 				...PARTS.map((file) => `Wrote demo/${file}`),
 				"Wrote demo/.gitignore",
-				"Wrote demo/.bartleby.toml (saves name, tagline, summary, author, author_website, initial, accent, registries and version)",
+				"Wrote demo/.bartleby.toml (saves name, tagline, summary, author, author_website, initial, accent, registries, and version)",
 				"To ignore dead-letter-office/ in every project, add it to your global gitignore:",
 				"  mkdir -p ~/.config/git && echo 'dead-letter-office/' >> ~/.config/git/ignore",
 				"Next, start a git repository:",
