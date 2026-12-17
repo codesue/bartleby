@@ -80,19 +80,32 @@ git switch -c release/0.1 main
    git push -u origin release/0.1
    ```
 
-3. CI packs the package on every push. From that run's page, download the `package` artifact and unzip it. In the unzipped folder, install the package, then try it:
+3. Wait for CI to pass. On a release branch, the Release candidate job installs the package that CI packed and runs every command in a scratch project. Then it runs `npm publish --dry-run` and checks that npm would publish exactly the package it tested. To see what the commands wrote, download the `scratch` artifact from the run's page.
+
+4. Optional: Try the candidate yourself. We install it into a new directory, not globally, so the bartleby you use day to day stays as it is. Find the CI run for your push, then download its package into a new directory:
 
    ```sh
-   npm install -g ./codesue-bartleby-0.1.0-rc.0.tgz
+   gh run list --repo codesue/bartleby --workflow ci.yml --branch release/0.1 --limit 1
+   gh run download RUN_ID --repo codesue/bartleby --name package --dir bartleby-0.1.0-rc.0
    ```
 
-4. See what npm would publish:
+   Replace `RUN_ID` with the ID from the list. Then install the candidate in that directory and run it with `npx`:
 
    ```sh
-   npm publish --dry-run --tag next --access public
+   cd bartleby-0.1.0-rc.0
+   npm init -y
+   npm install ./codesue-bartleby-0.1.0-rc.0.tgz
+   npx bartleby --version
    ```
 
-   The dry run shows the files, the version and who can install the package, and publishes nothing. npm needs `--tag` for a candidate's version.
+   `npm init -y` gives the directory its own `package.json`, so npm installs the candidate there and not in a project above it.
+
+   When you're done, delete the directory. It holds the candidate and everything you tried it on, so there's nothing to uninstall:
+
+   ```sh
+   cd ..
+   rm -rf bartleby-0.1.0-rc.0
+   ```
 
 ### Optional: Fix what you find
 
