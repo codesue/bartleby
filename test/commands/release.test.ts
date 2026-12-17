@@ -139,7 +139,7 @@ describe("bartleby release", () => {
 
 	it("for neither, sets the version in .bartleby.toml and lists no install", async () => {
 		const { cwd, read } = await project({
-			".bartleby.toml": 'project_name = "Demo"\nversion = "0.1.0-dev.0"\n',
+			".bartleby.toml": 'name = "Demo"\nversion = "0.1.0-dev.0"\n',
 		});
 		const result = await cli(["release", "0.1.0"], { cwd });
 		expect(result.stdout).toContain(
@@ -279,7 +279,7 @@ describe("bartleby release", () => {
 		},
 		{
 			name: "no version anywhere",
-			files: { ".bartleby.toml": 'project_name = "Demo"\n' },
+			files: { ".bartleby.toml": 'name = "Demo"\n' },
 			args: ["0.1.0"],
 			error:
 				"Could not find the project's version in package.json, pyproject.toml or .bartleby.toml",

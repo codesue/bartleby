@@ -3,7 +3,6 @@ import {
 	CONFIG_FILE,
 	type ProjectConfig,
 	readProjectConfig,
-	type Settings,
 	type TextSetting,
 	textSetting,
 	updateConfig,
@@ -16,7 +15,7 @@ import { lineProblem, type TextQuestion } from "../../prompter.js";
 import { render } from "../../templates.js";
 
 export interface ReadmeOptions {
-	projectName?: string;
+	name?: string;
 	tagline?: string;
 	summary?: string;
 	author?: string;
@@ -43,7 +42,7 @@ export async function resolve(
 	question: Omit<TextQuestion, "flag" | "validate">,
 	ctx: Context,
 ): Promise<string> {
-	const flag = `--${key.replaceAll("_", "-")}`;
+	const flag = `--${key}`;
 	if (flagValue !== undefined) {
 		const problem = lineProblem(flagValue);
 		if (problem) throw errors.invalidValue(flag, problem);
@@ -73,9 +72,9 @@ export async function readmeValues(
 ): Promise<ReadmeValues> {
 	const saved = (key: TextSetting) => textSetting(config, key);
 	const name = await resolve(
-		"project_name",
-		options.projectName,
-		saved("project_name"),
+		"name",
+		options.name,
+		saved("name"),
 		{ message: questions.name, initialValue: path.basename(root) },
 		ctx,
 	);
@@ -161,16 +160,6 @@ export async function authorWebsiteValue(
 	return answer.trim();
 }
 
-/** The README values as .bartleby.toml saves them. */
-export function readmeSettings(values: ReadmeValues): Settings {
-	return {
-		project_name: values.name,
-		tagline: values.tagline,
-		summary: values.summary,
-		author: values.author,
-	};
-}
-
 /** README.md, ending with a License section if the project has one, else Copyright. */
 export function renderReadme(
 	values: ReadmeValues,
@@ -193,7 +182,7 @@ export async function addReadme(options: AddReadmeOptions, ctx: Context) {
 	const config = await readProjectConfig(ctx.cwd);
 	const license = savedLicense(config);
 	const values = await readmeValues(options, config, ctx.cwd, ctx);
-	const settings = updateConfig(config, readmeSettings(values));
+	const settings = updateConfig(config, { ...values });
 	const plan = new Plan(ctx.cwd)
 		.write("README.md", await renderReadme(values, license, ctx))
 		.update(CONFIG_FILE, settings.contents, settings.changed);

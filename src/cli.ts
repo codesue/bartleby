@@ -66,7 +66,7 @@ export function buildProgram(ctx: Context): Command {
 		add
 			.command("readme")
 			.description(help.add.readme.description)
-			.option("--project-name <name>", help.add.readme.name)
+			.option("--name <name>", help.add.readme.name)
 			.option("--tagline <text>", help.add.readme.tagline)
 			.option("--summary <text>", help.add.readme.summary)
 			.option("--author <name>", help.add.readme.author),
@@ -104,7 +104,7 @@ export function buildProgram(ctx: Context): Command {
 		add
 			.command("site")
 			.description(help.add.site.description)
-			.option("--project-name <name>", help.add.readme.name)
+			.option("--name <name>", help.add.readme.name)
 			.option("--tagline <text>", help.add.readme.tagline)
 			.option("--summary <text>", help.add.readme.summary)
 			.option("--author <name>", help.add.readme.author)
@@ -120,7 +120,7 @@ export function buildProgram(ctx: Context): Command {
 			.command("new")
 			.description(help.new.description)
 			.argument("[path]", help.new.path)
-			.option("--project-name <name>", help.add.readme.name)
+			.option("--name <name>", help.add.readme.name)
 			.option("--tagline <text>", help.add.readme.tagline)
 			.option("--summary <text>", help.add.readme.summary)
 			.option("--author <name>", help.add.readme.author)

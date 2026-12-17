@@ -17,7 +17,6 @@ import {
 	authorWebsiteValue,
 	type ReadmeOptions,
 	type ReadmeValues,
-	readmeSettings,
 	readmeValues,
 } from "./readme.js";
 
@@ -68,7 +67,7 @@ export function siteSettings({
 	icon,
 }: SiteValues): Settings {
 	return {
-		...readmeSettings(readme),
+		...readme,
 		author_website: authorWebsite,
 		initial: icon.initial,
 		accent: icon.accent.setting,

@@ -27,7 +27,7 @@ const LINK = `${REPOSITORY}/releases/tag/v0.2.0`;
 
 /** A project with a changelog and saved settings, whose .gitignore ignores drafts. */
 async function project(
-	settings = `project_name = "Demo"\nrepository = "${REPOSITORY}"\n`,
+	settings = `name = "Demo"\nrepository = "${REPOSITORY}"\n`,
 ) {
 	const cwd = await tempDir();
 	await writeFile(path.join(cwd, "CHANGELOG.md"), CHANGELOG);
@@ -143,7 +143,7 @@ describe("bartleby draft <format> release", () => {
 	it("asks for the project's name and repository, and saves them", async () => {
 		const { cwd, read } = await project("");
 		const prompter = new FakePrompter({
-			"--project-name": "Demo",
+			"--name": "Demo",
 			"--repository": `${REPOSITORY}.git`,
 		});
 		const result = await cli(
@@ -151,7 +151,7 @@ describe("bartleby draft <format> release", () => {
 			{ cwd, prompter },
 		);
 		expect(result.stdout).toContain(
-			"Updated .bartleby.toml (saves project_name and repository)\n",
+			"Updated .bartleby.toml (saves name and repository)\n",
 		);
 		expect(await read(".bartleby.toml")).toContain(
 			`repository = "${REPOSITORY}.git"`,

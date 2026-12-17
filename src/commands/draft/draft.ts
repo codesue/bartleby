@@ -75,7 +75,7 @@ export interface DraftOptions extends WriteOptions {
 	out?: string;
 	subject?: string;
 	releaseVersion?: string;
-	projectName?: string;
+	name?: string;
 	repository?: string;
 }
 
@@ -96,15 +96,15 @@ export const FLAGS: Record<DraftFlag, { syntax: string; help: string }> = {
 		syntax: "--release-version <version>",
 		help: help.draft.releaseVersion,
 	},
-	projectName: {
-		syntax: "--project-name <name>",
-		help: help.draft.projectName,
+	name: {
+		syntax: "--name <name>",
+		help: help.draft.name,
 	},
 	repository: { syntax: "--repository <url>", help: help.draft.repository },
 };
 
 const POST: DraftFlag[] = ["title", "description", "tags", "date", "out"];
-const RELEASE: DraftFlag[] = ["releaseVersion", "projectName", "repository"];
+const RELEASE: DraftFlag[] = ["releaseVersion", "name", "repository"];
 const SUBJECT: DraftFlag[] = ["subject"];
 
 export type TemplateName = "note" | "build" | "essay" | "release";
@@ -145,7 +145,7 @@ interface Flags {
 	date: string;
 	subject?: string;
 	releaseVersion?: string;
-	projectName?: string;
+	name?: string;
 	repository?: string;
 }
 
@@ -161,9 +161,7 @@ function checkFlags(options: DraftOptions, ctx: Context): Flags {
 		date: check(options.date, parseDate) ?? localDate(ctx.now),
 		subject: check(options.subject, (value) => slugFlag("--subject", value)),
 		releaseVersion: check(options.releaseVersion, releaseFlag),
-		projectName: check(options.projectName, (value) =>
-			lineFlag("--project-name", value),
-		),
+		name: check(options.name, (value) => lineFlag("--name", value)),
 		repository: check(options.repository, repositoryFlag),
 	};
 }
@@ -202,9 +200,9 @@ async function releaseValues(
 	if (!changes) throw errors.notInChangelog(CHANGELOG_FILE, release);
 
 	const name = await resolve(
-		"project_name",
-		flags.projectName,
-		textSetting(config, "project_name"),
+		"name",
+		flags.name,
+		textSetting(config, "name"),
 		{ message: questions.name, initialValue: path.basename(ctx.cwd) },
 		ctx,
 	);
@@ -337,7 +335,7 @@ export async function draft(
 	const plan = new Plan(ctx.cwd).write(file, contents);
 	if (release) {
 		const settings = updateConfig(config, {
-			project_name: release.name,
+			name: release.name,
 			repository: release.repository,
 		});
 		if (settings.changed.length > 0)

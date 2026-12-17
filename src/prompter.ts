@@ -4,7 +4,7 @@ import { errors } from "./messages.js";
 
 export interface TextQuestion {
 	message: string;
-	/** The flag that supplies this value, such as `--project-name`. Named in the error outside a terminal. */
+	/** The flag that supplies this value, such as `--name`. Named in the error outside a terminal. */
 	flag: string;
 	placeholder?: string;
 	initialValue?: string;

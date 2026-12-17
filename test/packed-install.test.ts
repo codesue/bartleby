@@ -110,12 +110,12 @@ describe("the packed package", () => {
 		);
 
 		const readme = sh(
-			'npx --no-install bartleby add readme --project-name Demo --tagline "Does a thing." --summary "It does the thing for you." --author "Suzen Fylke"',
+			'npx --no-install bartleby add readme --name Demo --tagline "Does a thing." --summary "It does the thing for you." --author "Suzen Fylke"',
 			app,
 		);
 		expect(readme.trim().split("\n")).toEqual([
 			"Wrote README.md",
-			"Wrote .bartleby.toml (saves project_name, tagline, summary and author)",
+			"Wrote .bartleby.toml (saves name, tagline, summary and author)",
 		]);
 		expect(await readFile(path.join(app, "README.md"), "utf8")).toMatch(
 			/^# Demo\n/,
@@ -142,7 +142,7 @@ describe("the packed package", () => {
 		};
 		delete env.XDG_CONFIG_HOME;
 		sh(
-			'npx --no-install bartleby new demo --project-name Demo --tagline "Does a thing." --summary "It does the thing for you." --author "Suzen Fylke" --author-website https://suzenfylke.com --initial D --accent moss --license MIT',
+			'npx --no-install bartleby new demo --name Demo --tagline "Does a thing." --summary "It does the thing for you." --author "Suzen Fylke" --author-website https://suzenfylke.com --initial D --accent moss --license MIT',
 			app,
 			env,
 		);

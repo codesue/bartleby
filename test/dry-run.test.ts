@@ -14,7 +14,7 @@ interface Case {
 const readme = [
 	"add",
 	"readme",
-	"--project-name",
+	"--name",
 	"Demo",
 	"--tagline",
 	"Does a thing.",
@@ -43,7 +43,7 @@ const releasable = {
 
 /** A project that has released 0.1.0. */
 const released = {
-	".bartleby.toml": 'project_name = "Demo"\nversion = "0.1.0"\n',
+	".bartleby.toml": 'name = "Demo"\nversion = "0.1.0"\n',
 	"CHANGELOG.md":
 		"# Changelog\n\n## Unreleased\n\n## 0.1.0 - 2026-12-15\n\n- A thing.\n",
 };
@@ -64,14 +64,14 @@ const commands: Record<string, Case> = {
 		args: readme,
 		existing: {
 			"README.md": "# Mine\n",
-			".bartleby.toml": 'project_name = "Old"\n',
+			".bartleby.toml": 'name = "Old"\n',
 		},
 	},
 	"add readme --force with changed settings": {
 		args: [...readme, "--force"],
 		existing: {
 			"README.md": "# Mine\n",
-			".bartleby.toml": 'project_name = "Old"\n',
+			".bartleby.toml": 'name = "Old"\n',
 		},
 	},
 	"add icon": { args: ["add", "icon", "B", "--accent", "blue"] },
@@ -100,7 +100,7 @@ const commands: Record<string, Case> = {
 		existing: {
 			"package.json": "{}",
 			".github/dependabot.yml": "version: 2\n",
-			".bartleby.toml": 'project_name = "Demo"\n',
+			".bartleby.toml": 'name = "Demo"\n',
 		},
 	},
 	"add github --force over an edited file": {
@@ -141,7 +141,7 @@ const commands: Record<string, Case> = {
 		args: ["build", "site"],
 		existing: {
 			".bartleby.toml":
-				'project_name = "Demo"\ntagline = "Does a thing."\nsummary = "It does the thing for you."\nauthor = "Suzen Fylke"\nauthor_website = "https://suzenfylke.com"\ninitial = "D"\naccent = "teal"\n',
+				'name = "Demo"\ntagline = "Does a thing."\nsummary = "It does the thing for you."\nauthor = "Suzen Fylke"\nauthor_website = "https://suzenfylke.com"\ninitial = "D"\naccent = "teal"\n',
 			"site/index.md": "# Demo\n\n## Install\n\nnpm install demo\n",
 			"site/demo.js": "// A demo.\n",
 			"_site/index.html": "<p>Edited.</p>\n",

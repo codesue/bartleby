@@ -7,7 +7,7 @@ import type { TextQuestion } from "../../src/prompter.js";
 import { cli, FakePrompter, tempDir } from "../helpers.js";
 
 const flags = [
-	"--project-name",
+	"--name",
 	"Demo",
 	"--tagline",
 	"Does a thing.",
@@ -30,7 +30,7 @@ describe("bartleby add readme", () => {
 		expect(result).toEqual({
 			code: 0,
 			stdout:
-				"Wrote README.md\nWrote .bartleby.toml (saves project_name, tagline, summary and author)\n",
+				"Wrote README.md\nWrote .bartleby.toml (saves name, tagline, summary and author)\n",
 			stderr: "",
 		});
 		const readme = await read(dir, "README.md");
@@ -39,7 +39,7 @@ describe("bartleby add readme", () => {
 		);
 		expect(readme).toContain("Copyright © 2026 Suzen Fylke.");
 		expect(await settings(dir)).toEqual({
-			project_name: "Demo",
+			name: "Demo",
 			tagline: "Does a thing.",
 			summary: "It does the thing for you.",
 			author: "Suzen Fylke",
@@ -50,7 +50,7 @@ describe("bartleby add readme", () => {
 		const dir = await tempDir();
 		const asked: TextQuestion[] = [];
 		const prompter = new FakePrompter({
-			"--project-name": "Demo",
+			"--name": "Demo",
 			"--tagline": "Does a thing.",
 			"--summary": "It does the thing for you.",
 			"--author": "Ada Lovelace",
@@ -75,7 +75,7 @@ describe("bartleby add readme", () => {
 		expect(validate?.("one\ntwo")).toBe(problems.multiline);
 		expect(validate?.("Demo")).toBeUndefined();
 		expect(await settings(dir)).toMatchObject({
-			project_name: "Demo",
+			name: "Demo",
 			author: "Ada Lovelace",
 		});
 		expect(await read(dir, "README.md")).toContain(
@@ -110,15 +110,15 @@ describe("bartleby add readme", () => {
 	it("keeps other settings and leaves an unchanged file exactly as it is", async () => {
 		const dir = await tempDir();
 		const toml =
-			'# My notes\nproject_name = "Demo"\ntagline = "Does a thing."\nsummary = "It does the thing for you."\nauthor = "Suzen Fylke"\naccent = "moss"\n';
+			'# My notes\nname = "Demo"\ntagline = "Does a thing."\nsummary = "It does the thing for you."\nauthor = "Suzen Fylke"\naccent = "moss"\n';
 		await writeFile(path.join(dir, ".bartleby.toml"), toml);
 
 		await cli(["add", "readme"], { cwd: dir });
 		expect(await read(dir, ".bartleby.toml")).toBe(toml);
 
-		await cli(["add", "readme", "--project-name", "Other"], { cwd: dir });
+		await cli(["add", "readme", "--name", "Other"], { cwd: dir });
 		expect(await settings(dir)).toMatchObject({
-			project_name: "Other",
+			name: "Other",
 			accent: "moss",
 		});
 	});
@@ -154,7 +154,7 @@ describe("bartleby add readme", () => {
 
 	it("names the flag for a missing value outside a terminal", async () => {
 		const dir = await tempDir();
-		const result = await cli(["add", "readme", "--project-name", "Demo"], {
+		const result = await cli(["add", "readme", "--name", "Demo"], {
 			cwd: dir,
 		});
 		expect(result.code).toBe(2);
@@ -162,28 +162,25 @@ describe("bartleby add readme", () => {
 	});
 
 	it.each([
-		["", /--project-name: it's empty/],
-		["one\ntwo", /--project-name: it has a line break in it/],
-	])("rejects --project-name %j", async (value, message) => {
+		["", /--name: it's empty/],
+		["one\ntwo", /--name: it has a line break in it/],
+	])("rejects --name %j", async (value, message) => {
 		const dir = await tempDir();
-		const result = await cli(
-			["add", "readme", ...flags, "--project-name", value],
-			{
-				cwd: dir,
-			},
-		);
+		const result = await cli(["add", "readme", ...flags, "--name", value], {
+			cwd: dir,
+		});
 		expect(result.code).toBe(2);
 		expect(result.stderr).toMatch(message);
 	});
 
 	it.each([
 		[
-			'project_name = "Demo\n',
+			'name = "Demo\n',
 			/^Could not read \.bartleby\.toml: line 1 isn't valid TOML/,
 		],
 		[
-			"project_name = 3\n",
-			/^Could not read project_name from \.bartleby\.toml: it should be text/,
+			"name = 3\n",
+			/^Could not read name from \.bartleby\.toml: it should be text/,
 		],
 	])("explains a bad .bartleby.toml: %j", async (toml, message) => {
 		const dir = await tempDir();

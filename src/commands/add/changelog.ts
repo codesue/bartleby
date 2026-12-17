@@ -10,7 +10,7 @@ import { render } from "../../templates.js";
 
 /** The changelog's intro names the project if it has a saved name. */
 export function changelogName(config: ProjectConfig): string {
-	return textSetting(config, "project_name") ?? "this project";
+	return textSetting(config, "name") ?? "this project";
 }
 
 /**

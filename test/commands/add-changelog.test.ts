@@ -28,10 +28,7 @@ describe("bartleby add changelog", () => {
 
 	it("names the project when .bartleby.toml has its name", async () => {
 		const dir = await tempDir();
-		await writeFile(
-			path.join(dir, ".bartleby.toml"),
-			'project_name = "Demo"\n',
-		);
+		await writeFile(path.join(dir, ".bartleby.toml"), 'name = "Demo"\n');
 		await cli(["add", "changelog"], { cwd: dir });
 		expect(await read(dir, "CHANGELOG.md")).toContain(
 			"All notable changes to Demo are recorded here.",

@@ -20,7 +20,7 @@ export const help = {
 		readme: {
 			description:
 				"Add README.md: name, tagline, summary, install, usage, contributing and copyright.",
-			name: "The project's name, used as the README's title.",
+			name: "The project's name as people see it, such as Bartleby. It's the README's title.",
 			tagline: "One line that says what the project does.",
 			summary:
 				"Two or three sentences: what it does, who it's for and why you made it.",
@@ -98,7 +98,7 @@ export const help = {
 		subject: "What it's about. The file name comes from it.",
 		releaseVersion:
 			"The release it's about, such as 0.1.0. What changed comes from its section in CHANGELOG.md.",
-		projectName: "The project's name, which the release's title starts with.",
+		name: "The project's name as people see it, such as Bartleby. The release's title starts with it.",
 		repository:
 			"The project's repository, such as https://github.com/you/project. The link to the release notes starts with it.",
 	},
@@ -137,7 +137,7 @@ export function describeChange(change: Change): string {
 	return parts.join(" and ") || "changes only whitespace at line ends";
 }
 
-/** "project_name", "project_name and tagline", "project_name, tagline and summary". */
+/** "name", "name and tagline", "name, tagline and summary". */
 export function listWords(words: string[]): string {
 	if (words.length <= 1) return words.join("");
 	return `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`;

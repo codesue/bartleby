@@ -15,7 +15,7 @@ export const FIRST_VERSION = "0.1.0-dev.0";
 
 /** Settings stored as text. Other keys in the file are kept as they are. */
 export type TextSetting =
-	| "project_name"
+	| "name"
 	| "tagline"
 	| "summary"
 	| "author"

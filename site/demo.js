@@ -400,7 +400,7 @@
 		LICENSE: () =>
 			`MIT License\n\nCopyright (c) ${YEAR} Suzen Fylke\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the "Software"), to deal\nin the Software without restriction …\n\n(The rest of the standard MIT text.)`,
 		".bartleby.toml": () =>
-			`# Bartleby's settings for this project. Bartleby commands read their defaults from here.\n\nproject_name = "${F.name}"\ntagline = "${F.tagline.replace(/"/g, '\\"')}"\nsummary = "{{summary}}"\nauthor = "Suzen Fylke"\nauthor_website = "https://suzenfylke.com"\ninitial = "${F.initial}"\naccent = "${F.acc.key}"\nregistries = []` +
+			`# Bartleby's settings for this project. Bartleby commands read their defaults from here.\n\nname = "${F.name}"\ntagline = "${F.tagline.replace(/"/g, '\\"')}"\nsummary = "{{summary}}"\nauthor = "Suzen Fylke"\nauthor_website = "https://suzenfylke.com"\ninitial = "${F.initial}"\naccent = "${F.acc.key}"\nregistries = []` +
 			(F.license ? `\nlicense = "MIT"` : "") +
 			`\nversion = "0.1.0-dev.0"\n`,
 		".gitignore": () =>
