@@ -31,7 +31,11 @@ async function chooseFolder(
 	argument: string | undefined,
 	ctx: Context,
 ): Promise<string> {
-	if (argument !== undefined) return argument;
+	if (argument !== undefined) {
+		// An empty path would be the current folder, which you'd name with ".".
+		if (!argument.trim()) throw errors.invalidPath(argument);
+		return argument;
+	}
 	if (!ctx.prompter.interactive)
 		throw errors.missingArgument(
 			"path",

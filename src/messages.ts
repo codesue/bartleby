@@ -417,6 +417,13 @@ export const errors = {
 				: `Pass it after the command, as in ${example}, or run the command in a terminal.`,
 			EXIT_USAGE,
 		),
+	invalidPath: (value: string) =>
+		new BartlebyError(
+			`Could not use "${value}" as the path`,
+			"it has no folder name in it",
+			"Pass a folder name, as in bartleby new demo.",
+			EXIT_USAGE,
+		),
 	invalidInitial: (value: string) =>
 		new BartlebyError(
 			`Could not use "${value}" as the initial`,

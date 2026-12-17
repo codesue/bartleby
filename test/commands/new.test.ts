@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parse } from "smol-toml";
 import { describe, expect, it } from "vitest";
@@ -239,6 +239,14 @@ describe("bartleby new", () => {
 		expect(result.code).toBe(2);
 		expect(result.stderr).toMatch(/^Missing the path/);
 		expect(result.stderr).toContain("bartleby new demo");
+	});
+
+	it("refuses an empty path, instead of writing into the current folder", async () => {
+		const dir = await tempDir();
+		const result = await cli(["new", "", ...flags], { cwd: dir });
+		expect(result.code).toBe(2);
+		expect(result.stderr).toMatch(/^Could not use "" as the path/);
+		expect(await readdir(dir)).toEqual([]);
 	});
 
 	it("names --initial when it's missing outside a terminal", async () => {
