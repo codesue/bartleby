@@ -16,6 +16,8 @@
 	},
 	"exports": {
 		"./bartleby.css": "./assets/bartleby.css",
+		"./fonts.css": "./assets/fonts.css",
+		"./fonts/*": "./assets/fonts/*",
 		"./package.json": "./package.json"
 	},
 	"files": [

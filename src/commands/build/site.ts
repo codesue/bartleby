@@ -12,7 +12,7 @@ import { readIfExists } from "../../files.js";
 import { SITE_FOLDER } from "../../gitignore.js";
 import { authorWebsiteValue, textValue } from "../../inputs.js";
 import { errors, questions } from "../../messages.js";
-import { assetPath, packageVersion, readAsset } from "../../paths.js";
+import { packageVersion } from "../../paths.js";
 import { Plan, runPlan, type WriteOptions } from "../../plan.js";
 import type {
 	MultiselectQuestion,
@@ -24,6 +24,7 @@ import { type Page, parsePage } from "../../site.js";
 import { renderHtml } from "../../templates.js";
 import { projectVersion } from "../../versions.js";
 import { iconValues, planIcon } from "../add/icon.js";
+import { planStyles } from "../add/styles.js";
 
 /** The page you edit, and the folder its files sit in. */
 const SOURCE = "site";
@@ -87,12 +88,6 @@ async function otherFiles(root: string): Promise<string[]> {
 		)
 		.filter((file) => file !== PAGE)
 		.sort();
-}
-
-/** The web fonts and their licenses. The OTF is only for drawing icons. */
-async function fontFiles(): Promise<string[]> {
-	const files = await readdir(assetPath("fonts"));
-	return files.filter((file) => /\.(woff2|txt)$/.test(file)).sort();
 }
 
 /**
@@ -172,12 +167,8 @@ export async function buildSite(options: WriteOptions, ctx: Context) {
 	});
 
 	const out = path.join(root, SITE_FOLDER);
-	const plan = new Plan(root)
-		.write(path.join(out, "index.html"), html)
-		.write(path.join(out, "bartleby.css"), await readAsset("bartleby.css"))
-		.write(path.join(out, "fonts.css"), await readAsset("fonts.css"));
-	for (const file of await fontFiles())
-		plan.write(path.join(out, "fonts", file), await readAsset("fonts", file));
+	const plan = new Plan(root).write(path.join(out, "index.html"), html);
+	await planStyles(plan, out);
 	planIcon(plan, out, values.icon, ctx);
 
 	const written = new Set(plan.files.map((file) => file.path));

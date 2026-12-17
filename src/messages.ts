@@ -97,7 +97,7 @@ export const help = {
 		description: "Add one part of the Bartleby kit to a project.",
 		styles: {
 			description:
-				"Add bartleby.css: the shared design tokens and base styles.",
+				"Add bartleby.css, the shared design tokens and base styles, and fonts.css with the web fonts it loads.",
 			out: "Folder to write to. Defaults to the current folder.",
 		},
 		readme: {
