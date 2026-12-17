@@ -4,6 +4,20 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 
 ## Unreleased
 
+### Fixed
+
+- The `cd` step that `bartleby new` prints, and the paths in the commands `bartleby release` prints, are quoted so a shell reads them as written, even with `$` or a quote in the name.
+- When version files disagree, the error says which version to set in each file, written the way that file writes versions. It no longer suggests deleting the version from `pyproject.toml`.
+- Errors about a folder or file in the way no longer suggest `--out` on commands that don't have it.
+- `--prefer-not` in a terminal says it would ask before replacing a file, and how much would change, instead of saying it would skip the file.
+- When a write fails partway, the files written before it are already listed.
+- A file Bartleby can't read is reported as a read problem, not a write problem.
+- `bartleby build site` needs only the settings the page uses: the tagline, author, author website, initial and accent. It no longer stops when `name` or `summary` is missing.
+- `bartleby draft` with the `release` template stops before asking anything when there's no `CHANGELOG.md`.
+- `bartleby release` stops on a registry it doesn't know in `.bartleby.toml`, as `bartleby add github` does, instead of leaving it out silently.
+- `bartleby release --help` says that only a release moves what's under Unreleased, and that a release or release candidate gets release notes.
+- The questions for a website or repository say that an `http://` address works too.
+
 ## 0.1.0 - 2026-12-17
 
 ### Added

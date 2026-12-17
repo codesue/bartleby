@@ -1,35 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { BartlebyError, EXIT_USAGE } from "../src/errors.js";
 import {
-	ask,
 	ClackPrompter,
 	createPrompter,
 	NonInteractivePrompter,
 } from "../src/prompter.js";
-import { FakePrompter } from "./helpers.js";
 
-describe("ask", () => {
-	it("uses the flag value without asking", async () => {
-		const prompter = new FakePrompter();
-		expect(
-			await ask(prompter, "Wren", { message: "Name?", flag: "--name" }),
-		).toBe("Wren");
-		expect(prompter.asked).toEqual([]);
-	});
-
-	it("asks when the flag is missing", async () => {
-		const prompter = new FakePrompter({ "--name": "Poesy" });
-		expect(
-			await ask(prompter, undefined, { message: "Name?", flag: "--name" }),
-		).toBe("Poesy");
-		expect(prompter.asked).toEqual(["--name"]);
-	});
-
+describe("NonInteractivePrompter", () => {
 	it("outside a terminal, a missing value is a usage error naming the flag", async () => {
-		const error = await ask(new NonInteractivePrompter(), undefined, {
-			message: "Name?",
-			flag: "--name",
-		}).catch((e) => e);
+		const error = await new NonInteractivePrompter()
+			.text({ message: "Name?", flag: "--name" })
+			.catch((e) => e);
 		expect(error).toBeInstanceOf(BartlebyError);
 		expect(error.exitCode).toBe(EXIT_USAGE);
 		expect(error.message).toBe(

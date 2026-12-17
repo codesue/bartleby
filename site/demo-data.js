@@ -259,9 +259,9 @@ window.BARTLEBY_DEMO = {
 					"Skipped icons/apple-touch-icon.png (you chose to keep it)"
 				],
 				"dryRun": [
-					"Would skip icons/favicon.svg (exists; use --force to replace it)",
-					"Would skip icons/favicon.png (exists; use --force to replace it)",
-					"Would skip icons/apple-touch-icon.png (exists; use --force to replace it)"
+					"Would ask before replacing icons/favicon.svg (adds 1 line and removes 1 line)",
+					"Would ask before replacing icons/favicon.png (changes its contents)",
+					"Would ask before replacing icons/apple-touch-icon.png (changes its contents)"
 				]
 			},
 			"accent": {
@@ -281,9 +281,9 @@ window.BARTLEBY_DEMO = {
 					"Skipped icons/apple-touch-icon.png (you chose to keep it)"
 				],
 				"dryRun": [
-					"Would skip icons/favicon.svg (exists; use --force to replace it)",
-					"Would skip icons/favicon.png (exists; use --force to replace it)",
-					"Would skip icons/apple-touch-icon.png (exists; use --force to replace it)"
+					"Would ask before replacing icons/favicon.svg (adds 1 line and removes 1 line)",
+					"Would ask before replacing icons/favicon.png (changes its contents)",
+					"Would ask before replacing icons/apple-touch-icon.png (changes its contents)"
 				]
 			},
 			"both": {
@@ -303,9 +303,9 @@ window.BARTLEBY_DEMO = {
 					"Skipped icons/apple-touch-icon.png (you chose to keep it)"
 				],
 				"dryRun": [
-					"Would skip icons/favicon.svg (exists; use --force to replace it)",
-					"Would skip icons/favicon.png (exists; use --force to replace it)",
-					"Would skip icons/apple-touch-icon.png (exists; use --force to replace it)"
+					"Would ask before replacing icons/favicon.svg (adds 2 lines and removes 2 lines)",
+					"Would ask before replacing icons/favicon.png (changes its contents)",
+					"Would ask before replacing icons/apple-touch-icon.png (changes its contents)"
 				]
 			}
 		},

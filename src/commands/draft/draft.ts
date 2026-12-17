@@ -21,6 +21,7 @@ import {
 	DRAFTS_FOLDER,
 	planDraftsIgnore,
 } from "../../gitignore.js";
+import { lineFlag, localDate, textValue } from "../../inputs.js";
 import {
 	errors,
 	help,
@@ -29,15 +30,12 @@ import {
 	report,
 	warnings,
 } from "../../messages.js";
-import { Plan, run, type WriteOptions } from "../../plan.js";
+import { isInside, Plan, runPlan, type WriteOptions } from "../../plan.js";
 import { lineProblem } from "../../prompter.js";
 import { slugify } from "../../slug.js";
 import { render } from "../../templates.js";
-import { resolve } from "../add/readme.js";
 import {
 	characterCount,
-	lineFlag,
-	localDate,
 	parseDate,
 	parseTags,
 	plainChanges,
@@ -182,6 +180,8 @@ async function releaseValues(
 	ctx: Context,
 ): Promise<Release> {
 	const changelog = await readChangelog(ctx.cwd);
+	if (!changelog)
+		throw errors.noChangelogToDraft(CHANGELOG_FILE, flags.releaseVersion);
 	const version =
 		flags.releaseVersion ??
 		(
@@ -189,17 +189,16 @@ async function releaseValues(
 				message: questions.releaseVersion,
 				flag: "--release-version",
 				placeholder: questions.releaseVersionHint,
-				initialValue: changelog && latestRelease(changelog),
+				initialValue: latestRelease(changelog),
 				validate: releaseProblem,
 			})
 		).trim();
 	// A typed version is checked by releaseProblem; this formats it, as in v0.1.0 → 0.1.0.
 	const release = releaseFlag(version);
-	if (!changelog) throw errors.noChangelogToDraft(CHANGELOG_FILE, release);
 	const changes = released(changelog, release);
 	if (!changes) throw errors.notInChangelog(CHANGELOG_FILE, release);
 
-	const name = await resolve(
+	const name = await textValue(
 		"name",
 		flags.name,
 		textSetting(config, "name"),
@@ -341,12 +340,12 @@ export async function draft(
 		if (settings.changed.length > 0)
 			plan.update(CONFIG_FILE, settings.contents, settings.changed);
 	}
-	const inDrafts = !path.relative(drafts, file).startsWith("..");
+	const inDrafts = isInside(drafts, file);
 	const global = await ctx.globalIgnore();
 	const addsIgnore =
 		inDrafts && (await planDraftsIgnore(plan, ctx.cwd, global));
 
-	const outcomes = await run(plan, options, ctx);
+	const outcomes = await runPlan(plan, options, ctx);
 	if (post) {
 		const length = [...post.description].length;
 		if (length > DESCRIPTION_LIMIT)

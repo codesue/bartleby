@@ -40,6 +40,23 @@ function writes(command: Command): Command {
 		.addOption(new Option("--no-input", help.noInput));
 }
 
+/** Adds the flags for what a README says about a project, which add readme, add site and new take. */
+function readmeOptions(command: Command): Command {
+	return command
+		.option("--name <name>", help.add.readme.name)
+		.option("--tagline <text>", help.add.readme.tagline)
+		.option("--summary <text>", help.add.readme.summary)
+		.option("--author <name>", help.add.readme.author);
+}
+
+/** Adds the README flags and the flags for the project page, which add site and new take. */
+function siteOptions(command: Command): Command {
+	return readmeOptions(command)
+		.option("--author-website <url>", help.add.site.authorWebsite)
+		.option("--initial <letter>", help.add.icon.initial)
+		.option("--accent <name-or-hex>", help.add.icon.accent);
+}
+
 /** "bartleby draft post note" for the command draft post note. */
 function fullName(command: Command): string {
 	const names = [];
@@ -68,6 +85,20 @@ export function buildProgram(outerCtx: Context): Command {
 				ctx.prompter = new NonInteractivePrompter(true);
 		});
 
+	writes(
+		siteOptions(
+			program
+				.command("new")
+				.description(help.new.description)
+				.argument("[path]", help.new.path),
+		)
+			.option("--registries <list>", help.add.github.registries)
+			.option("--license <id>", help.new.license)
+			.addHelpText("after", `\n${help.examples.new}`),
+	).action(async (folder: string | undefined, options) => {
+		await newProject(folder, options, ctx);
+	});
+
 	const add = program
 		.command("add")
 		.description(help.add.description)
@@ -85,13 +116,9 @@ export function buildProgram(outerCtx: Context): Command {
 	});
 
 	writes(
-		add
-			.command("readme")
-			.description(help.add.readme.description)
-			.option("--name <name>", help.add.readme.name)
-			.option("--tagline <text>", help.add.readme.tagline)
-			.option("--summary <text>", help.add.readme.summary)
-			.option("--author <name>", help.add.readme.author),
+		readmeOptions(
+			add.command("readme").description(help.add.readme.description),
+		),
 	).action(async (options) => {
 		await addReadme(options, ctx);
 	});
@@ -124,37 +151,9 @@ export function buildProgram(outerCtx: Context): Command {
 	});
 
 	writes(
-		add
-			.command("site")
-			.description(help.add.site.description)
-			.option("--name <name>", help.add.readme.name)
-			.option("--tagline <text>", help.add.readme.tagline)
-			.option("--summary <text>", help.add.readme.summary)
-			.option("--author <name>", help.add.readme.author)
-			.option("--author-website <url>", help.add.site.authorWebsite)
-			.option("--initial <letter>", help.add.icon.initial)
-			.option("--accent <name-or-hex>", help.add.icon.accent),
+		siteOptions(add.command("site").description(help.add.site.description)),
 	).action(async (options) => {
 		await addSite(options, ctx);
-	});
-
-	writes(
-		program
-			.command("new")
-			.description(help.new.description)
-			.argument("[path]", help.new.path)
-			.option("--name <name>", help.add.readme.name)
-			.option("--tagline <text>", help.add.readme.tagline)
-			.option("--summary <text>", help.add.readme.summary)
-			.option("--author <name>", help.add.readme.author)
-			.option("--author-website <url>", help.add.site.authorWebsite)
-			.option("--initial <letter>", help.add.icon.initial)
-			.option("--accent <name-or-hex>", help.add.icon.accent)
-			.option("--registries <list>", help.add.github.registries)
-			.option("--license <id>", help.new.license)
-			.addHelpText("after", `\n${help.examples.new}`),
-	).action(async (folder: string | undefined, options) => {
-		await newProject(folder, options, ctx);
 	});
 
 	const build = program

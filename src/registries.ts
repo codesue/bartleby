@@ -1,8 +1,9 @@
 // The registries a project publishes to. They decide which ecosystems
 // .github/dependabot.yml lists, and later which version files a release bumps.
-import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { describeFsError, errors } from "./messages.js";
+import { CONFIG_FILE, listSetting, type ProjectConfig } from "./config.js";
+import { readIfExists } from "./files.js";
+import { errors } from "./messages.js";
 
 export const REGISTRIES = ["npm", "pypi"] as const;
 export type Registry = (typeof REGISTRIES)[number];
@@ -37,6 +38,21 @@ export function sortRegistries(values: Iterable<Registry>): Registry[] {
 	return REGISTRIES.filter((registry) => set.has(registry));
 }
 
+/** The registries saved in .bartleby.toml, or undefined if none are saved. An unknown one is an error. */
+export function savedRegistries(config: ProjectConfig): Registry[] | undefined {
+	const saved = listSetting(config, "registries");
+	if (saved === undefined) return undefined;
+	const unknown = saved.find((name) => !isRegistry(name));
+	if (unknown !== undefined)
+		throw errors.badSavedValue(
+			CONFIG_FILE,
+			"registries",
+			unknown,
+			'a list of "npm" and "pypi", or [] for none',
+		);
+	return sortRegistries(saved as Registry[]);
+}
+
 /** Parses --registries: names separated by commas, or "none". */
 export function parseRegistries(value: string): Registry[] {
 	const names = value
@@ -50,19 +66,6 @@ export function parseRegistries(value: string): Registry[] {
 	return sortRegistries(names as Registry[]);
 }
 
-async function readText(
-	folder: string,
-	file: string,
-): Promise<string | undefined> {
-	try {
-		return await readFile(path.join(folder, file), "utf8");
-	} catch (error) {
-		const code = (error as NodeJS.ErrnoException).code;
-		if (code === "ENOENT" || code === "ENOTDIR") return undefined;
-		throw errors.cannotReadFile(file, describeFsError(error, "read"));
-	}
-}
-
 /**
  * Detects the registries from the project's files: npm for a package.json
  * that isn't private, PyPI for a pyproject.toml with a [project] table.
@@ -70,7 +73,10 @@ async function readText(
 export async function detectRegistries(folder: string): Promise<Registry[]> {
 	const found: Registry[] = [];
 
-	const manifest = await readText(folder, "package.json");
+	const manifest = await readIfExists(
+		path.join(folder, "package.json"),
+		"package.json",
+	);
 	if (manifest !== undefined) {
 		let parsed: unknown;
 		try {
@@ -88,7 +94,10 @@ export async function detectRegistries(folder: string): Promise<Registry[]> {
 		if (!isPrivate) found.push("npm");
 	}
 
-	const pyproject = await readText(folder, "pyproject.toml");
+	const pyproject = await readIfExists(
+		path.join(folder, "pyproject.toml"),
+		"pyproject.toml",
+	);
 	if (pyproject !== undefined && /^\s*\[project\]\s*(?:#.*)?$/m.test(pyproject))
 		found.push("pypi");
 

@@ -1,9 +1,9 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { chmod, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import type { Context } from "../src/context.js";
 import { BartlebyError } from "../src/errors.js";
-import { measureChange, Plan, run } from "../src/plan.js";
+import { measureChange, Plan, runPlan } from "../src/plan.js";
 import { FakePrompter, noGlobalIgnore, tempDir } from "./helpers.js";
 
 function context(cwd: string, prompter = new FakePrompter({}, false)) {
@@ -25,7 +25,7 @@ describe("Plan", () => {
 	it("writes new files, creating folders as needed", async () => {
 		const dir = await tempDir();
 		const { ctx, lines } = context(dir);
-		await run(new Plan(dir).write("a/b/c.txt", "hello"), {}, ctx);
+		await runPlan(new Plan(dir).write("a/b/c.txt", "hello"), {}, ctx);
 		expect(await readFile(path.join(dir, "a/b/c.txt"), "utf8")).toBe("hello");
 		expect(lines).toEqual(["Wrote a/b/c.txt"]);
 	});
@@ -34,7 +34,7 @@ describe("Plan", () => {
 		const dir = await tempDir();
 		const { ctx } = context(dir);
 		const bytes = new Uint8Array([0, 1, 2, 255]);
-		await run(new Plan(dir).write("x.bin", bytes), {}, ctx);
+		await runPlan(new Plan(dir).write("x.bin", bytes), {}, ctx);
 		expect(new Uint8Array(await readFile(path.join(dir, "x.bin")))).toEqual(
 			bytes,
 		);
@@ -49,7 +49,7 @@ describe("Plan", () => {
 			.write("new.txt", "new")
 			.write("old.txt", "changed")
 			.write("same.txt", "same");
-		await run(plan, { preferNot: true }, ctx);
+		await runPlan(plan, { preferNot: true }, ctx);
 		expect(lines).toEqual([
 			"Would write new.txt (new)",
 			"Would skip old.txt (exists; use --force to replace it)",
@@ -63,7 +63,7 @@ describe("Plan", () => {
 		const dir = await tempDir();
 		await writeFile(path.join(dir, "old.txt"), "old");
 		const { ctx, lines } = context(dir);
-		await run(
+		await runPlan(
 			new Plan(dir).write("old.txt", "changed"),
 			{ preferNot: true, force: true },
 			ctx,
@@ -74,11 +74,43 @@ describe("Plan", () => {
 		expect(await readFile(path.join(dir, "old.txt"), "utf8")).toBe("old");
 	});
 
+	it("with --prefer-not in a terminal, says it would ask, and asks nothing", async () => {
+		const dir = await tempDir();
+		await writeFile(path.join(dir, "old.txt"), "old");
+		const { ctx, lines, prompter } = context(dir, new FakePrompter());
+		await runPlan(
+			new Plan(dir).write("old.txt", "changed"),
+			{ preferNot: true },
+			ctx,
+		);
+		expect(lines).toEqual([
+			"Would ask before replacing old.txt (adds 1 line and removes 1 line)",
+		]);
+		expect(prompter.asked).toEqual([]);
+	});
+
+	it("reports the files it wrote before a write fails", async () => {
+		const dir = await tempDir();
+		const locked = path.join(dir, "locked");
+		await mkdir(locked);
+		await chmod(locked, 0o500);
+		const { ctx, lines } = context(dir);
+		const error = await runPlan(
+			new Plan(dir).write("a.txt", "a").write("locked/b.txt", "b"),
+			{},
+			ctx,
+		).catch((e) => e);
+		await chmod(locked, 0o700);
+		expect(error).toBeInstanceOf(BartlebyError);
+		expect(error.message).toContain("Could not write locked/b.txt");
+		expect(lines).toEqual(["Wrote a.txt"]);
+	});
+
 	it("skips existing files outside a terminal without --force", async () => {
 		const dir = await tempDir();
 		await writeFile(path.join(dir, "old.txt"), "old");
 		const { ctx, lines, prompter } = context(dir);
-		await run(new Plan(dir).write("old.txt", "changed"), {}, ctx);
+		await runPlan(new Plan(dir).write("old.txt", "changed"), {}, ctx);
 		expect(lines).toEqual([
 			"Skipped old.txt (exists; use --force to replace it)",
 		]);
@@ -90,7 +122,11 @@ describe("Plan", () => {
 		const dir = await tempDir();
 		await writeFile(path.join(dir, "old.txt"), "old");
 		const { ctx, lines } = context(dir);
-		await run(new Plan(dir).write("old.txt", "changed"), { force: true }, ctx);
+		await runPlan(
+			new Plan(dir).write("old.txt", "changed"),
+			{ force: true },
+			ctx,
+		);
 		expect(lines).toEqual([
 			"Replaced old.txt (adds 1 line and removes 1 line)",
 		]);
@@ -106,7 +142,7 @@ describe("Plan", () => {
 			"swap.txt already exists. Replacing it adds 1 line and removes 1 line. Replace it?": true,
 		});
 		const { ctx, lines } = context(dir, prompter);
-		await run(
+		await runPlan(
 			new Plan(dir).write("keep.txt", "new").write("swap.txt", "new"),
 			{},
 			ctx,
@@ -123,7 +159,7 @@ describe("Plan", () => {
 		const dir = await tempDir();
 		await writeFile(path.join(dir, "same.txt"), "same");
 		const { ctx, lines, prompter } = context(dir, new FakePrompter());
-		await run(new Plan(dir).write("same.txt", "same"), {}, ctx);
+		await runPlan(new Plan(dir).write("same.txt", "same"), {}, ctx);
 		expect(prompter.asked).toEqual([]);
 		expect(lines).toEqual(["Left same.txt as it is (no changes)"]);
 	});
@@ -142,7 +178,11 @@ describe("Plan", () => {
 			return FakePrompter.prototype.confirm.call(prompter, question);
 		};
 		const { ctx } = context(dir, prompter);
-		await run(new Plan(dir).write("a.txt", "a").write("b.txt", "b"), {}, ctx);
+		await runPlan(
+			new Plan(dir).write("a.txt", "a").write("b.txt", "b"),
+			{},
+			ctx,
+		);
 		expect(seenWhenAsked).toBe("missing");
 	});
 
@@ -150,7 +190,7 @@ describe("Plan", () => {
 		const dir = await tempDir();
 		await mkdir(path.join(dir, "taken"));
 		const { ctx } = context(dir);
-		const error = await run(
+		const error = await runPlan(
 			new Plan(dir).write("taken", "x"),
 			{ preferNot: true },
 			ctx,
@@ -163,7 +203,7 @@ describe("Plan", () => {
 		const dir = await tempDir();
 		await writeFile(path.join(dir, "out"), "a file");
 		const { ctx } = context(dir);
-		const error = await run(
+		const error = await runPlan(
 			new Plan(dir).write("out/x.txt", "x"),
 			{},
 			ctx,

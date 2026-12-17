@@ -287,7 +287,29 @@ describe("bartleby release", () => {
 			},
 			args: ["0.1.0"],
 			error:
-				"Could not tell whether the version is 0.1.0-dev.0 or 0.0.9: package.json says 0.1.0-dev.0 and .bartleby.toml says 0.0.9.",
+				"Could not tell whether the version is 0.1.0-dev.0 or 0.0.9: package.json says 0.1.0-dev.0 and .bartleby.toml says 0.0.9.\nIf 0.1.0-dev.0 is right, delete the version line from .bartleby.toml.",
+			code: 1,
+		},
+		{
+			name: "version files that disagree, each in its own form",
+			files: {
+				"package.json": packageJson({ version: "0.2.0" }),
+				"pyproject.toml": pyproject,
+			},
+			args: ["0.3.0"],
+			error:
+				"Set the version in pyproject.toml to 0.2.0, or the one in package.json to 0.1.0-dev.0, whichever is right.",
+			code: 1,
+		},
+		{
+			name: "a registry it doesn't know in .bartleby.toml",
+			files: {
+				"package.json": packageJson({}),
+				".bartleby.toml": 'registries = ["cargo"]\n',
+			},
+			args: ["0.1.0"],
+			error:
+				'Could not use registries = "cargo" from .bartleby.toml: it should be a list of "npm" and "pypi", or [] for none.',
 			code: 1,
 		},
 		{

@@ -188,7 +188,7 @@ export const help = {
 	},
 	release: {
 		description:
-			"Set a new version: update the version files, move what's under Unreleased in CHANGELOG.md under it, and draft release notes in dead-letter-office/. Prints the git commands to run, and never runs them.",
+			"Set a new version in the version files. A release also moves what's under Unreleased in CHANGELOG.md under it, and a release or release candidate gets release notes in dead-letter-office/. Prints the git, GitHub and publish commands to run, and never runs them.",
 		version: "The new version, such as 0.1.0, 0.1.0-rc.0 or 0.2.0-dev.0.",
 	},
 	new: {
@@ -214,10 +214,13 @@ export function describeChange(change: Change): string {
 	return parts.join(" and ") || "changes only whitespace at line ends";
 }
 
-/** "name", "name and tagline", "name, tagline and summary". */
-export function listWords(words: string[]): string {
+/** "name", "name and tagline", "name, tagline and summary", or with "or". */
+export function listWords(
+	words: string[],
+	joiner: "and" | "or" = "and",
+): string {
 	if (words.length <= 1) return words.join("");
-	return `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`;
+	return `${words.slice(0, -1).join(", ")} ${joiner} ${words.at(-1)}`;
 }
 
 const saving = (saves: string[] | undefined) =>
@@ -241,6 +244,9 @@ export const report = {
 		unchanged: (file: string) => `Would leave ${file} as it is (no changes)`,
 		skipExists: (file: string) =>
 			`Would skip ${file} (exists; use --force to replace it)`,
+		/** In a terminal, where the real run would ask before replacing the file. */
+		ask: (file: string, change: Change) =>
+			`Would ask before replacing ${file} (${describeChange(change)})`,
 	},
 	done: {
 		new: (file: string, saves?: string[]) =>
@@ -354,9 +360,9 @@ export const problems = {
 	notPath: "Type a folder name, such as demo.",
 	noSlug: "Use at least one letter or digit, so the post gets a file name.",
 	notWebsite:
-		"Type a full address that starts with https://, such as https://example.com.",
+		"Type a full address that starts with https:// or http://, such as https://example.com.",
 	notRepository:
-		"Type a full address that starts with https://, such as https://github.com/you/project.",
+		"Type a full address that starts with https:// or http://, such as https://github.com/you/project.",
 	notVersion: "Type a version such as 0.1.0, 0.1.0-rc.0 or 0.2.0-dev.0.",
 	notNewer: (current: string) => `Type a version after ${current}.`,
 	notRelease:
@@ -403,12 +409,6 @@ export const errors = {
 			`Could not read ${key} from ${file}`,
 			"it should be text in quotes",
 			`Change it to ${key} = "...", or delete that line to be asked for it, then run the command again.`,
-		),
-	cannotReadConfig: (file: string, reason: string) =>
-		new BartlebyError(
-			`Could not read ${file}`,
-			reason,
-			"Check that you can read that file, then run the command again.",
 		),
 	missingArgument: (argument: string, example: string, noInput = false) =>
 		new BartlebyError(
@@ -532,13 +532,13 @@ export const errors = {
 		new BartlebyError(
 			`Could not write ${file}`,
 			"a folder with that name is already there",
-			`Move or rename that folder, or pass --out to write somewhere else.`,
+			"Move or rename that folder, then run the command again.",
 		),
 	pathUnderFile: (file: string, parent: string) =>
 		new BartlebyError(
 			`Could not write ${file}`,
 			`${parent} is a file, so it can't hold other files`,
-			`Move or rename ${parent}, or pass --out to write somewhere else.`,
+			`Move or rename ${parent}, then run the command again.`,
 		),
 	cannotWrite: (file: string, reason: string) =>
 		new BartlebyError(
@@ -605,16 +605,24 @@ export const errors = {
 			"none of them has one",
 			`Add version = "0.1.0-dev.0" to ${file}, or a version to package.json or pyproject.toml, then run the command again.`,
 		),
+	/**
+	 * Each file's version as the file writes it. `fix` says how to make them
+	 * agree: each version written the way the other file writes versions, or,
+	 * when `fileB` is .bartleby.toml, deleting its version line.
+	 */
 	versionsDisagree: (
 		fileA: string,
 		versionA: string,
 		fileB: string,
 		versionB: string,
+		fix: { aInB: string; bInA: string } | "deleteB",
 	) =>
 		new BartlebyError(
 			`Could not tell whether the version is ${versionA} or ${versionB}`,
 			`${fileA} says ${versionA} and ${fileB} says ${versionB}`,
-			`Make them the same, or delete the version from ${fileB} if ${fileA} is right, then run the command again.`,
+			fix === "deleteB"
+				? `If ${versionA} is right, delete the version line from ${fileB}. If not, set the version in ${fileA} to ${versionB}. Then run the command again.`
+				: `Set the version in ${fileB} to ${fix.aInB}, or the one in ${fileA} to ${fix.bInA}, whichever is right. Then run the command again.`,
 		),
 	versionNotNewer: (value: string, current: string, example: string) =>
 		new BartlebyError(
@@ -629,11 +637,12 @@ export const errors = {
 			"the release notes come from what it lists under Unreleased",
 			"Run bartleby add changelog, list what changed under Unreleased, then run bartleby release again.",
 		),
-	noChangelogToDraft: (file: string, version: string) =>
+	/** `version` is the release from --release-version, if it was passed. */
+	noChangelogToDraft: (file: string, version?: string) =>
 		new BartlebyError(
 			`Could not find ${file}`,
 			"the draft lists what changed from the release's section in it",
-			`Run bartleby add changelog and bartleby release ${version}, then run this command again.`,
+			`Run bartleby add changelog and ${version ? `bartleby release ${version}` : "bartleby release"}, then run this command again.`,
 		),
 	noUnreleased: (file: string) =>
 		new BartlebyError(

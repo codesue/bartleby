@@ -324,7 +324,7 @@
 			return savedLine(f, a);
 		}
 		const replace = DATA.icon.replace[which];
-		// A dry run never asks: it skips files that exist, as it would without --force.
+		// A dry run never asks: it says it would ask before replacing each file.
 		if (f.dry) {
 			for (const l of replace.dryRun) await R(l);
 			return savedLine(f, a);

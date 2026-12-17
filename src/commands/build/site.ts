@@ -1,17 +1,29 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
-import { CONFIG_FILE, readProjectConfig } from "../../config.js";
+import {
+	CONFIG_FILE,
+	type ProjectConfig,
+	readProjectConfig,
+	type TextSetting,
+	textSetting,
+} from "../../config.js";
 import type { Context } from "../../context.js";
+import { readIfExists } from "../../files.js";
 import { SITE_FOLDER } from "../../gitignore.js";
-import { describeFsError, errors } from "../../messages.js";
+import { authorWebsiteValue, textValue } from "../../inputs.js";
+import { errors, questions } from "../../messages.js";
 import { assetPath, packageVersion, readAsset } from "../../paths.js";
-import { Plan, run, type WriteOptions } from "../../plan.js";
-import type { Prompter } from "../../prompter.js";
+import { Plan, runPlan, type WriteOptions } from "../../plan.js";
+import type {
+	MultiselectQuestion,
+	Prompter,
+	SelectQuestion,
+	TextQuestion,
+} from "../../prompter.js";
 import { type Page, parsePage } from "../../site.js";
 import { renderHtml } from "../../templates.js";
 import { projectVersion } from "../../versions.js";
-import { planIcon } from "../add/icon.js";
-import { siteValues } from "../add/site.js";
+import { iconValues, planIcon } from "../add/icon.js";
 
 /** The page you edit, and the folder its files sit in. */
 const SOURCE = "site";
@@ -24,25 +36,27 @@ const PAGE = "index.md";
 class SettingsOnly implements Prompter {
 	readonly interactive = false;
 
-	private missing(flag: string): never {
-		throw errors.missingSetting(
-			CONFIG_FILE,
-			flag.replace(/^--/, "").replaceAll("-", "_"),
-		);
+	private missing(question: { flag: string; setting?: string }): never {
+		// build site only asks for values a setting can hold, so this is a bug if reached.
+		if (question.setting === undefined)
+			throw new Error(
+				`build site asked for ${question.flag}, which no setting holds.`,
+			);
+		throw errors.missingSetting(CONFIG_FILE, question.setting);
 	}
 
-	async text(question: { flag: string }): Promise<string> {
-		return this.missing(question.flag);
+	async text(question: TextQuestion): Promise<string> {
+		return this.missing(question);
 	}
 
-	async select<T extends string>(question: { flag: string }): Promise<T> {
-		return this.missing(question.flag);
+	async select<T extends string>(question: SelectQuestion<T>): Promise<T> {
+		return this.missing(question);
 	}
 
-	async multiselect<T extends string>(question: {
-		flag: string;
-	}): Promise<T[]> {
-		return this.missing(question.flag);
+	async multiselect<T extends string>(
+		question: MultiselectQuestion<T>,
+	): Promise<T[]> {
+		return this.missing(question);
 	}
 
 	async confirm(): Promise<boolean> {
@@ -54,13 +68,9 @@ class SettingsOnly implements Prompter {
 /** site/index.md, or an error that says how to write it. */
 async function readPage(root: string): Promise<string> {
 	const shown = `${SOURCE}/${PAGE}`;
-	try {
-		return await readFile(path.join(root, SOURCE, PAGE), "utf8");
-	} catch (error) {
-		if ((error as NodeJS.ErrnoException).code === "ENOENT")
-			throw errors.noSitePage(shown);
-		throw errors.cannotReadFile(shown, describeFsError(error, "read"));
-	}
+	const page = await readIfExists(path.join(root, SOURCE, PAGE), shown);
+	if (page === undefined) throw errors.noSitePage(shown);
+	return page;
 }
 
 /** Every file in site/ apart from index.md, as paths relative to site/. */
@@ -85,6 +95,48 @@ async function fontFiles(): Promise<string[]> {
 	return files.filter((file) => /\.(woff2|txt)$/.test(file)).sort();
 }
 
+/**
+ * The settings the page uses, all from .bartleby.toml: the tagline, the
+ * author and their website for the byline, and the icon's initial and accent.
+ * `title` is the page's # heading, which an initial question would offer from.
+ */
+async function pageSettings(
+	config: ProjectConfig,
+	title: string,
+	ctx: Context,
+) {
+	const settingsOnly: Context = { ...ctx, prompter: new SettingsOnly() };
+	const saved = (key: TextSetting) => textSetting(config, key);
+	const tagline = await textValue(
+		"tagline",
+		undefined,
+		saved("tagline"),
+		{ message: questions.tagline },
+		settingsOnly,
+	);
+	const author = await textValue(
+		"author",
+		undefined,
+		saved("author"),
+		{ message: questions.author },
+		settingsOnly,
+	);
+	const authorWebsite = await authorWebsiteValue(
+		undefined,
+		config,
+		settingsOnly,
+	);
+	const icon = await iconValues(
+		undefined,
+		undefined,
+		config,
+		title,
+		settingsOnly,
+		"--initial",
+	);
+	return { tagline, author, authorWebsite, icon };
+}
+
 /** The page's intro, split so its first text joins the title and tagline. */
 function introParts(page: Page) {
 	const [first, ...rest] = page.intro;
@@ -101,21 +153,18 @@ function introParts(page: Page) {
 export async function buildSite(options: WriteOptions, ctx: Context) {
 	const root = ctx.cwd;
 	const config = await readProjectConfig(root);
-	const values = await siteValues({}, config, root, {
-		...ctx,
-		prompter: new SettingsOnly(),
-	});
 	const source = await readPage(root);
 	const page = parsePage(source);
 	if (!page) throw errors.noSiteTitle(`${SOURCE}/${PAGE}`);
+	const values = await pageSettings(config, page.title, ctx);
 
 	const { accent } = values.icon;
 	const named = !accent.setting.startsWith("#");
 	const html = await renderHtml("site/index.html.njk", {
 		page,
 		...introParts(page),
-		tagline: values.readme.tagline,
-		author: values.readme.author,
+		tagline: values.tagline,
+		author: values.author,
 		authorWebsite: values.authorWebsite,
 		accentName: named ? accent.setting : null,
 		accentFill: named ? null : accent.fill,
@@ -141,5 +190,5 @@ export async function buildSite(options: WriteOptions, ctx: Context) {
 		plan.write(target, await readFile(path.join(root, SOURCE, file)));
 	}
 
-	return run(plan, { preferNot: options.preferNot, force: true }, ctx);
+	return runPlan(plan, { preferNot: options.preferNot, force: true }, ctx);
 }

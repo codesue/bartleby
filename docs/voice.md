@@ -5,7 +5,7 @@ Bartleby projects sound like a knowledgeable colleague: plain, specific and warm
 ## Tone rules
 
 - **Open with what it does.** The first sentence of a README, post or release says what the thing does, in plain words.
-- **Speak as a person.** "I" for yourself, "you" for the reader. "We" only when there really is a team.
+- **Speak as a person.** "I" for yourself, "you" for the reader. In docs about how the project is run, such as `RELEASING.md`, "we" states its policy, as in "We cut releases from a release branch", even when one person runs it.
 - **Evidence over adjectives.** A command, a number or a screenshot beats "powerful" or "fast".
 - **Welcome, then be exact.** One sentence orients a newcomer; everything after it is precise.
 - **One wry line per page, at most.** Never in errors, warnings or anything someone reads while stuck, and never in the tool's own output. "I would prefer not to" suits a blog post about Bartleby, not its CLI. Names can carry the joke instead: unsent announcement drafts go to a `dead-letter-office/` folder, and the message only says where.

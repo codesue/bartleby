@@ -1,23 +1,22 @@
 import path from "node:path";
 import {
 	CONFIG_FILE,
-	listSetting,
 	type ProjectConfig,
 	readProjectConfig,
 	updateConfig,
 } from "../../config.js";
 import type { Context } from "../../context.js";
 import { type License, savedLicense } from "../../license.js";
-import { errors, questions } from "../../messages.js";
-import { Plan, run, type WriteOptions } from "../../plan.js";
+import { questions } from "../../messages.js";
+import { Plan, runPlan, type WriteOptions } from "../../plan.js";
 import {
 	detectRegistries,
 	ecosystems,
-	isRegistry,
 	parseRegistries,
 	REGISTRIES,
 	REGISTRY_LABELS,
 	type Registry,
+	savedRegistries,
 	sortRegistries,
 } from "../../registries.js";
 import { render } from "../../templates.js";
@@ -39,24 +38,15 @@ export async function registriesValue(
 ): Promise<Registry[]> {
 	if (flag !== undefined) return parseRegistries(flag);
 
-	const saved = listSetting(config, "registries");
-	if (saved !== undefined) {
-		const unknown = saved.find((name) => !isRegistry(name));
-		if (unknown !== undefined)
-			throw errors.badSavedValue(
-				CONFIG_FILE,
-				"registries",
-				unknown,
-				'a list of "npm" and "pypi", or [] for none',
-			);
-		return sortRegistries(saved as Registry[]);
-	}
+	const saved = savedRegistries(config);
+	if (saved !== undefined) return saved;
 
 	const detected = await detectRegistries(root);
 	if (!ctx.prompter.interactive) return detected;
 	const answer = await ctx.prompter.multiselect<Registry>({
 		message: questions.registries,
 		flag: "--registries",
+		setting: "registries",
 		options: REGISTRIES.map((value) => ({
 			value,
 			...REGISTRY_LABELS[value],
@@ -109,5 +99,5 @@ export async function addGithub(options: AddGithubOptions, ctx: Context) {
 		license,
 	);
 	plan.update(CONFIG_FILE, settings.contents, settings.changed);
-	return run(plan, options, ctx);
+	return runPlan(plan, options, ctx);
 }

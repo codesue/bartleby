@@ -10,8 +10,14 @@ import {
 } from "../../config.js";
 import type { Context } from "../../context.js";
 import { drawIcon, loadCharter, toInitial } from "../../icon.js";
-import { errors, problems, questions, warnings } from "../../messages.js";
-import { Plan, run, type WriteOptions } from "../../plan.js";
+import {
+	errors,
+	listWords,
+	problems,
+	questions,
+	warnings,
+} from "../../messages.js";
+import { Plan, runPlan, type WriteOptions } from "../../plan.js";
 import {
 	type Accent,
 	accentTones,
@@ -77,6 +83,7 @@ async function resolveInitial(
 	const answer = await ctx.prompter.text({
 		message: questions.initial,
 		flag: flag ?? "initial",
+		setting: "initial",
 		initialValue: name.match(/\p{L}/u)?.[0]?.toUpperCase(),
 		validate: (value) => {
 			const checked = checkInitial(font, value);
@@ -96,7 +103,7 @@ async function chooseAccent(
 ): Promise<Accent> {
 	const tones = await accentTones();
 	const names = [...tones.keys()];
-	const nameList = `${names.slice(0, -1).join(", ")} or ${names.at(-1)}`;
+	const nameList = listWords(names, "or");
 
 	if (flag !== undefined) {
 		const accent = resolveAccent(flag, tones);
@@ -120,6 +127,7 @@ async function chooseAccent(
 	const choice = await ctx.prompter.select({
 		message: questions.accent,
 		flag: "--accent",
+		setting: "accent",
 		options: [
 			...names.map((name) => ({ value: name, hint: tones.get(name) })),
 			{
@@ -137,6 +145,7 @@ async function chooseAccent(
 	const hex = await ctx.prompter.text({
 		message: questions.hex,
 		flag: "--accent",
+		setting: "accent",
 		placeholder: questions.hexHint,
 		validate: (value) => (normalizeHex(value) ? undefined : problems.notHex),
 	});
@@ -230,5 +239,5 @@ export async function addIcon(
 		settings.contents,
 		settings.changed,
 	);
-	return run(plan, options, ctx);
+	return runPlan(plan, options, ctx);
 }

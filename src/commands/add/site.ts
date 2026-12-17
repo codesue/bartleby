@@ -8,13 +8,13 @@ import {
 } from "../../config.js";
 import type { Context } from "../../context.js";
 import { planSiteIgnore } from "../../gitignore.js";
+import { authorWebsiteValue } from "../../inputs.js";
 import { report } from "../../messages.js";
 import { packageVersion } from "../../paths.js";
-import { Plan, run, type WriteOptions } from "../../plan.js";
+import { Plan, runPlan, type WriteOptions } from "../../plan.js";
 import { render } from "../../templates.js";
 import { type IconValues, iconValues } from "./icon.js";
 import {
-	authorWebsiteValue,
 	type ReadmeOptions,
 	type ReadmeValues,
 	readmeValues,
@@ -107,6 +107,6 @@ export async function addSite(options: AddSiteOptions, ctx: Context) {
 	const plan = await planSite(new Plan(ctx.cwd), ctx.cwd, values.readme);
 	await planSiteIgnore(plan, ctx.cwd);
 	plan.update(CONFIG_FILE, settings.contents, settings.changed);
-	await run(plan, options, ctx);
+	await runPlan(plan, options, ctx);
 	if (!options.preferNot) ctx.stdout.write(`${report.pagesNext}\n`);
 }

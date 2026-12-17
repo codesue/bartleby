@@ -1,4 +1,5 @@
 import * as clack from "@clack/prompts";
+import type { ListSetting, TextSetting } from "./config.js";
 import { CanceledError } from "./errors.js";
 import { errors } from "./messages.js";
 
@@ -6,6 +7,8 @@ export interface TextQuestion {
 	message: string;
 	/** The flag that supplies this value, such as `--name`. Named in the error outside a terminal. */
 	flag: string;
+	/** The .bartleby.toml setting that can hold this value, if one can. */
+	setting?: TextSetting;
 	placeholder?: string;
 	initialValue?: string;
 	/** Returns a problem to show, or undefined if the value is fine. */
@@ -15,6 +18,7 @@ export interface TextQuestion {
 export interface SelectQuestion<T extends string> {
 	message: string;
 	flag: string;
+	setting?: TextSetting;
 	options: { value: T; label?: string; hint?: string }[];
 	initialValue?: T;
 }
@@ -22,6 +26,7 @@ export interface SelectQuestion<T extends string> {
 export interface MultiselectQuestion<T extends string> {
 	message: string;
 	flag: string;
+	setting?: ListSetting;
 	options: { value: T; label?: string; hint?: string }[];
 	/** The options ticked to begin with. */
 	initialValues?: T[];
@@ -53,15 +58,6 @@ export function lineProblem(value: string): "empty" | "multiline" | undefined {
 	if (!value.trim()) return "empty";
 	if (/[\r\n]/.test(value)) return "multiline";
 	return undefined;
-}
-
-/** Asks only when the value wasn't passed as a flag. */
-export async function ask(
-	prompter: Prompter,
-	value: string | undefined,
-	question: TextQuestion,
-): Promise<string> {
-	return value ?? prompter.text(question);
 }
 
 function unlessCanceled<T>(answer: T | symbol): T {

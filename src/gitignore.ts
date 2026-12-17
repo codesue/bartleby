@@ -1,12 +1,14 @@
-// Bartleby keeps unsent drafts in dead-letter-office/. Git should ignore that
-// folder, ideally in the global gitignore so every project is covered at once.
+// Folders git should ignore. Bartleby keeps unsent drafts in dead-letter-office/,
+// ideally ignored in the global gitignore so every project is covered at once.
+// `build site` writes the page to _site/, which each project's .gitignore covers.
 import { execFile } from "node:child_process";
 import { readFile, stat } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
-import { describeFsError, errors } from "./messages.js";
+import { readIfExists } from "./files.js";
 import type { Plan } from "./plan.js";
+import { isShellSafe, shellQuote } from "./shell.js";
 
 export const DRAFTS_FOLDER = "dead-letter-office/";
 
@@ -64,16 +66,7 @@ async function planIgnore(
 	folder: string,
 ): Promise<boolean> {
 	const file = path.join(root, ".gitignore");
-	let text = "";
-	try {
-		text = await readFile(file, "utf8");
-	} catch (error) {
-		if ((error as NodeJS.ErrnoException).code !== "ENOENT")
-			throw errors.cannotReadFile(
-				plan.display(file),
-				describeFsError(error, "read"),
-			);
-	}
+	const text = (await readIfExists(file, plan.display(file))) ?? "";
 	if (ignoresFolder(text, folder)) return false;
 	const separator = text === "" || text.endsWith("\n") ? "" : "\n";
 	plan.addLine(file, `${text}${separator}${folder}\n`, folder);
@@ -157,8 +150,6 @@ export async function findGlobalIgnore(
 	};
 }
 
-const SAFE_POSIX = /^[\w./@%+=:,-]+$/;
-
 /** A path as a POSIX shell reads it: with ~ under the home folder, quoted if needed. */
 function posixPath(file: string, home: string): string {
 	const relative = path.posix.relative(home, file);
@@ -167,10 +158,10 @@ function posixPath(file: string, home: string): string {
 		!relative.startsWith("..") &&
 		!path.posix.isAbsolute(relative);
 	if (underHome)
-		return SAFE_POSIX.test(relative)
+		return isShellSafe(relative)
 			? `~/${relative}`
 			: `"$HOME/${relative.replace(/["$`\\]/g, "\\$&")}"`;
-	return SAFE_POSIX.test(file) ? file : `'${file.replace(/'/g, `'\\''`)}'`;
+	return shellQuote(file);
 }
 
 /**

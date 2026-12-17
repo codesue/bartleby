@@ -2,11 +2,11 @@
 // questions asked for flags that weren't passed.
 import { CONFIG_FILE, type ProjectConfig, textSetting } from "../../config.js";
 import type { Context } from "../../context.js";
+import { isWebsite, lineFlag, websiteProblem } from "../../inputs.js";
 import { errors, problems, questions } from "../../messages.js";
 import { lineProblem } from "../../prompter.js";
 import { formatVersion, parseVersion } from "../../semver.js";
 import { slugify } from "../../slug.js";
-import { isWebsite, websiteProblem } from "../add/readme.js";
 
 /** Checks a YYYY-MM-DD date, which must be a real day. */
 export function parseDate(value: string): string {
@@ -23,12 +23,6 @@ export function parseDate(value: string): string {
 	return match[0];
 }
 
-/** Today's date where you are, as YYYY-MM-DD. Never the UTC date. */
-export function localDate(now: Date): string {
-	const pad = (n: number) => String(n).padStart(2, "0");
-	return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-}
-
 /** Tags separated by commas, trimmed, without empty or repeated ones. */
 export function parseTags(value: string): string[] {
 	const tags = value
@@ -36,13 +30,6 @@ export function parseTags(value: string): string[] {
 		.map((tag) => tag.trim())
 		.filter(Boolean);
 	return [...new Set(tags)];
-}
-
-/** A flag's value, trimmed. Empty or multi-line values are errors. */
-export function lineFlag(flag: string, value: string): string {
-	const problem = lineProblem(value);
-	if (problem) throw errors.invalidValue(flag, problem);
-	return value.trim();
 }
 
 /** A title or subject from its flag. The file name comes from it, so it needs a letter or digit. */
@@ -108,6 +95,7 @@ export async function repositoryValue(
 	const answer = await ctx.prompter.text({
 		message: questions.repository,
 		flag: "--repository",
+		setting: "repository",
 		placeholder: questions.repositoryHint,
 		validate: (value) => {
 			const problem = websiteProblem(value);

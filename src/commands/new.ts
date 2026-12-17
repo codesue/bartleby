@@ -1,18 +1,15 @@
 import { readdir, stat } from "node:fs/promises";
 import path from "node:path";
-import {
-	CONFIG_FILE,
-	FIRST_VERSION,
-	type ProjectConfig,
-	updateConfig,
-} from "../config.js";
+import { CONFIG_FILE, type ProjectConfig, updateConfig } from "../config.js";
 import type { Context } from "../context.js";
 import { addDraftsCommand } from "../gitignore.js";
 import { type License, licenseFromFlag } from "../license.js";
 import { errors, problems, questions, report } from "../messages.js";
-import { Plan, run, type WriteOptions } from "../plan.js";
+import { Plan, runPlan, type WriteOptions } from "../plan.js";
 import { parseRegistries } from "../registries.js";
+import { shellQuote } from "../shell.js";
 import { render } from "../templates.js";
+import { FIRST_VERSION } from "../versions.js";
 import { planChangelog } from "./add/changelog.js";
 import { planGithub, registriesValue } from "./add/github.js";
 import { type ReadmeOptions, renderReadme } from "./add/readme.js";
@@ -72,11 +69,10 @@ async function planLicense(
 	);
 }
 
-const SAFE_PATH = /^[\w./-]+$/;
-
 /**
- * Makes a new project folder with every part `add` can write, plus
- * .gitignore and .bartleby.toml, and LICENSE only with --license.
+ * Makes a new project folder with a README, changelog, project page, Pages
+ * workflow and .github/, plus .gitignore and .bartleby.toml, and LICENSE only
+ * with --license. The styles and favicons come with the page, from build site.
  */
 export async function newProject(
 	folderArgument: string | undefined,
@@ -132,7 +128,7 @@ export async function newProject(
 	);
 
 	const preferNot = options.preferNot ?? false;
-	await run(plan, options, ctx);
+	await runPlan(plan, options, ctx);
 
 	const gitignore = plan.display(path.join(root, ".gitignore"));
 	const notes = global.ignoresDrafts
@@ -143,10 +139,7 @@ export async function newProject(
 			]
 		: [report.globalIgnoreTip(addDraftsCommand(global))];
 	if (!preferNot) {
-		const steps =
-			root === ctx.cwd
-				? []
-				: [`cd ${SAFE_PATH.test(shown) ? shown : `"${shown}"`}`];
+		const steps = root === ctx.cwd ? [] : [`cd ${shellQuote(shown)}`];
 		notes.push(report.nextSteps([...steps, "git init"]), report.pagesNext);
 	}
 	for (const note of notes) ctx.stdout.write(`${note}\n`);

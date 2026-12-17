@@ -1,6 +1,5 @@
 // A project's version, read from its version files. The project page's footer
 // shows it, and `release` changes it in the same files.
-import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { parse, TomlError } from "smol-toml";
 import {
@@ -9,7 +8,8 @@ import {
 	textSetting,
 	updateConfig,
 } from "./config.js";
-import { describeFsError, errors } from "./messages.js";
+import { readIfExists } from "./files.js";
+import { errors } from "./messages.js";
 import {
 	compareVersions,
 	formatPypiVersion,
@@ -19,74 +19,80 @@ import {
 	type Version,
 } from "./semver.js";
 
-/** A file's text, or undefined if it doesn't exist. */
-async function readText(
-	root: string,
-	file: string,
-): Promise<string | undefined> {
-	try {
-		return await readFile(path.join(root, file), "utf8");
-	} catch (error) {
-		if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined;
-		throw errors.cannotReadFile(file, describeFsError(error, "read"));
-	}
+/** The version a new project starts at. */
+export const FIRST_VERSION = "0.1.0-dev.0";
+
+/** A version file's text and what it holds. */
+interface Source {
+	text: string;
+	data: Record<string, unknown>;
 }
 
-/** The "version" in package.json, if it has one. */
-async function npmVersion(root: string): Promise<string | undefined> {
-	const text = await readText(root, "package.json");
-	if (text === undefined) return undefined;
-	let manifest: unknown;
+function parseJson(file: string, text: string): Record<string, unknown> {
 	try {
-		manifest = JSON.parse(text);
+		const data = JSON.parse(text) as unknown;
+		if (typeof data === "object" && data !== null && !Array.isArray(data))
+			return data as Record<string, unknown>;
+		throw new Error("it should be an object");
 	} catch (error) {
 		throw errors.badVersionFile(
-			"package.json",
+			file,
 			`it isn't valid JSON (${(error as Error).message})`,
 		);
 	}
-	const version = (manifest as { version?: unknown } | null)?.version;
-	return typeof version === "string" && version.trim()
-		? version.trim()
-		: undefined;
 }
 
-/**
- * The version in pyproject.toml's [project] table, if it has one. A project
- * whose version comes from a git tag (dynamic = ["version"]) has none.
- */
-async function pypiVersion(root: string): Promise<string | undefined> {
-	const text = await readText(root, "pyproject.toml");
-	if (text === undefined) return undefined;
-	let data: Record<string, unknown>;
+function parseToml(file: string, text: string): Record<string, unknown> {
 	try {
-		data = parse(text);
+		return parse(text);
 	} catch (error) {
 		if (error instanceof TomlError)
-			throw errors.badVersionFile(
-				"pyproject.toml",
-				`line ${error.line} isn't valid TOML`,
-			);
+			throw errors.badVersionFile(file, `line ${error.line} isn't valid TOML`);
 		throw error;
 	}
-	const version = (data.project as { version?: unknown } | undefined)?.version;
-	return typeof version === "string" && version.trim()
-		? version.trim()
-		: undefined;
+}
+
+/** A JSON file in the project, such as package.json, or undefined if there's none. */
+async function readJson(
+	root: string,
+	file: string,
+): Promise<Source | undefined> {
+	const text = await readIfExists(path.join(root, file), file);
+	return text === undefined ? undefined : { text, data: parseJson(file, text) };
+}
+
+/** pyproject.toml, or undefined if there's none. */
+async function readPyproject(root: string): Promise<Source | undefined> {
+	const file = "pyproject.toml";
+	const text = await readIfExists(path.join(root, file), file);
+	return text === undefined ? undefined : { text, data: parseToml(file, text) };
+}
+
+/** pyproject.toml's [project] table, which holds its name and version. */
+function projectTable(pyproject: Source | undefined) {
+	return pyproject?.data.project as
+		| { name?: unknown; version?: unknown; dynamic?: unknown }
+		| undefined;
+}
+
+/** A version field's text, trimmed, or undefined if it's missing or empty. */
+function versionText(value: unknown): string | undefined {
+	return typeof value === "string" && value.trim() ? value.trim() : undefined;
 }
 
 /**
- * The project's version: from package.json, then pyproject.toml, then
- * .bartleby.toml, which holds it until the project has a version file.
- * Undefined if none of them has one.
+ * The project's version as its files write it: from package.json, then
+ * pyproject.toml, then .bartleby.toml, which holds it until the project has a
+ * version file. Undefined if none of them has one. Unlike readVersionFiles,
+ * it takes any form of version and doesn't check that the files agree.
  */
 export async function projectVersion(
 	root: string,
 	config: ProjectConfig,
 ): Promise<string | undefined> {
 	return (
-		(await npmVersion(root)) ??
-		(await pypiVersion(root)) ??
+		versionText((await readJson(root, "package.json"))?.data.version) ??
+		versionText(projectTable(await readPyproject(root))?.version) ??
 		textSetting(config, "version")
 	);
 }
@@ -109,6 +115,10 @@ export interface VersionFiles {
 	current: Version;
 	/** True when pyproject.toml gets its version from a git tag. */
 	versionFromTag: boolean;
+	/** package.json's contents, if the project has one, for its name and publish settings. */
+	packageJson?: Record<string, unknown>;
+	/** pyproject.toml's [project] table, if it has one, for the package's name. */
+	pyproject?: { name?: unknown };
 }
 
 /** JSON in the same indentation, line endings and final newline as `text`. */
@@ -117,20 +127,6 @@ function sameJsonStyle(text: string, data: unknown): string {
 	let json = JSON.stringify(data, null, indent);
 	if (text.endsWith("\n")) json += "\n";
 	return text.includes("\r\n") ? json.replace(/\n/g, "\r\n") : json;
-}
-
-function parseJson(file: string, text: string): Record<string, unknown> {
-	try {
-		const data = JSON.parse(text) as unknown;
-		if (typeof data === "object" && data !== null && !Array.isArray(data))
-			return data as Record<string, unknown>;
-		throw new Error("it should be an object");
-	} catch (error) {
-		throw errors.badVersionFile(
-			file,
-			`it isn't valid JSON (${(error as Error).message})`,
-		);
-	}
 }
 
 function readVersion(
@@ -144,34 +140,34 @@ function readVersion(
 }
 
 /** package.json, and package-lock.json when there is one, which npm keeps in step. */
-async function npmFiles(root: string): Promise<VersionFile[]> {
-	const text = await readText(root, "package.json");
-	if (text === undefined) return [];
-	const manifest = parseJson("package.json", text);
-	if (typeof manifest.version !== "string" || !manifest.version.trim())
-		return [];
-	const written = manifest.version.trim();
+async function npmFiles(
+	root: string,
+	manifest: Source | undefined,
+): Promise<VersionFile[]> {
+	const written = versionText(manifest?.data.version);
+	if (!manifest || written === undefined) return [];
+	const current = readVersion("package.json", written, parseVersion);
 	const files: VersionFile[] = [
 		{
 			file: "package.json",
 			written,
-			version: readVersion("package.json", written, parseVersion),
+			version: current,
 			contents: (version) =>
-				sameJsonStyle(text, {
-					...manifest,
+				sameJsonStyle(manifest.text, {
+					...manifest.data,
 					version: formatVersion(version),
 				}),
 		},
 	];
 
-	const lockText = await readText(root, "package-lock.json");
-	if (lockText !== undefined) {
-		const lock = parseJson("package-lock.json", lockText);
+	const lockFile = await readJson(root, "package-lock.json");
+	if (lockFile !== undefined) {
+		const { text: lockText, data: lock } = lockFile;
 		files.push({
 			file: "package-lock.json",
 			written,
 			// npm keeps it in step with package.json, so it isn't compared.
-			version: readVersion("package.json", written, parseVersion),
+			version: current,
 			contents: (version) => {
 				const formatted = formatVersion(version);
 				const packages = lock.packages as
@@ -209,30 +205,16 @@ function setPyprojectVersion(text: string, version: string): string {
 }
 
 /** pyproject.toml, if its [project] table has a version rather than getting it from a tag. */
-async function pypiFiles(
-	root: string,
-): Promise<{ files: VersionFile[]; versionFromTag: boolean }> {
-	const text = await readText(root, "pyproject.toml");
-	if (text === undefined) return { files: [], versionFromTag: false };
-	let data: Record<string, unknown>;
-	try {
-		data = parse(text);
-	} catch (error) {
-		if (error instanceof TomlError)
-			throw errors.badVersionFile(
-				"pyproject.toml",
-				`line ${error.line} isn't valid TOML`,
-			);
-		throw error;
-	}
-	const project = data.project as
-		| { version?: unknown; dynamic?: unknown }
-		| undefined;
+function pypiFiles(pyproject: Source | undefined): {
+	files: VersionFile[];
+	versionFromTag: boolean;
+} {
+	const project = projectTable(pyproject);
 	const versionFromTag =
 		Array.isArray(project?.dynamic) && project.dynamic.includes("version");
-	if (typeof project?.version !== "string" || !project.version.trim())
-		return { files: [], versionFromTag };
-	const written = project.version.trim();
+	const written = versionText(project?.version);
+	if (!pyproject || written === undefined) return { files: [], versionFromTag };
+	const { text } = pyproject;
 	return {
 		versionFromTag: false,
 		files: [
@@ -247,6 +229,13 @@ async function pypiFiles(
 	};
 }
 
+/** A version as `file` writes it: PyPI's form in pyproject.toml, npm's everywhere else. */
+export function writtenIn(file: string, version: Version): string {
+	return file === "pyproject.toml"
+		? formatPypiVersion(version)
+		: formatVersion(version);
+}
+
 /**
  * The files `bartleby release` changes: package.json and package-lock.json,
  * pyproject.toml, and .bartleby.toml when it has a version or nothing else
@@ -256,8 +245,10 @@ export async function readVersionFiles(
 	root: string,
 	config: ProjectConfig,
 ): Promise<VersionFiles> {
-	const npm = await npmFiles(root);
-	const pypi = await pypiFiles(root);
+	const manifest = await readJson(root, "package.json");
+	const pyproject = await readPyproject(root);
+	const npm = await npmFiles(root, manifest);
+	const pypi = pypiFiles(pyproject);
 	const files = [...npm, ...pypi.files];
 
 	const saved = textSetting(config, "version");
@@ -277,16 +268,28 @@ export async function readVersionFiles(
 	const differs = files.find(
 		(file) => compareVersions(file.version, first.version) !== 0,
 	);
-	if (differs)
+	if (differs) {
+		// .bartleby.toml is always last, and only holds a version until a version file has one.
+		const fix =
+			differs.file === CONFIG_FILE
+				? "deleteB"
+				: {
+						aInB: writtenIn(differs.file, first.version),
+						bInA: writtenIn(first.file, differs.version),
+					};
 		throw errors.versionsDisagree(
 			first.file,
 			first.written,
 			differs.file,
 			differs.written,
+			fix,
 		);
+	}
 	return {
 		files,
 		current: first.version,
 		versionFromTag: pypi.versionFromTag,
+		packageJson: manifest?.data,
+		pyproject: projectTable(pyproject),
 	};
 }

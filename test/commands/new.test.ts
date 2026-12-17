@@ -203,6 +203,13 @@ describe("bartleby new", () => {
 		);
 	});
 
+	it("quotes the folder in the cd step so a shell reads it literally", async () => {
+		const dir = await tempDir();
+		const result = await cli(["new", "cost$HOME", ...flags], { cwd: dir });
+		expect(result.code).toBe(0);
+		expect(result.stdout).toContain("\n  cd 'cost$HOME'\n");
+	});
+
 	it("asks for everything in a terminal", async () => {
 		const dir = await tempDir();
 		const prompter = new FakePrompter({

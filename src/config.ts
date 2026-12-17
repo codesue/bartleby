@@ -1,17 +1,14 @@
 // .bartleby.toml: a project's settings. Commands read their defaults from it
 // and save the answers they're given, so nothing is asked twice.
-import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { parse, stringify, TomlError } from "smol-toml";
-import { describeFsError, errors } from "./messages.js";
+import { readIfExists } from "./files.js";
+import { errors } from "./messages.js";
 
 export const CONFIG_FILE = ".bartleby.toml";
 
 const HEADER =
 	"# Bartleby's settings for this project. Bartleby commands read their defaults from here.\n\n";
-
-/** The version a new project starts at. */
-export const FIRST_VERSION = "0.1.0-dev.0";
 
 /** Settings stored as text. Other keys in the file are kept as they are. */
 export type TextSetting =
@@ -41,13 +38,8 @@ export interface ProjectConfig {
 }
 
 export async function readProjectConfig(cwd: string): Promise<ProjectConfig> {
-	let text: string;
-	try {
-		text = await readFile(path.join(cwd, CONFIG_FILE), "utf8");
-	} catch (error) {
-		if ((error as NodeJS.ErrnoException).code === "ENOENT") return { raw: {} };
-		throw errors.cannotReadConfig(CONFIG_FILE, describeFsError(error, "read"));
-	}
+	const text = await readIfExists(path.join(cwd, CONFIG_FILE), CONFIG_FILE);
+	if (text === undefined) return { raw: {} };
 	try {
 		return { raw: parse(text), text };
 	} catch (error) {

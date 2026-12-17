@@ -2,29 +2,27 @@
 // release candidate also gets release notes, and a release also moves what's
 // under Unreleased in the changelog under its version. Bartleby prints the git
 // commands and never runs them.
-import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { parse } from "smol-toml";
 import {
 	CHANGELOG_FILE,
 	moveUnreleased,
 	readChangelog,
 	unreleased,
 } from "../changelog.js";
-import { listSetting, readProjectConfig } from "../config.js";
+import { type ProjectConfig, readProjectConfig } from "../config.js";
 import type { Context } from "../context.js";
 import {
 	addDraftsCommand,
 	DRAFTS_FOLDER,
 	planDraftsIgnore,
 } from "../gitignore.js";
+import { localDate } from "../inputs.js";
 import { errors, problems, questions, report } from "../messages.js";
-import { Plan, run, type WriteOptions } from "../plan.js";
+import { Plan, runPlan, type WriteOptions } from "../plan.js";
 import {
 	detectRegistries,
-	isRegistry,
 	type Registry,
-	sortRegistries,
+	savedRegistries,
 } from "../registries.js";
 import {
 	compareVersions,
@@ -34,9 +32,9 @@ import {
 	parseVersion,
 	type Version,
 } from "../semver.js";
+import { shellQuote } from "../shell.js";
 import { render } from "../templates.js";
-import { readVersionFiles } from "../versions.js";
-import { localDate } from "./draft/inputs.js";
+import { readVersionFiles, type VersionFiles, writtenIn } from "../versions.js";
 
 const OTHER = "other";
 
@@ -92,18 +90,9 @@ async function askVersion(current: Version, ctx: Context): Promise<Version> {
 /** The registries saved in .bartleby.toml, or else the ones the project's files show. */
 async function releaseRegistries(
 	root: string,
-	saved: string[] | undefined,
+	config: ProjectConfig,
 ): Promise<Registry[]> {
-	if (saved === undefined) return detectRegistries(root);
-	return sortRegistries(saved.filter(isRegistry));
-}
-
-async function readOptional(file: string): Promise<string | undefined> {
-	try {
-		return await readFile(file, "utf8");
-	} catch {
-		return undefined;
-	}
+	return savedRegistries(config) ?? detectRegistries(root);
 }
 
 /**
@@ -111,34 +100,22 @@ async function readOptional(file: string): Promise<string | undefined> {
  * npm install -g @codesue/bartleby@0.1.0. A registry whose file has no
  * package name gets none.
  */
-async function installCommands(
-	root: string,
+function installCommands(
+	{ packageJson, pyproject }: VersionFiles,
 	registries: Registry[],
 	version: Version,
-): Promise<string[]> {
+): string[] {
 	const commands: string[] = [];
-	if (registries.includes("npm")) {
-		const text = await readOptional(path.join(root, "package.json"));
-		const manifest = text
-			? (JSON.parse(text) as { name?: unknown; bin?: unknown })
-			: {};
-		if (typeof manifest.name === "string") {
-			const global = manifest.bin === undefined ? "" : " -g";
-			commands.push(
-				`npm install${global} ${manifest.name}@${formatVersion(version)}`,
-			);
-		}
+	if (registries.includes("npm") && typeof packageJson?.name === "string") {
+		const global = packageJson.bin === undefined ? "" : " -g";
+		commands.push(
+			`npm install${global} ${packageJson.name}@${formatVersion(version)}`,
+		);
 	}
-	if (registries.includes("pypi")) {
-		const text = await readOptional(path.join(root, "pyproject.toml"));
-		const project = text
-			? ((parse(text).project ?? {}) as { name?: unknown })
-			: {};
-		if (typeof project.name === "string")
-			commands.push(
-				`pip install ${project.name}==${formatPypiVersion(version)}`,
-			);
-	}
+	if (registries.includes("pypi") && typeof pyproject?.name === "string")
+		commands.push(
+			`pip install ${pyproject.name}==${formatPypiVersion(version)}`,
+		);
 	return commands;
 }
 
@@ -147,35 +124,28 @@ async function installCommands(
  * @codesue/bartleby, as private unless told otherwise, so a scoped package
  * gets --access public, unless package.json's publishConfig sets the access.
  */
-async function npmPublishCommand(root: string): Promise<string> {
-	const text = await readOptional(path.join(root, "package.json"));
-	const manifest = text
-		? (JSON.parse(text) as {
-				name?: unknown;
-				publishConfig?: { access?: unknown };
-			})
-		: {};
-	const scoped =
-		typeof manifest.name === "string" && manifest.name.startsWith("@");
-	if (!scoped) return "npm publish";
-	if (manifest.publishConfig?.access !== undefined) return "npm publish";
+function npmPublishCommand({ packageJson }: VersionFiles): string {
+	const name = packageJson?.name;
+	const scoped = typeof name === "string" && name.startsWith("@");
+	const access = (
+		packageJson?.publishConfig as { access?: unknown } | undefined
+	)?.access;
+	if (!scoped || access !== undefined) return "npm publish";
 	return "npm publish --access public";
 }
 
 /** The commands that publish the release to each registry. */
-async function publishCommands(
-	root: string,
+function publishCommands(
+	versionFiles: VersionFiles,
 	registries: Registry[],
-): Promise<string[]> {
+): string[] {
 	const commands: string[] = [];
-	if (registries.includes("npm")) commands.push(await npmPublishCommand(root));
+	if (registries.includes("npm"))
+		commands.push(npmPublishCommand(versionFiles));
 	if (registries.includes("pypi"))
 		commands.push("python -m build && python -m twine upload dist/*");
 	return commands;
 }
-
-const SAFE_PATH = /^[\w./@-]+$/;
-const shellPath = (file: string) => (SAFE_PATH.test(file) ? file : `"${file}"`);
 
 /**
  * Sets `VERSION` in the version files. For a release candidate it also
@@ -189,10 +159,8 @@ export async function release(
 ) {
 	const root = ctx.cwd;
 	const config = await readProjectConfig(root);
-	const { files, current, versionFromTag } = await readVersionFiles(
-		root,
-		config,
-	);
+	const versionFiles = await readVersionFiles(root, config);
+	const { files, current, versionFromTag } = versionFiles;
 
 	let version: Version;
 	if (versionArg !== undefined) version = versionArgument(versionArg, current);
@@ -210,16 +178,13 @@ export async function release(
 		plan.edit(
 			path.join(root, file.file),
 			file.contents(version),
-			`sets version to ${file.file === "pyproject.toml" ? formatPypiVersion(version) : formatted}`,
+			`sets version to ${writtenIn(file.file, version)}`,
 		);
 
 	let notes: string | undefined;
 	let addsIgnore = false;
 	const global = await ctx.globalIgnore();
-	const registries = await releaseRegistries(
-		root,
-		listSetting(config, "registries"),
-	);
+	const registries = await releaseRegistries(root, config);
 	if (version.stage !== "dev") {
 		const changelog = await readChangelog(root);
 		if (!changelog) throw errors.noChangelogToRelease(CHANGELOG_FILE);
@@ -233,7 +198,7 @@ export async function release(
 		notes = path.join(root, DRAFTS_FOLDER, formatted, "release-notes.md");
 		const installs =
 			version.stage === "release"
-				? await installCommands(root, registries, version)
+				? installCommands(versionFiles, registries, version)
 				: [];
 		plan.write(
 			notes,
@@ -242,7 +207,8 @@ export async function release(
 		addsIgnore = await planDraftsIgnore(plan, root, global);
 	}
 
-	const outcomes = await run(plan, options, ctx);
+	const outcomes = await runPlan(plan, options, ctx);
+	const shownNotes = notes && plan.display(notes);
 	const lines: string[] = [];
 	if (versionFromTag) lines.push(report.versionFromTag(`v${formatted}`));
 	if (addsIgnore) lines.push(report.globalIgnoreTip(addDraftsCommand(global)));
@@ -255,7 +221,7 @@ export async function release(
 					!outcome.status.startsWith("skip") &&
 					outcome.file.path !== notes,
 			)
-			.map((outcome) => shellPath(outcome.display));
+			.map((outcome) => shellQuote(outcome.display));
 		const commit =
 			version.stage === "dev"
 				? `chore: set version to ${formatted}`
@@ -266,15 +232,17 @@ export async function release(
 		];
 		if (version.stage === "rc") commands.push("git push");
 		if (version.stage === "release") {
+			// Every stage but dev gets release notes, planned above.
+			if (!shownNotes) throw new Error("A release always has release notes.");
 			const tag = `v${formatted}`;
 			commands.push(
 				`git tag -a ${tag} -m "${commit}"`,
 				"git push --follow-tags",
-				`gh release create ${tag} --notes-file ${shellPath(plan.display(notes ?? ""))}`,
-				...(await publishCommands(root, registries)),
+				`gh release create ${tag} --notes-file ${shellQuote(shownNotes)}`,
+				...publishCommands(versionFiles, registries),
 			);
 		}
-		lines.push(report.releaseNext(notes && plan.display(notes), commands));
+		lines.push(report.releaseNext(shownNotes, commands));
 	}
 	for (const line of lines) ctx.stdout.write(`${line}\n`);
 }

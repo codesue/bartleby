@@ -161,6 +161,20 @@ describe("bartleby draft <format> release", () => {
 		);
 	});
 
+	it("stops before asking anything when there's no CHANGELOG.md", async () => {
+		const cwd = await tempDir();
+		const prompter = new FakePrompter();
+		const result = await cli(["draft", "newsletter", "release"], {
+			cwd,
+			prompter,
+		});
+		expect(result.code).toBe(1);
+		expect(prompter.asked).toEqual([]);
+		expect(result.stderr).toContain(
+			"Could not find CHANGELOG.md: the draft lists what changed from the release's section in it.\nRun bartleby add changelog and bartleby release, then run this command again.",
+		);
+	});
+
 	it.each([
 		{
 			name: "no version outside a terminal",

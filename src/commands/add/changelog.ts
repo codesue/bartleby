@@ -5,7 +5,7 @@ import {
 	textSetting,
 } from "../../config.js";
 import type { Context } from "../../context.js";
-import { Plan, run, type WriteOptions } from "../../plan.js";
+import { Plan, runPlan, type WriteOptions } from "../../plan.js";
 import { render } from "../../templates.js";
 
 /** The changelog's intro names the project if it has a saved name. */
@@ -41,5 +41,5 @@ export async function addChangelog(options: WriteOptions, ctx: Context) {
 		ctx.cwd,
 		changelogName(config),
 	);
-	return run(plan, options, ctx);
+	return runPlan(plan, options, ctx);
 }

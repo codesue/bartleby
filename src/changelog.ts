@@ -1,8 +1,8 @@
 // Reads and edits CHANGELOG.md in Keep a Changelog format: what changed sits
 // under ## Unreleased until a release moves it under its own version.
-import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { describeFsError, errors } from "./messages.js";
+import { readIfExists } from "./files.js";
+import { errors } from "./messages.js";
 import { parseVersion } from "./semver.js";
 
 export const CHANGELOG_FILE = "CHANGELOG.md";
@@ -16,13 +16,11 @@ export interface Changelog {
 export async function readChangelog(
 	root: string,
 ): Promise<Changelog | undefined> {
-	let text: string;
-	try {
-		text = await readFile(path.join(root, CHANGELOG_FILE), "utf8");
-	} catch (error) {
-		if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined;
-		throw errors.cannotReadFile(CHANGELOG_FILE, describeFsError(error, "read"));
-	}
+	const text = await readIfExists(
+		path.join(root, CHANGELOG_FILE),
+		CHANGELOG_FILE,
+	);
+	if (text === undefined) return undefined;
 	return { text, lines: text.split(/\r?\n/) };
 }
 

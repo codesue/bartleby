@@ -146,6 +146,14 @@ describe("bartleby build site", () => {
 		expect(await read(dir, "_site/images/shot.png")).toBe("png");
 	});
 
+	it("needs only the settings the page uses", async () => {
+		const { name, summary, version, ...used } = settings;
+		const dir = await project({}, used);
+		const result = await cli(["build", "site"], { cwd: dir });
+		expect(result.stderr).toBe("");
+		expect(result.code).toBe(0);
+	});
+
 	it.each([
 		[
 			"a setting is missing",
