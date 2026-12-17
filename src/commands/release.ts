@@ -2,6 +2,7 @@
 // release candidate also gets release notes, and a release also moves what's
 // under Unreleased in the changelog under its version. Bartleby prints the git
 // commands and never runs them.
+import { readdir } from "node:fs/promises";
 import path from "node:path";
 import {
 	CHANGELOG_FILE,
@@ -11,16 +12,24 @@ import {
 } from "../changelog.js";
 import { type ProjectConfig, readProjectConfig } from "../config.js";
 import type { Context } from "../context.js";
+import { readIfExists } from "../files.js";
 import {
 	addDraftsCommand,
 	DRAFTS_FOLDER,
 	planDraftsIgnore,
 } from "../gitignore.js";
 import { localDate } from "../inputs.js";
-import { errors, problems, questions, report } from "../messages.js";
+import {
+	describeFsError,
+	errors,
+	problems,
+	questions,
+	report,
+} from "../messages.js";
 import { Plan, runPlan, type WriteOptions } from "../plan.js";
 import {
 	detectRegistries,
+	REGISTRY_LABELS,
 	type Registry,
 	savedRegistries,
 } from "../registries.js";
@@ -148,6 +157,81 @@ function publishCommands(
 	return commands;
 }
 
+/** A workflow that publishes to a registry, and whether it only stages npm releases for approval. */
+interface CiPublisher {
+	workflow: string;
+	staged: boolean;
+}
+
+const WORKFLOWS = ".github/workflows";
+
+/** The workflow files in .github/workflows, sorted, or none if there's no such folder. */
+async function workflowFiles(root: string): Promise<string[]> {
+	try {
+		const names = await readdir(path.join(root, WORKFLOWS));
+		return names.filter((name) => /\.ya?ml$/.test(name)).sort();
+	} catch (error) {
+		const code = (error as NodeJS.ErrnoException).code;
+		if (code === "ENOENT" || code === "ENOTDIR") return [];
+		throw errors.cannotReadFile(WORKFLOWS, describeFsError(error, "read"));
+	}
+}
+
+/**
+ * The first workflow, by file name, that publishes to each registry, read
+ * from the lines that run npm publish, npm stage publish, twine upload or
+ * the PyPI publish action. Comments and dry runs don't count.
+ */
+async function ciPublishers(
+	root: string,
+): Promise<Partial<Record<Registry, CiPublisher>>> {
+	const publishers: Partial<Record<Registry, CiPublisher>> = {};
+	for (const name of await workflowFiles(root)) {
+		const workflow = `${WORKFLOWS}/${name}`;
+		const text = await readIfExists(path.join(root, workflow), workflow);
+		const lines = (text ?? "")
+			.split("\n")
+			.filter(
+				(line) =>
+					!line.trimStart().startsWith("#") && !line.includes("--dry-run"),
+			);
+		const npm = lines.find((line) => /\bnpm (stage )?publish\b/.test(line));
+		if (npm && !publishers.npm)
+			publishers.npm = { workflow, staged: npm.includes("npm stage publish") };
+		const pypi = lines.some((line) => /pypi-publish|twine upload/.test(line));
+		if (pypi && !publishers.pypi) publishers.pypi = { workflow, staged: false };
+	}
+	return publishers;
+}
+
+/**
+ * What to do after pushing the tag for a registry a workflow publishes to,
+ * with the commands that publish by hand in case a release is ever cut
+ * without it.
+ */
+function ciPublishLines(
+	registry: Registry,
+	{ workflow, staged }: CiPublisher,
+	versionFiles: VersionFiles,
+): string {
+	const label = REGISTRY_LABELS[registry].label;
+	if (registry === "npm" && staged) {
+		const name = versionFiles.packageJson?.name;
+		const list =
+			typeof name === "string" ? `npm stage list ${name}` : "npm stage list";
+		return report.ciStages(
+			workflow,
+			[list, "npm stage approve STAGE_ID"],
+			["npm stage publish"],
+		);
+	}
+	return report.ciPublishes(
+		workflow,
+		label,
+		publishCommands(versionFiles, [registry]),
+	);
+}
+
 /**
  * Sets `VERSION` in the version files. For a release candidate it also
  * drafts release notes from what's under Unreleased, and for a release it
@@ -208,6 +292,8 @@ export async function release(
 		addsIgnore = await planDraftsIgnore(plan, root, global);
 	}
 
+	const publishers =
+		version.stage === "release" ? await ciPublishers(root) : {};
 	const outcomes = await runPlan(plan, options, ctx);
 	const shownNotes = notes && plan.display(notes);
 	const lines: string[] = [];
@@ -240,10 +326,18 @@ export async function release(
 				`git tag -a ${tag} -m "${commit}"`,
 				"git push --follow-tags",
 				`gh release create ${tag} --notes-file ${shellQuote(shownNotes)}`,
-				...publishCommands(versionFiles, registries),
+				...publishCommands(
+					versionFiles,
+					registries.filter((registry) => !publishers[registry]),
+				),
 			);
 		}
 		lines.push(report.releaseNext(shownNotes, commands));
+		for (const registry of registries) {
+			const publisher = publishers[registry];
+			if (publisher)
+				lines.push(ciPublishLines(registry, publisher, versionFiles));
+		}
 	}
 	for (const line of lines) ctx.stdout.write(`${line}\n`);
 }

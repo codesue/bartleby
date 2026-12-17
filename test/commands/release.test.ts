@@ -1,4 +1,4 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { cli, FakePrompter, tempDir } from "../helpers.js";
@@ -28,8 +28,10 @@ async function project(files: Record<string, string>) {
 		".gitignore": "dead-letter-office/\n",
 		...files,
 	};
-	for (const [file, contents] of Object.entries(all))
+	for (const [file, contents] of Object.entries(all)) {
+		await mkdir(path.dirname(path.join(cwd, file)), { recursive: true });
 		await writeFile(path.join(cwd, file), contents);
+	}
 	return {
 		cwd,
 		read: (file: string) => readFile(path.join(cwd, file), "utf8"),
@@ -147,6 +149,47 @@ describe("bartleby release", () => {
 		const result = await cli(["release", "0.1.0"], { cwd });
 		expect(result.stdout).toContain(
 			`  gh release create v0.1.0 --notes-file ${NOTES}\n  npm publish\n`,
+		);
+	});
+
+	it("says a workflow stages the npm release, and how to stage it by hand", async () => {
+		const { cwd } = await project({
+			"package.json": packageJson({}),
+			// A dry run doesn't publish, so ci.yml doesn't count.
+			".github/workflows/ci.yml": "      - run: npm publish --dry-run\n",
+			".github/workflows/publish.yml": "      - run: npm stage publish\n",
+		});
+		const result = await cli(["release", "0.1.0"], { cwd });
+		expect(result.stdout).toContain(
+			[
+				next("package.json CHANGELOG.md", []).trimEnd(),
+				"Pushing the tag starts .github/workflows/publish.yml, which stages the release on npm. Then approve it:",
+				"  npm stage list @me/demo",
+				"  npm stage approve STAGE_ID",
+				"To publish it by hand instead, stage it, then approve it the same way:",
+				"  npm stage publish",
+				"",
+			].join("\n"),
+		);
+	});
+
+	it("says a workflow publishes to PyPI, and still lists npm's command", async () => {
+		const { cwd } = await project({
+			"package.json": packageJson({}),
+			"pyproject.toml": pyproject,
+			".github/workflows/release.yml":
+				"      - uses: pypa/gh-action-pypi-publish@release/v1\n",
+		});
+		const result = await cli(["release", "0.1.0"], { cwd });
+		expect(result.stdout).toContain(
+			[
+				next("package.json pyproject.toml CHANGELOG.md", [
+					"npm publish --access public",
+				]).trimEnd(),
+				"Pushing the tag starts .github/workflows/release.yml, which publishes the release to PyPI. To publish it by hand instead, run:",
+				"  python -m build && python -m twine upload dist/*",
+				"",
+			].join("\n"),
 		);
 	});
 

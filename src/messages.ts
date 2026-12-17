@@ -299,6 +299,20 @@ export const report = {
 			notes ? `Next, check ${notes}, then run:` : "Next, run:",
 			...commands.map((c) => `  ${c}`),
 		].join("\n"),
+	/** A workflow publishes the release when the tag is pushed. `byHand` publishes without it. */
+	ciPublishes: (workflow: string, registry: string, byHand: string[]) =>
+		[
+			`Pushing the tag starts ${workflow}, which publishes the release to ${registry}. To publish it by hand instead, run:`,
+			...byHand.map((c) => `  ${c}`),
+		].join("\n"),
+	/** A workflow stages the release on npm, where it waits for approval. */
+	ciStages: (workflow: string, approve: string[], byHand: string[]) =>
+		[
+			`Pushing the tag starts ${workflow}, which stages the release on npm. Then approve it:`,
+			...approve.map((c) => `  ${c}`),
+			"To publish it by hand instead, stage it, then approve it the same way:",
+			...byHand.map((c) => `  ${c}`),
+		].join("\n"),
 	microblogNext: "Next: finish the post, then post it yourself.",
 	newsletterNext: "Next: finish the newsletter, then send it yourself.",
 	nextSteps: (commands: string[]) =>

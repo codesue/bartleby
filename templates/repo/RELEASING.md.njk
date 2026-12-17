@@ -26,7 +26,7 @@ bartleby release
 
 ## Commit, tag and publish
 
-Check the release notes, then run the commands `bartleby release` printed: commit, tag, push, create the GitHub release and publish. Bartleby doesn't run them for you.
+Check the release notes, then run the commands `bartleby release` printed: commit, tag, push, create the GitHub release and publish. Bartleby doesn't run them for you. If a workflow in `.github/workflows/` publishes the release, `bartleby release` says so, and also prints the commands to publish by hand, for when the workflow can't.
 
 ## Set the next dev version
 
