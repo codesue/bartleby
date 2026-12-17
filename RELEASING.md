@@ -11,4 +11,9 @@ To test a release candidate first, pass a version such as `0.1.0-rc.0` to `bartl
 
 For a blog post about a release, such as a launch post, run `bartleby draft post release --release-version <version>`.
 
-For Bartleby itself, CI packs the package on every push, so a release candidate needs no tag. After pushing a candidate, download the `package` artifact from that CI run, unzip it and install the `.tgz` inside with `npm install -g`. Pushing the release's tag also publishes the project page.
+For Bartleby itself, CI packs the package on every push, so a release candidate needs no tag. After pushing a candidate:
+
+1. Download the `package` artifact from that CI run, unzip it and install the `.tgz` inside with `npm install -g`.
+2. Run `npm publish --dry-run --tag next --access public` to see what npm would publish: the files, the version and who can install it. It publishes nothing. npm needs `--tag` for a candidate's version.
+
+To publish the release, run `npm publish --access public` instead of the `npm publish` that `bartleby release` prints. Without `--access public`, npm publishes a scoped package such as `@codesue/bartleby` as private. Pushing the release's tag also publishes the project page.
