@@ -63,8 +63,10 @@
 	const RANGE = `^${VERSION.split(/[.-]/).slice(0, 2).join(".")}.0`;
 	const fillIn = (text, values) =>
 		text.replace(/%(\w+)%/g, (all, key) => (key in values ? values[key] : all));
-	// new quotes a folder name with spaces or symbols in it after cd.
-	const shellPath = (s) => (/^[\w./-]+$/.test(s) ? s : `"${s}"`);
+	// new quotes a folder name with spaces or symbols in it after cd, in
+	// single quotes, as src/shell.ts does.
+	const shellPath = (s) =>
+		/^[\w./@%+=:,-]+$/.test(s) ? s : `'${s.replace(/'/g, `'\\''`)}'`;
 	// The project's values as they appear in a file: TOML strings escape
 	// quotes and backslashes, as JSON strings do.
 	const fileValues = (path) => {
