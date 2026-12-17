@@ -8,8 +8,15 @@ import { addReadme } from "./commands/add/readme.js";
 import { addSite } from "./commands/add/site.js";
 import { addStyles } from "./commands/add/styles.js";
 import { buildSite } from "./commands/build/site.js";
-import { draftPost } from "./commands/draft/post.js";
+import {
+	draft as draftCommand,
+	FLAGS,
+	FORMATS,
+	type Format,
+	TEMPLATES,
+} from "./commands/draft/draft.js";
 import { newProject } from "./commands/new.js";
+import { release } from "./commands/release.js";
 import type { Context } from "./context.js";
 import {
 	BartlebyError,
@@ -59,7 +66,7 @@ export function buildProgram(ctx: Context): Command {
 		add
 			.command("readme")
 			.description(help.add.readme.description)
-			.option("--name <name>", help.add.readme.name)
+			.option("--project-name <name>", help.add.readme.name)
 			.option("--tagline <text>", help.add.readme.tagline)
 			.option("--summary <text>", help.add.readme.summary)
 			.option("--author <name>", help.add.readme.author),
@@ -97,7 +104,7 @@ export function buildProgram(ctx: Context): Command {
 		add
 			.command("site")
 			.description(help.add.site.description)
-			.option("--name <name>", help.add.readme.name)
+			.option("--project-name <name>", help.add.readme.name)
 			.option("--tagline <text>", help.add.readme.tagline)
 			.option("--summary <text>", help.add.readme.summary)
 			.option("--author <name>", help.add.readme.author)
@@ -113,7 +120,7 @@ export function buildProgram(ctx: Context): Command {
 			.command("new")
 			.description(help.new.description)
 			.argument("[path]", help.new.path)
-			.option("--name <name>", help.add.readme.name)
+			.option("--project-name <name>", help.add.readme.name)
 			.option("--tagline <text>", help.add.readme.tagline)
 			.option("--summary <text>", help.add.readme.summary)
 			.option("--author <name>", help.add.readme.author)
@@ -145,18 +152,38 @@ export function buildProgram(ctx: Context): Command {
 		.description(help.draft.description)
 		.helpCommand(false);
 
+	// One command per template in each format, such as draft post note, with
+	// only the flags that template takes in that format.
+	for (const format of FORMATS) {
+		const formatCommand = draft
+			.command(format)
+			.description(help.draft[format].description)
+			.helpCommand(false);
+		for (const template of TEMPLATES) {
+			const flags = template.formats[format];
+			if (!flags) continue;
+			const templateHelp: Partial<Record<Format, string>> =
+				help.draft.templates[template.name];
+			const command = formatCommand
+				.command(template.name)
+				.description(templateHelp[format] ?? "");
+			for (const flag of flags)
+				command.option(FLAGS[flag].syntax, FLAGS[flag].help);
+			writes(command).action(async (options) => {
+				await draftCommand(format, template.name, options, ctx);
+			});
+		}
+		// After the templates, so only a missing or unknown template shows the list.
+		formatCommand.showHelpAfterError(true);
+	}
+
 	writes(
-		draft
-			.command("post")
-			.description(help.draft.post.description)
-			.argument("[title]", help.draft.post.title)
-			.option("--kind <kind>", help.draft.post.kind)
-			.option("--description <text>", help.draft.post.descriptionOption)
-			.option("--tags <list>", help.draft.post.tags)
-			.option("--date <date>", help.draft.post.date)
-			.option("--out <dir>", help.draft.post.out),
-	).action(async (title: string | undefined, options) => {
-		await draftPost(title, options, ctx);
+		program
+			.command("release")
+			.description(help.release.description)
+			.argument("[version]", help.release.version),
+	).action(async (version: string | undefined, options) => {
+		await release(version, options, ctx);
 	});
 
 	return program;

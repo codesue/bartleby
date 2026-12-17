@@ -91,7 +91,10 @@ describe("bartleby add icon", () => {
 
 	it("asks for the initial and accent in a terminal", async () => {
 		const dir = await tempDir();
-		await writeFile(path.join(dir, ".bartleby.toml"), 'name = "wren"\n');
+		await writeFile(
+			path.join(dir, ".bartleby.toml"),
+			'project_name = "wren"\n',
+		);
 		const texts: TextQuestion[] = [];
 		const selects: SelectQuestion<string>[] = [];
 		const prompter = new FakePrompter({ initial: "w", "--accent": "moss" });

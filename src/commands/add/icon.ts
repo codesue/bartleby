@@ -208,7 +208,7 @@ export async function addIcon(
 	ctx: Context,
 ) {
 	const config = await readProjectConfig(ctx.cwd);
-	const name = textSetting(config, "name") ?? path.basename(ctx.cwd);
+	const name = textSetting(config, "project_name") ?? path.basename(ctx.cwd);
 	const values = await iconValues(
 		initialArgument,
 		options.accent,

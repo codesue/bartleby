@@ -14,7 +14,7 @@ interface Case {
 const readme = [
 	"add",
 	"readme",
-	"--name",
+	"--project-name",
 	"Demo",
 	"--tagline",
 	"Does a thing.",
@@ -27,10 +27,26 @@ const readme = [
 const post = [
 	"draft",
 	"post",
+	"note",
+	"--title",
 	"Hello, World",
 	"--description",
 	"A first post.",
 ];
+
+/** A project at 0.1.0-dev.0 with something under Unreleased. */
+const releasable = {
+	"package.json": '{\n\t"name": "demo",\n\t"version": "0.1.0-dev.0"\n}\n',
+	"CHANGELOG.md":
+		"# Changelog\n\n## Unreleased\n\n- A thing.\n\n## 0.0.1 - 2026-01-02\n\n- Old.\n",
+};
+
+/** A project that has released 0.1.0. */
+const released = {
+	".bartleby.toml": 'project_name = "Demo"\nversion = "0.1.0"\n',
+	"CHANGELOG.md":
+		"# Changelog\n\n## Unreleased\n\n## 0.1.0 - 2026-12-15\n\n- A thing.\n",
+};
 
 const commands: Record<string, Case> = {
 	"add styles": { args: ["add", "styles"] },
@@ -46,11 +62,17 @@ const commands: Record<string, Case> = {
 	"add readme": { args: readme },
 	"add readme with changed settings": {
 		args: readme,
-		existing: { "README.md": "# Mine\n", ".bartleby.toml": 'name = "Old"\n' },
+		existing: {
+			"README.md": "# Mine\n",
+			".bartleby.toml": 'project_name = "Old"\n',
+		},
 	},
 	"add readme --force with changed settings": {
 		args: [...readme, "--force"],
-		existing: { "README.md": "# Mine\n", ".bartleby.toml": 'name = "Old"\n' },
+		existing: {
+			"README.md": "# Mine\n",
+			".bartleby.toml": 'project_name = "Old"\n',
+		},
 	},
 	"add icon": { args: ["add", "icon", "B", "--accent", "blue"] },
 	"add icon --out": {
@@ -78,7 +100,7 @@ const commands: Record<string, Case> = {
 		existing: {
 			"package.json": "{}",
 			".github/dependabot.yml": "version: 2\n",
-			".bartleby.toml": 'name = "Demo"\n',
+			".bartleby.toml": 'project_name = "Demo"\n',
 		},
 	},
 	"add github --force over an edited file": {
@@ -119,7 +141,7 @@ const commands: Record<string, Case> = {
 		args: ["build", "site"],
 		existing: {
 			".bartleby.toml":
-				'name = "Demo"\ntagline = "Does a thing."\nsummary = "It does the thing for you."\nauthor = "Suzen Fylke"\nauthor_website = "https://suzenfylke.com"\ninitial = "D"\naccent = "teal"\n',
+				'project_name = "Demo"\ntagline = "Does a thing."\nsummary = "It does the thing for you."\nauthor = "Suzen Fylke"\nauthor_website = "https://suzenfylke.com"\ninitial = "D"\naccent = "teal"\n',
 			"site/index.md": "# Demo\n\n## Install\n\nnpm install demo\n",
 			"site/demo.js": "// A demo.\n",
 			"_site/index.html": "<p>Edited.</p>\n",
@@ -146,7 +168,7 @@ const commands: Record<string, Case> = {
 		existing: { ".gitignore": "node_modules/" },
 	},
 	"draft post over an edited post": {
-		args: [...post, "--kind", "essay"],
+		args: ["draft", "post", "essay", ...post.slice(3)],
 		existing: {
 			".gitignore": "dead-letter-office/\n",
 			"dead-letter-office/hello-world.md": "Mine.\n",
@@ -160,6 +182,48 @@ const commands: Record<string, Case> = {
 		},
 	},
 	"draft post --out": { args: [...post, "--out", "blog/posts"] },
+	release: { args: ["release", "0.1.0"], existing: releasable },
+	"release of a candidate over edited release notes": {
+		args: ["release", "0.1.0-rc.0"],
+		existing: {
+			...releasable,
+			".gitignore": "dead-letter-office/\n",
+			"dead-letter-office/0.1.0-rc.0/release-notes.md": "Mine.\n",
+		},
+	},
+	"release of a dev version": {
+		args: ["release", "0.2.0-dev.0"],
+		existing: released,
+	},
+	"draft microblog release, saving the repository": {
+		args: [
+			"draft",
+			"microblog",
+			"release",
+			"--release-version",
+			"0.1.0",
+			"--repository",
+			"https://github.com/me/demo",
+		],
+		existing: released,
+	},
+	"draft newsletter note": {
+		args: ["draft", "newsletter", "note", "--subject", "New icons"],
+	},
+	"draft post release, in the release's folder": {
+		args: [
+			"draft",
+			"post",
+			"release",
+			"--release-version",
+			"0.1.0",
+			"--repository",
+			"https://github.com/me/demo",
+			"--description",
+			"What's new.",
+		],
+		existing: released,
+	},
 	"new in the current, empty folder": {
 		args: [
 			"new",

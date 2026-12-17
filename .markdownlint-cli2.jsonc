@@ -7,6 +7,9 @@
 		"MD013": false,
 		// HTML is allowed, for demos on project pages and the like.
 		"MD033": false,
+		// Release notes start at their first section, such as ### Added, because
+		// the GitHub release has its own title.
+		"MD041": false,
 		// Keep a Changelog repeats "Added", "Changed" and so on under each version.
 		"MD024": { "siblings_only": true }
 	},

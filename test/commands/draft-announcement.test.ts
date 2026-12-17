@@ -1,0 +1,218 @@
+import { readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import type { TextQuestion } from "../../src/prompter.js";
+import { cli, FakePrompter, tempDir } from "../helpers.js";
+
+const CHANGELOG = [
+	"# Changelog",
+	"",
+	"## Unreleased",
+	"",
+	"## [0.2.0] - 2026-12-15",
+	"",
+	"### Added",
+	"",
+	"- `demo greet` says hello, as in the [docs](https://example.com/docs).",
+	"- **Bold** colors.",
+	"",
+	"## 0.1.0 - 2026-12-01",
+	"",
+	"- The first release.",
+	"",
+].join("\n");
+
+const REPOSITORY = "https://github.com/me/demo";
+const LINK = `${REPOSITORY}/releases/tag/v0.2.0`;
+
+/** A project with a changelog and saved settings, whose .gitignore ignores drafts. */
+async function project(
+	settings = `project_name = "Demo"\nrepository = "${REPOSITORY}"\n`,
+) {
+	const cwd = await tempDir();
+	await writeFile(path.join(cwd, "CHANGELOG.md"), CHANGELOG);
+	await writeFile(path.join(cwd, ".gitignore"), "dead-letter-office/\n");
+	await writeFile(path.join(cwd, ".bartleby.toml"), settings);
+	return {
+		cwd,
+		read: (file: string) => readFile(path.join(cwd, file), "utf8"),
+	};
+}
+
+describe("bartleby draft <format> release", () => {
+	it("writes a microblog post with the version's changes, as plain text, and the link to its notes", async () => {
+		const { cwd, read } = await project();
+		const result = await cli(
+			["draft", "microblog", "release", "--release-version", "0.2.0"],
+			{ cwd },
+		);
+		expect(result).toEqual({
+			code: 0,
+			stdout:
+				"Wrote dead-letter-office/0.2.0/microblog.txt\nNext: finish the post, then post it yourself.\n",
+			stderr: "",
+		});
+		expect(await read("dead-letter-office/0.2.0/microblog.txt")).toBe(
+			[
+				"Demo 0.2.0 is out.",
+				"",
+				"- demo greet says hello, as in the docs.",
+				"- Bold colors.",
+				"",
+				LINK,
+				"",
+			].join("\n"),
+		);
+	});
+
+	it("writes a newsletter with the version's changes as Markdown", async () => {
+		const { cwd, read } = await project();
+		await cli(
+			["draft", "newsletter", "release", "--release-version", "v0.2.0"],
+			{ cwd },
+		);
+		const text = await read("dead-letter-office/0.2.0/newsletter.md");
+		expect(text).toMatch(/^# Demo 0\.2\.0\n/);
+		expect(text).toContain(
+			"### Added\n\n- `demo greet` says hello, as in the [docs](https://example.com/docs).\n- **Bold** colors.\n\n",
+		);
+		expect(text).toContain(`[release notes](${LINK})`);
+		expect(text).not.toContain("The first release.");
+	});
+
+	it("writes a post titled after the release, unless --title says otherwise", async () => {
+		const { cwd, read } = await project();
+		const post = ["draft", "post", "release", "--release-version", "0.2.0"];
+		const result = await cli([...post, "--description", "What's new."], {
+			cwd,
+		});
+		expect(result.stdout).toBe(
+			"Wrote dead-letter-office/0.2.0/demo-0-2-0.md\nNext: write the post, then move it into your site and set draft to false to publish it.\n",
+		);
+		const text = await read("dead-letter-office/0.2.0/demo-0-2-0.md");
+		expect(text).toContain('title: "Demo 0.2.0"\n');
+		expect(text).toContain("- **Bold** colors.\n");
+		expect(text).toContain(`[release notes](${LINK})`);
+
+		await cli([...post, "--description", "D.", "--title", "Hello again"], {
+			cwd,
+		});
+		expect(await read("dead-letter-office/0.2.0/hello-again.md")).toContain(
+			'title: "Hello again"\n',
+		);
+	});
+
+	it("warns when a microblog post is over 300 characters, and still writes it", async () => {
+		const { cwd, read } = await project();
+		const long = `- ${"word ".repeat(50).trim()}`;
+		await writeFile(
+			path.join(cwd, "CHANGELOG.md"),
+			CHANGELOG.replace("- **Bold** colors.", long),
+		);
+		const result = await cli(
+			["draft", "microblog", "release", "--release-version", "0.2.0"],
+			{ cwd },
+		);
+		expect(result.code).toBe(0);
+		const text = await read("dead-letter-office/0.2.0/microblog.txt");
+		expect(text).toContain(long);
+		expect(result.stderr).toBe(
+			`Warning: dead-letter-office/0.2.0/microblog.txt is ${text.trim().length} characters, over Bluesky's limit of 300. Shorten it before you post it.\n`,
+		);
+	});
+
+	it("asks in a terminal for the release, offering the newest one in the changelog", async () => {
+		const { cwd, read } = await project();
+		const asked: TextQuestion[] = [];
+		const prompter = new FakePrompter({ "--release-version": "0.1.0" });
+		const text = prompter.text.bind(prompter);
+		prompter.text = async (question) => {
+			asked.push(question);
+			return text(question);
+		};
+		await cli(["draft", "newsletter", "release"], { cwd, prompter });
+		const [version] = asked;
+		expect(version?.initialValue).toBe("0.2.0");
+		expect(version?.validate?.("0.3.0-rc.0")).toMatch(/^Type a release/);
+		expect(version?.validate?.("0.3.0")).toBeUndefined();
+		expect(await read("dead-letter-office/0.1.0/newsletter.md")).toContain(
+			"- The first release.",
+		);
+	});
+
+	it("asks for the project's name and repository, and saves them", async () => {
+		const { cwd, read } = await project("");
+		const prompter = new FakePrompter({
+			"--project-name": "Demo",
+			"--repository": `${REPOSITORY}.git`,
+		});
+		const result = await cli(
+			["draft", "microblog", "release", "--release-version", "0.2.0"],
+			{ cwd, prompter },
+		);
+		expect(result.stdout).toContain(
+			"Updated .bartleby.toml (saves project_name and repository)\n",
+		);
+		expect(await read(".bartleby.toml")).toContain(
+			`repository = "${REPOSITORY}.git"`,
+		);
+		expect(await read("dead-letter-office/0.2.0/microblog.txt")).toContain(
+			`\n${LINK}\n`,
+		);
+	});
+
+	it.each([
+		{
+			name: "no version outside a terminal",
+			args: [],
+			error: "Missing a value for --release-version",
+		},
+		{
+			name: "a release candidate",
+			args: ["--release-version", "0.3.0-rc.0"],
+			error:
+				"Could not draft an announcement for 0.3.0-rc.0: announcements are for releases, not release candidates or dev versions.\nPass a release, such as --release-version 0.3.0, once it's out.",
+		},
+		{
+			name: "a release that isn't in the changelog",
+			args: ["--release-version", "0.3.0"],
+			code: 1,
+			error:
+				"Could not find 0.3.0 in CHANGELOG.md: the draft lists what changed from its ## 0.3.0 section.\nRun bartleby release 0.3.0 first",
+		},
+		{
+			name: "a repository that isn't a web address",
+			args: ["--release-version", "0.2.0", "--repository", "me/demo"],
+			error: 'Could not use "me/demo" as the repository',
+		},
+	])("stops on $name, writing nothing", async ({ args, error, code = 2 }) => {
+		const { cwd } = await project();
+		const result = await cli(["draft", "microblog", "release", ...args], {
+			cwd,
+		});
+		expect(result.code).toBe(code);
+		expect(result.stdout).toBe("");
+		expect(result.stderr).toContain(error);
+	});
+});
+
+describe("bartleby draft <format> note", () => {
+	it("names a microblog post after its subject", async () => {
+		const { cwd, read } = await project();
+		await cli(["draft", "microblog", "note", "--subject", "New icons"], {
+			cwd,
+		});
+		expect(await read("dead-letter-office/new-icons-microblog.txt")).toBe(
+			"New icons\n",
+		);
+	});
+
+	it("asks for a newsletter's subject in a terminal, and titles it with that", async () => {
+		const { cwd, read } = await project();
+		const prompter = new FakePrompter({ "--subject": " New icons " });
+		await cli(["draft", "newsletter", "note"], { cwd, prompter });
+		expect(await read("dead-letter-office/new-icons-newsletter.md")).toMatch(
+			/^# New icons\n/,
+		);
+	});
+});

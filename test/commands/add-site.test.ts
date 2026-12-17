@@ -6,7 +6,7 @@ import { packageVersion } from "../../src/paths.js";
 import { cli, FakePrompter, snapshotTree, tempDir } from "../helpers.js";
 
 const flags = [
-	"--name",
+	"--project-name",
 	"Demo",
 	"--tagline",
 	"Does a thing.",
@@ -35,7 +35,7 @@ describe("bartleby add site", () => {
 				"Wrote site/index.md",
 				"Wrote .github/workflows/pages.yml",
 				"Wrote .gitignore (adds _site/)",
-				"Wrote .bartleby.toml (saves name, tagline, summary, author, author_website, initial and accent)",
+				"Wrote .bartleby.toml (saves project_name, tagline, summary, author, author_website, initial and accent)",
 				"Next, before the page is first published, set Source to GitHub Actions in the repo's Settings, under Pages.",
 				"To preview the page, run bartleby build site and open _site/index.html.",
 				"",
@@ -49,7 +49,7 @@ describe("bartleby add site", () => {
 		);
 		expect(await read(dir, ".gitignore")).toBe("_site/\n");
 		expect(parse(await read(dir, ".bartleby.toml"))).toEqual({
-			name: "Demo",
+			project_name: "Demo",
 			tagline: "Does a thing.",
 			summary: "It does the thing for you.",
 			author: "Suzen Fylke",
@@ -72,7 +72,7 @@ describe("bartleby add site", () => {
 		const dir = await tempDir();
 		await writeFile(
 			path.join(dir, ".bartleby.toml"),
-			'name = "Demo"\ntagline = "Does a thing."\nsummary = "It does the thing for you."\nauthor = "Suzen Fylke"\n',
+			'project_name = "Demo"\ntagline = "Does a thing."\nsummary = "It does the thing for you."\nauthor = "Suzen Fylke"\n',
 		);
 		const prompter = new FakePrompter({
 			"--author-website": "https://suzenfylke.com",

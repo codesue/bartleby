@@ -15,7 +15,7 @@ export const FIRST_VERSION = "0.1.0-dev.0";
 
 /** Settings stored as text. Other keys in the file are kept as they are. */
 export type TextSetting =
-	| "name"
+	| "project_name"
 	| "tagline"
 	| "summary"
 	| "author"
@@ -23,7 +23,8 @@ export type TextSetting =
 	| "initial"
 	| "accent"
 	| "license"
-	| "version";
+	| "version"
+	| "repository";
 
 /** Settings stored as a list of text. */
 export type ListSetting = "registries";

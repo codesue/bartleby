@@ -6,7 +6,13 @@ import { readdir } from "node:fs/promises";
 import path from "node:path";
 import { load, YAML11_SCHEMA } from "js-yaml";
 import { describe, expect, it } from "vitest";
-import { KINDS } from "../src/commands/draft/post.js";
+import {
+	EXTENSIONS,
+	FORMATS,
+	type Format,
+	TEMPLATES,
+	type TemplateName,
+} from "../src/commands/draft/draft.js";
 import { LICENSES } from "../src/license.js";
 import { packageRoot, templatePath } from "../src/paths.js";
 import { ecosystems } from "../src/registries.js";
@@ -32,6 +38,34 @@ const post = {
 	tags: ["npm", "packaging"],
 };
 
+/** A changelog section, as release notes and announcements take it. */
+const changes =
+	"### Added\n\n- `bartleby release` sets a new version.\n\n### Fixed\n\n- Icons are sharper.";
+
+/**
+ * The values draft.ts passes a draft template. Those about a release are null
+ * in other templates, and a subject is only for notes outside posts.
+ */
+function draftValues(format: Format, template: TemplateName) {
+	const release = template === "release";
+	const subject = format === "post" || release ? null : "New icons";
+	return {
+		...post,
+		template,
+		title: format === "post" ? post.title : (subject ?? "Bartleby 0.1.0"),
+		subject,
+		name: release ? "Bartleby" : null,
+		version: release ? "0.1.0" : null,
+		changes: release ? changes : null,
+		changeItems: release
+			? ["bartleby release sets a new version.", "Icons are sharper."]
+			: [],
+		link: release
+			? "https://github.com/codesue/bartleby/releases/tag/v0.1.0"
+			: null,
+	};
+}
+
 interface Sample {
 	template: string;
 	values: Record<string, unknown>;
@@ -43,15 +77,20 @@ interface Sample {
 
 /** Sample values for each template. Some templates have a sample with a license and one without. */
 const samples: Record<string, Sample> = {
+	// Every template in every format it comes in, such as draft post note.
 	...Object.fromEntries(
-		KINDS.map((kind) => [
-			`post (${kind})`,
-			{
-				template: "draft/post.md.njk",
-				values: { ...post, kind },
-				snapshot: `draft/post-${kind}.md`,
-			},
-		]),
+		FORMATS.flatMap((format) =>
+			TEMPLATES.filter((template) => template.formats[format]).map(
+				({ name }) => [
+					`${format} (${name})`,
+					{
+						template: `draft/${format}.${EXTENSIONS[format]}.njk`,
+						values: draftValues(format, name),
+						snapshot: `draft/${format}-${name}.${EXTENSIONS[format]}`,
+					},
+				],
+			),
+		),
 	),
 	"README without a license": {
 		template: "readme/README.md.njk",
@@ -67,6 +106,27 @@ const samples: Record<string, Sample> = {
 		template: "repo/CHANGELOG.md.njk",
 		values: { name: "Bartleby" },
 		snapshot: "repo/CHANGELOG.md",
+	},
+	RELEASING: {
+		template: "repo/RELEASING.md.njk",
+		values: { name: "Bartleby" },
+		snapshot: "repo/RELEASING.md",
+	},
+	"release notes": {
+		template: "release/release-notes.md.njk",
+		values: {
+			changes: changes,
+			installs: [
+				"npm install -g @codesue/bartleby@0.1.0",
+				"pip install bartleby==0.1.0",
+			],
+		},
+		snapshot: "release/release-notes.md",
+	},
+	"release notes with nothing to install": {
+		template: "release/release-notes.md.njk",
+		values: { changes: changes, installs: [] },
+		snapshot: "release/release-notes-no-install.md",
 	},
 	".gitignore": {
 		template: "repo/.gitignore.njk",
@@ -165,7 +225,7 @@ function biomeFormat(name: string, text: string): string {
 
 describe("a post's front matter", () => {
 	it("has exactly title, date, description, tags and draft, with a real date and draft: true", async () => {
-		const text = await render("draft/post.md.njk", { ...post, kind: "note" });
+		const text = await render("draft/post.md.njk", draftValues("post", "note"));
 		const yaml = /^---\n([\s\S]*?)\n---\n/.exec(text)?.[1] ?? "";
 		// Astro reads front matter with js-yaml 4, whose default is YAML 1.1,
 		// where an unquoted 2026-12-15 is a date.

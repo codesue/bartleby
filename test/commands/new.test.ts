@@ -11,7 +11,7 @@ import {
 } from "../helpers.js";
 
 const flags = [
-	"--name",
+	"--project-name",
 	"Demo",
 	"--tagline",
 	"Does a thing.",
@@ -33,6 +33,7 @@ const read = (dir: string, file: string) =>
 const PARTS = [
 	"README.md",
 	"CHANGELOG.md",
+	"RELEASING.md",
 	"site/index.md",
 	".github/workflows/pages.yml",
 	".github/ISSUE_TEMPLATE/bug.md",
@@ -51,7 +52,7 @@ describe("bartleby new", () => {
 			[
 				...PARTS.map((file) => `Wrote demo/${file}`),
 				"Wrote demo/.gitignore",
-				"Wrote demo/.bartleby.toml (saves name, tagline, summary, author, author_website, initial, accent, registries and version)",
+				"Wrote demo/.bartleby.toml (saves project_name, tagline, summary, author, author_website, initial, accent, registries and version)",
 				"To ignore dead-letter-office/ in every project, add it to your global gitignore:",
 				"  mkdir -p ~/.config/git && echo 'dead-letter-office/' >> ~/.config/git/ignore",
 				"Next, start a git repository:",
@@ -68,7 +69,7 @@ describe("bartleby new", () => {
 			[...PARTS, ".gitignore", ".bartleby.toml"].sort(),
 		);
 		expect(parse(await read(demo, ".bartleby.toml"))).toEqual({
-			name: "Demo",
+			project_name: "Demo",
 			tagline: "Does a thing.",
 			summary: "It does the thing for you.",
 			author: "Suzen Fylke",
@@ -204,7 +205,7 @@ describe("bartleby new", () => {
 		const dir = await tempDir();
 		const prompter = new FakePrompter({
 			path: "demo",
-			"--name": "Demo",
+			"--project-name": "Demo",
 			"--tagline": "Does a thing.",
 			"--summary": "It does the thing for you.",
 			"--author": "Suzen Fylke",
@@ -217,7 +218,7 @@ describe("bartleby new", () => {
 		expect(result.code).toBe(0);
 		expect(prompter.asked).toEqual([
 			"path",
-			"--name",
+			"--project-name",
 			"--tagline",
 			"--summary",
 			"--author",

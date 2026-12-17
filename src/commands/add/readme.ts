@@ -3,6 +3,7 @@ import {
 	CONFIG_FILE,
 	type ProjectConfig,
 	readProjectConfig,
+	type Settings,
 	type TextSetting,
 	textSetting,
 	updateConfig,
@@ -15,7 +16,7 @@ import { lineProblem, type TextQuestion } from "../../prompter.js";
 import { render } from "../../templates.js";
 
 export interface ReadmeOptions {
-	name?: string;
+	projectName?: string;
 	tagline?: string;
 	summary?: string;
 	author?: string;
@@ -35,14 +36,14 @@ export interface ReadmeValues {
  * A value from its flag, then from .bartleby.toml, then from a question.
  * A flag that is empty or spans lines is an error.
  */
-async function resolve(
+export async function resolve(
 	key: TextSetting,
 	flagValue: string | undefined,
 	saved: string | undefined,
 	question: Omit<TextQuestion, "flag" | "validate">,
 	ctx: Context,
 ): Promise<string> {
-	const flag = `--${key}`;
+	const flag = `--${key.replaceAll("_", "-")}`;
 	if (flagValue !== undefined) {
 		const problem = lineProblem(flagValue);
 		if (problem) throw errors.invalidValue(flag, problem);
@@ -72,9 +73,9 @@ export async function readmeValues(
 ): Promise<ReadmeValues> {
 	const saved = (key: TextSetting) => textSetting(config, key);
 	const name = await resolve(
-		"name",
-		options.name,
-		saved("name"),
+		"project_name",
+		options.projectName,
+		saved("project_name"),
 		{ message: questions.name, initialValue: path.basename(root) },
 		ctx,
 	);
@@ -103,14 +104,14 @@ export async function readmeValues(
 }
 
 /** Whether `value` is a full web address, such as https://example.com. */
-function isWebsite(value: string): boolean {
+export function isWebsite(value: string): boolean {
 	if (!URL.canParse(value)) return false;
 	const url = new URL(value);
 	return (url.protocol === "https:" || url.protocol === "http:") && !!url.host;
 }
 
-/** The problem with an author website, if it has one. */
-function websiteProblem(
+/** The problem with a web address, such as the author website, if it has one. */
+export function websiteProblem(
 	value: string,
 ): "empty" | "multiline" | "notWebsite" | undefined {
 	const problem = lineProblem(value);
@@ -160,6 +161,16 @@ export async function authorWebsiteValue(
 	return answer.trim();
 }
 
+/** The README values as .bartleby.toml saves them. */
+export function readmeSettings(values: ReadmeValues): Settings {
+	return {
+		project_name: values.name,
+		tagline: values.tagline,
+		summary: values.summary,
+		author: values.author,
+	};
+}
+
 /** README.md, ending with a License section if the project has one, else Copyright. */
 export function renderReadme(
 	values: ReadmeValues,
@@ -182,7 +193,7 @@ export async function addReadme(options: AddReadmeOptions, ctx: Context) {
 	const config = await readProjectConfig(ctx.cwd);
 	const license = savedLicense(config);
 	const values = await readmeValues(options, config, ctx.cwd, ctx);
-	const settings = updateConfig(config, { ...values });
+	const settings = updateConfig(config, readmeSettings(values));
 	const plan = new Plan(ctx.cwd)
 		.write("README.md", await renderReadme(values, license, ctx))
 		.update(CONFIG_FILE, settings.contents, settings.changed);

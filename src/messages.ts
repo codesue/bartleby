@@ -38,7 +38,7 @@ export const help = {
 		},
 		changelog: {
 			description:
-				"Add CHANGELOG.md, in Keep a Changelog format with an Unreleased section.",
+				"Add CHANGELOG.md, in Keep a Changelog format with an Unreleased section, and RELEASING.md, a release checklist.",
 		},
 		site: {
 			description:
@@ -54,18 +54,53 @@ export const help = {
 		},
 	},
 	draft: {
-		description: "Write a draft for you to finish, such as a blog post.",
+		description:
+			"Write a draft for you to finish: a blog post, a microblog post or a newsletter.",
 		post: {
 			description:
-				"Write a Markdown blog post, marked as a draft, into dead-letter-office/ or the folder you name with --out.",
-			title: "The post's title. The file name comes from it.",
-			kind: "note, build or essay. Each comes with its own guidance in comments. Defaults to note.",
-			descriptionOption:
-				"One sentence for search results and link previews, up to 160 characters.",
-			tags: "Tags separated by commas, such as css,typescript.",
-			date: "The post's date as YYYY-MM-DD. Defaults to today.",
-			out: "Folder to write to. Defaults to dead-letter-office.",
+				"Write a Markdown blog post, marked as a draft, into dead-letter-office/ or the folder you name with --out. Pick a template.",
 		},
+		microblog: {
+			description:
+				"Write a plain-text post for Mastodon and Bluesky into dead-letter-office/. Pick a template.",
+		},
+		newsletter: {
+			description:
+				"Write a Markdown newsletter post into dead-letter-office/. Pick a template.",
+		},
+		/** Each template's help, in each format it comes in. */
+		templates: {
+			note: {
+				post: "A note: one idea, 150 to 400 words.",
+				microblog: "A post about a subject you give.",
+				newsletter: "A newsletter about a subject you give.",
+			},
+			build: {
+				post: "A build: something you made, 400 to 1,200 words.",
+			},
+			essay: {
+				post: "An essay: one claim, 600 to 1,500 words.",
+			},
+			release: {
+				post: "A post about a release, with what changed from CHANGELOG.md.",
+				microblog:
+					"A post about a release: what changed, from CHANGELOG.md, and a link to its notes.",
+				newsletter:
+					"A newsletter about a release, with what changed from CHANGELOG.md.",
+			},
+		},
+		title: "The post's title. The file name comes from it.",
+		descriptionOption:
+			"One sentence for search results and link previews, up to 160 characters.",
+		tags: "Tags separated by commas, such as css,typescript.",
+		date: "The post's date as YYYY-MM-DD. Defaults to today.",
+		out: "Folder to write to, instead of dead-letter-office/.",
+		subject: "What it's about. The file name comes from it.",
+		releaseVersion:
+			"The release it's about, such as 0.1.0. What changed comes from its section in CHANGELOG.md.",
+		projectName: "The project's name, which the release's title starts with.",
+		repository:
+			"The project's repository, such as https://github.com/you/project. The link to the release notes starts with it.",
 	},
 	build: {
 		description: "Build output from a part you edit, such as the project page.",
@@ -73,6 +108,11 @@ export const help = {
 			description:
 				"Build the project page from site/index.md into _site/, with its styles, fonts and favicons. Replaces what's in _site/ without asking.",
 		},
+	},
+	release: {
+		description:
+			"Set a new version: update the version files, move what's under Unreleased in CHANGELOG.md under it, and draft release notes in dead-letter-office/. Prints the git commands to run, and never runs them.",
+		version: "The new version, such as 0.1.0, 0.1.0-rc.0 or 0.2.0-dev.0.",
 	},
 	new: {
 		description:
@@ -97,7 +137,7 @@ export function describeChange(change: Change): string {
 	return parts.join(" and ") || "changes only whitespace at line ends";
 }
 
-/** "name", "name and tagline", "name, tagline and summary". */
+/** "project_name", "project_name and tagline", "project_name, tagline and summary". */
 export function listWords(words: string[]): string {
 	if (words.length <= 1) return words.join("");
 	return `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`;
@@ -117,6 +157,8 @@ export const report = {
 			`Would write ${file} (new; adds ${line})`,
 		updateAdds: (file: string, line: string) =>
 			`Would update ${file} (adds ${line})`,
+		updateEdit: (file: string, edit: string) =>
+			`Would update ${file} (${edit})`,
 		path: "Where should the new project go?",
 		pathHint: "demo",
 		registries: "Where will it be published?",
@@ -135,6 +177,7 @@ export const report = {
 		newAdds: (file: string, line: string) => `Wrote ${file} (adds ${line})`,
 		updateAdds: (file: string, line: string) =>
 			`Updated ${file} (adds ${line})`,
+		updateEdit: (file: string, edit: string) => `Updated ${file} (${edit})`,
 		path: "Where should the new project go?",
 		pathHint: "demo",
 		registries: "Where will it be published?",
@@ -164,6 +207,17 @@ export const report = {
 		"Next, before the page is first published, set Source to GitHub Actions in the repo's Settings, under Pages.",
 		"To preview the page, run bartleby build site and open _site/index.html.",
 	].join("\n"),
+	/** pyproject.toml declares dynamic = ["version"]. */
+	versionFromTag: (tag: string) =>
+		`Left pyproject.toml as it is (its version comes from the git tag ${tag})`,
+	/** After release. `notes` is the release notes file, if it wrote one. */
+	releaseNext: (notes: string | undefined, commands: string[]) =>
+		[
+			notes ? `Next, check ${notes}, then run:` : "Next, run:",
+			...commands.map((c) => `  ${c}`),
+		].join("\n"),
+	microblogNext: "Next: finish the post, then post it yourself.",
+	newsletterNext: "Next: finish the newsletter, then send it yourself.",
 	nextSteps: (commands: string[]) =>
 		["Next, start a git repository:", ...commands.map((c) => `  ${c}`)].join(
 			"\n",
@@ -189,12 +243,6 @@ export const questions = {
 	registriesHint: "Pick none if it won't be published",
 	title: "What's the post's title?",
 	titleHint: "The file name comes from it",
-	kind: "What kind of post is it?",
-	kindHints: {
-		note: "One idea, 150 to 400 words",
-		build: "Something you made, 400 to 1,200 words",
-		essay: "One claim, 600 to 1,500 words",
-	},
 	description: "How would you describe it in one sentence?",
 	descriptionHint: "For search results and link previews, up to 160 characters",
 	tags: "Which tags does it have?",
@@ -202,6 +250,24 @@ export const questions = {
 	author: "What name goes in the copyright notice?",
 	authorWebsite: "Which website should the byline link to?",
 	authorWebsiteHint: "https://example.com",
+	version: "Which version is this?",
+	versionHints: {
+		release: "The release",
+		candidate: "A release candidate, to test before the release",
+		patch: "Patch: fixes only",
+		minor: "Minor: new features",
+		major: "Major: changes that break something",
+	},
+	otherVersion: "Another version",
+	otherVersionHint: "Such as 0.2.0-dev.0",
+	typedVersion: "Which version?",
+	typedVersionHint: "0.2.0-dev.0",
+	releaseVersion: "Which release is it about?",
+	releaseVersionHint: "0.1.0",
+	subject: "What's it about?",
+	subjectHint: "The file name comes from it",
+	repository: "What's the project's repository?",
+	repositoryHint: "https://github.com/you/project",
 	replace: (file: string, change: Change) =>
 		`${file} already exists. Replacing it ${describeChange(change)}. Replace it?`,
 } as const;
@@ -218,6 +284,12 @@ export const problems = {
 	noSlug: "Use at least one letter or digit, so the post gets a file name.",
 	notWebsite:
 		"Type a full address that starts with https://, such as https://example.com.",
+	notRepository:
+		"Type a full address that starts with https://, such as https://github.com/you/project.",
+	notVersion: "Type a version such as 0.1.0, 0.1.0-rc.0 or 0.2.0-dev.0.",
+	notNewer: (current: string) => `Type a version after ${current}.`,
+	notRelease:
+		"Type a release, such as 0.1.0, not a release candidate or dev version.",
 } as const;
 
 /** Printed to stderr. Bartleby still writes the files. */
@@ -228,6 +300,9 @@ export const warnings = {
 	/** `length` and `limit` are counts of characters. */
 	longDescription: (file: string, length: number, limit: number) =>
 		`Warning: the description in ${file} is ${length} characters, over ${limit}, so search results and link previews may cut it off.`,
+	/** `length` and `limit` are counts of characters. */
+	longMicroblog: (file: string, length: number, limit: number) =>
+		`Warning: ${file} is ${length} characters, over Bluesky's limit of ${limit}. Shorten it before you post it.`,
 } as const;
 
 export const errors = {
@@ -350,13 +425,6 @@ export const errors = {
 			`Pass ${flag} with a full address, such as ${flag} https://example.com.`,
 			EXIT_USAGE,
 		),
-	invalidKind: (value: string) =>
-		new BartlebyError(
-			`Could not use "${value}" as the kind`,
-			"Bartleby has guidance for note, build and essay",
-			"Pass --kind note, --kind build or --kind essay.",
-			EXIT_USAGE,
-		),
 	invalidDate: (value: string) =>
 		new BartlebyError(
 			`Could not use "${value}" as the date`,
@@ -420,6 +488,89 @@ export const errors = {
 			`Could not copy ${file} into the site`,
 			`bartleby build site writes its own ${output}`,
 			`Rename or remove ${file}, then run bartleby build site again.`,
+		),
+	invalidRepository: (flag: string, value: string) =>
+		new BartlebyError(
+			`Could not use "${value}" as the repository`,
+			"it should be a full web address that starts with https:// or http://",
+			`Pass ${flag} with the repository's address, such as ${flag} https://github.com/you/project.`,
+			EXIT_USAGE,
+		),
+	invalidVersion: (value: string) =>
+		new BartlebyError(
+			`Could not use "${value}" as the version`,
+			"Bartleby writes versions such as 0.1.0, 0.1.0-rc.0 and 0.2.0-dev.0",
+			"Pass a version in one of those forms, such as bartleby release 0.1.0.",
+			EXIT_USAGE,
+		),
+	/** A version file holds a version in a form Bartleby doesn't write, such as 1.0.0-beta.1. */
+	unknownVersionForm: (file: string, value: string) =>
+		new BartlebyError(
+			`Could not read the version in ${file}`,
+			`Bartleby reads versions such as 0.1.0, 0.1.0-rc.0 and 0.1.0-dev.0, and "${value}" isn't one`,
+			`Change it in ${file} to one of those forms, then run the command again.`,
+		),
+	noVersion: (file: string) =>
+		new BartlebyError(
+			`Could not find the project's version in package.json, pyproject.toml or ${file}`,
+			"none of them has one",
+			`Add version = "0.1.0-dev.0" to ${file}, or a version to package.json or pyproject.toml, then run the command again.`,
+		),
+	versionsDisagree: (
+		fileA: string,
+		versionA: string,
+		fileB: string,
+		versionB: string,
+	) =>
+		new BartlebyError(
+			`Could not tell whether the version is ${versionA} or ${versionB}`,
+			`${fileA} says ${versionA} and ${fileB} says ${versionB}`,
+			`Make them the same, or delete the version from ${fileB} if ${fileA} is right, then run the command again.`,
+		),
+	versionNotNewer: (value: string, current: string, example: string) =>
+		new BartlebyError(
+			`Could not release ${value}`,
+			`it isn't after the current version, ${current}`,
+			`Pass a later version, such as bartleby release ${example}.`,
+			EXIT_USAGE,
+		),
+	noChangelogToRelease: (file: string) =>
+		new BartlebyError(
+			`Could not find ${file}`,
+			"the release notes come from what it lists under Unreleased",
+			"Run bartleby add changelog, list what changed under Unreleased, then run bartleby release again.",
+		),
+	noChangelogToDraft: (file: string, version: string) =>
+		new BartlebyError(
+			`Could not find ${file}`,
+			"the draft lists what changed from the release's section in it",
+			`Run bartleby add changelog and bartleby release ${version}, then run this command again.`,
+		),
+	noUnreleased: (file: string) =>
+		new BartlebyError(
+			`Could not find an Unreleased section in ${file}`,
+			"bartleby release takes what changed from under ## Unreleased",
+			`Add a ## Unreleased heading above the latest version in ${file}, list what changed under it, then run bartleby release again.`,
+		),
+	emptyUnreleased: (file: string) =>
+		new BartlebyError(
+			`Nothing is listed under Unreleased in ${file}`,
+			"the release notes come from what's listed there",
+			"List what changed since the last version under ## Unreleased, then run bartleby release again.",
+		),
+	notInChangelog: (file: string, version: string) =>
+		new BartlebyError(
+			`Could not find ${version} in ${file}`,
+			`the draft lists what changed from its ## ${version} section`,
+			`Run bartleby release ${version} first, or check the version you passed to --release-version.`,
+		),
+	/** `release` is the release the candidate or dev version leads to, such as 0.1.0. */
+	notARelease: (value: string, release: string) =>
+		new BartlebyError(
+			`Could not draft an announcement for ${value}`,
+			"announcements are for releases, not release candidates or dev versions",
+			`Pass a release, such as --release-version ${release}, once it's out.`,
+			EXIT_USAGE,
 		),
 	missingAsset: (file: string, reason: string) =>
 		new BartlebyError(

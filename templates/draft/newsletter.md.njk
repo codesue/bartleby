@@ -1,0 +1,16 @@
+# {{ title }}
+
+<!--
+A few paragraphs: what's new, and why it matters to the reader.
+Start with the change people will notice most, and show it: a command and its output, or a screenshot.
+-->
+{% if template == "release" %}
+
+## What changed
+
+<!-- From the changelog. Rewrite the items that matter to readers in plain words, and drop the rest. -->
+
+{{ changes }}
+
+The full list is in the [release notes]({{ link }}).
+{% endif %}

@@ -6,7 +6,7 @@ import { cli, snapshotTree, tempDir } from "../helpers.js";
 import { htmlProblems } from "../html.js";
 
 const settings = {
-	name: "Lantern",
+	project_name: "Lantern",
 	tagline: "A quiet reader for your RSS feeds.",
 	summary: "Lantern shows the feeds you follow as one calm list.",
 	author: "Suzen Fylke",

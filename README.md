@@ -19,22 +19,27 @@ npm install -g .
 ## Usage
 
 ```sh
-bartleby new [path]          # a new project folder with every part below
-bartleby add styles          # bartleby.css
-bartleby add readme          # README.md
-bartleby add icon [initial]  # favicon.svg, favicon.png, apple-touch-icon.png
-bartleby add changelog       # CHANGELOG.md
-bartleby add github          # issue and pull request templates, dependabot.yml
-bartleby add site            # site/index.md and a GitHub Pages workflow
-bartleby build site          # the project page, from site/index.md into _site/
-bartleby draft post [title]  # a blog post draft in dead-letter-office/
+bartleby new [path]                   # a new project folder with every part below
+bartleby add styles                   # bartleby.css
+bartleby add readme                   # README.md
+bartleby add icon [initial]           # favicon.svg, favicon.png, apple-touch-icon.png
+bartleby add changelog                # CHANGELOG.md and RELEASING.md
+bartleby add github                   # issue and pull request templates, dependabot.yml
+bartleby add site                     # site/index.md and a GitHub Pages workflow
+bartleby build site                   # the project page, from site/index.md into _site/
+bartleby draft post <template>        # a blog post: note, build, essay or release
+bartleby draft microblog <template>   # a Mastodon and Bluesky post: note or release
+bartleby draft newsletter <template>  # a newsletter post: note or release
+bartleby release [version]            # a new version, a changelog entry and release notes
 ```
 
 In a terminal, each command asks for anything you leave out, saves your answers in `.bartleby.toml`, and asks before replacing a file. Add `--prefer-not` to see what it would write without writing anything, or `--help` to see its options.
 
 `build site` turns `site/index.md` into `_site/index.html`, with the styles, fonts and favicons the page needs. It never asks questions, so the Pages workflow can run it, and it replaces what's in `_site/` without asking, since nobody edits that folder. The workflow publishes the page when you push a version tag. Before its first run, set Source to GitHub Actions in the repo's Settings, under Pages.
 
-`draft post` writes to `dead-letter-office/` unless you pass `--out`, such as `--out ~/code/blog/src/content/posts`. The post has `draft: true` in its front matter, so it stays off your site until you change that.
+Each draft takes a template, as in `bartleby draft post note`, and `bartleby draft post --help` lists them. `draft post` writes to `dead-letter-office/` unless you pass `--out`, such as `--out ~/code/blog/src/content/posts`. The post has `draft: true` in its front matter, so it stays off your site until you change that.
+
+`release` sets the version in `package.json`, `pyproject.toml` or `.bartleby.toml`, moves what's under Unreleased in `CHANGELOG.md` under it, and writes release notes to `dead-letter-office/`. It then prints the git, GitHub and publish commands to run, and never runs them. `RELEASING.md` has the whole checklist. To write about a release, run `draft post release`, `draft microblog release` or `draft newsletter release` with `--release-version 0.1.0`. Those drafts go in `dead-letter-office/0.1.0/`, beside the release notes.
 
 A new project has no license, and its README says so. Pass `--license MIT` or `--license Apache-2.0` to `bartleby new` to add one.
 

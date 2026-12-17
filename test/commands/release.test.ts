@@ -1,0 +1,330 @@
+import { readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import { cli, FakePrompter, tempDir } from "../helpers.js";
+
+const CHANGELOG = [
+	"# Changelog",
+	"",
+	"## Unreleased",
+	"",
+	"### Added",
+	"",
+	"- `demo` prints a greeting.",
+	"",
+	"## 0.0.1 - 2026-01-02",
+	"",
+	"- The first try.",
+	"",
+].join("\n");
+
+const NOTES = "dead-letter-office/0.1.0/release-notes.md";
+
+/** A project with these files, a changelog with something under Unreleased, and a .gitignore that ignores drafts. */
+async function project(files: Record<string, string>) {
+	const cwd = await tempDir();
+	const all: Record<string, string> = {
+		"CHANGELOG.md": CHANGELOG,
+		".gitignore": "dead-letter-office/\n",
+		...files,
+	};
+	for (const [file, contents] of Object.entries(all))
+		await writeFile(path.join(cwd, file), contents);
+	return {
+		cwd,
+		read: (file: string) => readFile(path.join(cwd, file), "utf8"),
+	};
+}
+
+const packageJson = (fields: Record<string, unknown>) =>
+	`${JSON.stringify({ name: "@me/demo", version: "0.1.0-dev.0", ...fields }, null, 2)}\n`;
+
+const pyproject = [
+	"# Built with hatch.",
+	"[project]",
+	'name = "demo"',
+	'version = "0.1.0.dev0"  # set by bartleby release',
+	"",
+	"[tool.other]",
+	'version = "leave me"',
+	"",
+].join("\n");
+
+/** What release prints after the files it changed, for a release of 0.1.0. */
+const next = (files: string, publish: string[]) =>
+	[
+		`Next, check ${NOTES}, then run:`,
+		`  git add ${files}`,
+		'  git commit -m "chore: release 0.1.0"',
+		'  git tag -a v0.1.0 -m "chore: release 0.1.0"',
+		"  git push --follow-tags",
+		`  gh release create v0.1.0 --notes-file ${NOTES}`,
+		...publish.map((command) => `  ${command}`),
+		"",
+	].join("\n");
+
+describe("bartleby release", () => {
+	it("for npm, sets the version in package.json and package-lock.json, keeping their style", async () => {
+		const lock = `${JSON.stringify(
+			{
+				name: "@me/demo",
+				version: "0.1.0-dev.0",
+				lockfileVersion: 3,
+				packages: { "": { name: "@me/demo", version: "0.1.0-dev.0" } },
+			},
+			null,
+			"\t",
+		)}\n`;
+		const { cwd, read } = await project({
+			"package.json": packageJson({ bin: { demo: "bin.js" } }),
+			"package-lock.json": lock,
+		});
+		const result = await cli(["release", "0.1.0"], { cwd });
+		expect(result).toEqual({
+			code: 0,
+			stdout: [
+				"Updated package.json (sets version to 0.1.0)",
+				"Updated package-lock.json (sets version to 0.1.0)",
+				"Updated CHANGELOG.md (moves Unreleased under 0.1.0)",
+				`Wrote ${NOTES}`,
+				next("package.json package-lock.json CHANGELOG.md", ["npm publish"]),
+			].join("\n"),
+			stderr: "",
+		});
+		expect(await read("package.json")).toBe(
+			packageJson({ version: "0.1.0", bin: { demo: "bin.js" } }),
+		);
+		expect(await read("package-lock.json")).toBe(
+			lock.replaceAll("0.1.0-dev.0", "0.1.0"),
+		);
+		expect(await read(NOTES)).toContain(
+			"```sh\nnpm install -g @me/demo@0.1.0\n```\n",
+		);
+	});
+
+	it("for PyPI, sets the [project] version in PyPI's format and keeps the rest of pyproject.toml", async () => {
+		const { cwd, read } = await project({ "pyproject.toml": pyproject });
+		const result = await cli(["release", "0.1.0"], { cwd });
+		expect(result.stdout).toContain(
+			"Updated pyproject.toml (sets version to 0.1.0)\n",
+		);
+		expect(result.stdout).toContain(
+			"  python -m build && python -m twine upload dist/*\n",
+		);
+		expect(await read("pyproject.toml")).toBe(
+			pyproject.replace('"0.1.0.dev0"', '"0.1.0"'),
+		);
+		expect(await read(NOTES)).toContain("pip install demo==0.1.0\n");
+
+		await cli(["release", "0.2.0-dev.1"], { cwd });
+		expect(await read("pyproject.toml")).toContain('version = "0.2.0.dev1"');
+	});
+
+	it("for both, sets both versions and lists both installs", async () => {
+		const { cwd, read } = await project({
+			"package.json": packageJson({}),
+			"pyproject.toml": pyproject,
+		});
+		const result = await cli(["release", "0.1.0"], { cwd });
+		expect(result.stdout).toContain(
+			next("package.json pyproject.toml CHANGELOG.md", [
+				"npm publish",
+				"python -m build && python -m twine upload dist/*",
+			]),
+		);
+		expect(await read(NOTES)).toContain(
+			"npm install @me/demo@0.1.0\npip install demo==0.1.0\n",
+		);
+	});
+
+	it("for neither, sets the version in .bartleby.toml and lists no install", async () => {
+		const { cwd, read } = await project({
+			".bartleby.toml": 'project_name = "Demo"\nversion = "0.1.0-dev.0"\n',
+		});
+		const result = await cli(["release", "0.1.0"], { cwd });
+		expect(result.stdout).toContain(
+			"Updated .bartleby.toml (sets version to 0.1.0)\n",
+		);
+		expect(result.stdout).toContain(
+			`  gh release create v0.1.0 --notes-file ${NOTES}\n`,
+		);
+		expect(result.stdout).not.toContain("publish");
+		expect(await read(".bartleby.toml")).toContain('version = "0.1.0"\n');
+		expect(await read(NOTES)).not.toContain("### Install");
+	});
+
+	it("moves what's under Unreleased under the new version, dated today", async () => {
+		const { cwd, read } = await project({ "package.json": packageJson({}) });
+		await cli(["release", "v0.1.0"], { cwd });
+		expect(await read("CHANGELOG.md")).toBe(
+			CHANGELOG.replace(
+				"## Unreleased\n",
+				"## Unreleased\n\n## 0.1.0 - 2026-12-15\n",
+			),
+		);
+		expect(await read(NOTES)).toBe(
+			"### Added\n\n- `demo` prints a greeting.\n\n### Install\n\n```sh\nnpm install @me/demo@0.1.0\n```\n",
+		);
+	});
+
+	it("says the version comes from the tag when pyproject.toml has none", async () => {
+		const { cwd, read } = await project({
+			"pyproject.toml": '[project]\nname = "demo"\ndynamic = ["version"]\n',
+			".bartleby.toml": 'version = "0.1.0-dev.0"\n',
+		});
+		const result = await cli(["release", "0.1.0"], { cwd });
+		expect(result.stdout).toContain(
+			"Left pyproject.toml as it is (its version comes from the git tag v0.1.0)\n",
+		);
+		expect(await read(".bartleby.toml")).toContain('version = "0.1.0"');
+	});
+
+	it("for a release candidate, writes release notes and leaves Unreleased in place", async () => {
+		const { cwd, read } = await project({ "package.json": packageJson({}) });
+		const result = await cli(["release", "0.1.0-rc.0"], { cwd });
+		const notes = "dead-letter-office/0.1.0-rc.0/release-notes.md";
+		expect(result.stdout).toBe(
+			[
+				"Updated package.json (sets version to 0.1.0-rc.0)",
+				`Wrote ${notes}`,
+				`Next, check ${notes}, then run:`,
+				"  git add package.json",
+				'  git commit -m "chore: release 0.1.0-rc.0"',
+				"  git push",
+				"",
+			].join("\n"),
+		);
+		expect(await read("CHANGELOG.md")).toBe(CHANGELOG);
+		expect(await read(notes)).toBe(
+			"### Added\n\n- `demo` prints a greeting.\n",
+		);
+	});
+
+	it("for a dev version, changes only the version, even with nothing under Unreleased", async () => {
+		const { cwd } = await project({
+			"package.json": packageJson({ version: "0.1.0" }),
+			"CHANGELOG.md": "# Changelog\n\n## Unreleased\n",
+		});
+		const result = await cli(["release", "0.2.0-dev.0"], { cwd });
+		expect(result.stdout).toBe(
+			[
+				"Updated package.json (sets version to 0.2.0-dev.0)",
+				"Next, run:",
+				"  git add package.json",
+				'  git commit -m "chore: set version to 0.2.0-dev.0"',
+				"",
+			].join("\n"),
+		);
+	});
+
+	it("asks for the version in a terminal, and takes one you type", async () => {
+		const { cwd, read } = await project({ "package.json": packageJson({}) });
+		const offered = new FakePrompter({ version: "0.1.0-rc.0" });
+		await cli(["release"], { cwd, prompter: offered });
+		expect(await read("package.json")).toContain('"version": "0.1.0-rc.0"');
+
+		const typed = new FakePrompter({ version: ["other", "0.1.0-rc.5"] });
+		await cli(["release"], { cwd, prompter: typed });
+		expect(typed.asked).toEqual(["version", "version"]);
+		expect(await read("package.json")).toContain('"version": "0.1.0-rc.5"');
+	});
+
+	it.each<{
+		name: string;
+		files: Record<string, string>;
+		args: string[];
+		error: string;
+		code: number;
+	}>([
+		{
+			name: "a version it doesn't write",
+			files: { "package.json": packageJson({}) },
+			args: ["0.1.0-beta.1"],
+			error:
+				'Could not use "0.1.0-beta.1" as the version: Bartleby writes versions such as 0.1.0, 0.1.0-rc.0 and 0.2.0-dev.0.',
+			code: 2,
+		},
+		{
+			name: "a version that isn't newer",
+			files: { "package.json": packageJson({ version: "0.1.0" }) },
+			args: ["0.1.0-rc.3"],
+			error:
+				"Could not release 0.1.0-rc.3: it isn't after the current version, 0.1.0.\nPass a later version, such as bartleby release 0.1.1.",
+			code: 2,
+		},
+		{
+			name: "no version outside a terminal",
+			files: { "package.json": packageJson({}) },
+			args: [],
+			error: "Missing the version",
+			code: 2,
+		},
+		{
+			name: "a version file in a form it doesn't read",
+			files: { "package.json": packageJson({ version: "1.0.0-beta.1" }) },
+			args: ["1.0.0"],
+			error: "Could not read the version in package.json",
+			code: 1,
+		},
+		{
+			name: "version files that disagree",
+			files: {
+				"package.json": packageJson({}),
+				".bartleby.toml": 'version = "0.0.9"\n',
+			},
+			args: ["0.1.0"],
+			error:
+				"Could not tell whether the version is 0.1.0-dev.0 or 0.0.9: package.json says 0.1.0-dev.0 and .bartleby.toml says 0.0.9.",
+			code: 1,
+		},
+		{
+			name: "no version anywhere",
+			files: { ".bartleby.toml": 'project_name = "Demo"\n' },
+			args: ["0.1.0"],
+			error:
+				"Could not find the project's version in package.json, pyproject.toml or .bartleby.toml",
+			code: 1,
+		},
+		{
+			name: "nothing under Unreleased",
+			files: {
+				"package.json": packageJson({}),
+				"CHANGELOG.md":
+					"# Changelog\n\n## Unreleased\n\n<!-- Nothing yet. -->\n\n## 0.0.1\n\n- Old.\n",
+			},
+			args: ["0.1.0-rc.0"],
+			error: "Nothing is listed under Unreleased in CHANGELOG.md",
+			code: 1,
+		},
+		{
+			name: "no Unreleased section",
+			files: {
+				"package.json": packageJson({}),
+				"CHANGELOG.md": "# Changelog\n\n## 0.0.1\n\n- Old.\n",
+			},
+			args: ["0.1.0"],
+			error: "Could not find an Unreleased section in CHANGELOG.md",
+			code: 1,
+		},
+	])(
+		"stops on $name, writing nothing",
+		async ({ files, args, error, code }) => {
+			const { cwd, read } = await project(files);
+			const result = await cli(["release", ...args], { cwd });
+			expect(result.code).toBe(code);
+			expect(result.stdout).toBe("");
+			expect(result.stderr).toContain(error);
+			expect(await read("CHANGELOG.md")).toBe(
+				files["CHANGELOG.md"] ?? CHANGELOG,
+			);
+		},
+	);
+
+	it("stops when there's no CHANGELOG.md, and says how to add one", async () => {
+		const cwd = await tempDir();
+		await writeFile(path.join(cwd, "package.json"), packageJson({}));
+		const result = await cli(["release", "0.1.0"], { cwd });
+		expect(result.code).toBe(1);
+		expect(result.stderr).toContain("Run bartleby add changelog");
+	});
+});

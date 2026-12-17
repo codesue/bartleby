@@ -167,6 +167,7 @@
 	const fileList = (lic) => [
 		"README.md",
 		"CHANGELOG.md",
+		"RELEASING.md",
 		...(lic ? ["LICENSE"] : []),
 		"site/index.md",
 		".github/workflows/pages.yml",
@@ -390,6 +391,8 @@
 	const TEXT = {
 		"CHANGELOG.md": () =>
 			`# Changelog\n\nAll notable changes to ${F.name} are listed here, newest first. The format follows Keep a Changelog.\n\n## Unreleased\n`,
+		"RELEASING.md": () =>
+			`# Releasing\n\nHow to release a new version of ${F.name}.\n\n1. List what changed under Unreleased in \`CHANGELOG.md\`.\n2. Run \`bartleby release\`. It asks for the version, sets it in the version files, moves what's under Unreleased under the new version, and writes the release notes to \`dead-letter-office/\`.\n3. Check the release notes, then run the commands it prints: commit, tag, push, create the GitHub release and publish. Bartleby doesn't run them for you.\n4. If the release is worth announcing, run \`bartleby draft microblog release --release-version <version>\` and \`bartleby draft newsletter release --release-version <version>\`. Finish the drafts, then post and send them yourself.\n\n…\n`,
 		"site/index.md": () =>
 			`# ${F.name}\n\n{{summary}}\n\n<!-- bartleby build site turns this file into _site/index.html. The tagline from .bartleby.toml goes under the title, and each ## heading starts a section with the heading as its label. -->\n\n<!-- Add a demo where it helps most … -->\n\n## Install\n\n<!-- How to install it, with the command in a sh code block. Add a sentence on requirements, if there are any. -->\n\n## Usage\n\n<!-- Start with the smallest real example in a sh code block, then say what it did. -->\n`,
 		".github/workflows/pages.yml": () =>
@@ -397,7 +400,7 @@
 		LICENSE: () =>
 			`MIT License\n\nCopyright (c) ${YEAR} Suzen Fylke\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the "Software"), to deal\nin the Software without restriction …\n\n(The rest of the standard MIT text.)`,
 		".bartleby.toml": () =>
-			`# Bartleby's settings for this project. Bartleby commands read their defaults from here.\n\nname = "${F.name}"\ntagline = "${F.tagline.replace(/"/g, '\\"')}"\nsummary = "{{summary}}"\nauthor = "Suzen Fylke"\nauthor_website = "https://suzenfylke.com"\ninitial = "${F.initial}"\naccent = "${F.acc.key}"\nregistries = []` +
+			`# Bartleby's settings for this project. Bartleby commands read their defaults from here.\n\nproject_name = "${F.name}"\ntagline = "${F.tagline.replace(/"/g, '\\"')}"\nsummary = "{{summary}}"\nauthor = "Suzen Fylke"\nauthor_website = "https://suzenfylke.com"\ninitial = "${F.initial}"\naccent = "${F.acc.key}"\nregistries = []` +
 			(F.license ? `\nlicense = "MIT"` : "") +
 			`\nversion = "0.1.0-dev.0"\n`,
 		".gitignore": () =>

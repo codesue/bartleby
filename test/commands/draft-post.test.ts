@@ -15,6 +15,8 @@ const NEXT_OUT =
 const TIP =
 	"To ignore dead-letter-office/ in every project, add it to your global gitignore:\n  mkdir -p ~/.config/git && echo 'dead-letter-office/' >> ~/.config/git/ignore\n";
 
+/** draft post note with a title and description, so nothing is asked. */
+const note = ["draft", "post", "note", "--title", TITLE];
 const flags = ["--description", "Why npm leaves out .gitignore."];
 const globallyIgnored = { ...noGlobalIgnore, ignoresDrafts: true };
 
@@ -30,7 +32,7 @@ async function project() {
 describe("bartleby draft post", () => {
 	it("writes the post to dead-letter-office/ as a draft dated today, and has git ignore that folder", async () => {
 		const cwd = await tempDir();
-		const result = await cli(["draft", "post", TITLE, ...flags], { cwd });
+		const result = await cli([...note, ...flags], { cwd });
 		expect(result).toEqual({
 			code: 0,
 			stdout: `Wrote ${SHOWN}\nWrote .gitignore (adds dead-letter-office/)\n${TIP}${NEXT}`,
@@ -57,16 +59,16 @@ describe("bartleby draft post", () => {
 		);
 	});
 
-	it("takes --kind, --tags and --date", async () => {
+	it("takes a template, --tags and --date", async () => {
 		const { cwd, post } = await project();
 		const result = await cli(
 			[
 				"draft",
 				"post",
+				"essay",
+				"--title",
 				TITLE,
 				...flags,
-				"--kind",
-				"essay",
 				"--tags",
 				" npm, packaging,,npm ",
 				"--date",
@@ -93,7 +95,7 @@ describe("bartleby draft post", () => {
 			try {
 				const { cwd, post } = await project();
 				const now = new Date(2026, 11, day, hour, minute);
-				await cli(["draft", "post", TITLE, ...flags], { cwd, now });
+				await cli([...note, ...flags], { cwd, now });
 				expect(await readFile(post, "utf8")).toContain(`\ndate: ${date}\n`);
 			} finally {
 				if (saved === undefined) {
@@ -108,7 +110,7 @@ describe("bartleby draft post", () => {
 	it("warns about a description over 160 characters, and still writes the post", async () => {
 		const { cwd, post } = await project();
 		const long = "a".repeat(161);
-		const result = await cli(["draft", "post", TITLE, "--description", long], {
+		const result = await cli([...note, "--description", long], {
 			cwd,
 		});
 		expect(result.code).toBe(0);
@@ -118,7 +120,15 @@ describe("bartleby draft post", () => {
 		expect(await readFile(post, "utf8")).toContain(long);
 
 		const exact = await cli(
-			["draft", "post", "Another", "--description", "é".repeat(160)],
+			[
+				"draft",
+				"post",
+				"note",
+				"--title",
+				"Another",
+				"--description",
+				"é".repeat(160),
+			],
 			{ cwd },
 		);
 		expect(exact.stderr).toBe("");
@@ -127,10 +137,9 @@ describe("bartleby draft post", () => {
 	describe("--out", () => {
 		it("writes to that folder instead, and leaves .gitignore alone", async () => {
 			const cwd = await tempDir();
-			const result = await cli(
-				["draft", "post", TITLE, ...flags, "--out", "site/posts"],
-				{ cwd },
-			);
+			const result = await cli([...note, ...flags, "--out", "site/posts"], {
+				cwd,
+			});
 			expect(result).toEqual({
 				code: 0,
 				stdout: `Wrote site/posts/${SLUG}.md\n${NEXT_OUT}`,
@@ -145,7 +154,7 @@ describe("bartleby draft post", () => {
 		it("treats --out dead-letter-office like the default", async () => {
 			const cwd = await tempDir();
 			const result = await cli(
-				["draft", "post", TITLE, ...flags, "--out", "dead-letter-office"],
+				[...note, ...flags, "--out", "dead-letter-office"],
 				{ cwd },
 			);
 			expect(result.stdout).toBe(
@@ -158,7 +167,7 @@ describe("bartleby draft post", () => {
 		it("adds the line to an existing .gitignore, keeping every other line", async () => {
 			const cwd = await tempDir();
 			await writeFile(path.join(cwd, ".gitignore"), "node_modules/\ndist/");
-			const result = await cli(["draft", "post", TITLE, ...flags], { cwd });
+			const result = await cli([...note, ...flags], { cwd });
 			expect(result.stdout).toContain(
 				"Updated .gitignore (adds dead-letter-office/)\n",
 			);
@@ -170,14 +179,14 @@ describe("bartleby draft post", () => {
 		it("leaves a .gitignore that already ignores it alone, with no tip", async () => {
 			const { cwd } = await project();
 			await writeFile(path.join(cwd, ".gitignore"), "/dead-letter-office\n");
-			const result = await cli(["draft", "post", TITLE, ...flags], { cwd });
+			const result = await cli([...note, ...flags], { cwd });
 			expect(result.stdout).toBe(`Wrote ${SHOWN}\n${NEXT}`);
 			expect(await read(cwd, ".gitignore")).toBe("/dead-letter-office\n");
 		});
 
 		it("writes no .gitignore when the global gitignore already ignores it", async () => {
 			const cwd = await tempDir();
-			const result = await cli(["draft", "post", TITLE, ...flags], {
+			const result = await cli([...note, ...flags], {
 				cwd,
 				globalIgnore: globallyIgnored,
 			});
@@ -187,22 +196,16 @@ describe("bartleby draft post", () => {
 	});
 
 	describe("in a terminal", () => {
-		it("asks for the title, kind, description and tags, in that order, and not where to write", async () => {
+		it("asks for the title, description and tags, in that order, and not where to write", async () => {
 			const { cwd, post } = await project();
 			const prompter = new FakePrompter({
-				title: TITLE,
-				"--kind": "build",
+				"--title": TITLE,
 				"--description": "Why npm leaves out .gitignore.",
 				"--tags": "npm, packaging",
 			});
-			const result = await cli(["draft", "post"], { cwd, prompter });
+			const result = await cli(["draft", "post", "build"], { cwd, prompter });
 			expect(result.code).toBe(0);
-			expect(prompter.asked).toEqual([
-				"title",
-				"--kind",
-				"--description",
-				"--tags",
-			]);
+			expect(prompter.asked).toEqual(["--title", "--description", "--tags"]);
 			const text = await readFile(post, "utf8");
 			expect(text).toContain('tags: ["npm","packaging"]\n');
 			expect(text).toContain("## Why I built it");
@@ -212,8 +215,7 @@ describe("bartleby draft post", () => {
 			const { cwd } = await project();
 			const asked: TextQuestion[] = [];
 			const prompter = new FakePrompter({
-				title: TITLE,
-				"--kind": "note",
+				"--title": TITLE,
 				"--description": "D.",
 				"--tags": "",
 			});
@@ -222,7 +224,7 @@ describe("bartleby draft post", () => {
 				asked.push(question);
 				return text(question);
 			};
-			await cli(["draft", "post"], { cwd, prompter });
+			await cli(["draft", "post", "note"], { cwd, prompter });
 			const [title, description, tags] = asked;
 			expect(title?.validate?.("日本語")).toBe(problems.noSlug);
 			expect(title?.validate?.("  ")).toBe(problems.empty);
@@ -234,32 +236,26 @@ describe("bartleby draft post", () => {
 	});
 
 	describe("outside a terminal", () => {
-		it("is an error when the title is missing, naming the argument", async () => {
-			const result = await cli(["draft", "post", ...flags], {
-				cwd: await tempDir(),
-			});
-			expect(result).toEqual({
-				code: 2,
-				stdout: "",
-				stderr:
-					'Missing the title: Bartleby only asks questions when it runs in a terminal.\nPass it after the command, as in bartleby draft post "My title", or run the command in a terminal.\n',
-			});
-		});
-
-		it("is an error when --description is missing, naming the flag", async () => {
-			const result = await cli(["draft", "post", TITLE], {
-				cwd: await tempDir(),
-			});
+		it.each([
+			["--title", ["draft", "post", "note", ...flags]],
+			["--description", note],
+		])("is an error when %s is missing, naming it", async (flag, args) => {
+			const result = await cli(args, { cwd: await tempDir() });
 			expect(result).toMatchObject({ code: 2, stdout: "" });
-			expect(result.stderr).toMatch(/^Missing a value for --description:/);
+			expect(result.stderr).toMatch(
+				new RegExp(`^Missing a value for ${flag}:`),
+			);
 		});
 	});
 
 	describe("errors", () => {
 		it("when the title gives an empty file name", async () => {
-			const result = await cli(["draft", "post", "日本語", ...flags], {
-				cwd: await tempDir(),
-			});
+			const result = await cli(
+				["draft", "post", "note", "--title", "日本語", ...flags],
+				{
+					cwd: await tempDir(),
+				},
+			);
 			expect(result).toEqual({
 				code: 2,
 				stdout: "",
@@ -271,10 +267,9 @@ describe("bartleby draft post", () => {
 		it.each(["2026-02-30", "12/16/2026", "today"])(
 			"when --date is %s",
 			async (date) => {
-				const result = await cli(
-					["draft", "post", TITLE, ...flags, "--date", date],
-					{ cwd: await tempDir() },
-				);
+				const result = await cli([...note, ...flags, "--date", date], {
+					cwd: await tempDir(),
+				});
 				expect(result).toEqual({
 					code: 2,
 					stdout: "",
@@ -283,25 +278,28 @@ describe("bartleby draft post", () => {
 			},
 		);
 
-		it("when --kind isn't note, build or essay", async () => {
-			const result = await cli(
-				["draft", "post", TITLE, ...flags, "--kind", "rant"],
-				{ cwd: await tempDir() },
-			);
-			expect(result).toEqual({
-				code: 2,
-				stdout: "",
-				stderr:
-					'Could not use "rant" as the kind: Bartleby has guidance for note, build and essay.\nPass --kind note, --kind build or --kind essay.\n',
+		it.each([
+			["is missing", []],
+			["isn't one Bartleby has", ["feature"]],
+		])("when the template %s, listing the templates", async (_, args) => {
+			const result = await cli(["draft", "post", ...args], {
+				cwd: await tempDir(),
 			});
+			expect(result).toMatchObject({ code: 2, stdout: "" });
+			expect(result.stderr).toMatch(
+				/note .*\n.*build .*\n.*essay .*\n.*release /,
+			);
 		});
 
 		it("checks the arguments before asking anything", async () => {
 			const prompter = new FakePrompter({});
-			const result = await cli(["draft", "post", "--date", "2026-02-30"], {
-				cwd: await tempDir(),
-				prompter,
-			});
+			const result = await cli(
+				["draft", "post", "note", "--date", "2026-02-30"],
+				{
+					cwd: await tempDir(),
+					prompter,
+				},
+			);
 			expect(result.code).toBe(2);
 			expect(prompter.asked).toEqual([]);
 		});
@@ -310,23 +308,20 @@ describe("bartleby draft post", () => {
 	describe("when the post already exists", () => {
 		async function existing(contents: string) {
 			const site = await project();
-			await cli(["draft", "post", TITLE, ...flags], site);
+			await cli([...note, ...flags], site);
 			await writeFile(site.post, contents);
 			return site;
 		}
 
 		it("keeps a changed post outside a terminal unless --force is passed", async () => {
 			const site = await existing("My words.\n");
-			const result = await cli(["draft", "post", TITLE, ...flags], site);
+			const result = await cli([...note, ...flags], site);
 			expect(result.stdout).toBe(
 				`Skipped ${SHOWN} (exists; use --force to replace it)\n`,
 			);
 			expect(await readFile(site.post, "utf8")).toBe("My words.\n");
 
-			const forced = await cli(
-				["draft", "post", TITLE, ...flags, "--force"],
-				site,
-			);
+			const forced = await cli([...note, ...flags, "--force"], site);
 			expect(forced.stdout).toMatch(new RegExp(`^Replaced ${SHOWN} `));
 			expect(await readFile(site.post, "utf8")).toContain("draft: true");
 		});
@@ -340,10 +335,10 @@ describe("bartleby draft post", () => {
 				const site = await existing("My words.\n");
 				const message = questions.replace(SHOWN, { added: 13, removed: 1 });
 				const prompter = new FakePrompter({ [message]: answer });
-				const result = await cli(
-					["draft", "post", TITLE, ...flags, "--kind", "note", "--tags", ""],
-					{ ...site, prompter },
-				);
+				const result = await cli([...note, ...flags, "--tags", ""], {
+					...site,
+					prompter,
+				});
 				expect(prompter.asked).toEqual([message]);
 				expect(result.stdout).toBe(stdout);
 				expect(await readFile(site.post, "utf8")).toEqual(

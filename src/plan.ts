@@ -27,6 +27,11 @@ export interface PlannedFile {
 	 * in .gitignore. Bartleby adds it without asking, and says what it added.
 	 */
 	adds?: string;
+	/**
+	 * Set for a file that `release` edits, such as package.json: what the edit
+	 * does, as in "sets version to 0.1.0". Changed without asking, like a settings file.
+	 */
+	edit?: string;
 }
 
 export type Status =
@@ -69,6 +74,14 @@ export class Plan {
 	 */
 	addLine(filePath: string, contents: string, line: string): this {
 		return this.add({ path: filePath, contents, adds: line });
+	}
+
+	/**
+	 * Plans a targeted edit to an existing file, such as a new version in
+	 * package.json. Like update(), the file is changed without asking.
+	 */
+	edit(filePath: string, contents: string, description: string): this {
+		return this.add({ path: filePath, contents, edit: description });
 	}
 
 	private add(file: PlannedFile): this {
@@ -204,7 +217,7 @@ export async function decide(
 			outcomes.push({ file, display, status: "unchanged" });
 			continue;
 		}
-		if (file.saves || file.adds) {
+		if (file.saves || file.adds || file.edit) {
 			outcomes.push({ file, display, status: "update" });
 			continue;
 		}
@@ -233,9 +246,9 @@ export function describe(outcomes: Outcome[], preferNot: boolean): string[] {
 					? lines.newAdds(display, file.adds)
 					: lines.new(display, file.saves);
 			case "update":
-				return file.adds
-					? lines.updateAdds(display, file.adds)
-					: lines.update(display, file.saves ?? []);
+				if (file.adds) return lines.updateAdds(display, file.adds);
+				if (file.edit) return lines.updateEdit(display, file.edit);
+				return lines.update(display, file.saves ?? []);
 			case "replace":
 				return lines.replace(display, change);
 			case "skipDeclined":
