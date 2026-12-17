@@ -1,5 +1,6 @@
 // Packs Bartleby with npm pack, installs the result into an empty folder and
-// runs it, to catch files left out of the package. Run with: npm run test:packed
+// runs it, to catch files left out of the package or packed by mistake.
+// Run with: npm run test:packed
 // The package file is left in .packed/ so CI can save it with the run.
 import { execSync } from "node:child_process";
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
@@ -38,12 +39,20 @@ beforeAll(async () => {
 	pack = result;
 });
 
+/** dist/ as the build writes it: a .js file for each .ts file in src/. */
+async function builtFiles(): Promise<string[]> {
+	const sources = await readdir(path.join(packageRoot, "src"), {
+		recursive: true,
+	});
+	return sources
+		.map((file) => file.split("\\").join("/"))
+		.filter((file) => file.endsWith(".ts") && !file.endsWith(".d.ts"))
+		.map((file) => `dist/${file.replace(/\.ts$/, ".js")}`);
+}
+
 describe("the packed package", () => {
-	it("holds dist/, assets/ and templates/ and nothing from src/ or test/", () => {
-		const files = pack.files.map((file) => file.path);
-		expect(files).toContain("package.json");
-		expect(files).toContain("dist/bin.js");
-		for (const asset of [
+	it("holds exactly package.json, README.md, dist/, assets/ and templates/", async () => {
+		const assets = [
 			"bartleby.css",
 			"fonts.css",
 			"fonts/Charter-Regular.otf",
@@ -55,9 +64,8 @@ describe("the packed package", () => {
 			"fonts/IBMPlexMono-Regular.woff2",
 			"fonts/IBMPlexMono-Medium.woff2",
 			"fonts/IBMPlexMono-OFL.txt",
-		])
-			expect(files).toContain(`assets/${asset}`);
-		for (const template of [
+		];
+		const templates = [
 			"readme/README.md.njk",
 			"repo/CHANGELOG.md.njk",
 			"repo/RELEASING.md.njk",
@@ -75,14 +83,17 @@ describe("the packed package", () => {
 			"site/index.md.njk",
 			"site/.github/workflows/pages.yml.njk",
 			"site/index.html.njk",
-		])
-			expect(files).toContain(`templates/${template}`);
-		const outside = files.filter(
-			(file) =>
-				!/^(dist|assets|templates)\//.test(file) &&
-				!["package.json", "README.md"].includes(file),
-		);
-		expect(outside).toEqual([]);
+		];
+		// Anything else, such as a file left in dist/ from a removed source, fails.
+		const expected = [
+			"package.json",
+			"README.md",
+			...(await builtFiles()),
+			...assets.map((file) => `assets/${file}`),
+			...templates.map((file) => `templates/${file}`),
+		];
+		const files = pack.files.map((file) => file.path);
+		expect(files.sort()).toEqual(expected.sort());
 	});
 
 	it("installs into an empty folder and runs", async () => {
