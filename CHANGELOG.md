@@ -4,6 +4,8 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 
 ## Unreleased
 
+## 0.1.0 - 2026-12-17
+
 ### Added
 
 - `bartleby new` makes a new project folder with every part: README, changelog, project page, Pages workflow, `.github/`, `.gitignore` and `.bartleby.toml`, starting at version 0.1.0-dev.0. It only writes into a folder that doesn't exist yet or is empty.
