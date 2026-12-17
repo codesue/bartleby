@@ -3,6 +3,20 @@ import { BartlebyError, EXIT_USAGE } from "./errors.js";
 
 export const tagline = "A copy clerk for your projects.";
 
+const REPOSITORY = "https://github.com/codesue/bartleby";
+
+/**
+ * An Examples section for --help: one command per line, with a comment that
+ * says what it does, lined up as in the README's Usage.
+ */
+function examples(rows: [command: string, comment: string][]): string {
+	const width = Math.max(...rows.map(([command]) => command.length));
+	const lines = rows.map(
+		([command, comment]) => `  ${command.padEnd(width)}  # ${comment}`,
+	);
+	return ["Examples:", ...lines].join("\n");
+}
+
 export const help = {
 	program: tagline,
 	version: "Print the version number.",
@@ -10,6 +24,69 @@ export const help = {
 	afterError: "(Run bartleby --help to see the commands and options.)",
 	preferNot: "Show what would be written, and write nothing.",
 	force: "Replace files that already exist without asking.",
+	noInput:
+		"Never ask questions, even in a terminal. A missing value is an error that names its flag.",
+	/** After an error in a command, such as bartleby new. */
+	afterCommandError: (command: string) =>
+		`(Run ${command} --help to see how to use it.)`,
+	/** Headings for the parts, formats and templates listed under add, build and draft. */
+	partsHeading: "Parts:",
+	formatsHeading: "Formats:",
+	templatesHeading: "Templates:",
+	/** At the end of bartleby --help. */
+	support: [
+		"Run bartleby <command> --help to see a command's options.",
+		`Source and docs: ${REPOSITORY}`,
+		`Report a bug or share an idea: ${REPOSITORY}/issues`,
+	].join("\n"),
+	/** Example commands, each with a comment that says what it does. */
+	examples: {
+		program: examples([
+			["bartleby new lantern", "a new project in lantern/"],
+			[
+				"bartleby add icon L --accent moss",
+				"favicons for the project you're in",
+			],
+			["bartleby draft post note", "a blog post in dead-letter-office/"],
+			["bartleby release 0.1.0", "set the version and write release notes"],
+			["bartleby new lantern --prefer-not", "show what it would write"],
+		]),
+		new: examples([
+			["bartleby new lantern", "asks for anything you leave out"],
+			["bartleby new lantern --license MIT", "with an MIT LICENSE file"],
+			["bartleby new lantern --prefer-not", "show what it would write"],
+		]),
+		icon: examples([
+			["bartleby add icon", "from .bartleby.toml"],
+			["bartleby add icon L --accent moss", "an L on the moss accent"],
+			["bartleby add icon L --accent '#e0b84c'", "a custom color, quoted"],
+			["bartleby add icon --out static", "into static/"],
+		]),
+		post: examples([
+			["bartleby draft post note", "asks for the title"],
+			["bartleby draft post essay --out ~/blog/posts", "into your blog"],
+			["bartleby draft post release --release-version 0.1.0", "about 0.1.0"],
+		]),
+		microblog: examples([
+			['bartleby draft microblog note --subject "Fonts"', "about fonts"],
+			[
+				"bartleby draft microblog release --release-version 0.1.0",
+				"about 0.1.0",
+			],
+		]),
+		newsletter: examples([
+			['bartleby draft newsletter note --subject "Fonts"', "about fonts"],
+			[
+				"bartleby draft newsletter release --release-version 0.1.0",
+				"about 0.1.0",
+			],
+		]),
+		release: examples([
+			["bartleby release", "offers the likely next versions"],
+			["bartleby release 0.1.0-rc.0", "a release candidate, to test first"],
+			["bartleby release 0.1.0 --prefer-not", "show what it would change"],
+		]),
+	},
 	add: {
 		description: "Add one part of the Bartleby kit to a project.",
 		styles: {
@@ -159,10 +236,6 @@ export const report = {
 			`Would update ${file} (adds ${line})`,
 		updateEdit: (file: string, edit: string) =>
 			`Would update ${file} (${edit})`,
-		path: "Where should the new project go?",
-		pathHint: "demo",
-		registries: "Where will it be published?",
-		registriesHint: "Pick none if it won't be published",
 		replace: (file: string, change: Change) =>
 			`Would replace ${file} (${describeChange(change)})`,
 		unchanged: (file: string) => `Would leave ${file} as it is (no changes)`,
@@ -178,10 +251,6 @@ export const report = {
 		updateAdds: (file: string, line: string) =>
 			`Updated ${file} (adds ${line})`,
 		updateEdit: (file: string, edit: string) => `Updated ${file} (${edit})`,
-		path: "Where should the new project go?",
-		pathHint: "demo",
-		registries: "Where will it be published?",
-		registriesHint: "Pick none if it won't be published",
 		replace: (file: string, change: Change) =>
 			`Replaced ${file} (${describeChange(change)})`,
 		unchanged: (file: string) => `Left ${file} as it is (no changes)`,
@@ -305,6 +374,12 @@ export const warnings = {
 		`Warning: ${file} is ${length} characters, over Bluesky's limit of ${limit}. Shorten it before you post it.`,
 } as const;
 
+/** Why Bartleby didn't ask for a missing value. */
+const noQuestions = {
+	outsideTerminal: "Bartleby only asks questions when it runs in a terminal",
+	withNoInput: "--no-input turns off questions",
+};
+
 export const errors = {
 	invalidValue: (flag: string, problem: "empty" | "multiline") =>
 		new BartlebyError(
@@ -333,11 +408,13 @@ export const errors = {
 			reason,
 			"Check that you can read that file, then run the command again.",
 		),
-	missingArgument: (argument: string, example: string) =>
+	missingArgument: (argument: string, example: string, noInput = false) =>
 		new BartlebyError(
 			`Missing the ${argument}`,
-			"Bartleby only asks questions when it runs in a terminal",
-			`Pass it after the command, as in ${example}, or run the command in a terminal.`,
+			noInput ? noQuestions.withNoInput : noQuestions.outsideTerminal,
+			noInput
+				? `Pass it after the command, as in ${example}, or leave out --no-input to be asked for it.`
+				: `Pass it after the command, as in ${example}, or run the command in a terminal.`,
 			EXIT_USAGE,
 		),
 	invalidInitial: (value: string) =>
@@ -411,11 +488,14 @@ export const errors = {
 			`it should be ${expected}`,
 			`Fix that line of ${file}, or delete it to be asked again, then run the command again.`,
 		),
-	missingValue: (flag: string) =>
+	/** `noInput` is true when --no-input, not the lack of a terminal, kept Bartleby from asking. */
+	missingValue: (flag: string, noInput = false) =>
 		new BartlebyError(
 			`Missing a value for ${flag}`,
-			"Bartleby only asks questions when it runs in a terminal",
-			`Pass ${flag} with a value, or run the command in a terminal.`,
+			noInput ? noQuestions.withNoInput : noQuestions.outsideTerminal,
+			noInput
+				? `Pass ${flag} with a value, or leave out --no-input to be asked for it.`
+				: `Pass ${flag} with a value, or run the command in a terminal.`,
 			EXIT_USAGE,
 		),
 	invalidWebsite: (flag: string, value: string) =>

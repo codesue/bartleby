@@ -4,7 +4,7 @@ I start a lot of projects, and every one begins the same way. I copy the README 
 
 So Bartleby does it for me. One command gives a new project the same README, styles, favicon and GitHub templates as the others, each in its own accent color. From the first commit it looks and sounds like something I made, and it still looks like itself.
 
-<p class="aside muted">Bartleby is still in development; the first release will be 0.1.0. Until then, the demo below is a simulation.</p>
+<p class="aside muted">Bartleby is still in development; the first release will be 0.1.0. The demo below is a simulation.</p>
 
 ## Try it
 

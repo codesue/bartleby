@@ -207,8 +207,8 @@
 		const a = resolveAcc(f);
 		if (!a) {
 			await err(
-				`Could not use accent "${f.hex}": it isn't one of the five names or a hex color.`,
-				"Pass blue, coral, moss, teal or plum to --accent, or a hex color such as #8db872.",
+				`Could not use "${f.hex}" as the accent: it isn't one of blue, coral, moss, teal or plum, or a hex color.`,
+				"Pass an accent name, or a hex color such as 8db872. In a shell, quote a color that starts with #, as in --accent '#8db872'.",
 			);
 			return null;
 		}
@@ -221,25 +221,26 @@
 		}
 		if ([...f.initial].length !== 1 || !/^\p{L}$/u.test(f.initial)) {
 			await err(
-				`Could not use "${f.initial}" as the initial: it must be one letter.`,
-				"Pass one letter to --initial, such as L.",
+				`Could not use "${f.initial}" as the initial: it should be exactly one letter.`,
+				"Pass one letter, such as B.",
 			);
 			return null;
 		}
 		if (!/^[A-ZÀ-ÖØ-Þ]$/.test(f.initial)) {
 			await err(
-				`Could not draw "${f.initial}": the bundled Charter font has no outline for it.`,
-				"Pick a letter from A to Z, or one with a Latin accent, such as É.",
+				`Could not draw "${f.initial}" on the icon: the bundled Charter font doesn't have that letter.`,
+				"Pick a letter Charter has, such as one from the Latin alphabet.",
 			);
 			return null;
 		}
 		return a;
 	};
-	const contrastWarn = async (a, dry) => {
+	const contrastWarn = async (a) => {
 		const r = ratio(INK, a.soft);
+		// Rounded down, as Bartleby does, so 4.46 reads as 4.4 and never as 4.5.
 		if (r < 4.5)
 			await L(
-				`Warning: the icon's letter has a contrast of ${r.toFixed(1)}:1 on ${a.soft}, below 4.5:1. ${dry ? "The files would be written anyway." : "The files were written anyway."}`,
+				`Warning: the letter's contrast with ${a.soft} is ${(Math.floor(r * 10) / 10).toFixed(1)}:1, below 4.5:1, so it may be hard to read. Pick a lighter --accent for a clearer icon.`,
 				"w",
 			);
 	};
@@ -263,18 +264,24 @@
 		if (!a) return;
 		if (F && F.name === f.name)
 			return err(
-				`Could not make ${f.name}/: the folder already has files in it.`,
-				`Run bartleby add inside ${f.name}/ to add or update parts, or pick another name.`,
+				`Could not make a new project in ${f.name}: that folder already has files in it.`,
+				`Pick a folder that doesn't exist yet, or run bartleby add in ${f.name} to add parts to the project there.`,
 			);
 		const files = fileList(f.license);
-		for (const p of files)
-			await L(`${f.dry ? "Would write" : "Wrote"} ${f.name}/${p}`, "", "(new)");
-		await contrastWarn(a, f.dry);
-		if (f.dry)
-			return L(
-				`Nothing was written. Run it again without --prefer-not to write these ${files.length} files.`,
-				"m",
-			);
+		// The settings new saves, after asking for the ones the command leaves out.
+		const saves = `saves name, tagline, summary, author, author_website, initial, accent, registries${f.license ? ", license" : ""} and version`;
+		for (const p of files) {
+			const note = p === ".bartleby.toml" ? saves : "";
+			if (f.dry)
+				await L(
+					`Would write ${f.name}/${p}`,
+					"",
+					`(${["new", note].filter(Boolean).join("; ")})`,
+				);
+			else await L(`Wrote ${f.name}/${p}`, "", note && `(${note})`);
+		}
+		await contrastWarn(a);
+		if (f.dry) return;
 		F = {
 			name: f.name,
 			tagline: f.tagline,
@@ -286,11 +293,34 @@
 		};
 		sel = "README.md";
 		renderFiles();
-		await L(
-			`Made ${f.name}/ with ${files.length} files. Next: fill in Install and Usage in README.md and site/index.md.`,
-			"m",
-		);
+		for (const next of [
+			"Next, start a git repository:",
+			`  cd ${f.name}`,
+			"  git init",
+			"Next, before the page is first published, set Source to GitHub Actions in the repo's Settings, under Pages.",
+			"To preview the page, run bartleby build site and open _site/index.html.",
+		])
+			await L(next, "m");
 	}
+	// The report line for .bartleby.toml after add icon: it saves the initial
+	// and accent when they differ from what's saved.
+	const savedLine = async (f, a) => {
+		const saves = [];
+		if (f.initial !== F.initial) saves.push("initial");
+		if (a.key !== F.acc.key) saves.push("accent");
+		if (!saves.length)
+			return L(
+				`${f.dry ? "Would leave" : "Left"} .bartleby.toml as it is`,
+				"",
+				"(no changes)",
+			);
+		await L(
+			`${f.dry ? "Would update" : "Updated"} .bartleby.toml`,
+			"",
+			`(saves ${saves.join(" and ")})`,
+		);
+		if (!f.dry) F.files.find((x) => x.p === ".bartleby.toml").st = "changed";
+	};
 	async function doIcon(f) {
 		if (!F)
 			return err(
@@ -301,19 +331,19 @@
 		if (!a) return;
 		if (!F.icon) {
 			for (const p of ICONS)
-				await L(`${f.dry ? "Would write" : "Wrote"} ${p}`, "", "(new)");
-			await contrastWarn(a, f.dry);
-			if (f.dry) return L("Nothing was written.", "m");
-			for (const x of F.files) x.st = "";
+				await L(
+					`${f.dry ? "Would write" : "Wrote"} ${p}`,
+					"",
+					f.dry ? "(new)" : "",
+				);
+			if (!f.dry) for (const x of F.files) x.st = "";
+			await savedLine(f, a);
+			await contrastWarn(a);
+			if (f.dry) return;
 			F.files.push(...ICONS.map((p) => ({ p, st: "new" })));
 			F.icon = { soft: a.soft, initial: f.initial };
 			F.acc = a;
 			F.initial = f.initial;
-			F.files.find((x) => x.p === ".bartleby.toml").st = "changed";
-			await L(
-				`Saved accent = "${a.key}" and initial = "${f.initial}" to .bartleby.toml.`,
-				"m",
-			);
 			sel = "icons/favicon.svg";
 			renderFiles();
 			return;
@@ -325,15 +355,28 @@
 					"",
 					"(no changes)",
 				);
-			return;
+			return L(
+				`${f.dry ? "Would leave" : "Left"} .bartleby.toml as it is`,
+				"",
+				"(no changes)",
+			);
+		}
+		// A dry run never asks: it skips files that exist, as it would without --force.
+		if (f.dry) {
+			for (const p of ICONS)
+				await L(`Would skip ${p}`, "", "(exists; use --force to replace it)");
+			await savedLine(f, a);
+			return contrastWarn(a);
 		}
 		const n = (a.soft !== F.icon.soft) + (f.initial !== F.icon.initial);
+		const lines = `${n} line${n > 1 ? "s" : ""}`;
+		const change = (p) =>
+			p.endsWith(".svg")
+				? `adds ${lines} and removes ${lines}`
+				: "changes its contents";
 		const yes = [];
 		for (const p of ICONS) {
-			const how = p.endsWith(".svg")
-				? `Replacing it adds ${n} line${n > 1 ? "s" : ""} and removes ${n} line${n > 1 ? "s" : ""}.`
-				: "Replacing it changes its contents.";
-			const qn = `${p} already exists. ${how} Replace it?`;
+			const qn = `${p} already exists. Replacing it ${change(p)}. Replace it?`;
 			await L(qn);
 			const ans = await ask(qn);
 			$("#now").previousElementSibling.insertAdjacentHTML(
@@ -344,30 +387,19 @@
 		}
 		for (let i = 0; i < ICONS.length; i++)
 			await L(
-				yes[i]
-					? `${f.dry ? "Would replace" : "Replaced"} ${ICONS[i]}`
-					: `${f.dry ? "Would skip" : "Skipped"} ${ICONS[i]}`,
+				yes[i] ? `Replaced ${ICONS[i]}` : `Skipped ${ICONS[i]}`,
 				"",
-				yes[i] ? "" : "(kept as it is)",
+				yes[i] ? `(${change(ICONS[i])})` : "(you chose to keep it)",
 			);
-		await contrastWarn(a, f.dry);
-		if (f.dry) return L("Nothing was written.", "m");
 		for (const x of F.files) x.st = "";
-		if (!yes.some(Boolean)) {
-			renderFiles();
-			return L("Nothing was written.", "m");
-		}
+		await savedLine(f, a);
+		await contrastWarn(a);
 		ICONS.forEach((p, i) => {
 			if (yes[i]) F.files.find((x) => x.p === p).st = "changed";
 		});
 		if (yes[0]) F.icon = { soft: a.soft, initial: f.initial };
 		F.acc = a;
 		F.initial = f.initial;
-		F.files.find((x) => x.p === ".bartleby.toml").st = "changed";
-		await L(
-			`Saved accent = "${a.key}" and initial = "${f.initial}" to .bartleby.toml.`,
-			"m",
-		);
 		sel = "icons/favicon.svg";
 		renderFiles();
 	}
@@ -381,22 +413,22 @@
   <h1>${esc(F.name)}</h1><p class="sub">${esc(F.tagline)}</p><p>${tag("summary")}</p>
   <h2>Install</h2><p>${tag("how to install it")}</p>
   <h2>Usage</h2><p>${tag("the smallest real example")}</p>
-  <h2>Contributing</h2><p>${F.license ? tag("contributing") : esc(PR_NONE)}</p>
+  <h2>Contributing</h2><p>${F.license ? "Bug reports, ideas and pull requests are welcome. Before a large change, please open an issue so we can talk it over first." : esc(PR_NONE)}</p>
   ${
 		F.license
-			? `<h2>License</h2><p>${esc(F.name)} is released under the MIT license.</p>`
+			? `<h2>License</h2><p>${esc(F.name)} is released under the <a href="#">MIT License</a>.</p>`
 			: `<h2>Copyright</h2><p>Copyright © ${YEAR} Suzen Fylke. All rights reserved.</p><p>This project intentionally does not have a license. The code is public so you can read it, but I haven't given permission to copy, change or redistribute it.</p>`
 	}
 </div>`;
 	const TEXT = {
 		"CHANGELOG.md": () =>
-			`# Changelog\n\nAll notable changes to ${F.name} are listed here, newest first. The format follows Keep a Changelog.\n\n## Unreleased\n`,
+			`# Changelog\n\nAll notable changes to ${F.name} are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).\n\n## Unreleased\n`,
 		"RELEASING.md": () =>
 			`# Releasing\n\nHow to release a new version of ${F.name}.\n\n1. List what changed under Unreleased in \`CHANGELOG.md\`.\n2. Run \`bartleby release\`. It asks for the version, sets it in the version files, moves what's under Unreleased under the new version, and writes the release notes to \`dead-letter-office/\`.\n3. Check the release notes, then run the commands it prints: commit, tag, push, create the GitHub release and publish. Bartleby doesn't run them for you.\n4. If the release is worth announcing, run \`bartleby draft microblog release --release-version <version>\` and \`bartleby draft newsletter release --release-version <version>\`. Finish the drafts, then post and send them yourself.\n\n…\n`,
 		"site/index.md": () =>
 			`# ${F.name}\n\n{{summary}}\n\n<!-- bartleby build site turns this file into _site/index.html. The tagline from .bartleby.toml goes under the title, and each ## heading starts a section with the heading as its label. -->\n\n<!-- Add a demo where it helps most … -->\n\n## Install\n\n<!-- How to install it, with the command in a sh code block. Add a sentence on requirements, if there are any. -->\n\n## Usage\n\n<!-- Start with the smallest real example in a sh code block, then say what it did. -->\n`,
 		".github/workflows/pages.yml": () =>
-			`# Builds site/ with Bartleby 0.1.0 and publishes it with GitHub Pages,\n# when you push a version tag such as v0.1.0, or when you run it from the Actions tab.\n# Before the first run, set Source to GitHub Actions under Settings, Pages.\nname: Pages\n\non:\n  push:\n    tags:\n      - "v*"\n  workflow_dispatch:\n\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - uses: actions/setup-node@v7\n        with:\n          node-version: 24\n      - run: npx --yes @codesue/bartleby@0.1.0 build site\n      …\n`,
+			`# Builds site/ with Bartleby 0.1.0 and publishes it with GitHub Pages,\n# when you push a version tag such as v0.1.0, or when you run it from the Actions tab.\n# Before the first run, set Source to GitHub Actions under Settings, Pages.\nname: Pages\n\non:\n  push:\n    tags:\n      - "v*"\n  workflow_dispatch:\n\npermissions:\n  contents: read\n  pages: write\n  id-token: write\n\n# One publish at a time, and a newer run waits rather than cancels.\nconcurrency:\n  group: pages\n  cancel-in-progress: false\n\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - uses: actions/setup-node@v7\n        with:\n          node-version: 24\n      - run: npx --yes @codesue/bartleby@0.1.0 build site\n      …\n`,
 		LICENSE: () =>
 			`MIT License\n\nCopyright (c) ${YEAR} Suzen Fylke\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the "Software"), to deal\nin the Software without restriction …\n\n(The rest of the standard MIT text.)`,
 		".bartleby.toml": () =>
@@ -408,15 +440,15 @@
 		"icons/favicon.svg": () =>
 			`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">\n  <rect width="100" height="100" rx="22" fill="${F.icon.soft}"/>\n  <path fill="#1F1E1C" d="M…"/>\n</svg>`,
 		".github/ISSUE_TEMPLATE/bug.md": () =>
-			`---\nname: Bug report\nabout: Something doesn't work the way the README says\n---\n\n## What happened\n\n## What you expected\n\n## Steps to make it happen again\n\n1.\n\n## Versions\n\n${F.name} version:\nOperating system:\n`,
+			`---\nname: Bug report\nabout: Something doesn't work the way the README says it should.\nlabels: bug\n---\n\n<!-- What did you do, what did you expect, and what happened instead? Paste any error message in full, and say which version and operating system you used. -->\n`,
 		".github/ISSUE_TEMPLATE/idea.md": () =>
-			`---\nname: Idea\nabout: Suggest a change or something new\n---\n\n## The idea\n\n## Why it would help\n`,
+			`---\nname: Idea\nabout: Suggest a change or a new feature.\nlabels: enhancement\n---\n\n<!-- What would you like it to do, and what would you use it for? If you work around it today, say how. -->\n`,
 		".github/PULL_REQUEST_TEMPLATE.md": () =>
 			F.license
-				? `## What this changes\n\n## How you checked it\n`
+				? `<!-- What does this change, and why? Link the issue it fixes, if there is one, and say how you tested it. -->\n`
 				: `<!-- ${PR_NONE} -->\n`,
 		".github/dependabot.yml": () =>
-			`version: 2\nupdates:\n  - package-ecosystem: github-actions\n    directory: /\n    schedule:\n      interval: weekly\n`,
+			`# Opens pull requests that keep dependencies up to date.\nversion: 2\nupdates:\n  - package-ecosystem: github-actions\n    directory: /\n    schedule:\n      interval: weekly\n`,
 	};
 	const viewFor = (p) => {
 		if (p === "README.md") return readme();
@@ -594,7 +626,7 @@
 		[
 			"An error",
 			"Error: invalid config",
-			"Couldn't read bartleby.toml: line 4 has no closing quote. Add it and run the command again.",
+			"Could not read .bartleby.toml: line 4 isn't valid TOML (unfinished string). Fix line 4 of .bartleby.toml, then run the command again.",
 		],
 		[
 			"Release notes",

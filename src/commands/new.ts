@@ -33,7 +33,11 @@ async function chooseFolder(
 ): Promise<string> {
 	if (argument !== undefined) return argument;
 	if (!ctx.prompter.interactive)
-		throw errors.missingArgument("path", "bartleby new demo");
+		throw errors.missingArgument(
+			"path",
+			"bartleby new demo",
+			ctx.prompter.noInput,
+		);
 	return ctx.prompter.text({
 		message: questions.path,
 		flag: "path",

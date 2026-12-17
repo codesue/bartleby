@@ -27,15 +27,30 @@ import {
 } from "./errors.js";
 import { help, report } from "./messages.js";
 import { packageVersion } from "./paths.js";
+import { NonInteractivePrompter } from "./prompter.js";
 
-/** Adds --prefer-not and --force, which every command that writes takes. */
+/**
+ * Adds --prefer-not, --force and --no-input, which every command that writes
+ * takes.
+ */
 function writes(command: Command): Command {
 	return command
 		.addOption(new Option("--prefer-not", help.preferNot))
-		.addOption(new Option("--force", help.force));
+		.addOption(new Option("--force", help.force))
+		.addOption(new Option("--no-input", help.noInput));
 }
 
-export function buildProgram(ctx: Context): Command {
+/** "bartleby draft post note" for the command draft post note. */
+function fullName(command: Command): string {
+	const names = [];
+	for (let c: Command | null = command; c; c = c.parent)
+		names.unshift(c.name());
+	return names.join(" ");
+}
+
+export function buildProgram(outerCtx: Context): Command {
+	// --no-input swaps in a prompter that never asks, before the action runs.
+	const ctx: Context = { ...outerCtx };
 	const program = new Command("bartleby")
 		.description(help.program)
 		.version(packageVersion(), "-V, --version", help.version)
@@ -46,11 +61,18 @@ export function buildProgram(ctx: Context): Command {
 			writeOut: (text) => ctx.stdout.write(text),
 			writeErr: (text) => ctx.stderr.write(text),
 		})
-		.exitOverride();
+		.exitOverride()
+		.addHelpText("after", `\n${help.examples.program}\n\n${help.support}`)
+		.hook("preAction", (_program, action) => {
+			if (action.opts().input === false)
+				ctx.prompter = new NonInteractivePrompter(true);
+		});
 
 	const add = program
 		.command("add")
 		.description(help.add.description)
+		.usage("<part> [options]")
+		.commandsGroup(help.partsHeading)
 		.helpCommand(false);
 
 	writes(
@@ -80,7 +102,8 @@ export function buildProgram(ctx: Context): Command {
 			.description(help.add.icon.description)
 			.argument("[initial]", help.add.icon.initial)
 			.option("--accent <name-or-hex>", help.add.icon.accent)
-			.option("--out <dir>", help.add.icon.out),
+			.option("--out <dir>", help.add.icon.out)
+			.addHelpText("after", `\n${help.examples.icon}`),
 	).action(async (initial: string | undefined, options) => {
 		await addIcon(initial, options, ctx);
 	});
@@ -128,7 +151,8 @@ export function buildProgram(ctx: Context): Command {
 			.option("--initial <letter>", help.add.icon.initial)
 			.option("--accent <name-or-hex>", help.add.icon.accent)
 			.option("--registries <list>", help.add.github.registries)
-			.option("--license <id>", help.new.license),
+			.option("--license <id>", help.new.license)
+			.addHelpText("after", `\n${help.examples.new}`),
 	).action(async (folder: string | undefined, options) => {
 		await newProject(folder, options, ctx);
 	});
@@ -136,6 +160,8 @@ export function buildProgram(ctx: Context): Command {
 	const build = program
 		.command("build")
 		.description(help.build.description)
+		.usage("<part> [options]")
+		.commandsGroup(help.partsHeading)
 		.helpCommand(false);
 
 	// build replaces its own output without asking, so it takes --prefer-not only.
@@ -150,6 +176,8 @@ export function buildProgram(ctx: Context): Command {
 	const draft = program
 		.command("draft")
 		.description(help.draft.description)
+		.usage("<format> <template> [options]")
+		.commandsGroup(help.formatsHeading)
 		.helpCommand(false);
 
 	// One command per template in each format, such as draft post note, with
@@ -158,6 +186,9 @@ export function buildProgram(ctx: Context): Command {
 		const formatCommand = draft
 			.command(format)
 			.description(help.draft[format].description)
+			.usage("<template> [options]")
+			.commandsGroup(help.templatesHeading)
+			.addHelpText("after", `\n${help.examples[format]}`)
 			.helpCommand(false);
 		for (const template of TEMPLATES) {
 			const flags = template.formats[format];
@@ -181,10 +212,23 @@ export function buildProgram(ctx: Context): Command {
 		program
 			.command("release")
 			.description(help.release.description)
-			.argument("[version]", help.release.version),
+			.argument("[version]", help.release.version)
+			.addHelpText("after", `\n${help.examples.release}`),
 	).action(async (version: string | undefined, options) => {
 		await release(version, options, ctx);
 	});
+
+	// After an error in a command, point to that command's help rather than
+	// the program's. A draft format already shows its templates instead.
+	const pointToHelp = (command: Command) => {
+		for (const sub of command.commands) {
+			const isFormat = sub.parent === draft;
+			if (!isFormat)
+				sub.showHelpAfterError(help.afterCommandError(fullName(sub)));
+			pointToHelp(sub);
+		}
+	};
+	pointToHelp(program);
 
 	return program;
 }

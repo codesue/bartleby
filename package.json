@@ -4,6 +4,12 @@
 	"description": "A copy clerk for your projects.",
 	"author": "Suzen Fylke (https://suzenfylke.com)",
 	"license": "UNLICENSED",
+	"homepage": "https://codesue.github.io/bartleby/",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/codesue/bartleby.git"
+	},
+	"bugs": "https://github.com/codesue/bartleby/issues",
 	"type": "module",
 	"bin": {
 		"bartleby": "dist/bin.js"
@@ -21,7 +27,7 @@
 		"node": ">=24"
 	},
 	"scripts": {
-		"build": "tsc -p tsconfig.build.json",
+		"build": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.build.json",
 		"check": "tsc --noEmit && biome check && markdownlint-cli2",
 		"format": "biome check --write && markdownlint-cli2 --fix",
 		"lint": "biome lint && markdownlint-cli2",

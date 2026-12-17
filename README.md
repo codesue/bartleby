@@ -4,11 +4,11 @@ A copy clerk for your projects.
 
 Bartleby gives each of my projects the same styles, README, favicon and release routine, so it looks and sounds like mine from the first commit. I made it because I start a lot of projects and got tired of copying the same five files into each one.
 
-Bartleby is in development. For now it makes new projects and adds the shared styles, a README, a favicon, a changelog and GitHub templates; commands for blog posts and releases come next.
+Bartleby is in development. It isn't on npm yet, and the first release will be 0.1.0.
 
 ## Install
 
-Bartleby isn't on npm yet. It needs Node 24 or later. From a clone of this repo, build it and install the `bartleby` command:
+It needs Node 24 or later. Until 0.1.0 is on npm, build it from a clone of this repo and install the `bartleby` command:
 
 ```sh
 npm install
@@ -33,7 +33,7 @@ bartleby draft newsletter <template>  # a newsletter post: note or release
 bartleby release [version]            # a new version, a changelog entry and release notes
 ```
 
-In a terminal, each command asks for anything you leave out, saves your answers in `.bartleby.toml`, and asks before replacing a file. Add `--prefer-not` to see what it would write without writing anything, or `--help` to see its options.
+In a terminal, each command asks for anything you leave out, saves your answers in `.bartleby.toml`, and asks before replacing a file. Add `--no-input` to turn the questions off, `--prefer-not` to see what it would write without writing anything, or `--help` to see its options and examples.
 
 `build site` turns `site/index.md` into `_site/index.html`, with the styles, fonts and favicons the page needs. It never asks questions, so the Pages workflow can run it, and it replaces what's in `_site/` without asking, since nobody edits that folder. The workflow publishes the page when you push a version tag. Before its first run, set Source to GitHub Actions in the repo's Settings, under Pages.
 

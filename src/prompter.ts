@@ -37,8 +37,10 @@ export interface ConfirmQuestion {
  * clack; outside one it refuses to ask; in tests it is a fake with scripted answers.
  */
 export interface Prompter {
-	/** False outside a terminal. Commands never ask when this is false. */
+	/** False outside a terminal or with --no-input. Commands never ask when this is false. */
 	readonly interactive: boolean;
+	/** True when --no-input turned questions off, so errors can say so. */
+	readonly noInput?: boolean;
 	text(question: TextQuestion): Promise<string>;
 	select<T extends string>(question: SelectQuestion<T>): Promise<T>;
 	/** Any number of options, including none. */
@@ -112,22 +114,27 @@ export class ClackPrompter implements Prompter {
 	}
 }
 
-/** Used outside a terminal: a missing value is an error that names its flag. */
+/**
+ * Used outside a terminal, or with --no-input: a missing value is an error
+ * that names its flag.
+ */
 export class NonInteractivePrompter implements Prompter {
 	readonly interactive = false;
 
+	constructor(readonly noInput = false) {}
+
 	async text(question: TextQuestion): Promise<string> {
-		throw errors.missingValue(question.flag);
+		throw errors.missingValue(question.flag, this.noInput);
 	}
 
 	async select<T extends string>(question: SelectQuestion<T>): Promise<T> {
-		throw errors.missingValue(question.flag);
+		throw errors.missingValue(question.flag, this.noInput);
 	}
 
 	async multiselect<T extends string>(
 		question: MultiselectQuestion<T>,
 	): Promise<T[]> {
-		throw errors.missingValue(question.flag);
+		throw errors.missingValue(question.flag, this.noInput);
 	}
 
 	async confirm(): Promise<boolean> {

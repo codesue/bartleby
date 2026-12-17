@@ -174,7 +174,12 @@ export async function release(
 	let version: Version;
 	if (versionArg !== undefined) version = versionArgument(versionArg, current);
 	else if (ctx.prompter.interactive) version = await askVersion(current, ctx);
-	else throw errors.missingArgument("version", "bartleby release 0.1.0");
+	else
+		throw errors.missingArgument(
+			"version",
+			"bartleby release 0.1.0",
+			ctx.prompter.noInput,
+		);
 	const formatted = formatVersion(version);
 
 	const plan = new Plan(root);
