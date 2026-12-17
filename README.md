@@ -29,7 +29,7 @@ bartleby draft newsletter <template>  # a newsletter post: note or release
 bartleby release [version]            # a new version, a changelog entry, and release notes
 ```
 
-In a terminal, each command asks for anything you leave out, saves your answers in `.bartleby.toml`, and asks before replacing a file. Add `--no-input` to turn the questions off, `--prefer-not` to see what it would write without writing anything, or `--help` to see its options and examples.
+In a terminal, each command asks for anything you leave out, saves your answers in `.bartleby.toml`, and asks before replacing a file. Add `--no-input` to turn the questions off, `--dry-run` to see what it would write without writing anything, or `--help` to see its options and examples.
 
 `build site` turns `site/index.md` into `_site/index.html`, with the styles, fonts, and favicons the page needs. It never asks questions, so the Pages workflow can run it, and it replaces what's in `_site/` without asking, since nobody edits that folder. The workflow publishes the page when you push a version tag. Before its first run, set Source to GitHub Actions in the repo's Settings, under Pages, and under Environments, add a deployment tag rule for `v*` to github-pages.
 

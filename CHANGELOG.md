@@ -6,6 +6,7 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 
 ### Changed
 
+- `--prefer-not` is now `--dry-run`, the name people look for. `--prefer-not` is no longer accepted.
 - The Pages workflow that `bartleby add site` and `bartleby new` write runs the newest Bartleby release in a range, such as `^0.2.0`, instead of one exact version. A project made with a dev build or a release candidate no longer pins a version that npm doesn't have.
 - `bartleby add styles` also copies `fonts.css` and the web fonts it loads, into `fonts/` beside it. The package exports `fonts.css` and the fonts, as it does `bartleby.css`.
 - A release candidate's release notes start by saying it's a candidate, and which release it comes before. The `RELEASING.md` that `bartleby add changelog` and `bartleby new` write says how to try a candidate from npm or PyPI, without touching the version you use.
@@ -19,7 +20,7 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 - The `cd` step that `bartleby new` prints, and the paths in the commands `bartleby release` prints, are quoted so a shell reads them as written, even with `$` or a quote in the name.
 - When version files disagree, the error says which version to set in each file, written the way that file writes versions. It no longer suggests deleting the version from `pyproject.toml`.
 - Errors about a folder or file in the way no longer suggest `--out` on commands that don't have it.
-- `--prefer-not` in a terminal says it would ask before replacing a file, and how much would change, instead of saying it would skip the file.
+- `--dry-run` in a terminal says it would ask before replacing a file, and how much would change, instead of saying it would skip the file.
 - When a write fails partway, the files written before it are already listed.
 - A file Bartleby can't read is reported as a read problem, not a write problem.
 - `bartleby build site` needs only the settings the page uses: the tagline, author, author website, initial, and accent. It no longer stops when `name` or `summary` is missing.

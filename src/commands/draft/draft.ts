@@ -367,7 +367,7 @@ export async function draft(
 			outcome.file.path === file &&
 			(outcome.status === "new" || outcome.status === "replace"),
 	);
-	if (written && !options.preferNot)
+	if (written && !options.dryRun)
 		ctx.stdout.write(`${nextStep(format, inDrafts)}\n`);
 }
 

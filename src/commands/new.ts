@@ -127,18 +127,18 @@ export async function newProject(
 		settings.changed,
 	);
 
-	const preferNot = options.preferNot ?? false;
+	const dryRun = options.dryRun ?? false;
 	await runPlan(plan, options, ctx);
 
 	const gitignore = plan.display(path.join(root, ".gitignore"));
 	const notes = global.ignoresDrafts
 		? [
-				preferNot
+				dryRun
 					? report.gitignoreWouldLeaveOut(gitignore)
 					: report.gitignoreLeftOut(gitignore),
 			]
 		: [report.globalIgnoreTip(addDraftsCommand(global))];
-	if (!preferNot) {
+	if (!dryRun) {
 		const steps = root === ctx.cwd ? [] : [`cd ${shellQuote(shown)}`];
 		notes.push(report.nextSteps([...steps, "git init"]), report.pagesNext);
 	}

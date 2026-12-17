@@ -293,9 +293,9 @@ describe("bartleby new", () => {
 		).toEqual(["github-actions"]);
 	});
 
-	it("writes nothing with --prefer-not and leaves out the next steps", async () => {
+	it("writes nothing with --dry-run and leaves out the next steps", async () => {
 		const dir = await tempDir();
-		const result = await cli(["new", "demo", ...flags, "--prefer-not"], {
+		const result = await cli(["new", "demo", ...flags, "--dry-run"], {
 			cwd: dir,
 		});
 		expect(result.code).toBe(0);

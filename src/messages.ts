@@ -22,7 +22,7 @@ export const help = {
 	version: "Print the version number.",
 	help: "Show help for a command.",
 	afterError: "(Run bartleby --help to see the commands and options.)",
-	preferNot: "Show what would be written, and write nothing.",
+	dryRun: "Show what would be written, and write nothing.",
 	force: "Replace files that already exist without asking.",
 	noInput:
 		"Never ask questions, even in a terminal. A missing value is an error that names its flag.",
@@ -49,12 +49,12 @@ export const help = {
 			],
 			["bartleby draft post note", "a blog post in dead-letter-office/"],
 			["bartleby release 0.1.0", "set the version and write release notes"],
-			["bartleby new lantern --prefer-not", "show what it would write"],
+			["bartleby new lantern --dry-run", "show what it would write"],
 		]),
 		new: examples([
 			["bartleby new lantern", "asks for anything you leave out"],
 			["bartleby new lantern --license MIT", "with an MIT LICENSE file"],
-			["bartleby new lantern --prefer-not", "show what it would write"],
+			["bartleby new lantern --dry-run", "show what it would write"],
 		]),
 		icon: examples([
 			["bartleby add icon", "from .bartleby.toml"],
@@ -90,7 +90,7 @@ export const help = {
 		release: examples([
 			["bartleby release", "offers the likely next versions"],
 			["bartleby release 0.1.0-rc.0", "a release candidate, to test first"],
-			["bartleby release 0.1.0 --prefer-not", "show what it would change"],
+			["bartleby release 0.1.0 --dry-run", "show what it would change"],
 		]),
 	},
 	add: {

@@ -108,7 +108,7 @@ describe("the packed package", () => {
 			packageVersion(),
 		);
 
-		const dry = sh("npx --no-install bartleby add styles --prefer-not", app);
+		const dry = sh("npx --no-install bartleby add styles --dry-run", app);
 		expect(dry).toMatch(
 			/^Would write bartleby\.css \(new\)\nWould write fonts\.css \(new\)\n/,
 		);

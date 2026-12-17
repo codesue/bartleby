@@ -180,5 +180,5 @@ export async function buildSite(options: WriteOptions, ctx: Context) {
 		plan.write(target, await readFile(path.join(root, SOURCE, file)));
 	}
 
-	return runPlan(plan, { preferNot: options.preferNot, force: true }, ctx);
+	return runPlan(plan, { dryRun: options.dryRun, force: true }, ctx);
 }

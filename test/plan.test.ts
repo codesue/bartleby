@@ -40,7 +40,7 @@ describe("Plan", () => {
 		);
 	});
 
-	it("describes and writes nothing with --prefer-not", async () => {
+	it("describes and writes nothing with --dry-run", async () => {
 		const dir = await tempDir();
 		await writeFile(path.join(dir, "old.txt"), "old");
 		await writeFile(path.join(dir, "same.txt"), "same");
@@ -49,7 +49,7 @@ describe("Plan", () => {
 			.write("new.txt", "new")
 			.write("old.txt", "changed")
 			.write("same.txt", "same");
-		await runPlan(plan, { preferNot: true }, ctx);
+		await runPlan(plan, { dryRun: true }, ctx);
 		expect(lines).toEqual([
 			"Would write new.txt (new)",
 			"Would skip old.txt (exists; use --force to replace it)",
@@ -59,13 +59,13 @@ describe("Plan", () => {
 		await expect(readFile(path.join(dir, "new.txt"))).rejects.toThrow();
 	});
 
-	it("says it would replace with --prefer-not and --force", async () => {
+	it("says it would replace with --dry-run and --force", async () => {
 		const dir = await tempDir();
 		await writeFile(path.join(dir, "old.txt"), "old");
 		const { ctx, lines } = context(dir);
 		await runPlan(
 			new Plan(dir).write("old.txt", "changed"),
-			{ preferNot: true, force: true },
+			{ dryRun: true, force: true },
 			ctx,
 		);
 		expect(lines).toEqual([
@@ -74,13 +74,13 @@ describe("Plan", () => {
 		expect(await readFile(path.join(dir, "old.txt"), "utf8")).toBe("old");
 	});
 
-	it("with --prefer-not in a terminal, says it would ask, and asks nothing", async () => {
+	it("with --dry-run in a terminal, says it would ask, and asks nothing", async () => {
 		const dir = await tempDir();
 		await writeFile(path.join(dir, "old.txt"), "old");
 		const { ctx, lines, prompter } = context(dir, new FakePrompter());
 		await runPlan(
 			new Plan(dir).write("old.txt", "changed"),
-			{ preferNot: true },
+			{ dryRun: true },
 			ctx,
 		);
 		expect(lines).toEqual([
@@ -192,7 +192,7 @@ describe("Plan", () => {
 		const { ctx } = context(dir);
 		const error = await runPlan(
 			new Plan(dir).write("taken", "x"),
-			{ preferNot: true },
+			{ dryRun: true },
 			ctx,
 		).catch((e) => e);
 		expect(error).toBeInstanceOf(BartlebyError);

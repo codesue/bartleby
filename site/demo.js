@@ -125,7 +125,7 @@
 					]
 				: ["bartleby add icon --initial", q(f.initial), "--accent", acc];
 		if (f.cmd === "new" && f.license) p.push("--license MIT");
-		if (f.dry) p.push("--prefer-not");
+		if (f.dry) p.push("--dry-run");
 		return p.join(" ");
 	};
 	const resolveAcc = (f) => {
@@ -554,7 +554,7 @@
 		[
 			"Release notes",
 			"Various bug fixes and improvements.",
-			"Templates now include a CHANGELOG.md. Fixed: --prefer-not printed each path twice.",
+			"Templates now include a CHANGELOG.md. Fixed: --dry-run printed each path twice.",
 		],
 		[
 			"A blog intro",

@@ -33,7 +33,7 @@ Give a project a name and an accent, then run the command. The terminal shows wh
 <input type="text" id="f-hex" value="#e0b84c" spellcheck="false" aria-label="Custom hex color" hidden>
 </div>
 <div class="opts">
-<label class="ck"><input type="checkbox" id="f-dry">Dry run, with <code>--prefer-not</code></label>
+<label class="ck"><input type="checkbox" id="f-dry">Dry run (<code>--dry-run</code>)</label>
 <label class="ck"><input type="checkbox" id="f-license">Add an MIT license</label>
 </div>
 <div class="go"><button type="submit" class="button-primary" id="run">Run it</button><button type="button" class="quiet" id="copycmd" aria-label="Copy command">Copy</button><button type="button" class="quiet" id="clear">Start over</button></div>
@@ -86,4 +86,4 @@ Install it from npm. It needs Node 24 or later.
 
 <div class="cl"><pre><code id="npmline">npm install -g @codesue/bartleby</code></pre><button type="button" id="copynpm">Copy</button></div>
 <ul class="cmds" id="cmds"></ul>
-<p class="small muted install-note">Every command that writes can do a dry run with <code>--prefer-not</code>. Running one again is safe: it leaves identical files alone, asks before replacing a file you edit, and never deletes a file.</p>
+<p class="small muted install-note">Every command that writes can do a dry run with <code>--dry-run</code>. Running one again is safe: it leaves identical files alone, asks before replacing a file you edit, and never deletes a file.</p>

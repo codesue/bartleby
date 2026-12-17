@@ -1,4 +1,4 @@
-// Runs every command that writes, first with --prefer-not, then for real.
+// Runs every command that writes, first with --dry-run, then for real.
 // The dry run must change nothing and list exactly the files the real run writes.
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -258,7 +258,7 @@ const listed = (stdout: string, pattern: RegExp) =>
 describe.each(Object.entries(commands))(
 	"bartleby %s",
 	(_name, { args, existing = {} }) => {
-		it("changes nothing with --prefer-not, and lists what the real run writes", async () => {
+		it("changes nothing with --dry-run, and lists what the real run writes", async () => {
 			const dir = await tempDir();
 			for (const [file, contents] of Object.entries(existing)) {
 				await mkdir(path.dirname(path.join(dir, file)), { recursive: true });
@@ -266,7 +266,7 @@ describe.each(Object.entries(commands))(
 			}
 
 			const before = await snapshotTree(dir);
-			const dry = await cli([...args, "--prefer-not"], { cwd: dir });
+			const dry = await cli([...args, "--dry-run"], { cwd: dir });
 			expect(dry.code).toBe(0);
 			expect(await snapshotTree(dir)).toEqual(before);
 

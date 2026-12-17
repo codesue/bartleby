@@ -120,5 +120,5 @@ export async function addSite(options: AddSiteOptions, ctx: Context) {
 	await planSiteIgnore(plan, ctx.cwd);
 	plan.update(CONFIG_FILE, settings.contents, settings.changed);
 	await runPlan(plan, options, ctx);
-	if (!options.preferNot) ctx.stdout.write(`${report.pagesNext}\n`);
+	if (!options.dryRun) ctx.stdout.write(`${report.pagesNext}\n`);
 }

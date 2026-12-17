@@ -313,7 +313,7 @@ export async function release(
 	const lines: string[] = [];
 	if (versionFromTag) lines.push(report.versionFromTag(`v${formatted}`));
 	if (addsIgnore) lines.push(report.globalIgnoreTip(addDraftsCommand(global)));
-	if (!options.preferNot) {
+	if (!options.dryRun) {
 		// The files to commit: everything it changed, except the drafts git ignores.
 		const changed = outcomes
 			.filter(

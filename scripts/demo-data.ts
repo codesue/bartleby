@@ -297,7 +297,7 @@ async function newProject(
 		...(license ? ["--license", "MIT"] : []),
 	];
 	const cwd = await folder(made);
-	const dry = await bartleby(run, [...argv, "--prefer-not"], cwd);
+	const dry = await bartleby(run, [...argv, "--dry-run"], cwd);
 	const done = await bartleby(run, argv, cwd);
 	const count = done.stdout.findIndex((line) => !line.startsWith("Wrote "));
 	const paths = done.stdout
@@ -366,7 +366,7 @@ export async function demoData(run: Run): Promise<DemoData> {
 		let svg = "";
 		for (const [variant, argv] of Object.entries(VARIANTS)) {
 			const project = await fresh();
-			const dry = await bartleby(run, [...argv, "--prefer-not"], project);
+			const dry = await bartleby(run, [...argv, "--dry-run"], project);
 			const done = await bartleby(run, argv, project);
 			config[variant as keyof typeof VARIANTS] = {
 				done: done.stdout.slice(-1),
@@ -394,7 +394,7 @@ export async function demoData(run: Run): Promise<DemoData> {
 		await bartleby(run, VARIANTS.none, project);
 		const sameDry = await bartleby(
 			run,
-			[...VARIANTS.none, "--prefer-not"],
+			[...VARIANTS.none, "--dry-run"],
 			project,
 		);
 		const same = await bartleby(run, VARIANTS.none, project);
@@ -405,7 +405,7 @@ export async function demoData(run: Run): Promise<DemoData> {
 			const argv = VARIANTS[variant];
 			const project = await fresh();
 			await bartleby(run, VARIANTS.none, project);
-			const dry = await bartleby(run, [...argv, "--prefer-not"], project);
+			const dry = await bartleby(run, [...argv, "--dry-run"], project);
 			const kept = await bartleby(run, argv, project);
 			const replaced = await bartleby(run, argv, project, { answer: true });
 			const icons = (output: Output) => output.stdout.slice(0, paths.length);
@@ -437,7 +437,7 @@ export async function demoData(run: Run): Promise<DemoData> {
 		// add icon in a folder that isn't a project yet.
 		const alone = icon(SAMPLE.initial, SAMPLE.accent);
 		const aloneDir = await folder(made);
-		const aloneDry = await bartleby(run, [...alone, "--prefer-not"], aloneDir);
+		const aloneDry = await bartleby(run, [...alone, "--dry-run"], aloneDir);
 		const aloneDone = await bartleby(run, alone, aloneDir);
 		const toml = await readFile(path.join(aloneDir, ".bartleby.toml"), "utf8");
 

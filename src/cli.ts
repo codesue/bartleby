@@ -30,12 +30,12 @@ import { packageVersion } from "./paths.js";
 import { NonInteractivePrompter } from "./prompter.js";
 
 /**
- * Adds --prefer-not, --force, and --no-input, which every command that writes
+ * Adds --dry-run, --force, and --no-input, which every command that writes
  * takes.
  */
 function writes(command: Command): Command {
 	return command
-		.addOption(new Option("--prefer-not", help.preferNot))
+		.addOption(new Option("--dry-run", help.dryRun))
 		.addOption(new Option("--force", help.force))
 		.addOption(new Option("--no-input", help.noInput));
 }
@@ -163,11 +163,11 @@ export function buildProgram(outerCtx: Context): Command {
 		.commandsGroup(help.partsHeading)
 		.helpCommand(false);
 
-	// build replaces its own output without asking, so it takes --prefer-not only.
+	// build replaces its own output without asking, so it takes --dry-run only.
 	build
 		.command("site")
 		.description(help.build.site.description)
-		.addOption(new Option("--prefer-not", help.preferNot))
+		.addOption(new Option("--dry-run", help.dryRun))
 		.action(async (options) => {
 			await buildSite(options, ctx);
 		});

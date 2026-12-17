@@ -1,5 +1,5 @@
 // Every command writes files only through a Plan. It lists the files first,
-// then either writes them or, with --prefer-not, describes them.
+// then either writes them or, with --dry-run, describes them.
 import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { Context } from "./context.js";
@@ -48,7 +48,7 @@ export type Outcome = {
 );
 
 export interface WriteOptions {
-	preferNot?: boolean;
+	dryRun?: boolean;
 	force?: boolean;
 }
 
@@ -213,7 +213,7 @@ function sharedLineCount(a: string[], b: string[]): number {
 
 /**
  * Works out what would happen to each file. In a terminal, asks before
- * replacing a file unless --force was passed; with --prefer-not it only says
+ * replacing a file unless --force was passed; with --dry-run it only says
  * it would ask. Writes nothing.
  */
 export async function decide(
@@ -242,7 +242,7 @@ export async function decide(
 		let status: "replace" | "ask" | "skipExists" | "skipDeclined";
 		if (options.force) status = "replace";
 		else if (!ctx.prompter.interactive) status = "skipExists";
-		else if (options.preferNot) status = "ask";
+		else if (options.dryRun) status = "ask";
 		else
 			status = (await ctx.prompter.confirm({
 				message: questions.replace(display, change),
@@ -254,10 +254,10 @@ export async function decide(
 	return outcomes;
 }
 
-export function describe(outcomes: Outcome[], preferNot: boolean): string[] {
+export function describe(outcomes: Outcome[], dryRun: boolean): string[] {
 	return outcomes.map((outcome) => {
 		const { file, display } = outcome;
-		const lines = preferNot ? report.dryRun : report.done;
+		const lines = dryRun ? report.dryRun : report.done;
 		switch (outcome.status) {
 			case "new":
 				if (file.kind === "line") return lines.newAdds(display, file.adds);
@@ -275,7 +275,7 @@ export function describe(outcomes: Outcome[], preferNot: boolean): string[] {
 				return report.dryRun.ask(display, outcome.change);
 			case "skipDeclined":
 				// A dry run never asks, so it never has a declined file.
-				return preferNot
+				return dryRun
 					? report.dryRun.skipExists(display)
 					: report.done.skipDeclined(display);
 			default:
@@ -296,7 +296,7 @@ async function apply({ file, display, status }: Outcome): Promise<void> {
 }
 
 /**
- * Decides, then writes each file unless --prefer-not and prints its line
+ * Decides, then writes each file unless --dry-run and prints its line
  * before the next, so a failed write leaves a true record of what came before.
  */
 export async function runPlan(
@@ -304,11 +304,11 @@ export async function runPlan(
 	options: WriteOptions,
 	ctx: Context,
 ): Promise<Outcome[]> {
-	const preferNot = options.preferNot ?? false;
+	const dryRun = options.dryRun ?? false;
 	const outcomes = await decide(plan, options, ctx);
-	const lines = describe(outcomes, preferNot);
+	const lines = describe(outcomes, dryRun);
 	for (const [index, outcome] of outcomes.entries()) {
-		if (!preferNot) await apply(outcome);
+		if (!dryRun) await apply(outcome);
 		ctx.stdout.write(`${lines[index]}\n`);
 	}
 	return outcomes;
