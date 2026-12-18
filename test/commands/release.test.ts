@@ -52,16 +52,28 @@ const pyproject = [
 	"",
 ].join("\n");
 
-/** What release prints after the files it changed, for a release of 0.1.0. */
+/** What release prints after the files it changed, for a release of 0.1.0 from main's 0.1.0-dev.0. */
 const next = (files: string, publish: string[]) =>
 	[
 		`Next, check ${NOTES}, then run:`,
+		"  git switch -c release/0.1",
 		`  git add ${files}`,
 		'  git commit -m "chore: release 0.1.0"',
 		'  git tag -a v0.1.0 -m "chore: release 0.1.0"',
-		"  git push --follow-tags",
+		"  git push -u --follow-tags origin release/0.1",
 		`  gh release create v0.1.0 --notes-file ${NOTES}`,
 		...publish.map((command) => `  ${command}`),
+		"",
+	].join("\n");
+
+/** What release prints last, for bringing the release tagged `tag` into main. */
+const bring = (tag: string, versionFiles: string, last: string[]) =>
+	[
+		"Then bring the release into main:",
+		"  git switch main",
+		`  git cherry-pick --no-commit ${tag}`,
+		`  git restore --source=HEAD --staged --worktree ${versionFiles}`,
+		...last.map((command) => `  ${command}`),
 		"",
 	].join("\n");
 
@@ -91,6 +103,9 @@ describe("bartleby release", () => {
 				`Wrote ${NOTES}`,
 				next("package.json package-lock.json CHANGELOG.md", [
 					"npm publish --access public",
+				]).trimEnd(),
+				bring("v0.1.0", "package.json package-lock.json", [
+					"bartleby release 0.2.0-dev.0",
 				]),
 			].join("\n"),
 			stderr: "",
@@ -246,7 +261,7 @@ describe("bartleby release", () => {
 		expect(await read("bartleby.toml")).toContain('version = "0.1.0"');
 	});
 
-	it("for a release candidate, writes release notes that say so and leaves Unreleased in place", async () => {
+	it("for a release candidate, starts the release branch, writes release notes that say so, and leaves Unreleased in place", async () => {
 		const { cwd, read } = await project({ "package.json": packageJson({}) });
 		const result = await cli(["release", "0.1.0-rc.0"], { cwd });
 		const notes = ".bartleby/drafts/0.1.0-rc.0/release-notes.md";
@@ -255,9 +270,10 @@ describe("bartleby release", () => {
 				"Updated package.json (sets version to 0.1.0-rc.0)",
 				`Wrote ${notes}`,
 				`Next, check ${notes}, then run:`,
+				"  git switch -c release/0.1",
 				"  git add package.json",
 				'  git commit -m "chore: release 0.1.0-rc.0"',
-				"  git push",
+				"  git push -u origin release/0.1",
 				"",
 			].join("\n"),
 		);
@@ -279,6 +295,69 @@ describe("bartleby release", () => {
 				"Next, run:",
 				"  git add package.json",
 				'  git commit -m "chore: set version to 0.2.0-dev.0"',
+				"",
+			].join("\n"),
+		);
+	});
+
+	it("on the release branch, pushes the next candidate without starting the branch", async () => {
+		const { cwd } = await project({
+			"package.json": packageJson({ version: "0.1.0-rc.0" }),
+		});
+		const result = await cli(["release", "0.1.0-rc.1"], { cwd });
+		expect(result.stdout).toContain(
+			'run:\n  git add package.json\n  git commit -m "chore: release 0.1.0-rc.1"\n  git push\n',
+		);
+	});
+
+	it("releases a candidate on its branch, then says how to bring the release into main", async () => {
+		const { cwd } = await project({
+			"package.json": packageJson({ version: "0.1.0-rc.1" }),
+		});
+		const result = await cli(["release", "0.1.0"], { cwd });
+		expect(result.stdout).toContain(
+			[
+				`Next, check ${NOTES}, then run:`,
+				"  git add package.json CHANGELOG.md",
+				'  git commit -m "chore: release 0.1.0"',
+				'  git tag -a v0.1.0 -m "chore: release 0.1.0"',
+				"  git push --follow-tags",
+				`  gh release create v0.1.0 --notes-file ${NOTES}`,
+				"  npm publish --access public",
+				bring("v0.1.0", "package.json", ["bartleby release 0.2.0-dev.0"]),
+			].join("\n"),
+		);
+	});
+
+	it("for a patch, brings it into main with its own commit, keeping main's dev version", async () => {
+		const { cwd } = await project({
+			"package.json": packageJson({ version: "0.1.0" }),
+		});
+		const result = await cli(["release", "0.1.1"], { cwd });
+		expect(result.stdout).not.toContain("git switch -c");
+		expect(result.stdout).toContain(
+			bring("v0.1.1", "package.json", [
+				"git add CHANGELOG.md",
+				'git commit -m "chore: add 0.1.1 to the changelog"',
+				"git push",
+			]),
+		);
+	});
+
+	it("on main after a release, commits the release's changelog section with the next dev version", async () => {
+		const { cwd } = await project({
+			"package.json": packageJson({ version: "0.1.0-dev.3" }),
+			"CHANGELOG.md":
+				"# Changelog\n\n## Unreleased\n\n## 0.1.0 - 2026-12-15\n\n- New.\n",
+		});
+		const result = await cli(["release", "0.2.0-dev.0"], { cwd });
+		expect(result.stdout).toBe(
+			[
+				"Updated package.json (sets version to 0.2.0-dev.0)",
+				"Next, run:",
+				"  git add package.json CHANGELOG.md",
+				'  git commit -m "chore: add 0.1.0 to the changelog and set version to 0.2.0-dev.0"',
+				"  git push",
 				"",
 			].join("\n"),
 		);

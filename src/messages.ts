@@ -293,6 +293,12 @@ export const report = {
 			notes ? `Next, check ${notes}, then run:` : "Next, run:",
 			...commands.map((c) => `  ${c}`),
 		].join("\n"),
+	/** After a release, how to bring its changelog section into main. */
+	bringIntoMain: (commands: string[]) =>
+		[
+			"Then bring the release into main:",
+			...commands.map((c) => `  ${c}`),
+		].join("\n"),
 	/** A workflow publishes the release when the tag is pushed. `byHand` publishes without it. */
 	ciPublishes: (workflow: string, registry: string, byHand: string[]) =>
 		[

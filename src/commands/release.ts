@@ -1,13 +1,15 @@
 // bartleby release: sets a new version in the project's version files. A
 // release candidate also gets release notes, and a release also moves what's
 // under Unreleased in the changelog under its version. Bartleby prints the git
-// commands and never runs them.
+// commands, including the ones for the release branch, and never runs them.
 import { readdir } from "node:fs/promises";
 import path from "node:path";
 import {
 	CHANGELOG_FILE,
+	type Changelog,
 	moveUnreleased,
 	readChangelog,
+	released,
 	unreleased,
 } from "../changelog.js";
 import { type ProjectConfig, readProjectConfig } from "../config.js";
@@ -232,6 +234,73 @@ function ciPublishLines(
 	);
 }
 
+// Releases are cut from a release branch, one for each minor version, such as
+// release/0.1. Changes land on main first and are cherry-picked onto it. Main
+// always holds a dev version and a release branch never does, so the current
+// and next versions tell which branch you're on without asking git.
+
+/** The release branch for a version, such as release/0.1 for 0.1.2. */
+function releaseBranch(version: Version): string {
+	return `release/${version.major}.${version.minor}`;
+}
+
+/** True when going from main's dev version to a candidate or a release, which starts the release branch. */
+function startsReleaseBranch(current: Version, next: Version): boolean {
+	return current.stage === "dev" && next.stage !== "dev";
+}
+
+/**
+ * The release whose changelog section main took from the release branch,
+ * such as 0.1.0 when going from 0.1.0-dev.3 to 0.2.0-dev.0 with a 0.1.0
+ * section in the changelog. Undefined for any other change of version.
+ */
+function broughtRelease(
+	changelog: Changelog,
+	current: Version,
+	next: Version,
+): string | undefined {
+	if (current.stage !== "dev" || next.stage !== "dev") return undefined;
+	const release: Version = { ...current, stage: "release", number: 0 };
+	if (compareVersions(next, release) <= 0) return undefined;
+	const formatted = formatVersion(release);
+	if (released(changelog, formatted) === undefined) return undefined;
+	return formatted;
+}
+
+/**
+ * The commands that bring a release's changelog section into main, keeping
+ * main's version files. After a minor or major release, main then moves to
+ * the next minor's dev version. After a patch, it keeps its dev version.
+ */
+function bringIntoMain(version: Version, versionFiles: string[]): string[] {
+	const formatted = formatVersion(version);
+	const commands = [
+		"git switch main",
+		`git cherry-pick --no-commit v${formatted}`,
+	];
+	if (versionFiles.length > 0)
+		commands.push(
+			`git restore --source=HEAD --staged --worktree ${versionFiles.join(" ")}`,
+		);
+	if (version.patch === 0) {
+		const nextDev: Version = {
+			major: version.major,
+			minor: version.minor + 1,
+			patch: 0,
+			stage: "dev",
+			number: 0,
+		};
+		commands.push(`bartleby release ${formatVersion(nextDev)}`);
+		return commands;
+	}
+	commands.push(
+		`git add ${CHANGELOG_FILE}`,
+		`git commit -m "chore: add ${formatted} to the changelog"`,
+		"git push",
+	);
+	return commands;
+}
+
 /**
  * Sets `VERSION` in the version files. For a release candidate it also
  * drafts release notes from what's under Unreleased, and for a release it
@@ -268,8 +337,8 @@ export async function release(
 
 	let notes: string | undefined;
 	const registries = await releaseRegistries(root, config);
+	const changelog = await readChangelog(root);
 	if (version.stage !== "dev") {
-		const changelog = await readChangelog(root);
 		if (!changelog) throw errors.noChangelogToRelease(CHANGELOG_FILE);
 		const changes = unreleased(changelog);
 		if (version.stage === "release")
@@ -322,22 +391,30 @@ export async function release(
 					!isInside(bartleby, outcome.file.path),
 			)
 			.map((outcome) => shellQuote(outcome.display));
-		const commit =
-			version.stage === "dev"
-				? `chore: set version to ${formatted}`
-				: `chore: release ${formatted}`;
-		const commands = [
-			`git add ${changed.join(" ")}`,
-			`git commit -m "${commit}"`,
-		];
-		if (version.stage === "rc") commands.push("git push");
+		const startsBranch = startsReleaseBranch(current, version);
+		const branch = releaseBranch(version);
+		const brought = changelog && broughtRelease(changelog, current, version);
+		let commit = `chore: release ${formatted}`;
+		if (version.stage === "dev") commit = `chore: set version to ${formatted}`;
+		if (brought) {
+			commit = `chore: add ${brought} to the changelog and set version to ${formatted}`;
+			changed.push(CHANGELOG_FILE);
+		}
+		const commands: string[] = [];
+		if (startsBranch) commands.push(`git switch -c ${branch}`);
+		commands.push(`git add ${changed.join(" ")}`, `git commit -m "${commit}"`);
+		if (version.stage === "rc")
+			commands.push(startsBranch ? `git push -u origin ${branch}` : "git push");
+		if (brought) commands.push("git push");
 		if (version.stage === "release") {
 			// Every stage but dev gets release notes, planned above.
 			if (!shownNotes) throw new Error("A release always has release notes.");
 			const tag = `v${formatted}`;
 			commands.push(
 				`git tag -a ${tag} -m "${commit}"`,
-				"git push --follow-tags",
+				startsBranch
+					? `git push -u --follow-tags origin ${branch}`
+					: "git push --follow-tags",
 				`gh release create ${tag} --notes-file ${shellQuote(shownNotes)}`,
 				...publishCommands(
 					versionFiles,
@@ -350,6 +427,12 @@ export async function release(
 			const publisher = publishers[registry];
 			if (publisher)
 				lines.push(ciPublishLines(registry, publisher, versionFiles));
+		}
+		if (version.stage === "release") {
+			const shownFiles = files.map((file) =>
+				shellQuote(plan.display(path.join(root, file.file))),
+			);
+			lines.push(report.bringIntoMain(bringIntoMain(version, shownFiles)));
 		}
 	}
 	for (const line of lines) ctx.stdout.write(`${line}\n`);
