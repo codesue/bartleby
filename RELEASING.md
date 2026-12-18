@@ -56,6 +56,8 @@ The Publish workflow, `publish.yml`, stages each release on npm. npm's trusted p
 
 On main, list what changed under Unreleased in `CHANGELOG.md`.
 
+Write one line for each change people will notice, and fold small fixes into the change they belong to. You can start with a sentence or two that sum up the release. The release notes keep the whole section, and drafts about the release start with that summary.
+
 ### Start the release branch
 
 ```sh
