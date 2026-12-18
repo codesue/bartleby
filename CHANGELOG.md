@@ -34,22 +34,13 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 
 ## 0.1.0 - 2026-12-17
 
+Bartleby sets up a small open-source project and drafts what you write around each release. It prints the git, GitHub, and publish commands instead of running them.
+
 ### Added
 
-- `bartleby new` makes a project in a new or empty folder, with a README, changelog, project page, Pages workflow, `.github/`, and `.gitignore`, starting at version 0.1.0-dev.0.
-- `bartleby new --license MIT` or `--license Apache-2.0` adds a `LICENSE` file and a License section to the README.
-- `bartleby add readme` writes a `README.md` from your project's name, tagline, and summary.
-- `bartleby add changelog` writes a `CHANGELOG.md` in Keep a Changelog format and a `RELEASING.md` checklist.
-- `bartleby add github` writes issue templates, a pull request template, and a Dependabot file for GitHub Actions and npm or pip.
-- `bartleby add icon` makes favicons from your project's initial and accent color, with no fonts to install.
-- `bartleby add styles` copies `bartleby.css` into your project.
-- `bartleby add site` writes a project page to edit, and a workflow that publishes it with GitHub Pages when you push a version tag.
-- `bartleby build site` turns the project page into HTML, with Bartleby's styles, your favicons, and fonts served with the page instead of from a font service.
-- `bartleby draft post`, `bartleby draft microblog`, and `bartleby draft newsletter` write a blog post, a Mastodon and Bluesky post, or a newsletter in `dead-letter-office/`, which git ignores. The `release` template fills in what changed.
-- `bartleby release` sets the new version in your version files, moves what's under Unreleased in `CHANGELOG.md` under it, and writes release notes. It prints the git, GitHub, and publish commands to run, and never runs them.
-- Commands save your answers in `.bartleby.toml`, so you aren't asked twice.
-- `--prefer-not` shows what a command would write, and writes nothing.
-- `--force` replaces existing files without asking. Otherwise, Bartleby asks before replacing a file, and skips it when it can't ask.
-- `--no-input` turns questions off, so a missing value is an error that names its flag.
-- `--help` shows examples for the main commands.
-- `bartleby.css`, exported as `@codesue/bartleby/bartleby.css`, has light and dark themes, five accents, and styles for type, tables, buttons, and text fields.
+- `bartleby new` starts a project with a README, changelog, release checklist, GitHub templates, and a project page that GitHub Pages publishes when you push a version tag.
+- `bartleby add` adds one of those parts to a project you already have, along with favicons and Bartleby's styles.
+- `bartleby build site` turns the project page into HTML, with your favicons and the fonts served with the page.
+- `bartleby release` sets the new version, moves what's under Unreleased in `CHANGELOG.md` under it, and writes release notes.
+- `bartleby draft` writes a blog post, a Mastodon and Bluesky post, or a newsletter, and fills in what changed in a release.
+- Bartleby saves your answers in `.bartleby.toml`, asks before it replaces a file, and shows what it would write with `--prefer-not`.
