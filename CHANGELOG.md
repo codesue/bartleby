@@ -11,6 +11,7 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 - `bartleby release` supports release candidates and dev versions. A candidate's notes say which release it comes before, and after a release, the first version offered is the next dev version, such as 0.2.0-dev.0. The `RELEASING.md` that Bartleby writes covers both.
 - When a workflow publishes on a version tag, `bartleby release` says that pushing the tag starts it, instead of listing a publish command.
 - `bartleby add styles` also copies the fonts that `bartleby.css` loads.
+- Drafts about a release start with the sentence or two at the top of its changelog section, instead of copying every change. A microblog post now fits in 300 characters, and a post or newsletter links to the release notes for the full list. The `RELEASING.md` that Bartleby writes says how to write that summary and the entries under it.
 
 ### Fixed
 

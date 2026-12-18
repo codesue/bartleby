@@ -1,6 +1,5 @@
 Bartleby 0.1.0 is out.
 
-- bartleby release sets a new version.
-- Icons are sharper.
+Bartleby writes release notes.
 
 https://github.com/codesue/bartleby/releases/tag/v0.1.0

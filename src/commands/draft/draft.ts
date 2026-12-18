@@ -31,10 +31,11 @@ import { lineProblem } from "../../prompter.js";
 import { slugify } from "../../slug.js";
 import { render } from "../../templates.js";
 import {
+	changelogSummary,
 	characterCount,
 	parseDate,
 	parseTags,
-	plainChanges,
+	plainText,
 	releaseFlag,
 	releaseLink,
 	releaseProblem,
@@ -167,6 +168,13 @@ interface Release {
 	changes: string;
 	repository: string;
 	link: string;
+}
+
+/** The changelog's summary of a release, as plain text for a microblog post and Markdown for the rest. */
+function draftSummary(changes: string, format: Format): string {
+	const summary = changelogSummary(changes);
+	if (format === "microblog") return plainText(summary);
+	return summary;
 }
 
 /** What a draft about a release needs: the project's name, the changes, and the link to the notes. */
@@ -322,8 +330,7 @@ export async function draft(
 		tags: post?.tags ?? [],
 		name: release?.name ?? null,
 		version: release?.version ?? null,
-		changes: release?.changes ?? null,
-		changeItems: release ? plainChanges(release.changes) : [],
+		summary: release ? draftSummary(release.changes, format) : null,
 		link: release?.link ?? null,
 	});
 

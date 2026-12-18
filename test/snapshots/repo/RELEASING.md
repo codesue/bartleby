@@ -6,6 +6,8 @@ How to release a new version of Bartleby.
 
 List what changed since the last version under Unreleased in `CHANGELOG.md`.
 
+Write one line for each change people will notice, and fold small fixes into the change they belong to. You can start with a sentence or two that sum up the release. The release notes keep the whole section, and drafts about the release start with that summary.
+
 ## Optional: Test a release candidate
 
 Set a candidate's version and write its release notes:

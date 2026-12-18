@@ -40,7 +40,7 @@ const post = {
 
 /** A changelog section, as release notes and announcements take it. */
 const changes =
-	"### Added\n\n- `bartleby release` sets a new version.\n\n### Fixed\n\n- Icons are sharper.";
+	"Bartleby writes release notes.\n\n### Added\n\n- `bartleby release` sets a new version.\n\n### Fixed\n\n- Icons are sharper.";
 
 /**
  * The values draft.ts passes a draft template. Those about a release are null
@@ -56,10 +56,7 @@ function draftValues(format: Format, template: TemplateName) {
 		subject,
 		name: release ? "Bartleby" : null,
 		version: release ? "0.1.0" : null,
-		changes: release ? changes : null,
-		changeItems: release
-			? ["bartleby release sets a new version.", "Icons are sharper."]
-			: [],
+		summary: release ? "Bartleby writes release notes." : null,
 		link: release
 			? "https://github.com/codesue/bartleby/releases/tag/v0.1.0"
 			: null,

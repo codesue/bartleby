@@ -11,6 +11,8 @@ const CHANGELOG = [
 	"",
 	"## [0.2.0] - 2026-12-15",
 	"",
+	"`demo greet` says **hello**, as in the [docs](https://example.com/docs).",
+	"",
 	"### Added",
 	"",
 	"- `demo greet` says hello, as in the [docs](https://example.com/docs).",
@@ -41,7 +43,7 @@ async function project(
 }
 
 describe("bartleby draft <format> release", () => {
-	it("writes a microblog post with the version's changes, as plain text, and the link to its notes", async () => {
+	it("writes a microblog post with the version's summary, as plain text, and the link to its notes", async () => {
 		const { cwd, read } = await project();
 		const result = await cli(
 			["draft", "microblog", "release", "--release-version", "0.2.0"],
@@ -57,8 +59,7 @@ describe("bartleby draft <format> release", () => {
 			[
 				"Demo 0.2.0 is out.",
 				"",
-				"- demo greet says hello, as in the docs.",
-				"- Bold colors.",
+				"demo greet says hello, as in the docs.",
 				"",
 				LINK,
 				"",
@@ -66,7 +67,17 @@ describe("bartleby draft <format> release", () => {
 		);
 	});
 
-	it("writes a newsletter with the version's changes as Markdown", async () => {
+	it("writes a microblog post without changes when the version has no summary", async () => {
+		const { cwd, read } = await project();
+		await cli(["draft", "microblog", "release", "--release-version", "0.1.0"], {
+			cwd,
+		});
+		expect(await read(".bartleby/drafts/0.1.0/microblog.txt")).toBe(
+			`Demo 0.1.0 is out.\n\n${REPOSITORY}/releases/tag/v0.1.0\n`,
+		);
+	});
+
+	it("writes a newsletter that starts with the version's summary as Markdown", async () => {
 		const { cwd, read } = await project();
 		await cli(
 			["draft", "newsletter", "release", "--release-version", "v0.2.0"],
@@ -75,8 +86,9 @@ describe("bartleby draft <format> release", () => {
 		const text = await read(".bartleby/drafts/0.2.0/newsletter.md");
 		expect(text).toMatch(/^# Demo 0\.2\.0\n/);
 		expect(text).toContain(
-			"### Added\n\n- `demo greet` says hello, as in the [docs](https://example.com/docs).\n- **Bold** colors.\n\n",
+			"\n`demo greet` says **hello**, as in the [docs](https://example.com/docs).\n",
 		);
+		expect(text).not.toContain("Bold");
 		expect(text).toContain(`[release notes](${LINK})`);
 		expect(text).not.toContain("The first release.");
 	});
@@ -92,7 +104,7 @@ describe("bartleby draft <format> release", () => {
 		);
 		const text = await read(".bartleby/drafts/0.2.0/demo-0-2-0.md");
 		expect(text).toContain('title: "Demo 0.2.0"\n');
-		expect(text).toContain("- **Bold** colors.\n");
+		expect(text).toContain("\n`demo greet` says **hello**");
 		expect(text).toContain(`[release notes](${LINK})`);
 
 		await cli([...post, "--description", "D.", "--title", "Hello again"], {
@@ -105,10 +117,10 @@ describe("bartleby draft <format> release", () => {
 
 	it("warns when a microblog post is over 300 characters, and still writes it", async () => {
 		const { cwd, read } = await project();
-		const long = `- ${"word ".repeat(50).trim()}`;
+		const long = "word ".repeat(60).trim();
 		await writeFile(
 			path.join(cwd, "CHANGELOG.md"),
-			CHANGELOG.replace("- **Bold** colors.", long),
+			CHANGELOG.replace("`demo greet` says **hello**", long),
 		);
 		const result = await cli(
 			["draft", "microblog", "release", "--release-version", "0.2.0"],
@@ -137,7 +149,7 @@ describe("bartleby draft <format> release", () => {
 		expect(version?.validate?.("0.3.0-rc.0")).toMatch(/^Type a release/);
 		expect(version?.validate?.("0.3.0")).toBeUndefined();
 		expect(await read(".bartleby/drafts/0.1.0/newsletter.md")).toContain(
-			"- The first release.",
+			`${REPOSITORY}/releases/tag/v0.1.0`,
 		);
 	});
 

@@ -1,10 +1,10 @@
 {% if template == "release" %}
 {{ name }} {{ version }} is out.
 
-{% for change in changeItems %}
-- {{ change }}
-{% endfor %}
+{% if summary %}
+{{ summary }}
 
+{% endif %}
 {{ link }}
 {% else %}
 {{ subject }}

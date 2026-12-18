@@ -47,12 +47,14 @@ End by turning the claim toward the reader, not by summing up.
 A release: what's new and why it matters to the reader, 300 to 800 words.
 Start with the change people will notice most, and show it: a command and its output, or a screenshot.
 -->
+{% if summary %}
+
+{{ summary }}
+{% endif %}
 
 ## What changed
 
-<!-- From the changelog. Rewrite the items that matter to readers in plain words, and drop the rest. -->
-
-{{ changes }}
+<!-- The changes that matter to readers, in plain words. -->
 
 The full list is in the [release notes]({{ link }}).
 {% endif %}

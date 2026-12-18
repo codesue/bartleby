@@ -112,18 +112,19 @@ export function releaseLink(repository: string, version: string): string {
 	return `${base}/releases/tag/v${version}`;
 }
 
-/** The list items in a changelog section, as plain text: no backticks, link targets, or emphasis. */
-export function plainChanges(markdown: string): string[] {
+/** The summary at the top of a changelog section, before its first heading or list. Empty if there's none. */
+export function changelogSummary(markdown: string): string {
+	const lines = markdown.split(/\r?\n/);
+	const end = lines.findIndex((line) => /^(#|[-*+]\s)/.test(line));
+	return (end === -1 ? lines : lines.slice(0, end)).join("\n").trim();
+}
+
+/** Markdown as plain text: no backticks, link targets, or emphasis. */
+export function plainText(markdown: string): string {
 	return markdown
-		.split(/\r?\n/)
-		.flatMap((line) => /^[-*+]\s+(.*)$/.exec(line)?.slice(1) ?? [])
-		.map((item) =>
-			item
-				.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
-				.replace(/`([^`]*)`/g, "$1")
-				.replace(/(\*\*|__)(.*?)\1/g, "$2")
-				.trim(),
-		);
+		.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+		.replace(/`([^`]*)`/g, "$1")
+		.replace(/(\*\*|__)(.*?)\1/g, "$2");
 }
 
 /** Characters as people count them, so an emoji or accented letter counts once. */
