@@ -1,0 +1,83 @@
+# Command rules
+
+Bartleby should feel like one tool, whichever command you run. These rules keep the commands consistent. The commands themselves are listed in the README's Usage section, and each one's `--help` lists its options.
+
+## Names
+
+- **A command is one plain verb.** The word after it names what you get: `add styles`, `draft post`, `build site`.
+- **A name says what really happens.** Bartleby writes files, drafts text, and prints commands. No command is named as if it publishes, sends, or archives anything.
+- **Values go in flags,** such as `--initial L`, not in positional arguments. The exceptions are the path for `new`, the version for `release`, and the template for `draft`.
+- **`--version` is Bartleby's own version.** That's why the release template takes `--release-version`.
+- **Setting names say "directory",** not "folder".
+
+## Flags every command shares
+
+Every command that writes takes these three:
+
+- `--dry-run` shows what would be written and writes nothing.
+- `--force` replaces changed files without asking.
+- `--no-input` never asks, even in a terminal.
+
+`build site` takes only `--dry-run`. It replaces its own output in `_site/` without asking, and it runs in CI, so it never asks a question.
+
+A flag that doesn't apply to a command is an error. Bartleby never quietly ignores one.
+
+## Questions
+
+In a terminal, Bartleby asks for any value you didn't pass as a flag and haven't saved. It saves project settings, such as the name and accent, in `bartleby.toml`, so you aren't asked for them twice in the same project.
+
+Outside a terminal, or with `--no-input`, Bartleby never asks. A missing value is an error that names the flag to pass.
+
+A dry run still asks its questions. It only skips the writing.
+
+## When a file already exists
+
+| The file | What Bartleby does |
+| --- | --- |
+| Is the same | Leaves it alone, and says so |
+| Differs, in a terminal | Asks first, and says how many lines would change |
+| Differs, outside a terminal | Skips it, and suggests `--force` |
+| Differs, with `--force` | Replaces it |
+
+Bartleby asks every question before it writes anything, so canceling leaves the project as it was. `bartleby.toml`, a line added to `.gitignore`, and the version files that `release` sets change without asking, because changing them is what you asked for.
+
+`new` writes only into a folder that doesn't exist yet or is empty. In any other folder, it stops and suggests `bartleby add`. And Bartleby never deletes a file.
+
+## Output
+
+Bartleby reports one line for each file. A dry run says what it would do:
+
+```text
+Would write bartleby.css (new)
+Would leave bartleby.toml as it is (no changes)
+Would skip README.md (exists; use --force to replace it)
+```
+
+An error says what happened, why, and what to do next:
+
+```text
+Could not use "green" as the accent: it isn't one of blue, coral, moss, teal, or plum, or a hex color.
+Pass an accent name, or a hex color such as 8db872. In a shell, quote a color that starts with #, as in --accent '#8db872'.
+```
+
+Help follows [clig.dev](https://clig.dev/). Where examples help, a command's help ends with them, one per line with a `#` comment, as in the README's Usage section.
+
+## Versions
+
+Projects move through three stages, and you type each version once. Bartleby writes it in the form each registry expects:
+
+| Stage | npm | PyPI |
+| --- | --- | --- |
+| Development | `0.2.0-dev.0` | `0.2.0.dev0` |
+| Release candidate | `0.2.0-rc.0` | `0.2.0rc0` |
+| Release | `0.2.0` | `0.2.0` |
+
+New projects start at `0.1.0-dev.0`. A project's registries are saved in `bartleby.toml`. For a project without them, Bartleby looks at its files:
+
+- A `package.json` that isn't private means npm.
+- A `pyproject.toml` with a `[project]` table means PyPI.
+- With neither, the version lives in `bartleby.toml`.
+
+A `pyproject.toml` that takes its version from git tags, with `dynamic = ["version"]`, is left alone.
+
+Only releases get announced. The draft templates for a release won't take a candidate or a dev version.

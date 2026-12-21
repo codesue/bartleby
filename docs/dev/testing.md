@@ -1,0 +1,76 @@
+# Testing
+
+Bartleby's tests run with Vitest. Most of them run the CLI in a temporary folder and check what it printed and wrote, so they test what people actually see.
+
+## Run the tests
+
+Run the unit tests:
+
+```sh
+npm test
+```
+
+Run one file while you work on it:
+
+```sh
+npx vitest run test/commands/release.test.ts
+```
+
+Pack Bartleby and install it into an empty folder. This is slower, so it runs on its own:
+
+```sh
+npm run test:packed
+```
+
+## What the suite checks for you
+
+A few tests cover every command at once, so a new command or template is held to the same standard without extra work:
+
+- **`dry-run.test.ts`** runs each command with `--dry-run`, then for real. The dry run must change nothing and list exactly the files the real run writes.
+- **`templates.test.ts`** renders every template with sample values. Each one must match its snapshot, and its Markdown must pass the Markdown rules.
+- **`voice.test.ts`** checks the templates and `src/messages.ts` for the words the voice guide bans, and for emoji.
+- **`readme.test.ts`** checks that the README's Usage block lists every command, with the arguments its help shows.
+- **`demo-data.test.ts`** fails when the demo on Bartleby's page no longer matches what `new` and `add icon` print and write. Run `npm run demo` to rerecord it.
+- **`packed-install.test.ts`** compares the package with an exact list of files, so a missing template or a stray file fails it.
+
+## Write a test
+
+`test/helpers.ts` has what most tests need. `cli()` runs Bartleby in a folder and returns its exit code and output, `tempDir()` makes a folder that's removed after the test, and `FakePrompter` answers questions from a script:
+
+```ts
+const cwd = await tempDir();
+const prompter = new FakePrompter({ "--initial": "L", "--accent": "moss" });
+const result = await cli(["add", "icon"], { cwd, prompter });
+expect(result.code).toBe(0);
+```
+
+Without a prompter, `cli()` behaves as if it runs outside a terminal, so a missing value is an error.
+
+Keep tests few and specific:
+
+- **Test what's specific to the command.** Don't repeat what the dry-run table and `plan.test.ts` already cover, such as asking before replacing a file. In a table of cases, use one case per rule.
+- **Define only the tests that apply.** Write `if (...) it(...)` rather than `it.runIf()`, and never let a test return early as a pass. Skip a test only for a real platform limit, such as `sh` not existing on Windows.
+- **A test must be able to fail where it runs.** CI runs in UTC, so a test about the local date sets `TZ` itself.
+- **A test must not fail only because the version changed.**
+- **Reach for something simple first.** Before you add a helper or a test tag, check whether a plain test works.
+
+## Snapshots
+
+Snapshots live in `test/snapshots/`, one file per template, so a change to a template shows up as a readable diff. After you change a template on purpose, update its snapshot:
+
+```sh
+npm test -- -u
+```
+
+Then read the diff before you commit it.
+
+## CI
+
+CI runs on every push, on Ubuntu with Node 24:
+
+- **Test** runs `npm run check` and `npm test`.
+- **Packed install** runs `npm run test:packed` and saves the package file with the run.
+- **Project page** runs `npm run site`.
+- **Release candidate** runs only on `release/*` branches. It installs the saved package, runs every command in a scratch project, and checks that npm would publish exactly that package.
+
+We don't run macOS, Windows, or other Node versions in CI, to keep runs short.

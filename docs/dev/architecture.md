@@ -1,0 +1,95 @@
+# How Bartleby works
+
+Every Bartleby command does the same thing in the same order: it gathers values, plans the files it would write, and then writes them or describes them. Once you know that path, you can read any command.
+
+## From command to files
+
+Take `bartleby add readme`, in `src/commands/add/readme.ts`:
+
+1. **`src/cli.ts` reads the flags.** It defines every command with commander and calls the command's function with the flags and a context.
+2. **The command gathers values.** Each value comes from its flag first, then from `bartleby.toml`, then from a question. `src/inputs.ts` has the helpers.
+3. **The command builds a plan.** A `Plan`, from `src/plan.ts`, lists each file and the contents Bartleby would write there. Nothing has touched the disk yet.
+4. **`runPlan` carries it out.** It compares each planned file with what's on disk, asks before replacing a changed file, then writes the files. With `--dry-run`, it describes them instead.
+
+Because every write goes through a plan, the dry run can't drift from the real run, and every command is tested the same way.
+
+A plan knows four kinds of file:
+
+- `write`: an ordinary file. Bartleby asks before replacing one that differs.
+- `update`: `bartleby.toml`. It records the answers you gave, so it changes without asking.
+- `addLine`: a file that gains one line, such as `_site/` in `.gitignore`.
+- `edit`: a targeted change that `bartleby release` makes, such as the version in `package.json`.
+
+The last three change without asking, and the report says what changed.
+
+## The context
+
+A command never reaches for `process.cwd()`, the terminal, or the clock. It gets them from a `Context`, in `src/context.ts`: the working folder, a prompter for questions, stdout, stderr, and the current time. `src/bin.ts` passes the real ones, and tests pass fakes.
+
+## Messages and errors
+
+Every string people see lives in `src/messages.ts`: help text, report lines, questions, warnings, and errors. Keeping them together lets you review the voice in one place, and lets `test/voice.test.ts` check them all.
+
+An error Bartleby expects is a `BartlebyError` with three parts: what happened, why, and what to do next. Create one through `errors` in `src/messages.ts`. Bartleby exits with 0 on success, 1 for an error, and 2 for wrong usage, such as an unknown flag or a bad flag value.
+
+## Templates
+
+`templates/` holds a Nunjucks template for each file Bartleby writes. A template keeps the real file name plus `.njk`, which Bartleby removes when it writes the file. The suffix matters for one file: npm leaves every `.gitignore` out of a package, but keeps `.gitignore.njk`.
+
+A value a template uses but isn't given is an error, never an empty gap. HTML templates go through `renderHtml`, which escapes every value not marked `| safe`.
+
+## Settings
+
+`src/config.ts` reads and writes `bartleby.toml`. Saving a setting keeps the file's comments, layout, and any keys Bartleby doesn't know.
+
+## Versions and git
+
+`bartleby release` is the busiest command. `src/semver.ts` parses and orders versions, `src/versions.ts` reads and sets them in `package.json`, `package-lock.json`, `pyproject.toml`, and `bartleby.toml`, and `src/changelog.ts` moves Unreleased under the new version.
+
+`src/git.ts` reads the current branch and whether a release branch exists, so `bartleby release` prints the right steps. It only reads. Outside a git repository, Bartleby works out the steps from the versions alone.
+
+## Icons
+
+`src/icon.ts` draws the favicon. It reads the initial's outline from the bundled Charter font with opentype.js and writes it into the SVG as a path, so the icon needs no installed fonts. resvg renders the PNGs from that same SVG. `src/tokens.ts` reads the accent colors from `bartleby.css`, so the CSS stays the only place they're defined.
+
+## Add a command
+
+1. Write the command in `src/commands/`. Gather its values, build a `Plan`, and end with `runPlan`. `src/commands/add/styles.ts` is the shortest example.
+2. Register it in `src/cli.ts`. Wrap it in `writes()` so it takes `--dry-run`, `--force`, and `--no-input`.
+3. Put its help text, report lines, and errors in `src/messages.ts`.
+4. Add a line for it to the Usage block in `README.md`. A test fails until you do.
+5. Add tests in `test/commands/` and a case in `test/dry-run.test.ts`. See [Testing](testing.md).
+6. Add a line under Unreleased in `CHANGELOG.md`.
+
+Read [Command rules](cli.md) first, so the new command behaves like the others.
+
+## Add a template
+
+1. Add the file to `templates/`, with `.njk` at the end of its name.
+2. Give it sample values in `test/templates.test.ts`, then create its snapshot:
+
+   ```sh
+   npm test -- -u
+   ```
+
+3. Add it to the package's file list in `test/packed-install.test.ts`, then run:
+
+   ```sh
+   npm run test:packed
+   ```
+
+## Dependencies
+
+Each dependency earns its place:
+
+| Package | What it does |
+| --- | --- |
+| commander | Parses commands and flags, and writes the help |
+| @clack/prompts | Asks questions in a terminal |
+| nunjucks | Renders the templates. Its syntax is Jinja's, so the templates could move to a Python tool someday |
+| smol-toml | Reads and writes `bartleby.toml` |
+| markdown-it | Turns the project page's Markdown into HTML |
+| opentype.js | Reads glyph outlines from the bundled Charter font |
+| @resvg/resvg-js | Renders the favicon PNGs from the SVG, with no system libraries |
+
+For development, Biome lints and formats code, markdownlint checks Markdown, html-validate checks the built page, and Vitest runs the tests. Biome and markdownlint are pinned to exact versions, so a new rule never fails CI by surprise. Dependabot checks for updates every week. It leaves `@types/node` on the oldest Node that `engines` allows, so code that needs a newer Node fails to type-check.

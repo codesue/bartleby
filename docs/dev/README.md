@@ -1,0 +1,98 @@
+# Working on Bartleby
+
+These guides are for changing Bartleby itself. To use Bartleby, start with the [README](../../README.md).
+
+Bartleby is one npm package that holds the CLI, the templates, and `bartleby.css`. They change together, so they share one version, one changelog, and one release.
+
+## Set up
+
+You need Node 24 or later. Install the dependencies:
+
+```sh
+npm ci
+```
+
+## Check your work
+
+Before you call a change done, run the checks and the tests:
+
+```sh
+npm run check
+npm test
+```
+
+`npm run check` runs TypeScript, Biome, and markdownlint. To fix formatting and the Markdown problems that can be fixed automatically, run:
+
+```sh
+npm run format
+```
+
+A few kinds of change need one more check:
+
+- **What the package ships**, such as `package.json` or a file added to or removed from `templates/` or `assets/`. Pack Bartleby and install it into an empty folder:
+
+  ```sh
+  npm run test:packed
+  ```
+
+- **The project page**, in `site/`, `templates/site/`, or `bartleby.css`. Build the page and validate its HTML:
+
+  ```sh
+  npm run site
+  ```
+
+- **What `new` or `add icon` prints or writes.** Rerecord the demo on Bartleby's page:
+
+  ```sh
+  npm run demo
+  ```
+
+## Try a change by hand
+
+Build Bartleby, then run it in a scratch folder:
+
+```sh
+npm run build
+node REPO/dist/bin.js new demo --dry-run
+```
+
+Replace `REPO` with the path to your Bartleby checkout. Don't install a development build globally over the Bartleby you use every day.
+
+## Find your way around
+
+- `src/` is the CLI. Each command has its own file in `src/commands/`, and every message people see is in `src/messages.ts`.
+- `templates/` holds the files Bartleby writes, as Nunjucks templates.
+- `assets/` holds `bartleby.css` and the fonts.
+- `test/` holds the tests, with snapshots of every template in `test/snapshots/`.
+- `site/` is Bartleby's own project page, and `scripts/` records the page's demo.
+- `docs/` holds the voice guide, the identity, and these guides.
+
+The npm package ships `dist/`, `assets/`, and `templates/`. Nothing in `docs/`, `site/`, or `test/` reaches people who install Bartleby.
+
+## Ground rules
+
+These are deliberate choices, not accidents of the code. Change one only on purpose.
+
+- **Bartleby writes files and prints commands.** It never deletes a file, commits, tags, pushes, publishes, or sends anything. It reads git to tailor what it prints, but never changes it.
+- **It remembers only what you can see.** Settings live in the project's `bartleby.toml`. Bartleby writes nothing to the home folder, so people who share a computer don't share settings.
+- **Drafts stay out of git without your help.** They go in `.bartleby/drafts/`, and `.bartleby/.gitignore` ignores that folder. Bartleby adds no line to a project's `.gitignore` for drafts and never edits the global gitignore.
+- **Output is plain.** The name carries the Melville joke, so flags, folders, messages, and errors stay plain.
+- **Projects have no license by default.** Neither does Bartleby, and its pull request template says it doesn't take outside code.
+- **The byline goes in the site footer only,** not in READMEs, release notes, posts, or newsletters.
+- **The main branch is always `main`.** Bartleby doesn't look for other names.
+
+## Write it down
+
+- Templates and messages follow the [voice guide](../voice.md).
+- Docs follow the [Google developer documentation style guide](https://developers.google.com/style). Use US English, the serial comma, and active voice, with "we" for project policy. Put anything to copy or run in a code block.
+- Markdown keeps each paragraph on one line. Editors and GitHub wrap it.
+- Each change people will notice gets one line under Unreleased in `CHANGELOG.md`. Fold small fixes and new flags into the feature they belong to.
+
+## Guides
+
+- [How Bartleby works](architecture.md): how a command turns into files. Read it before you add a command or a template.
+- [Command rules](cli.md): how every command names things, asks questions, and handles existing files.
+- [Testing](testing.md): what the tests cover, and how to write a new one.
+- [The project page](site.md): how `bartleby build site` works, and how Bartleby's own page and demo are built.
+- [Identity](../identity.md): the look every Bartleby project shares.
+- [Releasing](../../RELEASING.md): how we cut a release.
