@@ -25,10 +25,12 @@
 	const token = (name) => css.getPropertyValue(name).trim();
 	const INK = token("--accent-ink");
 	const SERIF = token("--font-display");
+	// The light and dark colors in a token such as --paper: light-dark(#ffffff, #262421).
+	const lightDark = (name) => token(name).match(/#[0-9a-f]{6}/gi);
 	const NAMES = ["blue", "coral", "moss", "teal", "plum"];
 	const ACC = Object.fromEntries(
 		NAMES.map((n) => {
-			const [light, dark] = token(`--${n}`).match(/#[0-9a-f]{6}/gi);
+			const [light, dark] = lightDark(`--${n}`);
 			return [n, { soft: token(`--${n}-soft`), light, dark }];
 		}),
 	);
@@ -144,7 +146,7 @@
 		$("#f-hex").hidden = f.acc !== "custom";
 		$("#acc-name").textContent = f.acc === "custom" ? "Your own" : cap(f.acc);
 		$("#f-initial").placeholder = (f.name.charAt(0) || "L").toUpperCase();
-		const a = resolveAcc(f) || { soft: "#A8A196" };
+		const a = resolveAcc(f) || { soft: "var(--ink-muted)" };
 		demo.style.setProperty("--accent-s", a.soft);
 		demo.style.setProperty(
 			"--accent-t",
@@ -465,67 +467,44 @@
 	/* ---------- The look ---------- */
 	const LOOK_ACC = [
 		[
-			"Blue",
-			"#6FA0D8",
+			"blue",
 			"Cool and steady",
 			"For things you rely on without thinking about them",
 		],
 		[
-			"Teal",
-			"#5FB8A8",
+			"teal",
 			"Bright and exact",
 			"For things you check, measure, or learn from",
 		],
 		[
-			"Moss",
-			"#8DB872",
+			"moss",
 			"Grounded and unhurried",
 			"For things you come back to and tend over time",
 		],
 		[
-			"Coral",
-			"#F08A6C",
+			"coral",
 			"Warm and friendly",
 			"For things you use every day and might show a friend",
 		],
-		[
-			"Plum",
-			"#B88BC9",
-			"Quiet and literary",
-			"For things you read, write, or make",
-		],
+		["plum", "Quiet and literary", "For things you read, write, or make"],
 	];
 	const LOOK_BASE = [
-		["Paper", "#FFFFFF", "#262421", "The page itself"],
-		[
-			"Surface",
-			"#F7F6F3",
-			"#302D29",
-			"A step up from paper: code, cards, quiet panels",
-		],
-		[
-			"Rule",
-			"#E8E6E1",
-			"#423E39",
-			"Thin lines between things, in place of shadows",
-		],
-		[
-			"Muted ink",
-			"#66625C",
-			"#A8A196",
-			"Captions, dates, and anything secondary",
-		],
-		["Ink", "#1F1E1C", "#EEEAE3", "Everything meant to be read"],
+		["Paper", "--paper", "The page itself"],
+		["Surface", "--surface", "A step up from paper: code, cards, quiet panels"],
+		["Rule", "--rule", "Thin lines between things, in place of shadows"],
+		["Muted ink", "--ink-muted", "Captions, dates, and anything secondary"],
+		["Ink", "--ink", "Everything meant to be read"],
 	];
-	$("#look-acc").innerHTML = LOOK_ACC.map(
-		([n, c, feel, use]) =>
-			`<div class="it"><span class="sw2" style="background:${c}"></span><span class="n">${n}</span><span class="feel">${feel.toLowerCase()}</span><span class="u">${use}</span><span class="x">${c}</span></div>`,
-	).join("");
+	$("#look-acc").innerHTML = LOOK_ACC.map(([n, feel, use]) => {
+		const c = ACC[n].soft.toUpperCase();
+		return `<div class="it"><span class="sw2" style="background:${c}"></span><span class="n">${cap(n)}</span><span class="feel">${feel.toLowerCase()}</span><span class="u">${use}</span><span class="x">${c}</span></div>`;
+	}).join("");
 	let lookNight = false;
 	const paintLook = () => {
 		$("#look-panel").classList.toggle("night", lookNight);
-		$("#look-base").innerHTML = LOOK_BASE.map(([n, l, d, u]) => {
-			const c = lookNight ? d : l;
+		$("#look-base").innerHTML = LOOK_BASE.map(([n, name, u]) => {
+			const [light, dark] = lightDark(name);
+			const c = (lookNight ? dark : light).toUpperCase();
 			return `<div class="it"><span class="sw2" style="background:${c}"></span><span class="n">${n}</span><span class="u">${u}</span><span class="x">${c}</span></div>`;
 		}).join("");
 	};
