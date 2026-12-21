@@ -107,7 +107,7 @@ Replace `COMMIT` with the fix's commit on main. If `CHANGELOG.md` conflicts, kee
 
 Then release 0.1.1 from [Set the version](#set-the-version), and bring it into main. For a patch, main keeps its dev version, so `bartleby release` prints the commit instead of setting the next dev version.
 
-## Optional: Republish the page
+## Republish the page
 
 If the Pages workflow publishes the project's page, pushing a version tag publishes it. To publish a page fix between releases, cherry-pick it onto the release branch, then run the Pages workflow from the Actions tab and choose the release branch. Don't run it from main: main's page would show the next dev version.
 
