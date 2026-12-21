@@ -1,7 +1,8 @@
 # Builds site/ with the newest Bartleby release in ^0.1.0 and publishes it with GitHub Pages,
 # when you push a version tag such as v0.1.0, or when you run it from the Actions tab.
 # Before the first run, set Source to GitHub Actions under Settings, Pages, and add
-# a deployment tag rule for v* under Settings, Environments, github-pages.
+# a deployment tag rule for v* under Settings, Environments, github-pages. To run it
+# from a release branch, add a deployment branch rule for release/* there too.
 name: Pages
 
 on:

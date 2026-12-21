@@ -37,7 +37,7 @@ window.BARTLEBY_DEMO = {
 					"  git init",
 					"Next, before the page is first published, change two settings in the repo's Settings:",
 					"  Under Pages, set Source to GitHub Actions.",
-					"  Under Environments, open github-pages and add a deployment tag rule for v*, so a version tag can publish the page.",
+					"  Under Environments, open github-pages and add a deployment tag rule for v*, so a version tag can publish the page, and a branch rule for release/*, so you can republish it from a release branch.",
 					"To preview the page, run bartleby build site and open _site/index.html."
 				],
 				"dryRun": []
@@ -61,7 +61,7 @@ window.BARTLEBY_DEMO = {
 				},
 				{
 					"path": ".github/workflows/pages.yml",
-					"text": "# Builds site/ with the newest Bartleby release in %range% and publishes it with GitHub Pages,\n# when you push a version tag such as v0.1.0, or when you run it from the Actions tab.\n# Before the first run, set Source to GitHub Actions under Settings, Pages, and add\n# a deployment tag rule for v* under Settings, Environments, github-pages.\nname: Pages\n\non:\n  push:\n    tags:\n      - \"v*\"\n  workflow_dispatch:\n\npermissions:\n  contents: read\n  pages: write\n  id-token: write\n\n# One publish at a time, and a newer run waits rather than cancels.\nconcurrency:\n  group: pages\n  cancel-in-progress: false\n\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - uses: actions/setup-node@v7\n        with:\n          node-version: 24\n      - run: npx --yes @codesue/bartleby@%range% build site\n      - uses: actions/upload-pages-artifact@v5\n        with:\n          path: _site\n\n  deploy:\n    needs: build\n    runs-on: ubuntu-latest\n    environment:\n      name: github-pages\n      url: ${{ steps.deployment.outputs.page_url }}\n    steps:\n      - id: deployment\n        uses: actions/deploy-pages@v5\n"
+					"text": "# Builds site/ with the newest Bartleby release in %range% and publishes it with GitHub Pages,\n# when you push a version tag such as v0.1.0, or when you run it from the Actions tab.\n# Before the first run, set Source to GitHub Actions under Settings, Pages, and add\n# a deployment tag rule for v* under Settings, Environments, github-pages. To run it\n# from a release branch, add a deployment branch rule for release/* there too.\nname: Pages\n\non:\n  push:\n    tags:\n      - \"v*\"\n  workflow_dispatch:\n\npermissions:\n  contents: read\n  pages: write\n  id-token: write\n\n# One publish at a time, and a newer run waits rather than cancels.\nconcurrency:\n  group: pages\n  cancel-in-progress: false\n\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - uses: actions/setup-node@v7\n        with:\n          node-version: 24\n      - run: npx --yes @codesue/bartleby@%range% build site\n      - uses: actions/upload-pages-artifact@v5\n        with:\n          path: _site\n\n  deploy:\n    needs: build\n    runs-on: ubuntu-latest\n    environment:\n      name: github-pages\n      url: ${{ steps.deployment.outputs.page_url }}\n    steps:\n      - id: deployment\n        uses: actions/deploy-pages@v5\n"
 				},
 				{
 					"path": ".github/ISSUE_TEMPLATE/bug.md",
@@ -128,7 +128,7 @@ window.BARTLEBY_DEMO = {
 					"  git init",
 					"Next, before the page is first published, change two settings in the repo's Settings:",
 					"  Under Pages, set Source to GitHub Actions.",
-					"  Under Environments, open github-pages and add a deployment tag rule for v*, so a version tag can publish the page.",
+					"  Under Environments, open github-pages and add a deployment tag rule for v*, so a version tag can publish the page, and a branch rule for release/*, so you can republish it from a release branch.",
 					"To preview the page, run bartleby build site and open _site/index.html."
 				],
 				"dryRun": []
@@ -156,7 +156,7 @@ window.BARTLEBY_DEMO = {
 				},
 				{
 					"path": ".github/workflows/pages.yml",
-					"text": "# Builds site/ with the newest Bartleby release in %range% and publishes it with GitHub Pages,\n# when you push a version tag such as v0.1.0, or when you run it from the Actions tab.\n# Before the first run, set Source to GitHub Actions under Settings, Pages, and add\n# a deployment tag rule for v* under Settings, Environments, github-pages.\nname: Pages\n\non:\n  push:\n    tags:\n      - \"v*\"\n  workflow_dispatch:\n\npermissions:\n  contents: read\n  pages: write\n  id-token: write\n\n# One publish at a time, and a newer run waits rather than cancels.\nconcurrency:\n  group: pages\n  cancel-in-progress: false\n\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - uses: actions/setup-node@v7\n        with:\n          node-version: 24\n      - run: npx --yes @codesue/bartleby@%range% build site\n      - uses: actions/upload-pages-artifact@v5\n        with:\n          path: _site\n\n  deploy:\n    needs: build\n    runs-on: ubuntu-latest\n    environment:\n      name: github-pages\n      url: ${{ steps.deployment.outputs.page_url }}\n    steps:\n      - id: deployment\n        uses: actions/deploy-pages@v5\n"
+					"text": "# Builds site/ with the newest Bartleby release in %range% and publishes it with GitHub Pages,\n# when you push a version tag such as v0.1.0, or when you run it from the Actions tab.\n# Before the first run, set Source to GitHub Actions under Settings, Pages, and add\n# a deployment tag rule for v* under Settings, Environments, github-pages. To run it\n# from a release branch, add a deployment branch rule for release/* there too.\nname: Pages\n\non:\n  push:\n    tags:\n      - \"v*\"\n  workflow_dispatch:\n\npermissions:\n  contents: read\n  pages: write\n  id-token: write\n\n# One publish at a time, and a newer run waits rather than cancels.\nconcurrency:\n  group: pages\n  cancel-in-progress: false\n\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - uses: actions/setup-node@v7\n        with:\n          node-version: 24\n      - run: npx --yes @codesue/bartleby@%range% build site\n      - uses: actions/upload-pages-artifact@v5\n        with:\n          path: _site\n\n  deploy:\n    needs: build\n    runs-on: ubuntu-latest\n    environment:\n      name: github-pages\n      url: ${{ steps.deployment.outputs.page_url }}\n    steps:\n      - id: deployment\n        uses: actions/deploy-pages@v5\n"
 				},
 				{
 					"path": ".github/ISSUE_TEMPLATE/bug.md",
