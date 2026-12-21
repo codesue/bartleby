@@ -15,6 +15,8 @@ const flags = [
 	"Suzen Fylke",
 	"--author-website",
 	"https://suzenfylke.com",
+	"--url",
+	"https://suzenfylke.com/demo/",
 	"--initial",
 	"d",
 	"--accent",
@@ -46,7 +48,7 @@ describe("bartleby new", () => {
 			[
 				...PARTS.map((file) => `Wrote demo/${file}`),
 				"Wrote demo/.gitignore",
-				"Wrote demo/bartleby.toml (saves name, tagline, summary, author, author_website, initial, accent, registries, and version)",
+				"Wrote demo/bartleby.toml (saves name, tagline, summary, author, author_website, url, initial, accent, registries, and version)",
 				"Next, start a git repository:",
 				"  cd demo",
 				"  git init",
@@ -68,6 +70,7 @@ describe("bartleby new", () => {
 			summary: "It does the thing for you.",
 			author: "Suzen Fylke",
 			author_website: "https://suzenfylke.com",
+			url: "https://suzenfylke.com/demo/",
 			initial: "D",
 			accent: "moss",
 			registries: [],
@@ -194,6 +197,7 @@ describe("bartleby new", () => {
 			"--summary": "It does the thing for you.",
 			"--author": "Suzen Fylke",
 			"--author-website": "https://suzenfylke.com",
+			"--url": "https://suzenfylke.com/demo/",
 			"--initial": "D",
 			"--accent": "teal",
 			"--registries": "npm",
@@ -207,6 +211,7 @@ describe("bartleby new", () => {
 			"--summary",
 			"--author",
 			"--author-website",
+			"--url",
 			"--initial",
 			"--accent",
 			"--registries",
@@ -233,7 +238,7 @@ describe("bartleby new", () => {
 
 	it("names --initial when it's missing outside a terminal", async () => {
 		const dir = await tempDir();
-		const result = await cli(["new", "demo", ...flags.slice(0, 10)], {
+		const result = await cli(["new", "demo", ...flags.slice(0, 12)], {
 			cwd: dir,
 		});
 		expect(result.code).toBe(2);

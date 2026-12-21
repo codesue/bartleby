@@ -8,7 +8,7 @@ import {
 } from "../../config.js";
 import type { Context } from "../../context.js";
 import { planSiteIgnore } from "../../gitignore.js";
-import { authorWebsiteValue } from "../../inputs.js";
+import { authorWebsiteValue, urlValue } from "../../inputs.js";
 import { report } from "../../messages.js";
 import { packageVersion } from "../../paths.js";
 import { Plan, runPlan, type WriteOptions } from "../../plan.js";
@@ -23,6 +23,7 @@ import {
 
 export interface AddSiteOptions extends ReadmeOptions, WriteOptions {
 	authorWebsite?: string;
+	url?: string;
 	initial?: string;
 	accent?: string;
 }
@@ -30,13 +31,15 @@ export interface AddSiteOptions extends ReadmeOptions, WriteOptions {
 export interface SiteValues {
 	readme: ReadmeValues;
 	authorWebsite: string;
+	/** The page's address, such as https://you.github.io/project/. */
+	url: string;
 	icon: IconValues;
 }
 
 /**
  * Everything `build site` needs from bartleby.toml, asking for any value that
- * wasn't passed or saved: the README values, the author's website, the initial,
- * and the accent.
+ * wasn't passed or saved: the README values, the author's website, the page's
+ * address, the initial, and the accent.
  */
 export async function siteValues(
 	options: AddSiteOptions,
@@ -50,6 +53,7 @@ export async function siteValues(
 		config,
 		ctx,
 	);
+	const url = await urlValue(options.url, config, ctx);
 	const icon = await iconValues(
 		options.initial,
 		options.accent,
@@ -57,18 +61,20 @@ export async function siteValues(
 		readme.name,
 		ctx,
 	);
-	return { readme, authorWebsite, icon };
+	return { readme, authorWebsite, url, icon };
 }
 
 /** The settings `build site` reads, as bartleby.toml saves them. */
 export function siteSettings({
 	readme,
 	authorWebsite,
+	url,
 	icon,
 }: SiteValues): Settings {
 	return {
 		...readme,
 		author_website: authorWebsite,
+		url,
 		initial: icon.initial,
 		accent: icon.accent.setting,
 	};

@@ -48,9 +48,11 @@ A value a template uses but isn't given is an error, never an empty gap. HTML te
 
 `src/git.ts` reads the current branch and whether a release branch exists, so `bartleby release` prints the right steps. It only reads. Outside a git repository, Bartleby works out the steps from the versions alone.
 
-## Icons
+## Icons and the social preview
 
 `src/icon.ts` draws the favicon. It reads the initial's outline from the bundled Charter font with opentype.js and writes it into the SVG as a path, so the icon needs no installed fonts. resvg renders the PNGs from that same SVG. `src/tokens.ts` reads the accent colors from `bartleby.css`, so the CSS stays the only place they're defined.
+
+`src/social-preview.ts` draws the social preview the same way, with its text as paths from Charter. A character Charter doesn't have is left out, so the picture never depends on the fonts a computer has installed.
 
 ## Add a command
 
@@ -90,6 +92,6 @@ Each dependency earns its place:
 | smol-toml | Reads and writes `bartleby.toml` |
 | markdown-it | Turns the project page's Markdown into HTML |
 | opentype.js | Reads glyph outlines from the bundled Charter font |
-| @resvg/resvg-js | Renders the favicon PNGs from the SVG, with no system libraries |
+| @resvg/resvg-js | Renders the favicon and social preview PNGs from SVG, with no system libraries |
 
 For development, Biome lints and formats code, markdownlint checks Markdown, html-validate checks the built page, and Vitest runs the tests. Biome and markdownlint are pinned to exact versions, so a new rule never fails CI by surprise. Dependabot checks for updates every week. It leaves `@types/node` on the oldest Node that `engines` allows, so code that needs a newer Node fails to type-check.

@@ -15,6 +15,8 @@ const flags = [
 	"Suzen Fylke",
 	"--author-website",
 	"https://suzenfylke.com",
+	"--url",
+	"https://suzenfylke.com/demo/",
 	"--initial",
 	"d",
 	"--accent",
@@ -34,7 +36,7 @@ describe("bartleby add site", () => {
 				"Wrote site/index.md",
 				"Wrote .github/workflows/pages.yml",
 				"Wrote .gitignore (adds _site/)",
-				"Wrote bartleby.toml (saves name, tagline, summary, author, author_website, initial, and accent)",
+				"Wrote bartleby.toml (saves name, tagline, summary, author, author_website, url, initial, and accent)",
 				"Next, before the page is first published, change two settings in the repo's Settings:",
 				"  Under Pages, set Source to GitHub Actions.",
 				"  Under Environments, open github-pages and add a deployment tag rule for v*, so a version tag can publish the page, and a branch rule for release/*, so you can republish it from a release branch.",
@@ -55,9 +57,37 @@ describe("bartleby add site", () => {
 			summary: "It does the thing for you.",
 			author: "Suzen Fylke",
 			author_website: "https://suzenfylke.com",
+			url: "https://suzenfylke.com/demo/",
 			initial: "D",
 			accent: "teal",
 		});
+	});
+
+	it("saves the page's address with a slash at the end", async () => {
+		const dir = await tempDir();
+		const withoutSlash = flags.map((flag) =>
+			flag === "https://suzenfylke.com/demo/"
+				? "https://suzenfylke.com/demo"
+				: flag,
+		);
+		const result = await cli(["add", "site", ...withoutSlash], { cwd: dir });
+		expect(result.code).toBe(0);
+		expect(parse(await read(dir, "bartleby.toml")).url).toBe(
+			"https://suzenfylke.com/demo/",
+		);
+	});
+
+	it("rejects a page address that isn't a full address", async () => {
+		const dir = await tempDir();
+		const result = await cli(
+			["add", "site", ...flags, "--url", "suzenfylke.com/demo"],
+			{ cwd: dir },
+		);
+		expect(result.code).toBe(2);
+		expect(result.stderr).toBe(
+			"Could not use \"suzenfylke.com/demo\" as the page's address: it should be a full web address that starts with https:// or http://.\nPass --url with the page's full address, such as --url https://you.github.io/project/.\n",
+		);
+		expect((await snapshotTree(dir)).size).toBe(0);
 	});
 
 	it("leaves .gitignore alone when it already ignores _site/", async () => {
@@ -77,6 +107,7 @@ describe("bartleby add site", () => {
 		);
 		const prompter = new FakePrompter({
 			"--author-website": "https://suzenfylke.com",
+			"--url": "https://suzenfylke.com/demo/",
 			"--initial": "D",
 			"--accent": "plum",
 		});
@@ -84,6 +115,7 @@ describe("bartleby add site", () => {
 		expect(result.code).toBe(0);
 		expect(prompter.asked).toEqual([
 			"--author-website",
+			"--url",
 			"--initial",
 			"--accent",
 		]);

@@ -1,5 +1,6 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
+import type { Font } from "opentype.js";
 import {
 	CONFIG_FILE,
 	type ProjectConfig,
@@ -10,8 +11,8 @@ import {
 import type { Context } from "../../context.js";
 import { readIfExists } from "../../files.js";
 import { SITE_FOLDER } from "../../gitignore.js";
-import { authorWebsiteValue, textValue } from "../../inputs.js";
-import { errors, questions } from "../../messages.js";
+import { authorWebsiteValue, textValue, urlValue } from "../../inputs.js";
+import { errors, questions, warnings } from "../../messages.js";
 import { packageVersion } from "../../paths.js";
 import { Plan, runPlan, type WriteOptions } from "../../plan.js";
 import type {
@@ -21,7 +22,15 @@ import type {
 	TextQuestion,
 } from "../../prompter.js";
 import { type Page, parsePage } from "../../site.js";
+import {
+	drawSocialPreview,
+	missingCharacters,
+	SOCIAL_PREVIEW,
+	type SocialPreviewText,
+	shownAddress,
+} from "../../social-preview.js";
 import { renderHtml } from "../../templates.js";
+import { darkColors } from "../../tokens.js";
 import { projectVersion } from "../../versions.js";
 import { iconValues, planIcon } from "../add/icon.js";
 import { planStyles } from "../add/styles.js";
@@ -92,7 +101,8 @@ async function otherFiles(root: string): Promise<string[]> {
 
 /**
  * The settings the page uses, all from bartleby.toml: the tagline, the
- * author and their website for the byline, and the icon's initial and accent.
+ * author and their website for the byline, the page's address, and the
+ * icon's initial and accent.
  * `title` is the page's # heading, which an initial question would offer from.
  */
 async function pageSettings(
@@ -121,6 +131,7 @@ async function pageSettings(
 		config,
 		settingsOnly,
 	);
+	const url = await urlValue(undefined, config, settingsOnly);
 	const icon = await iconValues(
 		undefined,
 		undefined,
@@ -128,7 +139,7 @@ async function pageSettings(
 		title,
 		settingsOnly,
 	);
-	return { tagline, author, authorWebsite, icon };
+	return { tagline, author, authorWebsite, url, icon };
 }
 
 /** The page's intro, split so its first text joins the title and tagline. */
@@ -139,9 +150,39 @@ function introParts(page: Page) {
 }
 
 /**
+ * Plans the social preview in `folder`, warning first about any characters
+ * Charter doesn't have, which are left out.
+ */
+async function planSocialPreview(
+	plan: Plan,
+	folder: string,
+	text: SocialPreviewText,
+	link: { accent: string; named: boolean },
+	charter: Font,
+	ctx: Context,
+): Promise<Plan> {
+	const missing = missingCharacters(charter, [
+		text.name,
+		text.tagline,
+		text.address,
+	]);
+	if (missing.length > 0)
+		ctx.stderr.write(
+			`${warnings.charactersLeftOut(SOCIAL_PREVIEW.file, missing)}\n`,
+		);
+
+	// A custom accent's links use ink on the page, so they do here too.
+	const colors = await darkColors();
+	let linkColor = colors.ink;
+	if (link.named) linkColor = colors.links.get(link.accent) ?? colors.ink;
+	const png = drawSocialPreview(charter, text, { ...colors, link: linkColor });
+	return plan.write(path.join(folder, SOCIAL_PREVIEW.file), png);
+}
+
+/**
  * Builds the project page into _site/: index.html from site/index.md, with
- * bartleby.css, fonts.css, the fonts, and the favicons, and a copy of every
- * other file in site/. Replaces files in _site/ without asking, because
+ * bartleby.css, fonts.css, the fonts, the favicons, and the social preview,
+ * and a copy of every other file in site/. Replaces files in _site/ without asking, because
  * nobody edits them.
  */
 export async function buildSite(options: WriteOptions, ctx: Context) {
@@ -158,6 +199,13 @@ export async function buildSite(options: WriteOptions, ctx: Context) {
 		page,
 		...introParts(page),
 		tagline: values.tagline,
+		url: values.url,
+		socialPreview: {
+			url: new URL(SOCIAL_PREVIEW.file, values.url).href,
+			width: SOCIAL_PREVIEW.width,
+			height: SOCIAL_PREVIEW.height,
+			alt: `${page.title}: ${values.tagline}`,
+		},
 		author: values.author,
 		authorWebsite: values.authorWebsite,
 		accentName: named ? accent.setting : null,
@@ -170,6 +218,18 @@ export async function buildSite(options: WriteOptions, ctx: Context) {
 	const plan = new Plan(root).write(path.join(out, "index.html"), html);
 	await planStyles(plan, out);
 	planIcon(plan, out, values.icon, ctx);
+	await planSocialPreview(
+		plan,
+		out,
+		{
+			name: page.title,
+			tagline: values.tagline,
+			address: shownAddress(values.url),
+		},
+		{ accent: accent.setting, named },
+		values.icon.font,
+		ctx,
+	);
 
 	const written = new Set(plan.files.map((file) => file.path));
 	for (const file of await otherFiles(root)) {

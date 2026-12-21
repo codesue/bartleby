@@ -11,6 +11,7 @@ A project commits only what someone edits: `site/index.md`, anything else in `si
 - `index.html`, from `site/index.md`
 - `bartleby.css`, `fonts.css`, and the fonts, from Bartleby's package
 - the favicons, from the project's initial and accent
+- `social-preview.png`, the picture a shared link to the page shows
 - every other file in `site/`, as it is
 
 It replaces files in `_site/` without asking, since nobody edits them. It never deletes one, so a file you remove from `site/` stays in your local `_site/` until you delete it.
@@ -25,6 +26,18 @@ The page follows one simple shape:
 - The footer shows the project's name, its version, and the byline.
 
 HTML is allowed anywhere, so a page can hold a live demo. An HTML comment on its own, such as the guidance in a new page, is left out.
+
+## Shared links
+
+The page's address comes from `url` in `bartleby.toml`, such as `https://you.github.io/project/`. `bartleby add site` asks for it, and offers the GitHub Pages address when `bartleby.toml` names a GitHub repository. Like every setting `build site` reads, a missing `url` is an error.
+
+The address goes in the page's canonical link and its Open Graph tags, which point to `social-preview.png`. Social sites and chat apps need a full address for that picture, which is why the setting is required.
+
+### The social preview
+
+`src/social-preview.ts` draws a 1200 × 630 picture in the page's dark theme: the name in Charter, the tagline under it in muted ink, and the address in the accent's link color. A custom accent's address uses ink, as its links do on the page. The name shrinks to fit, and the tagline wraps to three lines at most.
+
+All the text is in the bundled Charter, so the picture comes out the same on every computer. Charter covers Western European languages, such as English, Swedish, and Italian. A character it doesn't have, such as Polish ź, Greek, or an emoji, is left out, and `build site` warns which ones.
 
 ## Publishing
 

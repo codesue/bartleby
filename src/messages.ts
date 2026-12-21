@@ -128,6 +128,7 @@ export const help = {
 				"Add a project page: site/index.md to edit, a GitHub Pages workflow that publishes it, and _site/ in .gitignore.",
 			authorWebsite:
 				"The author's website, which the byline on the project page links to. A full address, such as https://example.com.",
+			url: "The project page's address, such as https://you.github.io/project/. Shared links to the page and its social preview use it.",
 		},
 		github: {
 			description:
@@ -346,6 +347,8 @@ export const questions = {
 	author: "What name goes in the copyright notice?",
 	authorWebsite: "Which website should the byline link to?",
 	authorWebsiteHint: "https://example.com",
+	url: "What's the project page's address?",
+	urlHint: "https://you.github.io/project/",
 	version: "Which version is this?",
 	versionHints: {
 		dev: "The next dev version, for the work that comes next",
@@ -401,6 +404,9 @@ export const warnings = {
 	/** `length` and `limit` are counts of characters. */
 	longMicroblog: (file: string, length: number, limit: number) =>
 		`Warning: ${file} is ${length} characters, over Bluesky's limit of ${limit}. Shorten it before you post it.`,
+	/** Characters in the name, tagline, or address that the bundled Charter font doesn't have. */
+	charactersLeftOut: (file: string, characters: string[]) =>
+		`Warning: Charter doesn't have ${listWords(characters)}, so ${file} leaves ${characters.length === 1 ? "it" : "them"} out.`,
 } as const;
 
 /** Why Bartleby didn't ask for a missing value. */
@@ -533,6 +539,13 @@ export const errors = {
 			`Could not use "${value}" as the author website`,
 			"it should be a full web address that starts with https:// or http://",
 			`Pass ${flag} with a full address, such as ${flag} https://example.com.`,
+			EXIT_USAGE,
+		),
+	invalidUrl: (flag: string, value: string) =>
+		new BartlebyError(
+			`Could not use "${value}" as the page's address`,
+			"it should be a full web address that starts with https:// or http://",
+			`Pass ${flag} with the page's full address, such as ${flag} https://you.github.io/project/.`,
 			EXIT_USAGE,
 		),
 	invalidDate: (value: string) =>

@@ -53,6 +53,7 @@ function readmeOptions(command: Command): Command {
 function siteOptions(command: Command): Command {
 	return readmeOptions(command)
 		.option("--author-website <url>", help.add.site.authorWebsite)
+		.option("--url <url>", help.add.site.url)
 		.option("--initial <letter>", help.add.icon.initial)
 		.option("--accent <name-or-hex>", help.add.icon.accent);
 }

@@ -151,7 +151,7 @@ describe("the packed package", () => {
 		);
 
 		sh(
-			'npx --no-install bartleby new demo --name Demo --tagline "Does a thing." --summary "It does the thing for you." --author "Suzen Fylke" --author-website https://suzenfylke.com --initial D --accent moss --license MIT',
+			'npx --no-install bartleby new demo --name Demo --tagline "Does a thing." --summary "It does the thing for you." --author "Suzen Fylke" --author-website https://suzenfylke.com --url https://suzenfylke.com/demo/ --initial D --accent moss --license MIT',
 			app,
 		);
 		const demo = (await readdir(path.join(app, "demo"), { recursive: true }))

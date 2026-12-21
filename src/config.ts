@@ -22,7 +22,8 @@ export type TextSetting =
 	| "accent"
 	| "license"
 	| "version"
-	| "repository";
+	| "repository"
+	| "url";
 
 /** Settings stored as a list of text. */
 export type ListSetting = "registries";

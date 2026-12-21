@@ -33,6 +33,41 @@ export async function accentTones(): Promise<Map<string, string>> {
 	return tones;
 }
 
+/** The dark theme's colors, which the social preview uses. */
+export interface DarkColors {
+	paper: string;
+	ink: string;
+	muted: string;
+	/** Each accent's link color, such as blue → #8fbceb. */
+	links: Map<string, string>;
+}
+
+/**
+ * The dark theme's paper, ink, muted ink, and accent link colors, read from
+ * the second color in each `--<name>: light-dark(light, dark)` in bartleby.css.
+ */
+export async function darkColors(): Promise<DarkColors> {
+	const css = (await readAsset("bartleby.css")).toString("utf8");
+	const dark = (name: string): string => {
+		const match = new RegExp(
+			`--${name}:\\s*light-dark\\(\\s*#[0-9a-f]{3,6}\\s*,\\s*(#[0-9a-f]{3,6})\\s*\\)`,
+			"i",
+		).exec(css);
+		const hex = match?.[1] && normalizeHex(match[1]);
+		if (!hex)
+			throw new Error(`bartleby.css has no light-dark() colors for --${name}.`);
+		return hex;
+	};
+	const links = new Map<string, string>();
+	for (const name of (await accentTones()).keys()) links.set(name, dark(name));
+	return {
+		paper: dark("paper"),
+		ink: dark("ink"),
+		muted: dark("ink-muted"),
+		links,
+	};
+}
+
 /** "#ABC", "abc", or "#aabbcc" as "#aabbcc"; undefined if it isn't a hex color. */
 export function normalizeHex(value: string): string | undefined {
 	const match = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(value.trim());

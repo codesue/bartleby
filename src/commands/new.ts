@@ -16,6 +16,7 @@ import { planSite, siteSettings, siteValues } from "./add/site.js";
 
 export interface NewOptions extends ReadmeOptions, WriteOptions {
 	authorWebsite?: string;
+	url?: string;
 	initial?: string;
 	accent?: string;
 	registries?: string;

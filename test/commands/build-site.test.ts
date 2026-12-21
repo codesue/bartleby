@@ -11,6 +11,7 @@ const settings = {
 	summary: "Lantern shows the feeds you follow as one calm list.",
 	author: "Suzen Fylke",
 	author_website: "https://suzenfylke.com",
+	url: "https://suzenfylke.com/lantern/",
 	initial: "L",
 	accent: "teal",
 	version: "0.1.0-dev.0",
@@ -83,10 +84,11 @@ const FILES = [
 	"favicon.svg",
 	"favicon.png",
 	"apple-touch-icon.png",
+	"social-preview.png",
 ];
 
 describe("bartleby build site", () => {
-	it("builds the page, styles, fonts, and favicons into _site/", async () => {
+	it("builds the page, styles, fonts, favicons, and social preview into _site/", async () => {
 		const dir = await project();
 		const result = await cli(["build", "site"], { cwd: dir });
 		expect(result.code).toBe(0);
@@ -110,6 +112,45 @@ describe("bartleby build site", () => {
 		expect(urls.length).toBeGreaterThan(0);
 		const built = await snapshotTree(path.join(dir, "_site"));
 		for (const url of urls) expect(built.has(url ?? "")).toBe(true);
+	});
+
+	it("links the page to its address and its social preview", async () => {
+		const dir = await project(
+			{},
+			{ ...settings, url: "https://lantern.example" },
+		);
+		await cli(["build", "site"], { cwd: dir });
+		const html = await read(dir, "_site/index.html");
+		expect(html).toContain(
+			'<link rel="canonical" href="https://lantern.example/">',
+		);
+		expect(html).toContain(
+			'<meta property="og:image" content="https://lantern.example/social-preview.png">',
+		);
+	});
+
+	it("draws the social preview at 1200 by 630, the same every time", async () => {
+		const dir = await project();
+		await cli(["build", "site"], { cwd: dir });
+		const first = await readFile(path.join(dir, "_site/social-preview.png"));
+		expect([first.readUInt32BE(16), first.readUInt32BE(20)]).toEqual([
+			1200, 630,
+		]);
+		await cli(["build", "site"], { cwd: dir });
+		const second = await readFile(path.join(dir, "_site/social-preview.png"));
+		expect(second.equals(first)).toBe(true);
+	});
+
+	it("leaves out characters Charter doesn't have, with a warning", async () => {
+		const dir = await project(
+			{},
+			{ ...settings, tagline: "Feeds from Łódź and 日本." },
+		);
+		const result = await cli(["build", "site"], { cwd: dir });
+		expect(result.code).toBe(0);
+		expect(result.stderr).toBe(
+			"Warning: Charter doesn't have ź, 日, and 本, so social-preview.png leaves them out.\n",
+		);
 	});
 
 	it("uses a custom hex accent for fills, and ink for links", async () => {
@@ -160,6 +201,12 @@ describe("bartleby build site", () => {
 			{},
 			{ ...settings, author_website: "" },
 			"Could not build the site: bartleby.toml has no author_website: bartleby build site reads the page's settings from there, and never asks for them.",
+		],
+		[
+			"the page's address is missing",
+			{},
+			{ ...settings, url: "" },
+			"Could not build the site: bartleby.toml has no url: bartleby build site reads the page's settings from there, and never asks for them.",
 		],
 		[
 			"there's no page",

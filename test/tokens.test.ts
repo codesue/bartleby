@@ -6,6 +6,7 @@ import { packageRoot, readAsset } from "../src/paths.js";
 import {
 	accentTones,
 	contrastRatio,
+	darkColors,
 	INK,
 	normalizeHex,
 	resolveAccent,
@@ -84,6 +85,20 @@ describe("text colors in bartleby.css", () => {
 			}
 		},
 	);
+});
+
+describe("darkColors", () => {
+	it("reads the dark theme's paper, ink, and link colors from bartleby.css", async () => {
+		const dark = await darkColors();
+		expect(dark.paper).toBe(themeColors("paper").dark);
+		expect(dark.ink).toBe(themeColors("ink").dark);
+		expect(dark.muted).toBe(themeColors("ink-muted").dark);
+		expect(Object.fromEntries(dark.links)).toEqual(
+			Object.fromEntries(
+				[...tones.keys()].map((name) => [name, themeColors(name).dark]),
+			),
+		);
+	});
 });
 
 describe("normalizeHex", () => {

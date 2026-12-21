@@ -35,6 +35,8 @@ const ASKED = [
 	"Suzen Fylke",
 	"--author-website",
 	"https://suzenfylke.com",
+	"--url",
+	"https://codesue.github.io/demo/",
 	"--registries",
 	"none",
 ];

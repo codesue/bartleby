@@ -9,3 +9,4 @@ initial = "B"
 accent = "blue"
 registries = [ "npm" ]
 repository = "https://github.com/codesue/bartleby"
+url = "https://codesue.github.io/bartleby/"

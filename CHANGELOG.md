@@ -4,6 +4,10 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 
 ## Unreleased
 
+### Added
+
+- A shared link to a project page shows a social preview, a picture of the page's name, tagline, and address, and the page has a canonical link. Both come from the page's address, a new `url` setting that `bartleby add site` and `bartleby new` ask for. In a project made with 0.1.0, add a line such as `url = "https://you.github.io/project/"` to `bartleby.toml` before you build the page.
+
 ### Changed
 
 - Settings go in `bartleby.toml` instead of `.bartleby.toml`, and drafts go in `.bartleby/drafts/` instead of `dead-letter-office/`, which git ignores without a line in your `.gitignore`. In a project made with 0.1.0, run `git mv .bartleby.toml bartleby.toml`. After your next draft or release, move your old drafts into `.bartleby/drafts/` and remove `dead-letter-office/` from `.gitignore`.
