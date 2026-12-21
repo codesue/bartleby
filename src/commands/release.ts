@@ -7,14 +7,15 @@ import path from "node:path";
 import {
 	CHANGELOG_FILE,
 	type Changelog,
+	latestRelease,
 	moveUnreleased,
 	readChangelog,
-	released,
 	unreleased,
 } from "../changelog.js";
 import { type ProjectConfig, readProjectConfig } from "../config.js";
 import type { Context } from "../context.js";
 import { readIfExists } from "../files.js";
+import { type GitState, readGit } from "../git.js";
 import {
 	BARTLEBY_FOLDER,
 	DRAFTS_FOLDER,
@@ -54,7 +55,8 @@ const OTHER = "other";
  * when going from `current` to `version` can only be done on main while main
  * holds a release version, such as in a project that started using Bartleby
  * after a release. A release branch holds one minor version, so it never goes
- * from a release to another minor version's candidate or release.
+ * from a release to another minor version's candidate or release. Only used
+ * outside a git repository: in one, Bartleby reads the branch instead.
  */
 function devVersionFirst(
 	current: Version,
@@ -66,8 +68,15 @@ function devVersionFirst(
 	return { ...version, patch: 0, stage: "dev", number: 0 };
 }
 
-/** A version from the argument, which must come after `current`. */
-function versionArgument(value: string, current: Version): Version {
+/**
+ * A version from the argument, which must come after `current`. Without git,
+ * `checkMain` also turns away a version that needs main to hold a dev version.
+ */
+function versionArgument(
+	value: string,
+	current: Version,
+	checkMain: boolean,
+): Version {
 	const version = parseVersion(value);
 	if (!version) throw errors.invalidVersion(value.trim());
 	if (compareVersions(version, current) <= 0) {
@@ -79,7 +88,7 @@ function versionArgument(value: string, current: Version): Version {
 			formatVersion(suggestion?.version ?? current),
 		);
 	}
-	const dev = devVersionFirst(current, version);
+	const dev = checkMain && devVersionFirst(current, version);
 	if (dev)
 		throw errors.mainHoldsRelease(
 			formatVersion(version),
@@ -90,7 +99,11 @@ function versionArgument(value: string, current: Version): Version {
 }
 
 /** Asks which version comes next, offering the likely ones and a version you type. */
-async function askVersion(current: Version, ctx: Context): Promise<Version> {
+async function askVersion(
+	current: Version,
+	checkMain: boolean,
+	ctx: Context,
+): Promise<Version> {
 	const choices = nextVersions(current);
 	const answer = await ctx.prompter.select<string>({
 		message: questions.version,
@@ -107,7 +120,7 @@ async function askVersion(current: Version, ctx: Context): Promise<Version> {
 			},
 		],
 	});
-	if (answer !== OTHER) return versionArgument(answer, current);
+	if (answer !== OTHER) return versionArgument(answer, current, checkMain);
 	const typed = await ctx.prompter.text({
 		message: questions.typedVersion,
 		flag: "version",
@@ -117,12 +130,12 @@ async function askVersion(current: Version, ctx: Context): Promise<Version> {
 			if (!version) return problems.notVersion;
 			if (compareVersions(version, current) <= 0)
 				return problems.notNewer(formatVersion(current));
-			const dev = devVersionFirst(current, version);
+			const dev = checkMain && devVersionFirst(current, version);
 			if (dev) return problems.mainHoldsRelease(formatVersion(dev));
 			return undefined;
 		},
 	});
-	return versionArgument(typed, current);
+	return versionArgument(typed, current, checkMain);
 }
 
 /** The registries saved in bartleby.toml, or else the ones the project's files show. */
@@ -261,36 +274,80 @@ function ciPublishLines(
 }
 
 // Releases are cut from a release branch, one for each minor version, such as
-// release/0.1. Changes land on main first and are cherry-picked onto it. Main
-// always holds a dev version and a release branch never does, so the current
-// and next versions tell which branch you're on without asking git.
+// release/0.1. Changes land on main first and are cherry-picked onto it, so
+// main holds a dev version and a release branch never does. Bartleby reads
+// the branch from git. Outside a git repository, it goes by the versions.
 
 /** The release branch for a version, such as release/0.1 for 0.1.2. */
 function releaseBranch(version: Version): string {
 	return `release/${version.major}.${version.minor}`;
 }
 
-/** True when going from main's dev version to a candidate or a release, which starts the release branch. */
-function startsReleaseBranch(current: Version, next: Version): boolean {
-	return current.stage === "dev" && next.stage !== "dev";
+/** How the printed git commands start and push. */
+interface BranchSteps {
+	/** True when on main, going to a candidate or a release, which starts the release branch. */
+	startsBranch: boolean;
+	/** True when the push needs -u origin, for a branch with no upstream yet. */
+	setsUpstream: boolean;
+	/** On main after a release, the release whose changelog section main took. */
+	brought?: string;
 }
 
 /**
- * The release whose changelog section main took from the release branch,
- * such as 0.1.0 when going from 0.1.0-dev.3 to 0.2.0-dev.0 with a 0.1.0
- * section in the changelog. Undefined for any other change of version.
+ * Where `version` goes: main for a dev version or a minor version's first
+ * candidate or release, and its release branch once that exists. A patch
+ * with no release branch goes on one started from the last patch's tag.
  */
-function broughtRelease(
-	changelog: Changelog,
+async function branchFor(
+	git: GitState,
+	version: Version,
+): Promise<{ branch: string; from?: string }> {
+	if (version.stage === "dev") return { branch: "main" };
+	const branch = releaseBranch(version);
+	if (await git.hasBranch(branch)) return { branch };
+	if (version.patch === 0) return { branch: "main" };
+	const last: Version = {
+		...version,
+		patch: version.patch - 1,
+		stage: "release",
+		number: 0,
+	};
+	return { branch, from: `v${formatVersion(last)}` };
+}
+
+/**
+ * The branch steps, read from git. Stops, before anything is written, when
+ * `version` doesn't go on the current branch.
+ */
+async function gitSteps(
+	git: GitState,
 	current: Version,
-	next: Version,
-): string | undefined {
-	if (current.stage !== "dev" || next.stage !== "dev") return undefined;
-	const release: Version = { ...current, stage: "release", number: 0 };
-	if (compareVersions(next, release) <= 0) return undefined;
-	const formatted = formatVersion(release);
-	if (released(changelog, formatted) === undefined) return undefined;
-	return formatted;
+	version: Version,
+	changelog: Changelog | undefined,
+): Promise<BranchSteps> {
+	const { branch, from } = await branchFor(git, version);
+	if (from || git.branch !== branch)
+		throw errors.wrongBranch(formatVersion(version), git.branch, branch, from);
+	const startsBranch = branch === "main" && version.stage !== "dev";
+	const steps: BranchSteps = {
+		startsBranch,
+		setsUpstream: startsBranch || !git.hasUpstream,
+	};
+	// Main took the release commit without committing it, so CHANGELOG.md is
+	// staged and its newest release comes after main's version.
+	if (version.stage !== "dev" || !changelog) return steps;
+	if (!(await git.isStaged(CHANGELOG_FILE))) return steps;
+	const latest = latestRelease(changelog);
+	const latestVersion = latest && parseVersion(latest);
+	if (latestVersion && compareVersions(latestVersion, current) > 0)
+		steps.brought = latest;
+	return steps;
+}
+
+/** The branch steps without git: going from a dev version to a candidate or release means main starts the branch. */
+function versionSteps(current: Version, version: Version): BranchSteps {
+	const startsBranch = current.stage === "dev" && version.stage !== "dev";
+	return { startsBranch, setsUpstream: startsBranch };
 }
 
 /**
@@ -341,10 +398,13 @@ export async function release(
 	const config = await readProjectConfig(root);
 	const versionFiles = await readVersionFiles(root, config);
 	const { files, current, versionFromTag } = versionFiles;
+	const git = await readGit(root);
 
 	let version: Version;
-	if (versionArg !== undefined) version = versionArgument(versionArg, current);
-	else if (ctx.prompter.interactive) version = await askVersion(current, ctx);
+	if (versionArg !== undefined)
+		version = versionArgument(versionArg, current, !git);
+	else if (ctx.prompter.interactive)
+		version = await askVersion(current, !git, ctx);
 	else
 		throw errors.missingArgument(
 			"version",
@@ -364,6 +424,9 @@ export async function release(
 	let notes: string | undefined;
 	const registries = await releaseRegistries(root, config);
 	const changelog = await readChangelog(root);
+	const steps = git
+		? await gitSteps(git, current, version, changelog)
+		: versionSteps(current, version);
 	if (version.stage !== "dev") {
 		if (!changelog) throw errors.noChangelogToRelease(CHANGELOG_FILE);
 		const changes = unreleased(changelog);
@@ -417,9 +480,12 @@ export async function release(
 					!isInside(bartleby, outcome.file.path),
 			)
 			.map((outcome) => shellQuote(outcome.display));
-		const startsBranch = startsReleaseBranch(current, version);
-		const branch = releaseBranch(version);
-		const brought = changelog && broughtRelease(changelog, current, version);
+		const { startsBranch, setsUpstream, brought } = steps;
+		const branch = version.stage === "dev" ? "main" : releaseBranch(version);
+		const push = (flags: string) =>
+			setsUpstream
+				? `git push -u${flags} origin ${branch}`
+				: `git push${flags}`;
 		let commit = `chore: release ${formatted}`;
 		if (version.stage === "dev") commit = `chore: set version to ${formatted}`;
 		if (brought) {
@@ -429,18 +495,14 @@ export async function release(
 		const commands: string[] = [];
 		if (startsBranch) commands.push(`git switch -c ${branch}`);
 		commands.push(`git add ${changed.join(" ")}`, `git commit -m "${commit}"`);
-		if (version.stage === "rc")
-			commands.push(startsBranch ? `git push -u origin ${branch}` : "git push");
-		if (brought) commands.push("git push");
+		if (version.stage === "rc" || brought) commands.push(push(""));
 		if (version.stage === "release") {
 			// Every stage but dev gets release notes, planned above.
 			if (!shownNotes) throw new Error("A release always has release notes.");
 			const tag = `v${formatted}`;
 			commands.push(
 				`git tag -a ${tag} -m "${commit}"`,
-				startsBranch
-					? `git push -u --follow-tags origin ${branch}`
-					: "git push --follow-tags",
+				push(" --follow-tags"),
 				`gh release create ${tag} --notes-file ${shellQuote(shownNotes)}`,
 				...publishCommands(
 					versionFiles,

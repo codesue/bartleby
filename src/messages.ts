@@ -660,6 +660,20 @@ export const errors = {
 			`If you're on main, set a dev version first with bartleby release ${dev}, then release ${value}.`,
 			EXIT_USAGE,
 		),
+	/** The version goes on another branch, or on a release branch that doesn't exist yet. */
+	wrongBranch: (
+		version: string,
+		branch: string | undefined,
+		expected: string,
+		from: string | undefined,
+	) =>
+		new BartlebyError(
+			`Could not release ${version} on ${branch ?? "a detached HEAD"}`,
+			`it goes on ${expected}`,
+			from
+				? `Start ${expected} from ${from} with git switch -c ${expected} ${from}, cherry-pick the fix onto it, then run bartleby release again.`
+				: `Switch to it with git switch ${expected}, then run bartleby release again.`,
+		),
 	noChangelogToRelease: (file: string) =>
 		new BartlebyError(
 			`Could not find ${file}`,
