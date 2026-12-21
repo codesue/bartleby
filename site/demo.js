@@ -410,7 +410,7 @@
 			.join("");
 		const any = F.files.some((x) => x.st === "changed");
 		box.innerHTML = `<div class="fh"><span class="n">${F.alone ? "." : esc(F.name)}/</span><span class="c">${F.files.length} files</span></div>
-    <div class="ex"><div><ul class="tree" aria-label="Files">${rows}</ul><p class="legend"><span><i style="background:var(--accent-f)"></i>new</span>${any ? '<span><i style="background:#F08A6C"></i>changed</span>' : ""}</p></div>
+    <div class="ex"><div><ul class="tree" aria-label="Files">${rows}</ul><p class="legend"><span><i style="background:var(--accent-f)"></i>new</span>${any ? '<span><i style="background:var(--ink-muted)"></i>changed</span>' : ""}</p></div>
     <section class="view" id="view" tabindex="0" aria-label="${esc(sel)}">${viewFor(sel)}</section></div>`;
 	};
 	$("#files").addEventListener("click", (e) => {

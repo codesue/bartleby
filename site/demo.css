@@ -358,7 +358,7 @@
 	background: var(--accent-f, var(--accent-s));
 }
 .st.changed {
-	background: var(--coral-soft);
+	background: var(--ink-muted);
 }
 .view {
 	min-height: 300px;
