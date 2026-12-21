@@ -6,6 +6,8 @@ We cut releases from a release branch, one for each minor version, such as `rele
 
 `bartleby release` prints the git commands for each step, including the ones for the release branch. Bartleby doesn't run them for you.
 
+Main always holds a dev version, such as 0.2.0-dev.0. If the version files on main hold a release version, such as 1.2.3 from before the project used Bartleby, set a dev version first, such as with `bartleby release 1.3.0-dev.0`.
+
 ## List what changed
 
 On main, list what changed since the last version under Unreleased in `CHANGELOG.md`.

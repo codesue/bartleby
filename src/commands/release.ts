@@ -49,6 +49,23 @@ import { readVersionFiles, type VersionFiles, writtenIn } from "../versions.js";
 
 const OTHER = "other";
 
+/**
+ * The first dev version of `version`'s minor, such as 0.2.0-dev.0 for 0.2.0,
+ * when going from `current` to `version` can only be done on main while main
+ * holds a release version, such as in a project that started using Bartleby
+ * after a release. A release branch holds one minor version, so it never goes
+ * from a release to another minor version's candidate or release.
+ */
+function devVersionFirst(
+	current: Version,
+	version: Version,
+): Version | undefined {
+	if (current.stage !== "release" || version.stage === "dev") return undefined;
+	if (version.major === current.major && version.minor === current.minor)
+		return undefined;
+	return { ...version, patch: 0, stage: "dev", number: 0 };
+}
+
 /** A version from the argument, which must come after `current`. */
 function versionArgument(value: string, current: Version): Version {
 	const version = parseVersion(value);
@@ -62,6 +79,13 @@ function versionArgument(value: string, current: Version): Version {
 			formatVersion(suggestion?.version ?? current),
 		);
 	}
+	const dev = devVersionFirst(current, version);
+	if (dev)
+		throw errors.mainHoldsRelease(
+			formatVersion(version),
+			formatVersion(current),
+			formatVersion(dev),
+		);
 	return version;
 }
 
@@ -93,6 +117,8 @@ async function askVersion(current: Version, ctx: Context): Promise<Version> {
 			if (!version) return problems.notVersion;
 			if (compareVersions(version, current) <= 0)
 				return problems.notNewer(formatVersion(current));
+			const dev = devVersionFirst(current, version);
+			if (dev) return problems.mainHoldsRelease(formatVersion(dev));
 			return undefined;
 		},
 	});

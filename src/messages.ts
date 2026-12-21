@@ -352,8 +352,6 @@ export const questions = {
 		release: "The release",
 		candidate: "A release candidate, to test before the release",
 		patch: "Patch: fixes only",
-		minor: "Minor: new features",
-		major: "Major: changes that break something",
 	},
 	otherVersion: "Another version",
 	otherVersionHint: "Such as 0.2.0-dev.0",
@@ -385,6 +383,9 @@ export const problems = {
 		"Type a full address that starts with https:// or http://, such as https://github.com/you/project.",
 	notVersion: "Type a version such as 0.1.0, 0.1.0-rc.0, or 0.2.0-dev.0.",
 	notNewer: (current: string) => `Type a version after ${current}.`,
+	/** A release version going on to another minor version's candidate or release. */
+	mainHoldsRelease: (dev: string) =>
+		`Type a patch, or on main, set a dev version first, such as ${dev}.`,
 	notRelease:
 		"Type a release, such as 0.1.0, not a release candidate or dev version.",
 } as const;
@@ -649,6 +650,14 @@ export const errors = {
 			`Could not release ${value}`,
 			`it isn't after the current version, ${current}`,
 			`Pass a later version, such as bartleby release ${example}.`,
+			EXIT_USAGE,
+		),
+	/** A release version going on to another minor version's candidate or release, which only main does. */
+	mainHoldsRelease: (value: string, current: string, dev: string) =>
+		new BartlebyError(
+			`Could not release ${value} after ${current}`,
+			"a release branch holds one minor version, and main should hold a dev version",
+			`If you're on main, set a dev version first with bartleby release ${dev}, then release ${value}.`,
 			EXIT_USAGE,
 		),
 	noChangelogToRelease: (file: string) =>

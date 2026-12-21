@@ -61,7 +61,7 @@ describe("versions", () => {
 			["release 0.1.0", "candidate 0.1.0-rc.0", "dev 0.2.0-dev.0"],
 		],
 		["0.1.0-rc.1", ["release 0.1.0", "candidate 0.1.0-rc.2"]],
-		["1.2.3", ["dev 1.3.0-dev.0", "patch 1.2.4", "minor 1.3.0", "major 2.0.0"]],
+		["1.2.3", ["dev 1.3.0-dev.0", "patch 1.2.4"]],
 	])("offers what comes after %s", (current, expected) => {
 		const version = parseVersion(current) ?? expect.fail(current);
 		expect(

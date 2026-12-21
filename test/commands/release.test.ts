@@ -375,6 +375,31 @@ describe("bartleby release", () => {
 		expect(await read("package.json")).toContain('"version": "0.1.0-rc.5"');
 	});
 
+	it("after a release, offers the next dev version and a patch, and turns away another minor version", async () => {
+		const { cwd } = await project({
+			"package.json": packageJson({ version: "1.2.3" }),
+		});
+		const prompter = new FakePrompter({ version: ["other", "1.2.4"] });
+		const select = prompter.select.bind(prompter);
+		const offered: string[] = [];
+		prompter.select = async (question) => {
+			offered.push(...question.options.map((option) => option.value));
+			return select(question);
+		};
+		const text = prompter.text.bind(prompter);
+		let validate: ((value: string) => string | undefined) | undefined;
+		prompter.text = async (question) => {
+			validate = question.validate;
+			return text(question);
+		};
+		await cli(["release"], { cwd, prompter });
+		expect(offered).toEqual(["1.3.0-dev.0", "1.2.4", "other"]);
+		expect(validate?.("1.3.0")).toBe(
+			"Type a patch, or on main, set a dev version first, such as 1.3.0-dev.0.",
+		);
+		expect(validate?.("1.2.4")).toBeUndefined();
+	});
+
 	it.each<{
 		name: string;
 		files: Record<string, string>;
@@ -403,6 +428,14 @@ describe("bartleby release", () => {
 			files: { "package.json": packageJson({}) },
 			args: [],
 			error: "Missing the version",
+			code: 2,
+		},
+		{
+			name: "a release going on to another minor version, which only main does",
+			files: { "package.json": packageJson({ version: "1.2.3" }) },
+			args: ["1.3.0-rc.0"],
+			error:
+				"Could not release 1.3.0-rc.0 after 1.2.3: a release branch holds one minor version, and main should hold a dev version.\nIf you're on main, set a dev version first with bartleby release 1.3.0-dev.0, then release 1.3.0-rc.0.",
 			code: 2,
 		},
 		{
