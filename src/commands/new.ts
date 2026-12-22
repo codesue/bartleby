@@ -129,6 +129,6 @@ export async function newProject(
 	await runPlan(plan, options, ctx);
 	if (options.dryRun) return;
 	const steps = root === ctx.cwd ? [] : [`cd ${shellQuote(shown)}`];
-	ctx.stdout.write(`${report.nextSteps([...steps, "git init"])}\n`);
+	ctx.stdout.write(`${report.nextSteps([...steps, "git init -b main"])}\n`);
 	ctx.stdout.write(`${report.pagesNext}\n`);
 }
