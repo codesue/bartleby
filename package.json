@@ -57,7 +57,7 @@
 		"html-validate": "^11.29.0",
 		"js-yaml": "^5.6.0",
 		"markdownlint": "0.42.2",
-		"markdownlint-cli2": "0.24.2",
+		"markdownlint-cli2": "0.25.0",
 		"typescript": "^7.0.2",
 		"vitest": "^5.1.2"
 	}
