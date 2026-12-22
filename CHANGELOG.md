@@ -4,6 +4,8 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 
 ## Unreleased
 
+## 0.2.0 - 2026-12-23
+
 The settings file, drafts folder, and dry run have plainer names. `bartleby release` now prints the steps from the first release candidate to the next dev version, and shared project pages show a social preview.
 
 ### Added
