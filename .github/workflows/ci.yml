@@ -81,7 +81,7 @@ jobs:
 
           mkdir -p scratch/project
           cd scratch/project
-          git init --quiet
+          git init --quiet -b main
           echo '{ "name": "demo", "version": "0.0.0", "private": true }' > package.json
 
           b add readme --name Demo --tagline "Does a thing." --summary "It does the thing for you." --author "Suzen Fylke" --no-input
