@@ -38,7 +38,7 @@ The Publish workflow, `publish.yml`, stages each release on npm. npm's trusted p
 
    GitHub only adds a tag rule to an environment that uses custom rules, so the first command creates `npm` with custom rules in place of the protected-branches limit. The second adds a rule for tags that match `v*`.
 
-2. In the repo's Settings, under Environments, open `npm` and add required reviewers. Clear Allow administrators to bypass configured protection rules, so the run waits for approval even when you push the tag.
+2. Skip this step while the repo is private: on the Free, Pro, and Team plans, GitHub offers required reviewers only for public repos. Once the repo is public, open `npm` in the repo's Settings, under Environments, and add required reviewers. Clear Allow administrators to bypass configured protection rules, so the run waits for approval even when you push the tag.
 
 3. Add the workflow as the package's trusted publisher. This needs npm 11.15.0 or later and asks for your two-factor code:
 
@@ -149,7 +149,7 @@ Pushing the tag also publishes the project page and starts the Publish workflow.
 ### Publish
 
 1. Wait for CI to pass on the tag.
-2. Open the Publish run from the Actions tab, select Review deployments, check `npm`, and approve it. The run stages 0.1.0 on npm, where it stays private.
+2. Open the Publish run from the Actions tab and wait for it to finish. If `npm` has required reviewers, select Review deployments, check `npm`, and approve it first. The run stages 0.1.0 on npm, where it stays private.
 3. Find the staged version's ID, then approve it. npm asks for your two-factor code:
 
    ```sh
