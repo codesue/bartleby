@@ -51,7 +51,7 @@ describe("bartleby new", () => {
 				"Wrote demo/bartleby.toml (saves name, tagline, summary, author, author_website, url, initial, accent, registries, and version)",
 				"Next, start a git repository:",
 				"  cd demo",
-				"  git init",
+				"  git init -b main",
 				"Next, before the page is first published, change two settings in the repo's Settings:",
 				"  Under Pages, set Source to GitHub Actions.",
 				"  Under Environments, open github-pages and add a deployment tag rule for v*, so a version tag can publish the page, and a branch rule for release/*, so you can republish it from a release branch.",
@@ -177,7 +177,7 @@ describe("bartleby new", () => {
 		expect(result.code).toBe(0);
 		expect(result.stdout).toContain("Wrote README.md\n");
 		expect(result.stdout).toMatch(
-			/Next, start a git repository:\n {2}git init\nNext, before the page/,
+			/Next, start a git repository:\n {2}git init -b main\nNext, before the page/,
 		);
 	});
 
