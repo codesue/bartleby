@@ -4,6 +4,8 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 
 ## Unreleased
 
+The settings file, drafts folder, and dry run have plainer names. `bartleby release` now prints the steps from the first release candidate to the next dev version, and shared project pages show a social preview.
+
 ### Added
 
 - A shared link to a project page shows a social preview, a picture of the page's name, tagline, and address, and the page has a canonical link. Both come from the page's address, a new `url` setting that `bartleby add site` and `bartleby new` ask for. In a project made with 0.1.0, add a line such as `url = "https://you.github.io/project/"` to `bartleby.toml` before you build the page.
