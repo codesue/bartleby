@@ -44,7 +44,7 @@ const result = await cli(["add", "icon"], { cwd, prompter });
 expect(result.code).toBe(0);
 ```
 
-Without a prompter, `cli()` behaves as if it runs outside a terminal, so a missing value is an error.
+Without a prompter, `cli()` behaves as if it runs outside a terminal, so a missing value is an error. `FakePrompter` fails the test when a terminal would refuse its answer, such as a choice the question doesn't offer.
 
 Keep tests few and specific:
 

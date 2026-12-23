@@ -14,6 +14,20 @@ import type {
 	TextQuestion,
 } from "../src/prompter.js";
 
+/** The answer, if it's one of the options. A terminal offers no others. */
+function offered(
+	answer: string,
+	options: { value: string }[],
+	question: string,
+): string {
+	const values = options.map((option) => option.value);
+	if (!values.includes(answer))
+		throw new Error(
+			`FakePrompter's answer "${answer}" for ${question} isn't one of the options: ${values.join(", ")}.`,
+		);
+	return answer;
+}
+
 /**
  * Scripted answers, keyed by flag for text, select, and multiselect questions,
  * and by message for choices such as whether to replace a file. A multiselect answer is its values
@@ -45,22 +59,33 @@ export class FakePrompter implements Prompter {
 
 	async text(question: TextQuestion) {
 		this.offered[question.flag] = question.initialValue;
-		return this.answer(question.flag, question.flag);
+		const answer = this.answer(question.flag, question.flag);
+		// A terminal wouldn't accept an answer that fails validation.
+		const problem = question.validate?.(answer);
+		if (problem !== undefined)
+			throw new Error(
+				`FakePrompter's answer "${answer}" for ${question.flag} would be refused: ${problem}`,
+			);
+		return answer;
 	}
 
 	async select<T extends string>(question: SelectQuestion<T>) {
-		return this.answer(question.flag, question.flag) as T;
+		const answer = this.answer(question.flag, question.flag);
+		return offered(answer, question.options, question.flag) as T;
 	}
 
 	async multiselect<T extends string>(question: MultiselectQuestion<T>) {
 		this.offered[question.flag] = question.initialValues;
 		const answer = this.answer(question.flag, question.flag);
-		return answer.split(",").filter(Boolean) as T[];
+		const values = answer.split(",").filter(Boolean);
+		for (const value of values) offered(value, question.options, question.flag);
+		return values as T[];
 	}
 
 	async choose(question: ChooseQuestion) {
 		this.offered[question.message] = question.initialValue;
-		return this.answer(question.message);
+		const answer = this.answer(question.message);
+		return offered(answer, question.options, question.message);
 	}
 }
 

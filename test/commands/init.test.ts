@@ -1,5 +1,6 @@
 import { parse } from "smol-toml";
 import { describe, expect, it } from "vitest";
+import { report } from "../../src/messages.js";
 import { cli, FakePrompter, snapshotTree, tempDir } from "../helpers.js";
 import { read, write } from "../project.js";
 
@@ -102,8 +103,8 @@ describe("bartleby init", () => {
 		});
 		expect(result.stdout).toContain("Wrote LICENSE\n");
 		expect(result.stdout).toContain("Wrote .gitignore (adds _site/)\n");
-		expect(result.stdout).toContain("Next, before the page is first published");
-		expect(result.stdout).not.toContain("bartleby check");
+		expect(result.stdout).toContain(report.pagesNext);
+		expect(result.stdout).not.toContain(report.checkNext);
 		expect(await read(cwd, "README.md")).toContain("[MIT License](LICENSE)");
 		expect(parse(await read(cwd, "bartleby.toml"))).toEqual({
 			name: "Demo",
