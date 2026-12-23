@@ -52,7 +52,7 @@ describe("bartleby draft <format> release", () => {
 		expect(result).toEqual({
 			code: 0,
 			stdout:
-				"Wrote .bartleby/drafts/0.2.0/microblog.txt\nNext: finish the post, then post it yourself.\n",
+				"Wrote .bartleby/drafts/0.2.0/microblog.txt\nNext, finish the post, then post it yourself.\n",
 			stderr: "",
 		});
 		expect(await read(".bartleby/drafts/0.2.0/microblog.txt")).toBe(
@@ -100,7 +100,7 @@ describe("bartleby draft <format> release", () => {
 			cwd,
 		});
 		expect(result.stdout).toBe(
-			"Wrote .bartleby/drafts/0.2.0/demo-0-2-0.md\nNext: write the post, then move it into your site and set draft to false to publish it.\n",
+			"Wrote .bartleby/drafts/0.2.0/demo-0-2-0.md\nNext, write the post, then move it into your site and set draft to false to publish it.\n",
 		);
 		const text = await read(".bartleby/drafts/0.2.0/demo-0-2-0.md");
 		expect(text).toContain('title: "Demo 0.2.0"\n');

@@ -77,9 +77,9 @@ describe("bartleby update", () => {
 		await write(cwd, { "bartleby.toml": toml.replace(/^url = .*\n/m, "") });
 		const before = await snapshotTree(cwd);
 		const result = await cli(["update"], { cwd });
-		expect(result.code).toBe(1);
+		expect(result.code).toBe(2);
 		expect(result.stderr).toMatch(
-			/^Could not update this project: bartleby\.toml has no url: the project page needs it, and Bartleby only asks/,
+			/^Could not find url in bartleby\.toml: the project page needs it, and Bartleby only asks/,
 		);
 		expect(await snapshotTree(cwd)).toEqual(before);
 	});
@@ -114,7 +114,7 @@ describe("bartleby update", () => {
 		const result = await cli(["update"], { cwd });
 		expect(result.code).toBe(1);
 		expect(result.stderr).toContain(
-			"that folder has no files that Bartleby updates",
+			"Could not update this folder: it has no files that Bartleby updates.",
 		);
 	});
 });

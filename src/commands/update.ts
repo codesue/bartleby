@@ -94,7 +94,7 @@ export async function updateProject(options: WriteOptions, ctx: Context) {
 		plan.update(CONFIG_FILE, settings.contents, settings.changed);
 	}
 
-	if (plan.files.length === 0 && !workflow) throw errors.nothingToUpdate(root);
+	if (plan.files.length === 0 && !workflow) throw errors.nothingToUpdate();
 
 	const outcomes = await runPlan(
 		plan,

@@ -34,6 +34,7 @@ import {
 	planSite,
 	siteSettings,
 	siteValues,
+	wroteNewWorkflow,
 } from "./add/site.js";
 import { PAGE_FILE } from "./build/site.js";
 import { exists } from "./existing.js";
@@ -274,7 +275,8 @@ export async function initProject(options: InitOptions, ctx: Context) {
 	const outcomes = await runAddPlan(plan, options, ctx);
 	if (options.dryRun) return;
 	const skipped = outcomes.some(({ status }) => status.startsWith("skip"));
-	if (has("site")) ctx.stdout.write(`${report.pagesNext}\n`);
+	if (has("site") && wroteNewWorkflow(outcomes, root))
+		ctx.stdout.write(`${report.pagesNext}\n`);
 	if (await keepsOwnFiles(root, chosen, skipped))
 		ctx.stdout.write(`${report.checkNext}\n`);
 }

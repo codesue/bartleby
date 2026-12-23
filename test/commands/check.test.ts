@@ -67,6 +67,7 @@ describe("bartleby check", () => {
 					"  \\S+pages\\.yml runs Bartleby latest\\. Bartleby uses a range such as \\^.*",
 					"  README\\.md has a section called Installation\\. Bartleby calls it Install\\.",
 					"  README\\.md has no Contributing section\\.",
+					"",
 					"To compare RELEASING\\.md with Bartleby's version, run bartleby update\\.\n$",
 				].join("\n"),
 			),
@@ -124,6 +125,8 @@ describe("bartleby check", () => {
 		await write(cwd, { "README.md": "# Mine\n" });
 		const result = await cli(["check"], { cwd });
 		expect(result.code).toBe(1);
-		expect(result.stderr).toContain("that folder has no files from Bartleby");
+		expect(result.stderr).toContain(
+			"Could not check this folder: it has no files from Bartleby.",
+		);
 	});
 });

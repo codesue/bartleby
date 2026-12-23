@@ -190,7 +190,7 @@ export async function buildSite(options: WriteOptions, ctx: Context) {
 		const target = path.join(out, file);
 		const shown = file.split(path.sep).join("/");
 		if (written.has(target))
-			throw errors.siteFileClash(`${SOURCE}/${shown}`, shown);
+			throw errors.siteFileClash(`${SOURCE}/${shown}`, shown, SITE_FOLDER);
 		plan.write(target, await readFile(path.join(root, SOURCE, file)));
 	}
 

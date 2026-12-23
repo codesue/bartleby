@@ -9,9 +9,9 @@ const TITLE = "npm won't ship a file named .gitignore";
 const SLUG = "npm-wont-ship-a-file-named-gitignore";
 const SHOWN = `.bartleby/drafts/${SLUG}.md`;
 const NEXT =
-	"Next: write the post, then move it into your site and set draft to false to publish it.\n";
+	"Next, write the post, then move it into your site and set draft to false to publish it.\n";
 const NEXT_OUT =
-	"Next: write the post, then set draft to false to publish it.\n";
+	"Next, write the post, then set draft to false to publish it.\n";
 
 /** draft post note with a title and description, so nothing is asked. */
 const note = ["draft", "post", "note", "--title", TITLE];

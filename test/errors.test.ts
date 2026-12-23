@@ -22,9 +22,14 @@ describe("BartlebyError", () => {
 
 		it("says what happened, why, and what to do next", () => {
 			expect(error).toBeInstanceOf(BartlebyError);
-			expect(error.what).toContain("VALUE");
 			expect(error.why).not.toMatch(/\.$/);
 			expect(error.next).toMatch(/\.$/);
 		});
+
+		// An error such as "Could not check this folder" has no value to name.
+		if (make.length > 0)
+			it("names the value in what happened", () => {
+				expect(error.what).toContain("VALUE");
+			});
 	});
 });

@@ -137,7 +137,7 @@ export async function checkProject(ctx: Context) {
 	const plan = await planExisting(root, config);
 	const page = await readIfExists(path.join(root, PAGE_FILE), PAGE_FILE);
 	const isProject = config.text !== undefined || workflow || page !== undefined;
-	if (!isProject && plan.files.length === 0) throw errors.nothingToCheck(root);
+	if (!isProject && plan.files.length === 0) throw errors.nothingToCheck();
 
 	const version = packageVersion();
 	const problems: Problem[] = [];

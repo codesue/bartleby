@@ -128,7 +128,7 @@ export const help = {
 		},
 		icon: {
 			description:
-				"Add the favicon: favicon.svg, favicon.png (32px) and apple-touch-icon.png (180px).",
+				"Add the favicon: favicon.svg, favicon.png (32px), and apple-touch-icon.png (180px).",
 			initial:
 				"The letter on the icon, such as B. Lowercase letters become capitals.",
 			accent:
@@ -235,7 +235,7 @@ export const help = {
 	new: {
 		description:
 			"Make a new project folder with a README, changelog, project page, Pages workflow, and .github/. The project starts at version 0.1.0-dev.0.",
-		path: "The folder to make, such as demo. It must not exist yet, or be empty.",
+		path: "The folder to make, such as demo. It must be empty or not exist yet.",
 		license:
 			"Add a LICENSE file: MIT or Apache-2.0. Without it, the project has no license and its README says so.",
 	},
@@ -329,9 +329,9 @@ export const report = {
 	canceled: "Canceled. Nothing was written.",
 	/** After a post is written to .bartleby/drafts/. */
 	draftNext:
-		"Next: write the post, then move it into your site and set draft to false to publish it.",
+		"Next, write the post, then move it into your site and set draft to false to publish it.",
 	/** After a post is written to the folder named by --out. */
-	draftNextOut: "Next: write the post, then set draft to false to publish it.",
+	draftNextOut: "Next, write the post, then set draft to false to publish it.",
 	/** After add site writes the workflow. */
 	pagesNext: [
 		"Next, before the page is first published, change two settings in the repo's Settings:",
@@ -383,8 +383,8 @@ export const report = {
 	/** After a workflow publishes the release. `command` creates the GitHub release. */
 	githubRelease: (command: string) =>
 		`Once it's published, create the GitHub release:\n  ${command}`,
-	microblogNext: "Next: finish the post, then post it yourself.",
-	newsletterNext: "Next: finish the newsletter, then send it yourself.",
+	microblogNext: "Next, finish the post, then post it yourself.",
+	newsletterNext: "Next, finish the newsletter, then send it yourself.",
 	nextSteps: (commands: string[]) =>
 		["Next, start a git repository:", ...commands.map((c) => `  ${c}`)].join(
 			"\n",
@@ -404,7 +404,7 @@ export const questions = {
 		changelog: { label: "Changelog", hint: "CHANGELOG.md and RELEASING.md" },
 		github: {
 			label: "GitHub files",
-			hint: "issue templates, a pull request template, and dependabot.yml",
+			hint: "Issue templates, a pull request template, and dependabot.yml",
 		},
 		site: {
 			label: "Project page",
@@ -429,7 +429,7 @@ export const questions = {
 	initial: "Which letter goes on the icon?",
 	accent: "Which accent color?",
 	customAccent: "A custom hex color",
-	customAccentHint: "such as #8db872",
+	customAccentHint: "Such as #8db872",
 	hex: "What's the hex color?",
 	hexHint: "#8db872",
 	path: "Where should the new project go?",
@@ -587,6 +587,7 @@ export const checks = {
 			);
 		if (files.length > 0)
 			lines.push(
+				"",
 				`To compare ${listWords(files)} with Bartleby's ${files.length === 1 ? "version" : "versions"}, run bartleby update.`,
 			);
 		return lines.join("\n");
@@ -699,7 +700,7 @@ export const errors = {
 		new BartlebyError(
 			`Could not use "${value}" as the registries`,
 			"Bartleby knows npm and pypi",
-			"Pass --registries npm, --registries pypi, --registries npm,pypi or --registries none.",
+			"Pass --registries npm, --registries pypi, --registries npm,pypi, or --registries none.",
 			EXIT_USAGE,
 		),
 	badPackageJson: (file: string, reason: string) =>
@@ -797,18 +798,19 @@ export const errors = {
 	/** `key` is the setting, such as author_website. */
 	missingSetting: (file: string, key: string) =>
 		new BartlebyError(
-			`Could not build the site: ${file} has no ${key}`,
-			"bartleby build site reads the page's settings from there, and never asks for them",
+			`Could not find ${key} in ${file}`,
+			"bartleby build site needs it for the project page, and never asks for settings",
 			"Run bartleby add site in a terminal to save the settings, or pass them to it as flags, then run bartleby build site again.",
 		),
 	/** `noInput` is true when --no-input, not the lack of a terminal, kept Bartleby from asking. */
 	missingPageSetting: (file: string, key: string, noInput = false) =>
 		new BartlebyError(
-			`Could not update this project: ${file} has no ${key}`,
+			`Could not find ${key} in ${file}`,
 			`the project page needs it, and ${noInput ? noQuestions.withNoInput : noQuestions.outsideTerminal}`,
 			noInput
 				? `Leave out --no-input to be asked for it, or add ${key} to ${file}, then run bartleby update again.`
 				: `Run bartleby update in a terminal to be asked for it, or add ${key} to ${file}, then run bartleby update again.`,
+			EXIT_USAGE,
 		),
 	/** `range` is what the project's Pages workflow runs, such as ^0.4.0. */
 	projectIsNewer: (command: string, range: string, version: string) =>
@@ -817,34 +819,34 @@ export const errors = {
 			`its Pages workflow runs a later version, ${range}`,
 			`Install the newest Bartleby with npm install -g @codesue/bartleby, then run bartleby ${command} again.`,
 		),
-	nothingToCheck: (folder: string) =>
+	nothingToCheck: () =>
 		new BartlebyError(
-			`Could not check ${folder}`,
-			"that folder has no files from Bartleby",
+			"Could not check this folder",
+			"it has no files from Bartleby",
 			"Run bartleby check in the project's top folder, or run bartleby init to add Bartleby to this project.",
 		),
-	nothingToUpdate: (folder: string) =>
+	nothingToUpdate: () =>
 		new BartlebyError(
-			`Could not update ${folder}`,
-			"that folder has no files that Bartleby updates",
+			"Could not update this folder",
+			"it has no files that Bartleby updates",
 			"Run bartleby update in the project's top folder, or run bartleby init to add Bartleby to this project.",
 		),
 	noSitePage: (file: string) =>
 		new BartlebyError(
-			`Could not build the site: there's no ${file}`,
-			"bartleby build site turns that file into the page",
+			`Could not find ${file}`,
+			"bartleby build site turns it into the project page",
 			"Run bartleby add site to write it, then run bartleby build site again.",
 		),
 	noSiteTitle: (file: string) =>
 		new BartlebyError(
-			`Could not build the site: ${file} has no # title`,
-			"the page's title comes from a # heading before the first ## heading",
+			`Could not find a # title in ${file}`,
+			"the project page takes its title from it",
 			`Start ${file} with a line such as # Lantern, then run bartleby build site again.`,
 		),
-	/** A file in site/ has the same name as one build site writes itself. */
-	siteFileClash: (file: string, output: string) =>
+	/** A file in site/ has the same name as one build site writes itself. `folder` is _site/. */
+	siteFileClash: (file: string, output: string, folder: string) =>
 		new BartlebyError(
-			`Could not copy ${file} into the site`,
+			`Could not copy ${file} into ${folder}`,
 			`bartleby build site writes its own ${output}`,
 			`Rename or remove ${file}, then run bartleby build site again.`,
 		),
@@ -866,7 +868,7 @@ export const errors = {
 	unknownVersionForm: (file: string, value: string) =>
 		new BartlebyError(
 			`Could not read the version in ${file}`,
-			`Bartleby reads versions such as 0.1.0, 0.1.0-rc.0, and 0.1.0-dev.0, and "${value}" isn't one`,
+			`Bartleby reads versions such as 0.1.0, 0.1.0-rc.0, and 0.2.0-dev.0, and "${value}" isn't one`,
 			`Change it in ${file} to one of those forms, then run the command again.`,
 		),
 	noVersion: (file: string) =>

@@ -12,7 +12,12 @@ import { pageIgnoredBy, planSiteIgnore } from "../../gitignore.js";
 import { authorWebsiteValue, urlValue } from "../../inputs.js";
 import { report, warnings } from "../../messages.js";
 import { packageVersion } from "../../paths.js";
-import { Plan, runAddPlan, type WriteOptions } from "../../plan.js";
+import {
+	type Outcome,
+	Plan,
+	runAddPlan,
+	type WriteOptions,
+} from "../../plan.js";
 import { caretRange, parseVersion } from "../../semver.js";
 import { render } from "../../templates.js";
 import { type IconValues, iconValues } from "./icon.js";
@@ -120,6 +125,17 @@ export async function planSite(
 }
 
 /**
+ * True when the plan wrote the Pages workflow where there was none, so the
+ * repo's Pages settings may still need changing.
+ */
+export function wroteNewWorkflow(outcomes: Outcome[], root: string): boolean {
+	const workflow = path.join(root, PAGES_WORKFLOW);
+	return outcomes.some(
+		(outcome) => outcome.file.path === workflow && outcome.status === "new",
+	);
+}
+
+/**
  * Writes site/index.md and the Pages workflow, adds _site/ to .gitignore,
  * and saves what `build site` needs in bartleby.toml. Warns when .gitignore
  * ignores site/, because the workflow can't build a page git leaves out.
@@ -134,6 +150,7 @@ export async function addSite(options: AddSiteOptions, ctx: Context) {
 	const ignoredBy = await pageIgnoredBy(ctx.cwd);
 	if (ignoredBy.length > 0)
 		ctx.stderr.write(`${warnings.pageIgnored(ignoredBy)}\n`);
-	await runAddPlan(plan, options, ctx);
-	if (!options.dryRun) ctx.stdout.write(`${report.pagesNext}\n`);
+	const outcomes = await runAddPlan(plan, options, ctx);
+	if (!options.dryRun && wroteNewWorkflow(outcomes, ctx.cwd))
+		ctx.stdout.write(`${report.pagesNext}\n`);
 }

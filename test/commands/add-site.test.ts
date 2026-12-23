@@ -2,6 +2,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parse } from "smol-toml";
 import { describe, expect, it } from "vitest";
+import { report } from "../../src/messages.js";
 import { cli, FakePrompter, snapshotTree, tempDir } from "../helpers.js";
 
 const flags = [
@@ -62,6 +63,17 @@ describe("bartleby add site", () => {
 			initial: "D",
 			accent: "teal",
 		});
+	});
+
+	it("prints the Pages settings steps only when it writes a new workflow", async () => {
+		const dir = await tempDir();
+		await cli(["add", "site", ...flags], { cwd: dir });
+		const again = await cli(["add", "site", ...flags], { cwd: dir });
+		expect(again.code).toBe(0);
+		expect(again.stdout).toContain(
+			"Left .github/workflows/pages.yml as it is (no changes)\n",
+		);
+		expect(again.stdout).not.toContain(report.pagesNext);
 	});
 
 	it("saves the page's address with a slash at the end", async () => {
