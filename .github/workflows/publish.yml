@@ -1,9 +1,8 @@
-# Stages a release on npm when a version tag such as v0.1.0 is pushed.
-# If the npm environment has required reviewers, the run waits for their
-# approval. After it stages the version, the version stays private until it's
-# approved on npm with two-factor authentication. npm's trusted publishing
-# signs in without a stored token and adds provenance to every release from a
-# public repo. RELEASING.md has the setup and the approval steps.
+# Publishes a release when you push a version tag such as v0.1.0. Trusted
+# publishing signs in, so no token is stored in the repo or in GitHub.
+# npm: the release is staged, and stays private until you approve it on npm.
+# Before the first release, set up trusted publishing and approval:
+# https://github.com/codesue/bartleby/blob/main/docs/publishing.md
 name: Publish
 
 on:
@@ -13,12 +12,15 @@ on:
 
 permissions:
   contents: read
-  id-token: write
 
 jobs:
-  publish:
+  npm:
+    name: Stage on npm
     runs-on: ubuntu-latest
     environment: npm
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v7
         with:
