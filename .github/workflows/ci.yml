@@ -22,8 +22,9 @@ jobs:
       - run: npm test
 
   packed-install:
-    # Packs the package, installs it into an empty folder, and runs it.
-    # On a release branch, the release-candidate job tests the package file it saves.
+    # Packs the package, checks its files, saves it with the run, then installs
+    # it and runs every command in scratch projects. On a release branch, the
+    # release-candidate job checks the package file it saves.
     name: Packed install
     runs-on: ubuntu-latest
     steps:
@@ -41,36 +42,16 @@ jobs:
           # .packed/ is a dot folder, which the action skips by default.
           include-hidden-files: true
           if-no-files-found: error
-
-  release-candidate:
-    # On a release branch, installs the package file that packed-install saved,
-    # runs every command in a scratch project, then checks that npm would
-    # publish exactly that package. RELEASING.md has the steps to try it by hand.
-    name: Release candidate
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/release/')
-    needs: packed-install
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - uses: actions/download-artifact@v8
-        with:
-          name: package
-          path: ${{ runner.temp }}/package
       - name: Install the package
         run: |
-          npm install -g "$RUNNER_TEMP"/package/*.tgz
+          npm install -g .packed/*.tgz
           version=$(node -p "require('./package.json').version")
           installed=$(bartleby --version)
           if [ "$installed" != "$version" ]; then
             echo "bartleby --version printed $installed, but package.json has version $version."
             exit 1
           fi
-      - name: Run every command in a scratch project
+      - name: Run every command in scratch projects
         working-directory: ${{ runner.temp }}
         run: |
           b() {
@@ -108,6 +89,12 @@ jobs:
           b draft newsletter note --subject "A note" --no-input
           b draft newsletter release --release-version 0.1.0 --repository https://github.com/codesue/bartleby-rc-test-placeholder --no-input
 
+          # Retiring comes last, because it ends the project.
+          b retire --repository https://github.com/codesue/bartleby-rc-test-placeholder --no-input
+          b draft post farewell --description "Demo is retired." --no-input
+          b draft microblog farewell --no-input
+          b draft newsletter farewell --no-input
+
           cd ..
           mkdir existing
           cd existing
@@ -119,7 +106,9 @@ jobs:
           cd ..
 
           b new demo --name Demo --tagline "Does a thing." --summary "It does the thing for you." --author "Suzen Fylke" --author-website https://suzenfylke.com --url https://codesue.github.io/bartleby-rc-test-placeholder/ --initial D --accent moss --registries npm --license MIT --no-input
+      # Saved only for a release, to look through before it's published.
       - uses: actions/upload-artifact@v7
+        if: startsWith(github.ref, 'refs/heads/release/')
         with:
           name: scratch
           path: |
@@ -127,6 +116,25 @@ jobs:
             !${{ runner.temp }}/scratch/project/.git
           # The projects hold dot files and folders such as .github/ and .gitignore.
           include-hidden-files: true
+
+  release-candidate:
+    # On a release branch, checks that npm would publish exactly the package that
+    # packed-install tested. RELEASING.md has the steps to try it by hand.
+    name: Release candidate
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/release/')
+    needs: packed-install
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v8
+        with:
+          name: package
+          path: ${{ runner.temp }}/package
       - name: Check that npm would publish the tested package
         run: |
           npm publish --dry-run --tag next --access public --json > "$RUNNER_TEMP/dry-run.json"

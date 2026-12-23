@@ -69,8 +69,8 @@ Then read the diff before you commit it.
 CI runs on every push, on Ubuntu with Node 24:
 
 - **Test** runs `npm run check` and `npm test`.
-- **Packed install** runs `npm run test:packed` and saves the package file with the run.
+- **Packed install** runs `npm run test:packed` and saves the package file with the run. Then it installs that file and runs every command in scratch projects. When you add a command, add it to that step in `ci.yml`.
 - **Project page** runs `npm run site`.
-- **Release candidate** runs only on `release/*` branches. It installs the saved package, runs every command in a scratch project, and checks that npm would publish exactly that package.
+- **Release candidate** runs only on `release/*` branches. It checks that npm would publish exactly the package that Packed install tested.
 
 We don't run macOS, Windows, or other Node versions in CI, to keep runs short.

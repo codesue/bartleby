@@ -82,7 +82,7 @@ git switch -c release/0.1 main
    git push -u origin release/0.1
    ```
 
-3. Wait for CI to pass. On a release branch, the Release candidate job installs the package that CI packed and runs every command in a scratch project. Then it runs `npm publish --dry-run` and checks that npm would publish exactly the package it tested. To see what the commands wrote, download the `scratch` artifact from the run's page.
+3. Wait for CI to pass. The Packed install job packs Bartleby, installs the package, and runs every command in scratch projects. On a release branch, the Release candidate job then runs `npm publish --dry-run` and checks that npm would publish exactly the package that Packed install tested. To see what the commands wrote, download the `scratch` artifact from the run's page.
 
 4. Optional: Try the candidate yourself. We install it into a new directory, not globally, so the bartleby you use day to day stays as it is. Find the CI run for your push, then download its package into a new directory:
 
