@@ -18,6 +18,10 @@ function examples(rows: [command: string, comment: string][]): string {
 	return ["Examples:", ...lines].join("\n");
 }
 
+/** In update's help, and after it changes a project. */
+const freshCopy =
+	"To get a fresh copy of a part, add it again with --force, as in bartleby add github --force. This discards your edits to its files.";
+
 export const help = {
 	program: tagline,
 	version: "Print the version number.",
@@ -30,6 +34,9 @@ export const help = {
 	/** After an error in a command, such as bartleby new. */
 	afterCommandError: (command: string) =>
 		`(Run ${command} --help to see how to use it.)`,
+	/** At the end of the help for update, add, and each part of add. */
+	commitFirst:
+		"Commit your work first, so you can undo any changes Bartleby makes.",
 	/** Headings for the parts, formats, and templates listed under add, build, and draft. */
 	partsHeading: "Parts:",
 	formatsHeading: "Formats:",
@@ -96,9 +103,6 @@ export const help = {
 	},
 	add: {
 		description: "Add one part of the Bartleby kit to a project.",
-		/** At the end of the help for add and each part. */
-		commitFirst:
-			"Commit your work first, so you can undo any changes Bartleby makes.",
 		styles: {
 			description:
 				"Add bartleby.css, the shared design tokens and base styles, and fonts.css with the web fonts it loads.",
@@ -204,6 +208,11 @@ export const help = {
 			"Set a new version in the version files. A release also moves what's under Unreleased in CHANGELOG.md under it, and a release or release candidate gets release notes in .bartleby/drafts/. Prints the git, GitHub, and publish commands to run, and never runs them.",
 		version: "The new version, such as 0.1.0, 0.1.0-rc.0, or 0.2.0-dev.0.",
 	},
+	update: {
+		description:
+			"Update a project to the version of Bartleby you're running. Asks before replacing a file, and never changes README.md, CHANGELOG.md, site/index.md, or LICENSE.",
+		freshCopy,
+	},
 	new: {
 		description:
 			"Make a new project folder with every part: README, changelog, project page, Pages workflow, and .github/. The project starts at version 0.1.0-dev.0.",
@@ -246,6 +255,9 @@ const DIFF_MARKS = { kept: " ", removed: "-", added: "+" };
 const diffLine = ({ kind, text }: DiffLine) =>
 	`  ${DIFF_MARKS[kind]} ${text}`.trimEnd();
 
+const previewPage =
+	"To preview the page, run bartleby build site and open _site/index.html.";
+
 /** One line per planned file. `file` is the path as shown to the reader. */
 export const report = {
 	dryRun: {
@@ -267,6 +279,9 @@ export const report = {
 		/** In a terminal, where the real run would ask before replacing the file. */
 		ask: (file: string, change: Change) =>
 			`Would ask before replacing ${file} (${describeChange(change)})`,
+		/** A workflow that runs a version such as 0.2.0, or a tag such as latest. */
+		noRange: (file: string, runs: string) =>
+			`Would leave ${file} as it is (it runs Bartleby ${runs}, not a version range)`,
 	},
 	done: {
 		new: (file: string, saves?: string[]) =>
@@ -283,6 +298,8 @@ export const report = {
 		skipExists: (file: string) =>
 			`Skipped ${file} (exists; use --force to replace it)`,
 		skipDeclined: (file: string) => `Skipped ${file} (you chose to keep it)`,
+		noRange: (file: string, runs: string) =>
+			`Left ${file} as it is (it runs Bartleby ${runs}, not a version range)`,
 	},
 	/** After you ask to see the changes, before the question comes again. */
 	changedLines: (file: string, groups: DiffLine[][]) =>
@@ -302,8 +319,14 @@ export const report = {
 		"  Under Pages, set Source to GitHub Actions.",
 		"  Under Environments, open github-pages and add a deployment tag rule for v*, so a version tag can publish the page, and a branch rule for release/*, so you can republish it from a release branch.",
 		`  To change them with the gh CLI instead: ${REPOSITORY}/blob/main/docs/github-pages.md`,
-		"To preview the page, run bartleby build site and open _site/index.html.",
+		previewPage,
 	].join("\n"),
+	/** After update changes a project that has a page. */
+	previewPage,
+	freshCopy,
+	/** After update. `since` is the version the project was on, if its Pages workflow says. */
+	updateNext: (since: string | undefined) =>
+		`Next, check what changed in Bartleby${since ? ` since ${since}` : ""}, in case something needs your input:\n  ${REPOSITORY}/blob/main/CHANGELOG.md`,
 	/** pyproject.toml declares dynamic = ["version"]. */
 	versionFromTag: (tag: string) =>
 		`Left pyproject.toml as it is (its version comes from the git tag ${tag})`,
@@ -627,6 +650,28 @@ export const errors = {
 			`Could not build the site: ${file} has no ${key}`,
 			"bartleby build site reads the page's settings from there, and never asks for them",
 			"Run bartleby add site in a terminal to save the settings, or pass them to it as flags, then run bartleby build site again.",
+		),
+	/** `noInput` is true when --no-input, not the lack of a terminal, kept Bartleby from asking. */
+	missingPageSetting: (file: string, key: string, noInput = false) =>
+		new BartlebyError(
+			`Could not update the project: ${file} has no ${key}`,
+			`the project page needs it, and ${noInput ? noQuestions.withNoInput : noQuestions.outsideTerminal}`,
+			noInput
+				? `Leave out --no-input to be asked for it, or add ${key} to ${file}, then run bartleby update again.`
+				: `Run bartleby update in a terminal to be asked for it, or add ${key} to ${file}, then run bartleby update again.`,
+		),
+	/** `range` is what the project's Pages workflow runs, such as ^0.4.0. */
+	projectIsNewer: (range: string, version: string) =>
+		new BartlebyError(
+			`Could not update the project with Bartleby ${version}`,
+			`its Pages workflow runs a later version, ${range}`,
+			"Install the newest Bartleby with npm install -g @codesue/bartleby, then run bartleby update again.",
+		),
+	nothingToUpdate: (folder: string) =>
+		new BartlebyError(
+			`Could not update ${folder}`,
+			"that folder has no files that Bartleby updates",
+			"Run bartleby update in the project's top folder, or run bartleby add to add a part here.",
 		),
 	noSitePage: (file: string) =>
 		new BartlebyError(

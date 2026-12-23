@@ -17,6 +17,7 @@ import {
 } from "./commands/draft/draft.js";
 import { newProject } from "./commands/new.js";
 import { release } from "./commands/release.js";
+import { updateProject } from "./commands/update.js";
 import type { Context } from "./context.js";
 import {
 	BartlebyError,
@@ -158,7 +159,7 @@ export function buildProgram(outerCtx: Context): Command {
 	});
 
 	for (const command of [add, ...add.commands])
-		command.addHelpText("after", `\n${help.add.commitFirst}`);
+		command.addHelpText("after", `\n${help.commitFirst}`);
 
 	const build = program
 		.command("build")
@@ -219,6 +220,15 @@ export function buildProgram(outerCtx: Context): Command {
 			.addHelpText("after", `\n${help.examples.release}`),
 	).action(async (version: string | undefined, options) => {
 		await release(version, options, ctx);
+	});
+
+	writes(
+		program
+			.command("update")
+			.description(help.update.description)
+			.addHelpText("after", `\n${help.commitFirst}\n${help.update.freshCopy}`),
+	).action(async (options) => {
+		await updateProject(options, ctx);
 	});
 
 	// After an error in a command, point to that command's help rather than

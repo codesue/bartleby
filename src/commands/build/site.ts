@@ -15,12 +15,7 @@ import { authorWebsiteValue, textValue, urlValue } from "../../inputs.js";
 import { errors, questions, warnings } from "../../messages.js";
 import { packageVersion } from "../../paths.js";
 import { Plan, runPlan, type WriteOptions } from "../../plan.js";
-import type {
-	MultiselectQuestion,
-	Prompter,
-	SelectQuestion,
-	TextQuestion,
-} from "../../prompter.js";
+import { SettingsOnlyPrompter } from "../../prompter.js";
 import { type Page, parsePage } from "../../site.js";
 import {
 	drawSocialPreview,
@@ -39,47 +34,13 @@ import { planStyles } from "../add/styles.js";
 const SOURCE = "site";
 const PAGE = "index.md";
 
-/**
- * Never asks: a setting that isn't in bartleby.toml is an error naming it,
- * so the Pages workflow can't stall on a question.
- */
-class SettingsOnly implements Prompter {
-	readonly interactive = false;
-
-	private missing(question: { flag: string; setting?: string }): never {
-		// build site only asks for values a setting can hold, so this is a bug if reached.
-		if (question.setting === undefined)
-			throw new Error(
-				`build site asked for ${question.flag}, which no setting holds.`,
-			);
-		throw errors.missingSetting(CONFIG_FILE, question.setting);
-	}
-
-	async text(question: TextQuestion): Promise<string> {
-		return this.missing(question);
-	}
-
-	async select<T extends string>(question: SelectQuestion<T>): Promise<T> {
-		return this.missing(question);
-	}
-
-	async multiselect<T extends string>(
-		question: MultiselectQuestion<T>,
-	): Promise<T[]> {
-		return this.missing(question);
-	}
-
-	async choose(): Promise<string> {
-		// build site replaces its files without asking, so this is a bug if reached.
-		throw new Error("build site never asks before replacing a file.");
-	}
-}
+/** The page you edit, relative to the project's folder. */
+export const PAGE_FILE = `${SOURCE}/${PAGE}`;
 
 /** site/index.md, or an error that says how to write it. */
 async function readPage(root: string): Promise<string> {
-	const shown = `${SOURCE}/${PAGE}`;
-	const page = await readIfExists(path.join(root, SOURCE, PAGE), shown);
-	if (page === undefined) throw errors.noSitePage(shown);
+	const page = await readIfExists(path.join(root, PAGE_FILE), PAGE_FILE);
+	if (page === undefined) throw errors.noSitePage(PAGE_FILE);
 	return page;
 }
 
@@ -100,45 +61,34 @@ async function otherFiles(root: string): Promise<string[]> {
 }
 
 /**
- * The settings the page uses, all from bartleby.toml: the tagline, the
- * author and their website for the byline, the page's address, and the
- * icon's initial and accent.
+ * The settings the page uses: the tagline, the author and their website for
+ * the byline, the page's address, and the icon's initial and accent. Each
+ * comes from bartleby.toml, or else from a question to the context's prompter.
  * `title` is the page's # heading, which an initial question would offer from.
  */
-async function pageSettings(
+export async function pageSettings(
 	config: ProjectConfig,
 	title: string,
 	ctx: Context,
 ) {
-	const settingsOnly: Context = { ...ctx, prompter: new SettingsOnly() };
 	const saved = (key: TextSetting) => textSetting(config, key);
 	const tagline = await textValue(
 		"tagline",
 		undefined,
 		saved("tagline"),
-		{ message: questions.tagline },
-		settingsOnly,
+		{ message: questions.tagline, placeholder: questions.taglineHint },
+		ctx,
 	);
 	const author = await textValue(
 		"author",
 		undefined,
 		saved("author"),
 		{ message: questions.author },
-		settingsOnly,
+		ctx,
 	);
-	const authorWebsite = await authorWebsiteValue(
-		undefined,
-		config,
-		settingsOnly,
-	);
-	const url = await urlValue(undefined, config, settingsOnly);
-	const icon = await iconValues(
-		undefined,
-		undefined,
-		config,
-		title,
-		settingsOnly,
-	);
+	const authorWebsite = await authorWebsiteValue(undefined, config, ctx);
+	const url = await urlValue(undefined, config, ctx);
+	const icon = await iconValues(undefined, undefined, config, title, ctx);
 	return { tagline, author, authorWebsite, url, icon };
 }
 
@@ -190,8 +140,12 @@ export async function buildSite(options: WriteOptions, ctx: Context) {
 	const config = await readProjectConfig(root);
 	const source = await readPage(root);
 	const page = parsePage(source);
-	if (!page) throw errors.noSiteTitle(`${SOURCE}/${PAGE}`);
-	const values = await pageSettings(config, page.title, ctx);
+	if (!page) throw errors.noSiteTitle(PAGE_FILE);
+	// Never ask, so the Pages workflow can't stall on a question.
+	const prompter = new SettingsOnlyPrompter((setting) =>
+		errors.missingSetting(CONFIG_FILE, setting),
+	);
+	const values = await pageSettings(config, page.title, { ...ctx, prompter });
 
 	const { accent } = values.icon;
 	const named = !accent.setting.startsWith("#");

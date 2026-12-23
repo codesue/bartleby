@@ -27,6 +27,7 @@ bartleby draft post <template>        # a blog post: note, build, essay, or rele
 bartleby draft microblog <template>   # a Mastodon and Bluesky post: note or release
 bartleby draft newsletter <template>  # a newsletter post: note or release
 bartleby release [version]            # a new version, a changelog entry, and release notes
+bartleby update                       # the project, updated to the Bartleby you have
 ```
 
 Each command asks for what you leave out and remembers your answers in `bartleby.toml`. Add `--help` to any command to see its options, or `--dry-run` to see what it would write.

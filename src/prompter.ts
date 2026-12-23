@@ -139,6 +139,41 @@ export class NonInteractivePrompter implements Prompter {
 	}
 }
 
+/** Never asks: a value that isn't saved in bartleby.toml is an error naming its setting. */
+export class SettingsOnlyPrompter implements Prompter {
+	readonly interactive = false;
+
+	/** `missing` makes the error for a setting. */
+	constructor(private readonly missing: (setting: string) => Error) {}
+
+	private fail(question: { flag: string; setting?: string }): never {
+		// Only for values a setting can hold, so this is a bug if reached.
+		if (question.setting === undefined)
+			throw new Error(`No setting holds the value of ${question.flag}.`);
+		throw this.missing(question.setting);
+	}
+
+	async text(question: TextQuestion): Promise<string> {
+		return this.fail(question);
+	}
+
+	async select<T extends string>(question: SelectQuestion<T>): Promise<T> {
+		return this.fail(question);
+	}
+
+	async multiselect<T extends string>(
+		question: MultiselectQuestion<T>,
+	): Promise<T[]> {
+		return this.fail(question);
+	}
+
+	async choose(): Promise<string> {
+		throw new Error(
+			"SettingsOnlyPrompter.choose was called; check prompter.interactive first.",
+		);
+	}
+}
+
 export function createPrompter(
 	stdin: { isTTY?: boolean } = process.stdin,
 	stdout: { isTTY?: boolean } = process.stdout,

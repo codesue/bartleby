@@ -91,6 +91,7 @@ jobs:
           b add github --registries npm --no-input
           b add site --author-website https://suzenfylke.com --url https://codesue.github.io/bartleby-rc-test-placeholder/ --no-input
           b build site
+          b update --no-input
 
           # The release notes come from what's listed under Unreleased.
           perl -i -pe 's/^## Unreleased$/## Unreleased\n\n- Does a thing./' CHANGELOG.md

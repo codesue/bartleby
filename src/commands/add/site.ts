@@ -80,8 +80,11 @@ export function siteSettings({
 	};
 }
 
+/** The workflow that publishes the page, relative to the project's folder. */
+export const PAGES_WORKFLOW = ".github/workflows/pages.yml";
+
 /** The running Bartleby's version. */
-function bartlebyVersion() {
+export function bartlebyVersion() {
 	const version = parseVersion(packageVersion());
 	if (!version)
 		throw new Error(
@@ -107,7 +110,7 @@ export async function planSite(
 			await render("site/index.md.njk", { name, summary }),
 		)
 		.write(
-			path.join(root, ".github", "workflows", "pages.yml"),
+			path.join(root, PAGES_WORKFLOW),
 			await render("site/.github/workflows/pages.yml.njk", {
 				bartlebyRange: caretRange(bartlebyVersion()),
 			}),

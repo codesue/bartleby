@@ -206,6 +206,18 @@ const commands: Record<string, Case> = {
 		args: ["release", "0.2.0-dev.0"],
 		existing: released,
 	},
+	"update over an old workflow and an edited file": {
+		args: ["update"],
+		existing: {
+			"RELEASING.md": "# Mine\n",
+			".github/workflows/pages.yml":
+				"      - run: npx --yes @codesue/bartleby@^0.1.0 build site\n",
+		},
+	},
+	"update --force over an edited file": {
+		args: ["update", "--force"],
+		existing: { "RELEASING.md": "# Mine\n" },
+	},
 	"draft microblog release, saving the repository": {
 		args: [
 			"draft",

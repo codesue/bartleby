@@ -41,9 +41,16 @@ A dry run still asks its questions. It only skips the writing.
 | Differs, outside a terminal | Skips it, and suggests `--force` |
 | Differs, with `--force` | Replaces it |
 
-`add` warns you when git couldn't restore a file it's about to replace, because it has uncommitted changes or isn't in a git repository. With `--force`, it warns you and replaces it anyway.
+`add` and `update` warn you when git couldn't restore a file they're about to replace, because it has uncommitted changes or isn't in a git repository. With `--force`, they warn you and replace it anyway.
 
 Bartleby asks every question before it writes anything, so canceling leaves the project as it was. `bartleby.toml`, a line added to `.gitignore`, and the version files that `release` sets change without asking, because changing them is what you asked for.
+
+`update` follows the same table, with a few limits:
+
+- It never changes `README.md`, `CHANGELOG.md`, `site/index.md`, or `LICENSE`, even with `--force`.
+- It doesn't add missing files, because you may have removed them on purpose.
+- It doesn't replace favicons, because a project may have its own.
+- In `pages.yml`, it changes only the version range, and doesn't ask first.
 
 `new` writes only into a folder that doesn't exist yet or is empty. In any other folder, it stops and suggests `bartleby add`. And Bartleby never deletes a file.
 

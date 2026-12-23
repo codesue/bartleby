@@ -6,6 +6,7 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 
 ### Added
 
+- `bartleby update` updates a project to the version of Bartleby you're running. It asks before replacing a file, sets the version range in the Pages workflow, and asks for any new settings the page needs. It never changes `README.md`, `CHANGELOG.md`, `site/index.md`, or `LICENSE`.
 - A guide to setting up GitHub Pages with the gh CLI. `bartleby add site` and `bartleby new` link to it after the Settings steps, and so do the Pages workflow and `RELEASING.md` that Bartleby writes.
 - `bartleby add site` warns when `.gitignore` ignores `site/`, as GitHub's `.gitignore` for Python does, because git would leave the page out.
 - When Bartleby asks before replacing a file, you can look at the changes first. `bartleby add` also warns you if git couldn't restore the file.
