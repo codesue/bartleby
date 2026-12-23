@@ -15,7 +15,7 @@ I've retired Bartleby. It had three releases, from 0.1.0 to 0.3.0.
 
 ## Why I'm stopping
 
-<!-- The real reason, in plain words. -->
+<!-- The reason, in plain words. -->
 
 ## What I learned
 

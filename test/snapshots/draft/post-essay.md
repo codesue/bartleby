@@ -8,8 +8,8 @@ draft: true
 
 <!--
 An essay: one claim, 600 to 1,500 words.
-Start with something that happened, then the claim. Not the world at large.
-Headings, if any, state a point ("Errors are part of the interface"), not a topic ("Errors").
-Give the best argument against you its own section, in its strongest form.
-End by turning the claim toward the reader, not by summing up.
+Start with something that happened to you, then make your claim.
+If you use headings, have each one make a point ("Errors are part of the interface"), not name a topic ("Errors").
+Include the best argument against your claim, and answer it.
+End with what the claim means for the reader, not a summary.
 -->

@@ -14,15 +14,15 @@ Next: a command and its output, a screenshot, or a demo, before any explanation.
 
 ## Why I built it
 
-<!-- What you did by hand before, and what it cost you. -->
+<!-- The problem you had, or what made you want to build it. -->
 
 ## How it works
 
-<!-- The one decision you'd defend in a code review. Every screenshot gets a caption. -->
+<!-- What happens when someone uses it, from start to finish. Every screenshot gets a caption. -->
 
 ## What I'd do differently
 
-<!-- One honest tradeoff or limitation. Delete this section if there isn't one. -->
+<!-- One thing you'd change if you started again. Delete this section if there isn't one. -->
 
 ## What's next
 

@@ -22,6 +22,7 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 - In a terminal, Bartleby asks before it uses an accent that makes the icon's letter hard to read, and lets you pick another. Outside a terminal, every command that takes `--accent` warns you, and says how to change the accent afterward.
 - Errors about the command line, such as a flag the command doesn't take or a value with spaces and no quotes, say what to do next, like Bartleby's other errors.
 - Help says which version a new project starts at, and that `bartleby add github` detects the registries. A new `site/index.md` says how to make a demo span the whole page.
+- The guidance in the `note`, `build`, and `essay` drafts that `bartleby draft post` writes is plainer and suits more kinds of posts.
 
 ### Fixed
 
