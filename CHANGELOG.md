@@ -7,6 +7,7 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 ### Fixed
 
 - `bartleby release` prints `gh release create` last, after the release is published, so its notes don't go out before the version they say to install.
+- The `RELEASING.md` that Bartleby writes says to check `CHANGELOG.md` when you bring a release into main, even without a conflict, because Git can put main's newer entries under the release.
 
 ## 0.2.0 - 2026-12-23
 

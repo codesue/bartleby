@@ -212,7 +212,7 @@ Replace `COMMIT` with the commit from the release branch. To pick several, list 
 git cherry-pick --no-commit v0.1.0
 ```
 
-If `CHANGELOG.md` conflicts because main gained entries meanwhile, keep main's new entries under Unreleased and the release's section below them, holding only what the release shipped.
+Check `CHANGELOG.md`, even if it doesn't conflict. If main gained entries meanwhile, Git can put them under the release. Keep main's new entries under Unreleased and the release's section below them, holding only what the release shipped.
 
 ### Keep main's version files
 
