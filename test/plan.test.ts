@@ -298,12 +298,21 @@ describe("runAddPlan", () => {
 		const { ctx, warned } = context(dir);
 		await runAddPlan(
 			plan(dir, "committed.txt", "changed.txt", "untracked.txt", "ignored.txt"),
-			{ force: true },
+			{ force: true, dryRun: true },
 			ctx,
 		);
 		expect(warned).toEqual([
 			"Warning: changed.txt has changes that aren't committed, so you can't undo replacing it. Commit the changes first.",
 			"Warning: untracked.txt isn't committed, so you can't undo replacing it. Commit it first.",
+		]);
+	});
+
+	it("leaves out the advice to commit first when --force replaces right away", async () => {
+		const dir = await repository();
+		const { ctx, warned } = context(dir);
+		await runAddPlan(plan(dir, "changed.txt"), { force: true }, ctx);
+		expect(warned).toEqual([
+			"Warning: changed.txt has changes that aren't committed, so you can't undo replacing it.",
 		]);
 	});
 

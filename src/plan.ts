@@ -173,8 +173,15 @@ interface Conflict {
 	change: Change;
 }
 
-/** Warns about the files Bartleby may replace that git couldn't bring back. */
-async function warnAboutGit(conflicts: Conflict[], ctx: Context) {
+/**
+ * Warns about the files Bartleby may replace that git couldn't bring back.
+ * `replacingNow` leaves out the advice to commit first, which comes too late with --force.
+ */
+async function warnAboutGit(
+	conflicts: Conflict[],
+	replacingNow: boolean,
+	ctx: Context,
+) {
 	const noRepository: string[] = [];
 	const changed: string[] = [];
 	const untracked: string[] = [];
@@ -185,11 +192,11 @@ async function warnAboutGit(conflicts: Conflict[], ctx: Context) {
 		if (state === "untracked") untracked.push(display);
 	}
 	if (noRepository.length > 0)
-		ctx.stderr.write(`${warnings.noRepository(noRepository)}\n`);
+		ctx.stderr.write(`${warnings.noRepository(noRepository, replacingNow)}\n`);
 	if (changed.length > 0)
-		ctx.stderr.write(`${warnings.uncommittedChanges(changed)}\n`);
+		ctx.stderr.write(`${warnings.uncommittedChanges(changed, replacingNow)}\n`);
 	if (untracked.length > 0)
-		ctx.stderr.write(`${warnings.neverCommitted(untracked)}\n`);
+		ctx.stderr.write(`${warnings.neverCommitted(untracked, replacingNow)}\n`);
 }
 
 /** Asks whether to replace a file, showing what would change as often as asked. */
@@ -251,7 +258,8 @@ export async function decide(
 		const conflicts = found.filter(
 			(item): item is Conflict => !("status" in item),
 		);
-		await warnAboutGit(conflicts, ctx);
+		const replacingNow = Boolean(options.force && !options.dryRun);
+		await warnAboutGit(conflicts, replacingNow, ctx);
 	}
 
 	const outcomes: Outcome[] = [];

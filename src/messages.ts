@@ -508,15 +508,18 @@ export const warnings = {
 	/** `id` is what --license takes, if Bartleby has the license's text. */
 	noLicenseFile: (file: string, name: string, id: string | undefined) =>
 		`Warning: ${file} says the license is ${name}, but there's no license file, so Bartleby's files will say this project has no license. ${id ? `Pass --license ${id} to add one` : "Add a license file first"}, or remove the license from ${file}.`,
-	/** Files Bartleby may replace, in a folder that isn't in a git repository. */
-	noRepository: (files: string[]) =>
-		`Warning: this folder isn't in a git repository, so you can't undo replacing ${listWords(files)}. Run git init and commit your files first.`,
+	/**
+	 * Files Bartleby may replace, in a folder that isn't in a git repository.
+	 * `replacingNow` is true with --force, when there's no chance to commit first.
+	 */
+	noRepository: (files: string[], replacingNow: boolean) =>
+		`Warning: this folder isn't in a git repository, so you can't undo replacing ${listWords(files)}.${replacingNow ? "" : " Run git init and commit your files first."}`,
 	/** Files Bartleby may replace that changed since their last commit. */
-	uncommittedChanges: (files: string[]) =>
-		`Warning: ${listWords(files)} ${files.length === 1 ? "has" : "have"} changes that aren't committed, so you can't undo replacing ${files.length === 1 ? "it" : "them"}. Commit the changes first.`,
+	uncommittedChanges: (files: string[], replacingNow: boolean) =>
+		`Warning: ${listWords(files)} ${files.length === 1 ? "has" : "have"} changes that aren't committed, so you can't undo replacing ${files.length === 1 ? "it" : "them"}.${replacingNow ? "" : " Commit the changes first."}`,
 	/** Files Bartleby may replace that have never been committed. */
-	neverCommitted: (files: string[]) =>
-		`Warning: ${listWords(files)} ${files.length === 1 ? "isn't" : "aren't"} committed, so you can't undo replacing ${files.length === 1 ? "it" : "them"}. Commit ${files.length === 1 ? "it" : "them"} first.`,
+	neverCommitted: (files: string[], replacingNow: boolean) =>
+		`Warning: ${listWords(files)} ${files.length === 1 ? "isn't" : "aren't"} committed, so you can't undo replacing ${files.length === 1 ? "it" : "them"}.${replacingNow ? "" : ` Commit ${files.length === 1 ? "it" : "them"} first.`}`,
 	/** Characters in the name, tagline, or address that the bundled Charter font doesn't have. */
 	charactersLeftOut: (file: string, characters: string[]) =>
 		`Warning: Charter doesn't have ${listWords(characters)}, so ${file} leaves ${characters.length === 1 ? "it" : "them"} out.`,
