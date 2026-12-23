@@ -133,7 +133,7 @@ bartleby release 0.1.0
 
 `bartleby release` sets the version, moves what's under Unreleased under 0.1.0, and writes the notes to `.bartleby/drafts/0.1.0/release-notes.md`. Check the notes.
 
-`bartleby release` also prints the commands for the next two steps, and says that pushing the tag starts the Publish workflow. Bartleby doesn't run them for you. It also prints `npm stage publish`, which stages the release by hand: use it only if a release ever has to be cut without the workflow, then approve it as in [Publish](#publish).
+`bartleby release` also prints the commands to commit, tag, push, and publish, and the ones that bring the release into main. It says that pushing the tag starts the Publish workflow. Bartleby doesn't run the commands for you. It also prints `npm stage publish`, which stages the release by hand: use it only if a release ever has to be cut without the workflow, then approve it as in [Publish](#publish).
 
 ### Commit, tag, and push
 
@@ -235,8 +235,6 @@ git add CHANGELOG.md package.json package-lock.json
 git commit -m "chore: add 0.1.0 to the changelog and set version to 0.2.0-dev.0"
 git push
 ```
-
-Use these commands instead of the ones `bartleby release` prints, so the commit includes the changelog.
 
 ## Release a patch
 
