@@ -621,6 +621,18 @@
 			"bartleby release",
 			"Bumps the version, updates the changelog, and writes release notes. It prints the git commands and leaves tagging and publishing to you.",
 		],
+		[
+			"bartleby retire",
+			"Adds a retirement notice to the README, changelog, and project page. It prints the steps to archive the repository and leaves them to you.",
+		],
+		[
+			"bartleby check",
+			"Lists problems that would stop a release or the project page, and says how to fix them. It also lists differences from Bartleby.",
+		],
+		[
+			"bartleby update",
+			"Updates the project to the Bartleby you have. It asks before replacing a file, and never changes your README or changelog.",
+		],
 	];
 	$("#cmds").innerHTML = CMDS.map(
 		([c, d]) => `<li><code>${c}</code><span>${d}</span></li>`,
