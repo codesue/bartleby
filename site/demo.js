@@ -595,10 +595,13 @@
 
 	/* ---------- Install ---------- */
 	const CMDS = [
-		["bartleby new", "Makes a new folder with every part in it."],
+		[
+			"bartleby new",
+			"Makes a new folder with a README, changelog, GitHub templates, and project page.",
+		],
 		[
 			"bartleby add",
-			"Adds one part to a project you already have, or updates it: styles, readme, icon, changelog, github, or site.",
+			"Adds one thing at a time to a project you already have: styles, readme, icon, changelog, github, or site.",
 		],
 		[
 			"bartleby build",

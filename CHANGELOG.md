@@ -58,7 +58,7 @@ Bartleby sets up a small open-source project and drafts what you write around ea
 ### Added
 
 - `bartleby new` starts a project with a README, changelog, release checklist, GitHub templates, and a project page that GitHub Pages publishes when you push a version tag.
-- `bartleby add` adds one of those parts to a project you already have, along with favicons and Bartleby's styles.
+- `bartleby add` adds any of those to a project you already have, along with favicons and Bartleby's styles.
 - `bartleby build site` turns the project page into HTML, with your favicons and the fonts served with the page.
 - `bartleby release` sets the new version, moves what's under Unreleased in `CHANGELOG.md` under it, and writes release notes.
 - `bartleby draft` writes a blog post, a Mastodon and Bluesky post, or a newsletter, and fills in what changed in a release.

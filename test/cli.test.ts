@@ -41,7 +41,7 @@ describe("bartleby", () => {
 		expect(result.code).toBe(2);
 	});
 
-	it("uses exit code 2 when add is given no part", async () => {
+	it("uses exit code 2 when add isn't told what to add", async () => {
 		const result = await cli(["add"], { cwd: await tempDir() });
 		expect(result.code).toBe(2);
 		expect(result.stderr).toContain("styles");

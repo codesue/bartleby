@@ -20,7 +20,7 @@ function examples(rows: [command: string, comment: string][]): string {
 
 /** In update's help, and after it changes a project. */
 const freshCopy =
-	"To get a fresh copy of a part, add it again with --force, as in bartleby add github --force. This discards your edits to its files.";
+	"To get fresh copies of Bartleby's files, add them again with --force, as in bartleby add github --force. This discards your edits to them.";
 
 export const help = {
 	program: tagline,
@@ -34,11 +34,12 @@ export const help = {
 	/** After an error in a command, such as bartleby new. */
 	afterCommandError: (command: string) =>
 		`(Run ${command} --help to see how to use it.)`,
-	/** At the end of the help for update, add, and each part of add. */
+	/** At the end of the help for update, add, and each command under add. */
 	commitFirst:
 		"Commit your work first, so you can undo any changes Bartleby makes.",
-	/** Headings for the parts, formats, and templates listed under add, build, and draft. */
-	partsHeading: "Parts:",
+	/** Headings for what's listed under add, build, and draft. */
+	addHeading: "What you can add:",
+	buildHeading: "What you can build:",
 	formatsHeading: "Formats:",
 	templatesHeading: "Templates:",
 	/** At the end of bartleby --help. */
@@ -102,7 +103,8 @@ export const help = {
 		]),
 	},
 	add: {
-		description: "Add one part of the Bartleby kit to a project.",
+		description:
+			"Add a README, favicons, a changelog, or other files to a project.",
 		styles: {
 			description:
 				"Add bartleby.css, the shared design tokens and base styles, and fonts.css with the web fonts it loads.",
@@ -197,7 +199,7 @@ export const help = {
 			"The project's repository, such as https://github.com/you/project. The link to the release notes starts with it.",
 	},
 	build: {
-		description: "Build output from a part you edit, such as the project page.",
+		description: "Build output from files you edit, such as the project page.",
 		site: {
 			description:
 				"Build the project page from site/index.md into _site/, with its styles, fonts, and favicons. Replaces what's in _site/ without asking.",
@@ -219,7 +221,7 @@ export const help = {
 	},
 	new: {
 		description:
-			"Make a new project folder with every part: README, changelog, project page, Pages workflow, and .github/. The project starts at version 0.1.0-dev.0.",
+			"Make a new project folder with a README, changelog, project page, Pages workflow, and .github/. The project starts at version 0.1.0-dev.0.",
 		path: "The folder to make, such as demo. It must not exist yet, or be empty.",
 		license:
 			"Add a LICENSE file: MIT or Apache-2.0. Without it, the project has no license and its README says so.",

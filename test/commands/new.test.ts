@@ -26,7 +26,7 @@ const flags = [
 const read = (dir: string, file: string) =>
 	readFile(path.join(dir, file), "utf8");
 
-const PARTS = [
+const FILES = [
 	"README.md",
 	"CHANGELOG.md",
 	"RELEASING.md",
@@ -39,14 +39,14 @@ const PARTS = [
 ];
 
 describe("bartleby new", () => {
-	it("makes a folder with every part, .gitignore, and bartleby.toml", async () => {
+	it("makes a folder with every file, .gitignore, and bartleby.toml", async () => {
 		const dir = await tempDir();
 		const result = await cli(["new", "demo", ...flags], { cwd: dir });
 		expect(result.code).toBe(0);
 		expect(result.stderr).toBe("");
 		expect(result.stdout).toBe(
 			[
-				...PARTS.map((file) => `Wrote demo/${file}`),
+				...FILES.map((file) => `Wrote demo/${file}`),
 				"Wrote demo/.gitignore",
 				"Wrote demo/bartleby.toml (saves name, tagline, summary, author, author_website, url, initial, accent, registries, and version)",
 				"Next, start a git repository:",
@@ -63,7 +63,7 @@ describe("bartleby new", () => {
 
 		const demo = path.join(dir, "demo");
 		expect([...(await snapshotTree(demo)).keys()].sort()).toEqual(
-			[...PARTS, ".gitignore", "bartleby.toml"].sort(),
+			[...FILES, ".gitignore", "bartleby.toml"].sort(),
 		);
 		expect(parse(await read(demo, "bartleby.toml"))).toEqual({
 			name: "Demo",
@@ -101,7 +101,7 @@ describe("bartleby new", () => {
 
 		const fromNew = await snapshotTree(path.join(made, "demo"));
 		const fromAdd = await snapshotTree(added);
-		for (const file of PARTS) expect(fromNew.get(file)).toBe(fromAdd.get(file));
+		for (const file of FILES) expect(fromNew.get(file)).toBe(fromAdd.get(file));
 	});
 
 	it.each([

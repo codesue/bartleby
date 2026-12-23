@@ -50,7 +50,7 @@ A value a template uses but isn't given is an error, never an empty gap. HTML te
 
 ## Checking and updating a project
 
-`bartleby check` and `bartleby update` share `src/commands/existing.ts`. It builds the same plans as `add`, then keeps only the files the project already has. It also reads the project's Bartleby version from the Pages workflow, the only place that records it. When you add a part, add its plan to that file.
+`bartleby check` and `bartleby update` share `src/commands/existing.ts`. It builds the same plans as `add`, then keeps only the files the project already has. It also reads the project's Bartleby version from the Pages workflow, the only place that records it. When you add a command under `add`, add its plan to that file.
 
 ## Icons and the social preview
 
@@ -60,7 +60,7 @@ A value a template uses but isn't given is an error, never an empty gap. HTML te
 
 ## Add a command
 
-1. Write the command in `src/commands/`. Gather its values, build a `Plan`, and end with `runPlan`, or `runAddPlan` for a part of `add`. `src/commands/add/styles.ts` is the shortest example.
+1. Write the command in `src/commands/`. Gather its values, build a `Plan`, and end with `runPlan`, or `runAddPlan` for a command under `add`. `src/commands/add/styles.ts` is the shortest example.
 2. Register it in `src/cli.ts`. Wrap it in `writes()` so it takes `--dry-run`, `--force`, and `--no-input`.
 3. Put its help text, report lines, and errors in `src/messages.ts`.
 4. Add a line for it to the Usage block in `README.md`. A test fails until you do.

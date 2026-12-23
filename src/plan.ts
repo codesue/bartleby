@@ -333,7 +333,7 @@ export async function runPlan(
 }
 
 /**
- * Carries out a plan that adds a part to a project, as runPlan does. It also
+ * Carries out a plan that adds files to a project, as runPlan does. It also
  * warns before replacing a file that git couldn't bring back.
  */
 export async function runAddPlan(

@@ -40,8 +40,8 @@ describe("README.md", () => {
 	});
 
 	it("lists every command", async () => {
-		// Each top-level command, and each part, format, or target under add,
-		// draft, and build. Draft templates are listed in the comments instead.
+		// Each top-level command, and each command under add, draft,
+		// and build. Draft templates are listed in the comments instead.
 		const program = buildProgram({
 			cwd: await tempDir(),
 			prompter: new FakePrompter({}, false),

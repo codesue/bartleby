@@ -22,9 +22,9 @@ const STYLES_FOLDERS = ["public", "styles", "."];
 const exists = async (file: string) =>
 	(await stat(file).catch(() => undefined)) !== undefined;
 
-/** Adds each file of `part` that the project already has to `plan`. */
-async function keepExisting(plan: Plan, part: Plan): Promise<void> {
-	for (const file of part.files) {
+/** Adds each file in `planned` that the project already has to `plan`. */
+async function keepExisting(plan: Plan, planned: Plan): Promise<void> {
+	for (const file of planned.files) {
 		// The changelog is yours, so Bartleby never compares or replaces it here.
 		if (path.basename(file.path) === CHANGELOG_FILE) continue;
 		if (await exists(file.path)) plan.write(file.path, file.contents);

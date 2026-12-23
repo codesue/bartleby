@@ -106,8 +106,8 @@ export function buildProgram(outerCtx: Context): Command {
 	const add = program
 		.command("add")
 		.description(help.add.description)
-		.usage("<part> [options]")
-		.commandsGroup(help.partsHeading)
+		.usage("<command> [options]")
+		.commandsGroup(help.addHeading)
 		.helpCommand(false);
 
 	writes(
@@ -166,8 +166,8 @@ export function buildProgram(outerCtx: Context): Command {
 	const build = program
 		.command("build")
 		.description(help.build.description)
-		.usage("<part> [options]")
-		.commandsGroup(help.partsHeading)
+		.usage("<command> [options]")
+		.commandsGroup(help.buildHeading)
 		.helpCommand(false);
 
 	// build replaces its own output without asking, so it takes --dry-run only.
