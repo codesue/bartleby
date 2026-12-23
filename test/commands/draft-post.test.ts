@@ -294,8 +294,8 @@ describe("bartleby draft post", () => {
 		});
 
 		it.each([
-			[true, `Replaced ${SHOWN} (adds 13 lines and removes 1 line)\n${NEXT}`],
-			[false, `Skipped ${SHOWN} (you chose to keep it)\n`],
+			["yes", `Replaced ${SHOWN} (adds 13 lines and removes 1 line)\n${NEXT}`],
+			["no", `Skipped ${SHOWN} (you chose to keep it)\n`],
 		])(
 			"asks in a terminal before replacing it (answer: %s)",
 			async (answer, stdout) => {
@@ -309,7 +309,9 @@ describe("bartleby draft post", () => {
 				expect(prompter.asked).toEqual([message]);
 				expect(result.stdout).toBe(stdout);
 				expect(await readFile(site.post, "utf8")).toEqual(
-					answer ? expect.stringContaining("draft: true") : "My words.\n",
+					answer === "yes"
+						? expect.stringContaining("draft: true")
+						: "My words.\n",
 				);
 			},
 		);

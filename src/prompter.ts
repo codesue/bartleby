@@ -32,9 +32,11 @@ export interface MultiselectQuestion<T extends string> {
 	initialValues?: T[];
 }
 
-export interface ConfirmQuestion {
+/** A choice about what the command does next, not a value, so no flag supplies it. */
+export interface ChooseQuestion {
 	message: string;
-	initialValue?: boolean;
+	options: { value: string; label: string }[];
+	initialValue: string;
 }
 
 /**
@@ -50,7 +52,7 @@ export interface Prompter {
 	select<T extends string>(question: SelectQuestion<T>): Promise<T>;
 	/** Any number of options, including none. */
 	multiselect<T extends string>(question: MultiselectQuestion<T>): Promise<T[]>;
-	confirm(question: ConfirmQuestion): Promise<boolean>;
+	choose(question: ChooseQuestion): Promise<string>;
 }
 
 /** The problem with a one-line text value, if it has one. */
@@ -101,12 +103,8 @@ export class ClackPrompter implements Prompter {
 		return unlessCanceled<T[]>(answer);
 	}
 
-	async confirm(question: ConfirmQuestion): Promise<boolean> {
-		const answer = await clack.confirm({
-			message: question.message,
-			initialValue: question.initialValue ?? false,
-		});
-		return unlessCanceled<boolean>(answer);
+	async choose(question: ChooseQuestion): Promise<string> {
+		return unlessCanceled<string>(await clack.select(question));
 	}
 }
 
@@ -133,10 +131,10 @@ export class NonInteractivePrompter implements Prompter {
 		throw errors.missingValue(question.flag, this.noInput);
 	}
 
-	async confirm(): Promise<boolean> {
-		// Commands check `interactive` before confirming, so this is a bug if reached.
+	async choose(): Promise<string> {
+		// Commands check `interactive` before choosing, so this is a bug if reached.
 		throw new Error(
-			"NonInteractivePrompter.confirm was called; check prompter.interactive first.",
+			"NonInteractivePrompter.choose was called; check prompter.interactive first.",
 		);
 	}
 }

@@ -66,9 +66,9 @@ class Answers implements Prompter {
 		this.answer = answer;
 	}
 
-	async confirm(question: { message: string }) {
+	async choose(question: { message: string }) {
 		this.asked.push(question.message);
-		return this.answer;
+		return this.answer ? "yes" : "no";
 	}
 
 	text(question: { flag: string }): Promise<never> {

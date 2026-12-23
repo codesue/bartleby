@@ -11,7 +11,7 @@ import type { Context } from "../../context.js";
 import { textValue } from "../../inputs.js";
 import { type License, projectLicense } from "../../license.js";
 import { questions } from "../../messages.js";
-import { Plan, runPlan, type WriteOptions } from "../../plan.js";
+import { Plan, runAddPlan, type WriteOptions } from "../../plan.js";
 import { render } from "../../templates.js";
 
 export interface ReadmeOptions {
@@ -98,5 +98,5 @@ export async function addReadme(options: AddReadmeOptions, ctx: Context) {
 	const plan = new Plan(ctx.cwd)
 		.write("README.md", await renderReadme(values, license, ctx))
 		.update(CONFIG_FILE, settings.contents, settings.changed);
-	return runPlan(plan, options, ctx);
+	return runAddPlan(plan, options, ctx);
 }

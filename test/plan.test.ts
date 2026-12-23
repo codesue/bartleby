@@ -1,23 +1,27 @@
+import { execFileSync } from "node:child_process";
 import { chmod, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import type { Context } from "../src/context.js";
 import { BartlebyError } from "../src/errors.js";
-import { measureChange, Plan, runPlan } from "../src/plan.js";
+import { Plan, runAddPlan, runPlan } from "../src/plan.js";
 import { FakePrompter, tempDir } from "./helpers.js";
 
 function context(cwd: string, prompter = new FakePrompter({}, false)) {
 	const lines: string[] = [];
+	const warned: string[] = [];
 	const ctx: Context = {
 		cwd,
 		prompter,
 		stdout: {
 			write: (text: string) => lines.push(...text.trimEnd().split("\n")),
 		},
-		stderr: { write: () => {} },
+		stderr: {
+			write: (text: string) => warned.push(...text.trimEnd().split("\n")),
+		},
 		now: new Date(2026, 11, 15),
 	};
-	return { ctx, lines, prompter };
+	return { ctx, lines, warned, prompter };
 }
 
 describe("Plan", () => {
@@ -137,8 +141,10 @@ describe("Plan", () => {
 		await writeFile(path.join(dir, "keep.txt"), "old");
 		await writeFile(path.join(dir, "swap.txt"), "old");
 		const prompter = new FakePrompter({
-			"keep.txt already exists. Replacing it adds 1 line and removes 1 line. Replace it?": false,
-			"swap.txt already exists. Replacing it adds 1 line and removes 1 line. Replace it?": true,
+			"keep.txt already exists. Replacing it adds 1 line and removes 1 line. Replace it?":
+				"no",
+			"swap.txt already exists. Replacing it adds 1 line and removes 1 line. Replace it?":
+				"yes",
 		});
 		const { ctx, lines } = context(dir, prompter);
 		await runPlan(
@@ -154,6 +160,37 @@ describe("Plan", () => {
 		expect(await readFile(path.join(dir, "swap.txt"), "utf8")).toBe("new");
 	});
 
+	it("shows what would change, then asks again", async () => {
+		const dir = await tempDir();
+		await writeFile(path.join(dir, "old.txt"), "same\nold\n");
+		const question =
+			"old.txt already exists. Replacing it adds 1 line and removes 1 line. Replace it?";
+		const prompter = new FakePrompter({ [question]: ["show", "no"] });
+		const { ctx, lines } = context(dir, prompter);
+		await runPlan(new Plan(dir).write("old.txt", "same\nnew\n"), {}, ctx);
+		expect(prompter.asked).toEqual([question, question]);
+		expect(lines).toEqual([
+			"Replacing old.txt removes the lines marked - and adds the lines marked +:",
+			"    same",
+			"  - old",
+			"  + new",
+			"Skipped old.txt (you chose to keep it)",
+		]);
+	});
+
+	it("doesn't offer to show the changes to a binary file", async () => {
+		const dir = await tempDir();
+		await writeFile(path.join(dir, "x.bin"), "\0old");
+		const { ctx, prompter } = context(dir, new FakePrompter());
+		let offered: string[] = [];
+		prompter.choose = async (question) => {
+			offered = question.options.map((option) => option.value);
+			return question.initialValue;
+		};
+		await runPlan(new Plan(dir).write("x.bin", "\0new"), {}, ctx);
+		expect(offered).toEqual(["no", "yes"]);
+	});
+
 	it("does not ask about files whose contents already match", async () => {
 		const dir = await tempDir();
 		await writeFile(path.join(dir, "same.txt"), "same");
@@ -167,14 +204,15 @@ describe("Plan", () => {
 		const dir = await tempDir();
 		await writeFile(path.join(dir, "b.txt"), "old");
 		const prompter = new FakePrompter({
-			"b.txt already exists. Replacing it adds 1 line and removes 1 line. Replace it?": true,
+			"b.txt already exists. Replacing it adds 1 line and removes 1 line. Replace it?":
+				"yes",
 		});
 		let seenWhenAsked: string | undefined;
-		prompter.confirm = async (question) => {
+		prompter.choose = async (question) => {
 			seenWhenAsked = await readFile(path.join(dir, "a.txt"), "utf8").catch(
 				() => "missing",
 			);
-			return FakePrompter.prototype.confirm.call(prompter, question);
+			return FakePrompter.prototype.choose.call(prompter, question);
 		};
 		const { ctx } = context(dir, prompter);
 		await runPlan(
@@ -219,23 +257,78 @@ describe("Plan", () => {
 	});
 });
 
-describe("measureChange", () => {
-	const change = (a: string, b: string) =>
-		measureChange(Buffer.from(a), Buffer.from(b));
+describe("runAddPlan", () => {
+	/** A git repository with one file in each state, all of them different from what the plan writes. */
+	async function repository() {
+		const dir = await tempDir();
+		const git = (...args: string[]) =>
+			execFileSync("git", args, { cwd: dir, stdio: "pipe" });
+		const write = (file: string, text: string) =>
+			writeFile(path.join(dir, file), text);
+		git("init", "-q", "-b", "main");
+		await write(".gitignore", "ignored.txt\n");
+		await write("committed.txt", "old");
+		await write("changed.txt", "old");
+		git("add", "-A");
+		git(
+			"-c",
+			"user.name=Test",
+			"-c",
+			"user.email=test@example.com",
+			"commit",
+			"-q",
+			"--no-gpg-sign",
+			"-m",
+			"Start",
+		);
+		await write("changed.txt", "edited");
+		await write("untracked.txt", "old");
+		await write("ignored.txt", "old");
+		return dir;
+	}
 
-	it("counts added and removed lines", () => {
-		expect(change("a\nb\nc\n", "a\nc\nd\ne\n")).toEqual({
-			added: 2,
-			removed: 1,
-		});
+	const plan = (dir: string, ...files: string[]) => {
+		const made = new Plan(dir);
+		for (const file of files) made.write(file, "new");
+		return made;
+	};
+
+	it("warns before replacing files git couldn't bring back", async () => {
+		const dir = await repository();
+		const { ctx, warned } = context(dir);
+		await runAddPlan(
+			plan(dir, "committed.txt", "changed.txt", "untracked.txt", "ignored.txt"),
+			{ force: true },
+			ctx,
+		);
+		expect(warned).toEqual([
+			"Warning: changed.txt has changes that aren't committed, so you can't undo replacing it. Commit the changes first.",
+			"Warning: untracked.txt isn't committed, so you can't undo replacing it. Commit it first.",
+		]);
 	});
 
-	it("ignores a final newline and Windows line endings", () => {
-		expect(change("a\nb", "a\r\nb\r\n")).toEqual({ added: 0, removed: 0 });
+	it("warns before it asks, when the folder isn't in a git repository", async () => {
+		const dir = await tempDir();
+		await writeFile(path.join(dir, "a.txt"), "old");
+		await writeFile(path.join(dir, "b.txt"), "old");
+		const { ctx, warned, prompter } = context(dir, new FakePrompter());
+		let warnedWhenAsked: string[] = [];
+		prompter.choose = async () => {
+			warnedWhenAsked = [...warned];
+			return "no";
+		};
+		await runAddPlan(plan(dir, "a.txt", "b.txt"), {}, ctx);
+		expect(warnedWhenAsked).toEqual([
+			"Warning: this folder isn't in a git repository, so you can't undo replacing a.txt and b.txt. Run git init and commit your files first.",
+		]);
 	});
 
-	it("treats files with NUL bytes as binary", () => {
-		expect(change("a", "\0png")).toBe("binary");
+	it("doesn't warn when it replaces nothing", async () => {
+		const dir = await tempDir();
+		await writeFile(path.join(dir, "old.txt"), "old");
+		const { ctx, warned } = context(dir);
+		await runAddPlan(plan(dir, "old.txt", "new.txt"), {}, ctx);
+		expect(warned).toEqual([]);
 	});
 });
 

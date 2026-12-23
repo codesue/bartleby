@@ -5,7 +5,7 @@ import {
 	textSetting,
 } from "../../config.js";
 import type { Context } from "../../context.js";
-import { Plan, runPlan, type WriteOptions } from "../../plan.js";
+import { Plan, runAddPlan, type WriteOptions } from "../../plan.js";
 import {
 	detectRegistries,
 	type Registry,
@@ -54,5 +54,5 @@ export async function addChangelog(options: WriteOptions, ctx: Context) {
 		changelogName(config),
 		registries,
 	);
-	return runPlan(plan, options, ctx);
+	return runAddPlan(plan, options, ctx);
 }

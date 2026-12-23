@@ -72,7 +72,8 @@ describe("bartleby add styles", () => {
 		await writeFile(path.join(dir, "styles/bartleby.css"), "/* edited */");
 		const lines = (await master()).toString().trimEnd().split("\n").length;
 		const prompter = new FakePrompter({
-			[`styles/bartleby.css already exists. Replacing it adds ${lines} lines and removes 1 line. Replace it?`]: true,
+			[`styles/bartleby.css already exists. Replacing it adds ${lines} lines and removes 1 line. Replace it?`]:
+				"yes",
 		});
 		const result = await cli(["add", "styles"], { cwd: dir, prompter });
 		expect(result.stdout).toMatch(

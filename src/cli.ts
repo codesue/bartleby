@@ -157,6 +157,9 @@ export function buildProgram(outerCtx: Context): Command {
 		await addSite(options, ctx);
 	});
 
+	for (const command of [add, ...add.commands])
+		command.addHelpText("after", `\n${help.add.commitFirst}`);
+
 	const build = program
 		.command("build")
 		.description(help.build.description)

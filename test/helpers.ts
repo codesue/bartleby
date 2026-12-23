@@ -7,18 +7,16 @@ import { run } from "../src/cli.js";
 import type { Context } from "../src/context.js";
 import { errors } from "../src/messages.js";
 import type {
-	ConfirmQuestion,
+	ChooseQuestion,
 	MultiselectQuestion,
 	Prompter,
 	SelectQuestion,
 	TextQuestion,
 } from "../src/prompter.js";
 
-type Answer = string | boolean;
-
 /**
  * Scripted answers, keyed by flag for text, select, and multiselect questions,
- * and by message for confirmations. A multiselect answer is its values
+ * and by message for choices such as whether to replace a file. A multiselect answer is its values
  * separated by commas, "" for none. A list answers the same key several
  * times, in order. Records every question asked.
  */
@@ -26,11 +24,11 @@ export class FakePrompter implements Prompter {
 	readonly asked: string[] = [];
 
 	constructor(
-		private readonly answers: Record<string, Answer | Answer[]> = {},
+		private readonly answers: Record<string, string | string[]> = {},
 		readonly interactive = true,
 	) {}
 
-	private answer(key: string, flag?: string): Answer {
+	private answer(key: string, flag?: string): string {
 		this.asked.push(key);
 		if (!this.interactive) throw errors.missingValue(flag ?? key);
 		const answer = this.answers[key];
@@ -44,20 +42,20 @@ export class FakePrompter implements Prompter {
 	}
 
 	async text(question: TextQuestion) {
-		return String(this.answer(question.flag, question.flag));
+		return this.answer(question.flag, question.flag);
 	}
 
 	async select<T extends string>(question: SelectQuestion<T>) {
-		return String(this.answer(question.flag, question.flag)) as T;
+		return this.answer(question.flag, question.flag) as T;
 	}
 
 	async multiselect<T extends string>(question: MultiselectQuestion<T>) {
-		const answer = String(this.answer(question.flag, question.flag));
+		const answer = this.answer(question.flag, question.flag);
 		return answer.split(",").filter(Boolean) as T[];
 	}
 
-	async confirm(question: ConfirmQuestion) {
-		return Boolean(this.answer(question.message));
+	async choose(question: ChooseQuestion) {
+		return this.answer(question.message);
 	}
 }
 

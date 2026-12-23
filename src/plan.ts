@@ -3,12 +3,15 @@
 import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { Context } from "./context.js";
+import { changedLines, measureChange } from "./diff.js";
+import { fileState } from "./git.js";
 import {
 	type Change,
 	describeFsError,
 	errors,
 	questions,
 	report,
+	warnings,
 } from "./messages.js";
 
 export type Contents = string | Uint8Array;
@@ -50,6 +53,11 @@ export type Outcome = {
 export interface WriteOptions {
 	dryRun?: boolean;
 	force?: boolean;
+}
+
+export interface PlanOptions extends WriteOptions {
+	/** Warn before replacing a file that git couldn't bring back. */
+	warnBeforeReplacing?: boolean;
 }
 
 /** True when `file` is `folder` or inside it, on any drive or system. */
@@ -157,58 +165,54 @@ function toBuffer(contents: Contents): Buffer {
 		: Buffer.from(contents);
 }
 
-const isBinary = (bytes: Buffer) => bytes.includes(0);
-
-// Above this many line pairs, count changed lines without matching their order.
-const EXACT_DIFF_LIMIT = 4_000_000;
-
-/** Counts the lines a replacement would add and remove. */
-export function measureChange(existing: Buffer, next: Buffer): Change {
-	if (isBinary(existing) || isBinary(next)) return "binary";
-	const before = splitLines(existing.toString("utf8"));
-	const after = splitLines(next.toString("utf8"));
-	const kept =
-		before.length * after.length <= EXACT_DIFF_LIMIT
-			? longestCommonRun(before, after)
-			: sharedLineCount(before, after);
-	return { added: after.length - kept, removed: before.length - kept };
+/** A plain file that differs from what Bartleby would write. */
+interface Conflict {
+	file: PlannedFile;
+	display: string;
+	existing: Buffer;
+	change: Change;
 }
 
-/** Lines of a text file, not counting the empty one after a final newline. */
-function splitLines(text: string): string[] {
-	if (text === "") return [];
-	return text.replace(/\r?\n$/, "").split(/\r?\n/);
-}
-
-/** Length of the longest common subsequence of lines. */
-function longestCommonRun(a: string[], b: string[]): number {
-	let previous = new Uint32Array(b.length + 1);
-	let current = new Uint32Array(b.length + 1);
-	for (const line of a) {
-		for (let j = 1; j <= b.length; j++) {
-			current[j] =
-				line === b.at(j - 1)
-					? (previous.at(j - 1) ?? 0) + 1
-					: Math.max(previous.at(j) ?? 0, current.at(j - 1) ?? 0);
-		}
-		[previous, current] = [current, previous];
+/** Warns about the files Bartleby may replace that git couldn't bring back. */
+async function warnAboutGit(conflicts: Conflict[], ctx: Context) {
+	const noRepository: string[] = [];
+	const changed: string[] = [];
+	const untracked: string[] = [];
+	for (const { file, display } of conflicts) {
+		const state = await fileState(file.path);
+		if (state === "noRepository") noRepository.push(display);
+		if (state === "changed") changed.push(display);
+		if (state === "untracked") untracked.push(display);
 	}
-	return previous.at(b.length) ?? 0;
+	if (noRepository.length > 0)
+		ctx.stderr.write(`${warnings.noRepository(noRepository)}\n`);
+	if (changed.length > 0)
+		ctx.stderr.write(`${warnings.uncommittedChanges(changed)}\n`);
+	if (untracked.length > 0)
+		ctx.stderr.write(`${warnings.neverCommitted(untracked)}\n`);
 }
 
-/** Lines the two files share, ignoring order. Used for very large files. */
-function sharedLineCount(a: string[], b: string[]): number {
-	const counts = new Map<string, number>();
-	for (const line of a) counts.set(line, (counts.get(line) ?? 0) + 1);
-	let shared = 0;
-	for (const line of b) {
-		const left = counts.get(line) ?? 0;
-		if (left > 0) {
-			shared++;
-			counts.set(line, left - 1);
-		}
+/** Asks whether to replace a file, showing what would change as often as asked. */
+async function askToReplace(
+	{ file, display, existing, change }: Conflict,
+	ctx: Context,
+): Promise<boolean> {
+	const groups = changedLines(existing, toBuffer(file.contents));
+	const { no, yes, show } = questions.replaceChoices;
+	const options: { value: string; label: string }[] = [
+		{ value: "no", label: no },
+		{ value: "yes", label: yes },
+	];
+	if (groups) options.push({ value: "show", label: show });
+	while (true) {
+		const answer = await ctx.prompter.choose({
+			message: questions.replace(display, change),
+			options,
+			initialValue: "no",
+		});
+		if (answer !== "show" || !groups) return answer === "yes";
+		ctx.stdout.write(`${report.changedLines(display, groups)}\n`);
 	}
-	return shared;
 }
 
 /**
@@ -218,37 +222,51 @@ function sharedLineCount(a: string[], b: string[]): number {
  */
 export async function decide(
 	plan: Plan,
-	options: WriteOptions,
+	options: PlanOptions,
 	ctx: Context,
 ): Promise<Outcome[]> {
-	const outcomes: Outcome[] = [];
+	const found: (Outcome | Conflict)[] = [];
 	for (const file of plan.files) {
 		const display = plan.display(file.path);
 		const existing = await readExisting(plan, file);
 		if (existing === undefined) {
-			outcomes.push({ file, display, status: "new" });
+			found.push({ file, display, status: "new" });
 			continue;
 		}
 		const next = toBuffer(file.contents);
 		if (existing.equals(next)) {
-			outcomes.push({ file, display, status: "unchanged" });
+			found.push({ file, display, status: "unchanged" });
 			continue;
 		}
 		if (file.kind !== "file") {
-			outcomes.push({ file, display, status: "update" });
+			found.push({ file, display, status: "update" });
 			continue;
 		}
 		const change = measureChange(existing, next);
+		found.push({ file, display, existing, change });
+	}
+
+	const mayReplace = options.force || ctx.prompter.interactive;
+	if (options.warnBeforeReplacing && mayReplace) {
+		const conflicts = found.filter(
+			(item): item is Conflict => !("status" in item),
+		);
+		await warnAboutGit(conflicts, ctx);
+	}
+
+	const outcomes: Outcome[] = [];
+	for (const item of found) {
+		if ("status" in item) {
+			outcomes.push(item);
+			continue;
+		}
+		const { file, display, change } = item;
 		let status: "replace" | "ask" | "skipExists" | "skipDeclined";
 		if (options.force) status = "replace";
 		else if (!ctx.prompter.interactive) status = "skipExists";
 		else if (options.dryRun) status = "ask";
-		else
-			status = (await ctx.prompter.confirm({
-				message: questions.replace(display, change),
-			}))
-				? "replace"
-				: "skipDeclined";
+		else if (await askToReplace(item, ctx)) status = "replace";
+		else status = "skipDeclined";
 		outcomes.push({ file, display, status, change });
 	}
 	return outcomes;
@@ -301,7 +319,7 @@ async function apply({ file, display, status }: Outcome): Promise<void> {
  */
 export async function runPlan(
 	plan: Plan,
-	options: WriteOptions,
+	options: PlanOptions,
 	ctx: Context,
 ): Promise<Outcome[]> {
 	const dryRun = options.dryRun ?? false;
@@ -312,4 +330,16 @@ export async function runPlan(
 		ctx.stdout.write(`${lines[index]}\n`);
 	}
 	return outcomes;
+}
+
+/**
+ * Carries out a plan that adds a part to a project, as runPlan does. It also
+ * warns before replacing a file that git couldn't bring back.
+ */
+export async function runAddPlan(
+	plan: Plan,
+	options: WriteOptions,
+	ctx: Context,
+): Promise<Outcome[]> {
+	return runPlan(plan, { ...options, warnBeforeReplacing: true }, ctx);
 }

@@ -127,7 +127,7 @@ describe("bartleby add readme", () => {
 		await cli(["add", "readme", ...flags], { cwd: dir });
 		await writeFile(path.join(dir, "README.md"), "# Demo\n");
 		const prompter = new FakePrompter({
-			"README.md already exists. Replacing it adds 22 lines. Replace it?": false,
+			"README.md already exists. Replacing it adds 22 lines. Replace it?": "no",
 		});
 		const result = await cli(["add", "readme"], { cwd: dir, prompter });
 		expect(result.stdout).toBe(

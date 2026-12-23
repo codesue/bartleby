@@ -1,8 +1,10 @@
-// Reads the project's git state for bartleby release: which branch it's on,
+// Reads the project's git state. For bartleby release: which branch it's on,
 // whether that branch has an upstream, whether a branch exists, and whether a
-// file is staged. Bartleby only reads git. It never runs a command that
+// file is staged. For bartleby add: whether git could bring back a file that
+// Bartleby is about to replace. Bartleby only reads git. It never runs a command that
 // changes anything, and prints those for you instead.
 import { execFile } from "node:child_process";
+import path from "node:path";
 
 interface GitResult {
 	/** True when git exited with 0. */
@@ -60,4 +62,28 @@ export async function readGit(root: string): Promise<GitState | undefined> {
 		isStaged: async (file) =>
 			(await git(root, ["diff", "--cached", "--quiet", "--", file])).code === 1,
 	};
+}
+
+/**
+ * Whether git could bring back an existing file after it's replaced. It could
+ * if the file is "committed". A file that git ignores can't be committed, so
+ * it's kept apart from an "untracked" one.
+ */
+export type FileState =
+	"committed" | "changed" | "untracked" | "ignored" | "noRepository";
+
+/** The state of the file at the absolute path `file`. */
+export async function fileState(file: string): Promise<FileState> {
+	const status = await git(path.dirname(file), [
+		"status",
+		"--porcelain",
+		"--ignored",
+		"--",
+		path.basename(file),
+	]);
+	if (!status.ok) return "noRepository";
+	if (status.stdout === "") return "committed";
+	if (status.stdout.startsWith("??")) return "untracked";
+	if (status.stdout.startsWith("!!")) return "ignored";
+	return "changed";
 }

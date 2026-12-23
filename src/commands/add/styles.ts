@@ -3,7 +3,7 @@ import path from "node:path";
 import type { Context } from "../../context.js";
 import { publicFolder } from "../../files.js";
 import { assetPath, readAsset } from "../../paths.js";
-import { Plan, runPlan, type WriteOptions } from "../../plan.js";
+import { Plan, runAddPlan, type WriteOptions } from "../../plan.js";
 
 export interface AddStylesOptions extends WriteOptions {
 	out?: string;
@@ -36,5 +36,5 @@ export async function planStyles(plan: Plan, folder: string): Promise<Plan> {
 export async function addStyles(options: AddStylesOptions, ctx: Context) {
 	const out = options.out ?? (await publicFolder(ctx.cwd, "styles"));
 	const plan = await planStyles(new Plan(ctx.cwd), out);
-	return runPlan(plan, options, ctx);
+	return runAddPlan(plan, options, ctx);
 }

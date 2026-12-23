@@ -17,7 +17,7 @@ import {
 	questions,
 	warnings,
 } from "../../messages.js";
-import { Plan, runPlan, type WriteOptions } from "../../plan.js";
+import { Plan, runAddPlan, type WriteOptions } from "../../plan.js";
 import {
 	type Accent,
 	accentTones,
@@ -213,5 +213,5 @@ export async function addIcon(options: AddIconOptions, ctx: Context) {
 		settings.contents,
 		settings.changed,
 	);
-	return runPlan(plan, options, ctx);
+	return runAddPlan(plan, options, ctx);
 }

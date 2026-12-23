@@ -11,7 +11,7 @@ import { pageIgnoredBy, planSiteIgnore } from "../../gitignore.js";
 import { authorWebsiteValue, urlValue } from "../../inputs.js";
 import { report, warnings } from "../../messages.js";
 import { packageVersion } from "../../paths.js";
-import { Plan, runPlan, type WriteOptions } from "../../plan.js";
+import { Plan, runAddPlan, type WriteOptions } from "../../plan.js";
 import { caretRange, parseVersion } from "../../semver.js";
 import { render } from "../../templates.js";
 import { type IconValues, iconValues } from "./icon.js";
@@ -129,6 +129,6 @@ export async function addSite(options: AddSiteOptions, ctx: Context) {
 	const ignoredBy = await pageIgnoredBy(ctx.cwd);
 	if (ignoredBy.length > 0)
 		ctx.stderr.write(`${warnings.pageIgnored(ignoredBy)}\n`);
-	await runPlan(plan, options, ctx);
+	await runAddPlan(plan, options, ctx);
 	if (!options.dryRun) ctx.stdout.write(`${report.pagesNext}\n`);
 }

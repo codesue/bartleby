@@ -69,9 +69,9 @@ class SettingsOnly implements Prompter {
 		return this.missing(question);
 	}
 
-	async confirm(): Promise<boolean> {
+	async choose(): Promise<string> {
 		// build site replaces its files without asking, so this is a bug if reached.
-		throw new Error("build site never asks for confirmation.");
+		throw new Error("build site never asks before replacing a file.");
 	}
 }
 

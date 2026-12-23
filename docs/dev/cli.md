@@ -37,9 +37,11 @@ A dry run still asks its questions. It only skips the writing.
 | The file | What Bartleby does |
 | --- | --- |
 | Is the same | Leaves it alone, and says so |
-| Differs, in a terminal | Asks first, and says how many lines would change |
+| Differs, in a terminal | Asks first, says how many lines would change, and can show them |
 | Differs, outside a terminal | Skips it, and suggests `--force` |
 | Differs, with `--force` | Replaces it |
+
+`add` warns you when git couldn't restore a file it's about to replace, because it has uncommitted changes or isn't in a git repository. With `--force`, it warns you and replaces it anyway.
 
 Bartleby asks every question before it writes anything, so canceling leaves the project as it was. `bartleby.toml`, a line added to `.gitignore`, and the version files that `release` sets change without asking, because changing them is what you asked for.
 
