@@ -46,6 +46,8 @@ A value a template uses but isn't given is an error, never an empty gap. HTML te
 
 `bartleby release` is the busiest command. `src/semver.ts` parses and orders versions, `src/versions.ts` reads and sets them in `package.json`, `package-lock.json`, `pyproject.toml`, and `bartleby.toml`, and `src/changelog.ts` moves Unreleased under the new version.
 
+`src/workflows.ts` reads which workflows in `.github/workflows/` publish to npm or PyPI. `bartleby release` uses it to say that pushing the tag starts one, and `add github`, `init`, `update`, and `check` use it to find two workflows that publish to the same registry. The workflow that `add github` writes links to the [publishing guide](../publishing.md), so keep that guide in step with the template.
+
 `src/git.ts` reads the current branch and whether a release branch exists, so `bartleby release` prints the right steps. It only reads. Outside a git repository, Bartleby works out the steps from the versions alone. For `bartleby add`, `bartleby init`, and `bartleby update`, it checks whether git could restore a file.
 
 ## Adding Bartleby to a project

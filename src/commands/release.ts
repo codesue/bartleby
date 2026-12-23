@@ -2,7 +2,6 @@
 // release candidate also gets release notes, and a release also moves what's
 // under Unreleased in the changelog under its version. Bartleby prints the git
 // commands, including the ones for the release branch, and never runs them.
-import { readdir } from "node:fs/promises";
 import path from "node:path";
 import {
 	CHANGELOG_FILE,
@@ -14,7 +13,6 @@ import {
 } from "../changelog.js";
 import { type ProjectConfig, readProjectConfig } from "../config.js";
 import type { Context } from "../context.js";
-import { readIfExists } from "../files.js";
 import { type GitState, readGit } from "../git.js";
 import {
 	BARTLEBY_FOLDER,
@@ -22,13 +20,7 @@ import {
 	planBartlebyIgnore,
 } from "../gitignore.js";
 import { localDate } from "../inputs.js";
-import {
-	describeFsError,
-	errors,
-	problems,
-	questions,
-	report,
-} from "../messages.js";
+import { errors, problems, questions, report } from "../messages.js";
 import { isInside, Plan, runPlan, type WriteOptions } from "../plan.js";
 import {
 	detectRegistries,
@@ -47,6 +39,7 @@ import {
 import { shellQuote } from "../shell.js";
 import { render } from "../templates.js";
 import { readVersionFiles, type VersionFiles, writtenIn } from "../versions.js";
+import { type Publisher, publishers } from "../workflows.js";
 
 const OTHER = "other";
 
@@ -198,51 +191,15 @@ function publishCommands(
 	return commands;
 }
 
-/** A workflow that publishes to a registry, and whether it only stages npm releases for approval. */
-interface CiPublisher {
-	workflow: string;
-	staged: boolean;
-}
-
-const WORKFLOWS = ".github/workflows";
-
-/** The workflow files in .github/workflows, sorted, or none if there's no such folder. */
-async function workflowFiles(root: string): Promise<string[]> {
-	try {
-		const names = await readdir(path.join(root, WORKFLOWS));
-		return names.filter((name) => /\.ya?ml$/.test(name)).sort();
-	} catch (error) {
-		const code = (error as NodeJS.ErrnoException).code;
-		if (code === "ENOENT" || code === "ENOTDIR") return [];
-		throw errors.cannotReadFile(WORKFLOWS, describeFsError(error, "read"));
-	}
-}
-
-/**
- * The first workflow, by file name, that publishes to each registry, read
- * from the lines that run npm publish, npm stage publish, twine upload, or
- * the PyPI publish action. Comments and dry runs don't count.
- */
+/** The first workflow, by file name, that publishes to each registry. */
 async function ciPublishers(
 	root: string,
-): Promise<Partial<Record<Registry, CiPublisher>>> {
-	const publishers: Partial<Record<Registry, CiPublisher>> = {};
-	for (const name of await workflowFiles(root)) {
-		const workflow = `${WORKFLOWS}/${name}`;
-		const text = await readIfExists(path.join(root, workflow), workflow);
-		const lines = (text ?? "")
-			.split("\n")
-			.filter(
-				(line) =>
-					!line.trimStart().startsWith("#") && !line.includes("--dry-run"),
-			);
-		const npm = lines.find((line) => /\bnpm (stage )?publish\b/.test(line));
-		if (npm && !publishers.npm)
-			publishers.npm = { workflow, staged: npm.includes("npm stage publish") };
-		const pypi = lines.some((line) => /pypi-publish|twine upload/.test(line));
-		if (pypi && !publishers.pypi) publishers.pypi = { workflow, staged: false };
-	}
-	return publishers;
+): Promise<Partial<Record<Registry, Publisher>>> {
+	const found: Partial<Record<Registry, Publisher>> = {};
+	for (const publisher of await publishers(root))
+		for (const registry of publisher.registries)
+			if (!found[registry]) found[registry] = publisher;
+	return found;
 }
 
 /**
@@ -252,11 +209,11 @@ async function ciPublishers(
  */
 function ciPublishLines(
 	registry: Registry,
-	{ workflow, staged }: CiPublisher,
+	{ workflow, stagesNpm }: Publisher,
 	versionFiles: VersionFiles,
 ): string {
 	const label = REGISTRY_LABELS[registry].label;
-	if (registry === "npm" && staged) {
+	if (registry === "npm" && stagesNpm) {
 		const name = versionFiles.packageJson?.name;
 		const list =
 			typeof name === "string" ? `npm stage list ${name}` : "npm stage list";

@@ -19,6 +19,18 @@ describe("bartleby update", () => {
 		expect(await read(cwd, WORKFLOW)).toBe(mine.replaceAll("^0.1.0", RANGE));
 	});
 
+	it("warns about another workflow that publishes to the same registry", async () => {
+		const cwd = await project();
+		await write(cwd, {
+			".github/workflows/release.yml": "      - run: npm publish\n",
+		});
+		const result = await cli(["update"], { cwd });
+		expect(result.code).toBe(0);
+		expect(result.stderr).toContain(
+			"Warning: .github/workflows/release.yml publishes to npm, and so does .github/workflows/publish.yml,",
+		);
+	});
+
 	it("changes nothing in a project that's up to date", async () => {
 		const cwd = await project(RANGE);
 		const before = await snapshotTree(cwd);

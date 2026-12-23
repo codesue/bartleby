@@ -242,7 +242,7 @@ describe("bartleby release", () => {
 				next("package.json pyproject.toml CHANGELOG.md", [
 					"npm publish --access public",
 				]).trimEnd(),
-				"Pushing the tag starts .github/workflows/release.yml, which publishes the release to PyPI. To publish it by hand instead, run:",
+				"Pushing the tag starts .github/workflows/release.yml, which publishes the release to PyPI. If the run waits for approval, approve it in the repo's Actions tab. To publish it by hand instead, run:",
 				"  python -m build && python -m twine upload dist/*",
 				"Once it's published, create the GitHub release:",
 				`  ${GITHUB_RELEASE}`,

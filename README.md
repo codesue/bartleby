@@ -21,7 +21,7 @@ bartleby add styles                   # bartleby.css, fonts.css, and fonts/
 bartleby add readme                   # README.md
 bartleby add icon                     # favicon.svg, favicon.png, apple-touch-icon.png
 bartleby add changelog                # CHANGELOG.md and RELEASING.md
-bartleby add github                   # issue and pull request templates, dependabot.yml
+bartleby add github                   # issue and pull request templates, dependabot.yml, publish.yml
 bartleby add site                     # site/index.md and a GitHub Pages workflow
 bartleby build site                   # the project page, from site/index.md into _site/
 bartleby draft post <template>        # a blog post: note, build, essay, or release

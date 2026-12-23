@@ -1,0 +1,91 @@
+// The GitHub Actions workflows that publish a project's releases. Bartleby
+// reads them so `release` can say that pushing the tag starts one, and so
+// `add github`, `init`, `update`, and `check` can say when two of them
+// publish to the same registry.
+import { readdir } from "node:fs/promises";
+import path from "node:path";
+import { readIfExists } from "./files.js";
+import { describeFsError, errors } from "./messages.js";
+import type { Registry } from "./registries.js";
+
+const WORKFLOWS = ".github/workflows";
+
+/** The workflow that `add github` writes, relative to the project's folder. */
+export const PUBLISH_WORKFLOW = `${WORKFLOWS}/publish.yml`;
+
+/** A workflow that publishes to at least one registry. */
+export interface Publisher {
+	/** The workflow, relative to the project's folder. */
+	workflow: string;
+	registries: Registry[];
+	/** True when it stages npm releases for approval, with npm stage publish. */
+	stagesNpm: boolean;
+}
+
+/** The workflow files in .github/workflows, sorted, or none if there's no such folder. */
+async function workflowFiles(root: string): Promise<string[]> {
+	try {
+		const names = await readdir(path.join(root, WORKFLOWS));
+		return names.filter((name) => /\.ya?ml$/.test(name)).sort();
+	} catch (error) {
+		const code = (error as NodeJS.ErrnoException).code;
+		if (code === "ENOENT" || code === "ENOTDIR") return [];
+		throw errors.cannotReadFile(WORKFLOWS, describeFsError(error, "read"));
+	}
+}
+
+/**
+ * The workflows that publish to a registry, sorted by file name, read from
+ * the lines that run npm publish, npm stage publish, twine upload, or the
+ * PyPI publish action. Comments and dry runs don't count.
+ */
+export async function publishers(root: string): Promise<Publisher[]> {
+	const found: Publisher[] = [];
+	for (const name of await workflowFiles(root)) {
+		const workflow = `${WORKFLOWS}/${name}`;
+		const text = await readIfExists(path.join(root, workflow), workflow);
+		const lines = (text ?? "")
+			.split("\n")
+			.filter(
+				(line) =>
+					!line.trimStart().startsWith("#") && !line.includes("--dry-run"),
+			);
+		const npm = lines.find((line) => /\bnpm (stage )?publish\b/.test(line));
+		const pypi = lines.some((line) => /pypi-publish|twine upload/.test(line));
+		const registries: Registry[] = [];
+		if (npm) registries.push("npm");
+		if (pypi) registries.push("pypi");
+		if (registries.length === 0) continue;
+		const stagesNpm = npm?.includes("npm stage publish") ?? false;
+		found.push({ workflow, registries, stagesNpm });
+	}
+	return found;
+}
+
+/**
+ * The workflows other than publish.yml that publish to any of `registries`,
+ * each with the registries it shares with them.
+ */
+export async function otherPublishers(
+	root: string,
+	registries: readonly Registry[],
+): Promise<Publisher[]> {
+	const others: Publisher[] = [];
+	for (const publisher of await publishers(root)) {
+		if (publisher.workflow === PUBLISH_WORKFLOW) continue;
+		const shared = publisher.registries.filter((registry) =>
+			registries.includes(registry),
+		);
+		if (shared.length > 0) others.push({ ...publisher, registries: shared });
+	}
+	return others;
+}
+
+/** The registries publish.yml publishes to, or none if there's no publish.yml. */
+export async function publishWorkflowRegistries(
+	root: string,
+): Promise<Registry[]> {
+	const found = await publishers(root);
+	const own = found.find(({ workflow }) => workflow === PUBLISH_WORKFLOW);
+	return own?.registries ?? [];
+}

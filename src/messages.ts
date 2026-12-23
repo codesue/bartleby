@@ -148,7 +148,7 @@ export const help = {
 		},
 		github: {
 			description:
-				"Add .github/: issue templates, a pull request template, and dependabot.yml.",
+				"Add .github/: issue templates, a pull request template, dependabot.yml, and a workflow that publishes to the registries when you push a version tag.",
 			registries:
 				"Where the project is published: npm, pypi, both separated by a comma, or none.",
 			registriesDetected:
@@ -340,6 +340,8 @@ export const report = {
 		`  To change them with the gh CLI instead: ${REPOSITORY}/blob/main/docs/github-pages.md`,
 		previewPage,
 	].join("\n"),
+	/** After add github, init, or new writes the publish workflow. */
+	publishNext: `Next, before the first release, set up trusted publishing on each registry, and approval in GitHub:\n  ${REPOSITORY}/blob/main/docs/publishing.md`,
 	/** After update changes a project that has a page. */
 	previewPage,
 	freshCopy,
@@ -369,7 +371,7 @@ export const report = {
 	/** A workflow publishes the release when the tag is pushed. `byHand` publishes without it. */
 	ciPublishes: (workflow: string, registry: string, byHand: string[]) =>
 		[
-			`Pushing the tag starts ${workflow}, which publishes the release to ${registry}. To publish it by hand instead, run:`,
+			`Pushing the tag starts ${workflow}, which publishes the release to ${registry}. If the run waits for approval, approve it in the repo's Actions tab. To publish it by hand instead, run:`,
 			...byHand.map((c) => `  ${c}`),
 		].join("\n"),
 	/** A workflow stages the release on npm, where it waits for approval. */
@@ -404,7 +406,7 @@ export const questions = {
 		changelog: { label: "Changelog", hint: "CHANGELOG.md and RELEASING.md" },
 		github: {
 			label: "GitHub files",
-			hint: "Issue templates, a pull request template, and dependabot.yml",
+			hint: "Issue and pull request templates, dependabot.yml, and a publish workflow",
 		},
 		site: {
 			label: "Project page",
@@ -505,6 +507,9 @@ export const warnings = {
 	/** `lines` are the ones in .gitignore that ignore site/, such as /site. */
 	pageIgnored: (lines: string[]) =>
 		`Warning: .gitignore ignores site/ with the ${lines.length === 1 ? "line" : "lines"} ${listWords(lines)}, so git leaves out site/index.md and the Pages workflow can't build the page. Remove ${lines.length === 1 ? "that line" : "those lines"}. If another tool, such as MkDocs, builds into site/, set it to build into a different folder first.`,
+	/** Another workflow publishes to `registries`, such as npm and PyPI, as publish.yml does. */
+	otherPublisher: (workflow: string, registries: string[], ours: string) =>
+		`Warning: ${workflow} publishes to ${listWords(registries)}, and so does ${ours}, so two workflows would try to publish each release. Delete one of them.`,
 	/** `id` is what --license takes, if Bartleby has the license's text. */
 	noLicenseFile: (file: string, name: string, id: string | undefined) =>
 		`Warning: ${file} says the license is ${name}, but there's no license file, so Bartleby's files will say this project has no license. ${id ? `Pass --license ${id} to add one` : "Add a license file first"}, or remove the license from ${file}.`,
@@ -553,6 +558,15 @@ export const checks = {
 	pageIgnored: (page: string, lines: string[]): Problem => ({
 		what: `.gitignore ignores ${page} with the ${lines.length === 1 ? "line" : "lines"} ${listWords(lines)}, and the Pages workflow needs it.`,
 		fix: `Remove ${lines.length === 1 ? "that line" : "those lines"}.`,
+	}),
+	/** Another workflow publishes to `registries`, such as npm and PyPI, as publish.yml does. */
+	otherPublisher: (
+		workflow: string,
+		registries: string[],
+		ours: string,
+	): Problem => ({
+		what: `${workflow} publishes to ${listWords(registries)}, and so does ${ours}, so two workflows would try to publish each release.`,
+		fix: "Delete one of them.",
 	}),
 	noUnreleased: (file: string): Problem => ({
 		what: `${file} has no Unreleased section, and bartleby release needs it.`,

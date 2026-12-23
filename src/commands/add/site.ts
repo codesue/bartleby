@@ -17,6 +17,7 @@ import {
 	Plan,
 	runAddPlan,
 	type WriteOptions,
+	wroteNewFile,
 } from "../../plan.js";
 import { caretRange, parseVersion } from "../../semver.js";
 import { render } from "../../templates.js";
@@ -129,10 +130,7 @@ export async function planSite(
  * repo's Pages settings may still need changing.
  */
 export function wroteNewWorkflow(outcomes: Outcome[], root: string): boolean {
-	const workflow = path.join(root, PAGES_WORKFLOW);
-	return outcomes.some(
-		(outcome) => outcome.file.path === workflow && outcome.status === "new",
-	);
+	return wroteNewFile(outcomes, path.join(root, PAGES_WORKFLOW));
 }
 
 /**

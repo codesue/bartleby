@@ -20,7 +20,13 @@ import { errors, listWords, questions, report, warnings } from "../messages.js";
 import { Plan, runAddPlan, type WriteOptions } from "../plan.js";
 import { parseRegistries } from "../registries.js";
 import { planChangelog } from "./add/changelog.js";
-import { GITHUB_FILES, planGithub, registriesValue } from "./add/github.js";
+import {
+	GITHUB_FILES,
+	planGithub,
+	registriesValue,
+	warnOtherPublishers,
+	wroteNewPublishWorkflow,
+} from "./add/github.js";
 import {
 	authorValue,
 	nameValue,
@@ -271,12 +277,15 @@ export async function initProject(options: InitOptions, ctx: Context) {
 	if (has("site")) await planSiteIgnore(plan, root);
 	const saved = updateConfig(config, settings);
 	plan.update(CONFIG_FILE, saved.contents, saved.changed);
+	if (has("github")) await warnOtherPublishers(root, registries, ctx);
 
 	const outcomes = await runAddPlan(plan, options, ctx);
 	if (options.dryRun) return;
 	const skipped = outcomes.some(({ status }) => status.startsWith("skip"));
 	if (has("site") && wroteNewWorkflow(outcomes, root))
 		ctx.stdout.write(`${report.pagesNext}\n`);
+	if (has("github") && wroteNewPublishWorkflow(outcomes, root))
+		ctx.stdout.write(`${report.publishNext}\n`);
 	if (await keepsOwnFiles(root, chosen, skipped))
 		ctx.stdout.write(`${report.checkNext}\n`);
 }

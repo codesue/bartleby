@@ -5,6 +5,12 @@ How to release a new version of {{ name }}.
 We cut releases from a release branch, one for each minor version, such as `release/0.1`. The release candidates, the release commit, and the tag live there, so main never holds a release version. We land changes on main first and cherry-pick them onto the release branch.
 
 `bartleby release` prints the git commands for each step, including the ones for the release branch. Bartleby doesn't run them for you.
+{% if registries | length %}
+
+## Before the first release
+
+If `.github/workflows/publish.yml` publishes the release, set up trusted publishing and approval first. [Set up publishing to npm and PyPI](https://github.com/codesue/bartleby/blob/main/docs/publishing.md) has the steps.
+{% endif %}
 
 ## List what changed
 

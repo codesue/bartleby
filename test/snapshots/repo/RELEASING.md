@@ -6,6 +6,10 @@ We cut releases from a release branch, one for each minor version, such as `rele
 
 `bartleby release` prints the git commands for each step, including the ones for the release branch. Bartleby doesn't run them for you.
 
+## Before the first release
+
+If `.github/workflows/publish.yml` publishes the release, set up trusted publishing and approval first. [Set up publishing to npm and PyPI](https://github.com/codesue/bartleby/blob/main/docs/publishing.md) has the steps.
+
 ## List what changed
 
 On main, list what changed since the last version under Unreleased in `CHANGELOG.md`.

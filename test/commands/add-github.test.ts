@@ -1,4 +1,4 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parse } from "smol-toml";
 import { describe, expect, it } from "vitest";
@@ -30,7 +30,10 @@ describe("bartleby add github", () => {
 				"Wrote .github/ISSUE_TEMPLATE/idea.md",
 				"Wrote .github/PULL_REQUEST_TEMPLATE.md",
 				"Wrote .github/dependabot.yml",
+				"Wrote .github/workflows/publish.yml",
 				"Wrote bartleby.toml (saves registries)",
+				"Next, before the first release, set up trusted publishing on each registry, and approval in GitHub:",
+				"  https://github.com/codesue/bartleby/blob/main/docs/publishing.md",
 				"",
 			].join("\n"),
 			stderr: "",
@@ -39,6 +42,47 @@ describe("bartleby add github", () => {
 		expect(await settings(dir)).toEqual({ registries: ["npm"] });
 		expect(await read(dir, ".github/PULL_REQUEST_TEMPLATE.md")).toContain(
 			"I'm not accepting pull requests for this project.",
+		);
+	});
+
+	it("writes no publish workflow for no registry", async () => {
+		const dir = await tempDir();
+		const result = await cli(["add", "github", "--registries", "none"], {
+			cwd: dir,
+		});
+		expect(result.stdout).not.toContain("publish");
+		await expect(read(dir, ".github/workflows/publish.yml")).rejects.toThrow(
+			/ENOENT/,
+		);
+	});
+
+	it("says how to set up publishing only when the workflow is new", async () => {
+		const dir = await tempDir();
+		await cli(["add", "github", "--registries", "pypi"], { cwd: dir });
+		const again = await cli(["add", "github"], { cwd: dir });
+		expect(again.stdout).toContain(
+			"Left .github/workflows/publish.yml as it is (no changes)\n",
+		);
+		expect(again.stdout).not.toContain("Next,");
+	});
+
+	it("warns about another workflow that publishes to the same registry", async () => {
+		const dir = await tempDir();
+		await mkdir(path.join(dir, ".github/workflows"), { recursive: true });
+		await writeFile(
+			path.join(dir, ".github/workflows/publish-pypi.yml"),
+			"      - uses: pypa/gh-action-pypi-publish@release/v1\n",
+		);
+		await writeFile(
+			path.join(dir, ".github/workflows/npm.yml"),
+			"      - run: npm publish\n",
+		);
+		const result = await cli(["add", "github", "--registries", "pypi"], {
+			cwd: dir,
+		});
+		expect(result.code).toBe(0);
+		expect(result.stderr).toBe(
+			"Warning: .github/workflows/publish-pypi.yml publishes to PyPI, and so does .github/workflows/publish.yml, so two workflows would try to publish each release. Delete one of them.\n",
 		);
 	});
 

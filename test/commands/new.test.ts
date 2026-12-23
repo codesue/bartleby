@@ -2,6 +2,7 @@ import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parse } from "smol-toml";
 import { describe, expect, it } from "vitest";
+import { report } from "../../src/messages.js";
 import { cli, FakePrompter, snapshotTree, tempDir } from "../helpers.js";
 
 const flags = [
@@ -85,6 +86,24 @@ describe("bartleby new", () => {
 		expect(await read(demo, ".github/PULL_REQUEST_TEMPLATE.md")).toContain(
 			"not accepting pull requests",
 		);
+	});
+
+	it("with registries, writes the publish workflow and says how to set it up", async () => {
+		const dir = await tempDir();
+		const result = await cli(
+			["new", "demo", ...flags, "--registries", "npm,pypi"],
+			{ cwd: dir },
+		);
+		expect(result.stdout).toContain(
+			"Wrote demo/.github/workflows/publish.yml\n",
+		);
+		expect(result.stdout.endsWith(`${report.publishNext}\n`)).toBe(true);
+		const workflow = await read(
+			path.join(dir, "demo"),
+			".github/workflows/publish.yml",
+		);
+		expect(workflow).toContain("npm stage publish");
+		expect(workflow).toContain("pypa/gh-action-pypi-publish");
 	});
 
 	it("writes the same files as the add commands", async () => {

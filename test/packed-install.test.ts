@@ -73,6 +73,7 @@ describe("the packed package", () => {
 			"repo/.github/ISSUE_TEMPLATE/idea.md.njk",
 			"repo/.github/PULL_REQUEST_TEMPLATE.md.njk",
 			"repo/.github/dependabot.yml.njk",
+			"repo/.github/workflows/publish.yml.njk",
 			"license/MIT.njk",
 			"license/Apache-2.0.njk",
 			"draft/post.md.njk",

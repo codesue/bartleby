@@ -7,8 +7,14 @@ import {
 } from "../../config.js";
 import type { Context } from "../../context.js";
 import { type License, projectLicense } from "../../license.js";
-import { questions } from "../../messages.js";
-import { Plan, runAddPlan, type WriteOptions } from "../../plan.js";
+import { questions, report, warnings } from "../../messages.js";
+import {
+	type Outcome,
+	Plan,
+	runAddPlan,
+	type WriteOptions,
+	wroteNewFile,
+} from "../../plan.js";
 import {
 	detectRegistries,
 	ecosystems,
@@ -20,6 +26,7 @@ import {
 	sortRegistries,
 } from "../../registries.js";
 import { render } from "../../templates.js";
+import { otherPublishers, PUBLISH_WORKFLOW } from "../../workflows.js";
 
 export interface AddGithubOptions extends WriteOptions {
 	registries?: string;
@@ -64,7 +71,11 @@ export const GITHUB_FILES = [
 	"dependabot.yml",
 ];
 
-/** Plans the issue templates, the pull request template, and dependabot.yml in `root`/.github. */
+/**
+ * Plans the issue templates, the pull request template, and dependabot.yml
+ * in `root`/.github, and the workflow that publishes to `registries`, if
+ * there are any.
+ */
 export async function planGithub(
 	plan: Plan,
 	root: string,
@@ -81,10 +92,46 @@ export async function planGithub(
 			path.join(github, file),
 			await render(`repo/.github/${file}.njk`, values),
 		);
+	if (registries.length > 0)
+		plan.write(
+			path.join(root, PUBLISH_WORKFLOW),
+			await render(`repo/${PUBLISH_WORKFLOW}.njk`, { registries }),
+		);
 	return plan;
 }
 
-/** Writes .github/ and saves the registries in bartleby.toml. */
+/**
+ * Warns about each workflow other than publish.yml that also publishes to
+ * one of `registries`, since Bartleby never deletes a file.
+ */
+export async function warnOtherPublishers(
+	root: string,
+	registries: readonly Registry[],
+	ctx: Context,
+): Promise<void> {
+	for (const { workflow, registries: shared } of await otherPublishers(
+		root,
+		registries,
+	)) {
+		const labels = shared.map((registry) => REGISTRY_LABELS[registry].label);
+		ctx.stderr.write(
+			`${warnings.otherPublisher(workflow, labels, PUBLISH_WORKFLOW)}\n`,
+		);
+	}
+}
+
+/** True when the plan wrote publish.yml where there was none, so publishing still needs setting up. */
+export function wroteNewPublishWorkflow(
+	outcomes: Outcome[],
+	root: string,
+): boolean {
+	return wroteNewFile(outcomes, path.join(root, PUBLISH_WORKFLOW));
+}
+
+/**
+ * Writes .github/ and saves the registries in bartleby.toml. Warns about any
+ * other workflow that publishes to the same registries.
+ */
 export async function addGithub(options: AddGithubOptions, ctx: Context) {
 	const config = await readProjectConfig(ctx.cwd);
 	const license = await projectLicense(config, ctx.cwd);
@@ -102,5 +149,9 @@ export async function addGithub(options: AddGithubOptions, ctx: Context) {
 		license,
 	);
 	plan.update(CONFIG_FILE, settings.contents, settings.changed);
-	return runAddPlan(plan, options, ctx);
+	await warnOtherPublishers(ctx.cwd, registries, ctx);
+	const outcomes = await runAddPlan(plan, options, ctx);
+	if (!options.dryRun && wroteNewPublishWorkflow(outcomes, ctx.cwd))
+		ctx.stdout.write(`${report.publishNext}\n`);
+	return outcomes;
 }

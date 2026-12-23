@@ -18,8 +18,14 @@ import { checks, errors, type Problem } from "../messages.js";
 import { packageVersion } from "../paths.js";
 import type { Plan } from "../plan.js";
 import { SettingsOnlyPrompter } from "../prompter.js";
+import { REGISTRY_LABELS } from "../registries.js";
 import { parsePage } from "../site.js";
 import { render } from "../templates.js";
+import {
+	otherPublishers,
+	PUBLISH_WORKFLOW,
+	publishWorkflowRegistries,
+} from "../workflows.js";
 import { PAGES_WORKFLOW } from "./add/site.js";
 import { PAGE_FILE, pageSettings } from "./build/site.js";
 import {
@@ -80,6 +86,19 @@ async function pageProblems(
 		problems.push(checks.pageIgnored(PAGE_FILE, ignoredBy));
 	problems.push(...(await settingProblems(config, ctx)));
 	return problems;
+}
+
+/** Each workflow that publishes to a registry that publish.yml publishes to as well. */
+async function publisherProblems(root: string): Promise<Problem[]> {
+	const ours = await publishWorkflowRegistries(root);
+	const others = await otherPublishers(root, ours);
+	return others.map(({ workflow, registries }) =>
+		checks.otherPublisher(
+			workflow,
+			registries.map((registry) => REGISTRY_LABELS[registry].label),
+			PUBLISH_WORKFLOW,
+		),
+	);
 }
 
 /** The planned files whose text isn't what's on disk, apart from line endings. */
@@ -144,6 +163,7 @@ export async function checkProject(ctx: Context) {
 	if (workflow?.isOlder)
 		problems.push(checks.oldRange(PAGES_WORKFLOW, workflow.runs, version));
 	problems.push(...(await pageProblems(root, page, workflow, config, ctx)));
+	problems.push(...(await publisherProblems(root)));
 	const changelog = await readChangelog(root);
 	if (changelog && !hasUnreleased(changelog))
 		problems.push(checks.noUnreleased(CHANGELOG_FILE));

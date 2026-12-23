@@ -131,4 +131,5 @@ export async function newProject(
 	const steps = root === ctx.cwd ? [] : [`cd ${shellQuote(shown)}`];
 	ctx.stdout.write(`${report.nextSteps([...steps, "git init -b main"])}\n`);
 	ctx.stdout.write(`${report.pagesNext}\n`);
+	if (registries.length > 0) ctx.stdout.write(`${report.publishNext}\n`);
 }

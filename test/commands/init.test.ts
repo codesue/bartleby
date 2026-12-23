@@ -104,6 +104,7 @@ describe("bartleby init", () => {
 		expect(result.stdout).toContain("Wrote LICENSE\n");
 		expect(result.stdout).toContain("Wrote .gitignore (adds _site/)\n");
 		expect(result.stdout).toContain(report.pagesNext);
+		expect(result.stdout).toContain(report.publishNext);
 		expect(result.stdout).not.toContain(report.checkNext);
 		expect(await read(cwd, "README.md")).toContain("[MIT License](LICENSE)");
 		expect(parse(await read(cwd, "bartleby.toml"))).toEqual({
@@ -122,6 +123,20 @@ describe("bartleby init", () => {
 
 		const check = await cli(["check"], { cwd });
 		expect(check.stdout).toContain("No problems found.");
+	});
+
+	it("warns about another workflow that publishes to the same registry", async () => {
+		const cwd = await tempDir();
+		await write(cwd, {
+			".github/workflows/release.yml": "      - run: npm publish\n",
+		});
+		const args = ["--add", "github", "--registries", "npm"];
+		const result = await cli(["init", ...args], { cwd });
+		expect(result.code).toBe(0);
+		expect(result.stderr).toContain(
+			"Warning: .github/workflows/release.yml publishes to npm, and so does .github/workflows/publish.yml,",
+		);
+		expect(result.stdout).toContain("Wrote .github/workflows/publish.yml\n");
 	});
 
 	it("writes the same files as new", async () => {

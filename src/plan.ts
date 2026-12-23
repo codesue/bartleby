@@ -351,3 +351,10 @@ export async function runAddPlan(
 ): Promise<Outcome[]> {
 	return runPlan(plan, { ...options, warnBeforeReplacing: true }, ctx);
 }
+
+/** True when the plan wrote `file` where there was none. */
+export function wroteNewFile(outcomes: Outcome[], file: string): boolean {
+	return outcomes.some(
+		(outcome) => outcome.file.path === file && outcome.status === "new",
+	);
+}

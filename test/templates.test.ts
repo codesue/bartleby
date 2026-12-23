@@ -173,6 +173,21 @@ const samples: Record<string, Sample> = {
 		snapshot: "repo/.github/dependabot-none.yml",
 		needsValues: false,
 	},
+	"publish workflow for npm": {
+		template: "repo/.github/workflows/publish.yml.njk",
+		values: { registries: ["npm"] },
+		snapshot: "repo/.github/workflows/publish-npm.yml",
+	},
+	"publish workflow for PyPI": {
+		template: "repo/.github/workflows/publish.yml.njk",
+		values: { registries: ["pypi"] },
+		snapshot: "repo/.github/workflows/publish-pypi.yml",
+	},
+	"publish workflow for npm and PyPI": {
+		template: "repo/.github/workflows/publish.yml.njk",
+		values: { registries: ["npm", "pypi"] },
+		snapshot: "repo/.github/workflows/publish.yml",
+	},
 	"project page": {
 		template: "site/index.md.njk",
 		values: { name: readme.name, summary: readme.summary },
@@ -279,7 +294,10 @@ describe("templates", () => {
 
 		if (needsValues(sample))
 			it("fails when a value is missing", async () => {
-				await expect(render(sample.template, {})).rejects.toThrow(/undefined/);
+				// A test such as "npm" in registries fails with its own message.
+				await expect(render(sample.template, {})).rejects.toThrow(
+					/undefined|"in" operator/,
+				);
 			});
 	});
 });

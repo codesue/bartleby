@@ -12,7 +12,9 @@ import { errors, report } from "../messages.js";
 import { runPlan, type WriteOptions } from "../plan.js";
 import { SettingsOnlyPrompter } from "../prompter.js";
 import { parsePage } from "../site.js";
+import { publishWorkflowRegistries } from "../workflows.js";
 import { changelogName } from "./add/changelog.js";
+import { warnOtherPublishers } from "./add/github.js";
 import { PAGES_WORKFLOW } from "./add/site.js";
 import { PAGE_FILE, pageSettings } from "./build/site.js";
 import {
@@ -95,6 +97,7 @@ export async function updateProject(options: WriteOptions, ctx: Context) {
 	}
 
 	if (plan.files.length === 0 && !workflow) throw errors.nothingToUpdate();
+	await warnOtherPublishers(root, await publishWorkflowRegistries(root), ctx);
 
 	const outcomes = await runPlan(
 		plan,

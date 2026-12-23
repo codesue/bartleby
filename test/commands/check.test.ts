@@ -104,6 +104,24 @@ describe("bartleby check", () => {
 		expect(result.stdout).toContain(`Found 1 problem:\n  ${message}`);
 	});
 
+	it("counts another workflow that publishes to the same registry as a problem", async () => {
+		const cwd = await project();
+		await write(cwd, {
+			".github/workflows/npm.yml": "      - run: npm publish\n",
+			".github/workflows/pypi.yml": "      - run: twine upload dist/*\n",
+		});
+		const result = await cli(["check"], { cwd });
+		expect(result.code).toBe(1);
+		expect(result.stdout).toContain(
+			[
+				"Found 1 problem:",
+				"  .github/workflows/npm.yml publishes to npm, and so does .github/workflows/publish.yml, so two workflows would try to publish each release.",
+				"    Delete one of them.",
+				"",
+			].join("\n"),
+		);
+	});
+
 	it("counts a workflow with no page to build as a problem", async () => {
 		const cwd = await project();
 		await rm(path.join(cwd, "site/index.md"));
