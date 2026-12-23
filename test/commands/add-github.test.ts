@@ -134,6 +134,15 @@ describe("bartleby add github", () => {
 		expect(template).not.toContain("not accepting");
 	});
 
+	it("writes an ordinary pull request template when there's a license file", async () => {
+		const dir = await tempDir();
+		await writeFile(path.join(dir, "LICENSE"), "MIT License\n");
+		await cli(["add", "github", "--registries", "none"], { cwd: dir });
+		expect(await read(dir, ".github/PULL_REQUEST_TEMPLATE.md")).not.toContain(
+			"not accepting",
+		);
+	});
+
 	it("keeps an edited dependabot.yml outside a terminal", async () => {
 		const dir = await tempDir();
 		await cli(["add", "github", "--registries", "npm"], { cwd: dir });

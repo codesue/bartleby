@@ -9,7 +9,7 @@ import {
 } from "../../config.js";
 import type { Context } from "../../context.js";
 import { textValue } from "../../inputs.js";
-import { type License, savedLicense } from "../../license.js";
+import { type License, projectLicense } from "../../license.js";
 import { questions } from "../../messages.js";
 import { Plan, runPlan, type WriteOptions } from "../../plan.js";
 import { render } from "../../templates.js";
@@ -92,7 +92,7 @@ export function renderReadme(
  */
 export async function addReadme(options: AddReadmeOptions, ctx: Context) {
 	const config = await readProjectConfig(ctx.cwd);
-	const license = savedLicense(config);
+	const license = await projectLicense(config, ctx.cwd);
 	const values = await readmeValues(options, config, ctx.cwd, ctx);
 	const settings = updateConfig(config, { ...values });
 	const plan = new Plan(ctx.cwd)

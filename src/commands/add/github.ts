@@ -6,7 +6,7 @@ import {
 	updateConfig,
 } from "../../config.js";
 import type { Context } from "../../context.js";
-import { type License, savedLicense } from "../../license.js";
+import { type License, projectLicense } from "../../license.js";
 import { questions } from "../../messages.js";
 import { Plan, runPlan, type WriteOptions } from "../../plan.js";
 import {
@@ -84,7 +84,7 @@ export async function planGithub(
 /** Writes .github/ and saves the registries in bartleby.toml. */
 export async function addGithub(options: AddGithubOptions, ctx: Context) {
 	const config = await readProjectConfig(ctx.cwd);
-	const license = savedLicense(config);
+	const license = await projectLicense(config, ctx.cwd);
 	const registries = await registriesValue(
 		options.registries,
 		config,

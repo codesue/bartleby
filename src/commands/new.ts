@@ -2,7 +2,7 @@ import { readdir, stat } from "node:fs/promises";
 import path from "node:path";
 import { CONFIG_FILE, type ProjectConfig, updateConfig } from "../config.js";
 import type { Context } from "../context.js";
-import { type License, licenseFromFlag } from "../license.js";
+import { type KnownLicense, licenseFromFlag } from "../license.js";
 import { errors, problems, questions, report } from "../messages.js";
 import { Plan, runPlan, type WriteOptions } from "../plan.js";
 import { parseRegistries } from "../registries.js";
@@ -59,7 +59,7 @@ async function checkEmpty(root: string, shown: string): Promise<void> {
 async function planLicense(
 	plan: Plan,
 	root: string,
-	license: License,
+	license: KnownLicense,
 	author: string,
 	ctx: Context,
 ): Promise<Plan> {

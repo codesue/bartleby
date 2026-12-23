@@ -1,36 +1,64 @@
-// The licenses `bartleby new --license` can write. A project has none by
-// default: its README carries a copyright notice instead.
+// A project's license. `bartleby new --license` can write MIT and Apache-2.0,
+// and a project you already have can have any license file. A project has none
+// by default: its README carries a copyright notice instead.
+import { readdir } from "node:fs/promises";
+import path from "node:path";
 import { CONFIG_FILE, type ProjectConfig, textSetting } from "./config.js";
+import { readIfExists } from "./files.js";
 import { errors, listWords } from "./messages.js";
 
 export interface License {
-	/** The SPDX identifier, as passed to --license and saved in bartleby.toml. */
-	id: string;
-	/** The name the README links to LICENSE with. */
+	/** What the README calls it, as in "released under the MIT License". */
 	title: string;
-	/** The template for LICENSE, in templates/. */
-	template: string;
+	/** The file the README links to. */
+	file: string;
 }
 
-export const LICENSES: readonly License[] = [
-	{ id: "MIT", title: "MIT License", template: "license/MIT.njk" },
+/** A license Bartleby has the text of. */
+export interface KnownLicense extends License {
+	/** The SPDX identifier, as passed to --license and saved in bartleby.toml. */
+	id: string;
+	/** The template for LICENSE, in templates/. */
+	template: string;
+	/** Text that every copy of this license has. */
+	wording: RegExp;
+}
+
+const LICENSE_FILE = "LICENSE";
+
+export const LICENSES: readonly KnownLicense[] = [
+	{
+		id: "MIT",
+		title: "MIT License",
+		file: LICENSE_FILE,
+		template: "license/MIT.njk",
+		wording: /MIT License/i,
+	},
 	{
 		id: "Apache-2.0",
 		title: "Apache License 2.0",
+		file: LICENSE_FILE,
 		template: "license/Apache-2.0.njk",
+		wording: /Apache License\s+Version 2\.0/i,
 	},
 ];
+
+/** The names a license file goes by, such as LICENSE, LICENSE.md, and COPYING. */
+const LICENSE_NAMES = /^(licen[cs]e|copying)(\.(md|txt|rst))?$/i;
+
+/** What the README calls a license that Bartleby doesn't recognize. */
+const UNKNOWN_TITLE = "terms in its license file";
 
 const ids = () => LICENSES.map((license) => license.id);
 
 /** The license with this identifier, ignoring case, or undefined. */
-export function findLicense(id: string): License | undefined {
+export function findLicense(id: string): KnownLicense | undefined {
 	const wanted = id.trim().toLowerCase();
 	return LICENSES.find((license) => license.id.toLowerCase() === wanted);
 }
 
 /** The license from --license. An identifier Bartleby has no text for is an error. */
-export function licenseFromFlag(value: string): License {
+export function licenseFromFlag(value: string): KnownLicense {
 	const license = findLicense(value);
 	if (!license)
 		throw errors.unknownLicense(
@@ -43,17 +71,40 @@ export function licenseFromFlag(value: string): License {
 	return license;
 }
 
-/** The project's saved license, or undefined if it has none. */
-export function savedLicense(config: ProjectConfig): License | undefined {
+/** The name of the license file in `root`, or undefined if there is none. */
+async function licenseFile(root: string): Promise<string | undefined> {
+	const entries = await readdir(root, { withFileTypes: true });
+	const names = entries
+		.filter((entry) => entry.isFile() && LICENSE_NAMES.test(entry.name))
+		.map((entry) => entry.name);
+	return names.sort()[0];
+}
+
+/**
+ * The project's license: the one saved in bartleby.toml, or else the one its
+ * license file has. Undefined if it has neither.
+ */
+export async function projectLicense(
+	config: ProjectConfig,
+	root: string,
+): Promise<License | undefined> {
+	const file = await licenseFile(root);
 	const saved = textSetting(config, "license");
-	if (saved === undefined) return undefined;
-	const license = findLicense(saved);
-	if (!license)
-		throw errors.badSavedValue(
-			CONFIG_FILE,
-			"license",
-			saved,
-			`one of ${ids().join(" or ")}`,
-		);
-	return license;
+	if (saved !== undefined) {
+		const license = findLicense(saved);
+		if (!license)
+			throw errors.badSavedValue(
+				CONFIG_FILE,
+				"license",
+				saved,
+				`one of ${ids().join(" or ")}`,
+			);
+		return { title: license.title, file: file ?? LICENSE_FILE };
+	}
+	if (file === undefined) return undefined;
+	const text = (await readIfExists(path.join(root, file), file)) ?? "";
+	// A longer license can mention another one, so look only at the start.
+	const start = text.slice(0, 300);
+	const known = LICENSES.find((license) => license.wording.test(start));
+	return { title: known?.title ?? UNKNOWN_TITLE, file };
 }

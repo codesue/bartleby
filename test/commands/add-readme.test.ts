@@ -203,6 +203,37 @@ describe("bartleby add readme", () => {
 		expect(readme).not.toContain("Copyright");
 	});
 
+	it.each([
+		[
+			"MIT",
+			"LICENSE",
+			"MIT License\n\nCopyright (c) 2026 Ada\n",
+			"MIT License",
+		],
+		[
+			"Apache",
+			"LICENSE.md",
+			"   Apache License\n   Version 2.0, January 2004\n",
+			"Apache License 2.0",
+		],
+		[
+			"another",
+			"COPYING",
+			"GNU GENERAL PUBLIC LICENSE\nVersion 2, June 1991\n",
+			"terms in its license file",
+		],
+	])(
+		"links to a license file with %s license",
+		async (_name, file, text, title) => {
+			const dir = await tempDir();
+			await writeFile(path.join(dir, file), text);
+			await cli(["add", "readme", ...flags], { cwd: dir });
+			expect(await read(dir, "README.md")).toContain(
+				`\n## License\n\nDemo is released under the [${title}](${file}).\n`,
+			);
+		},
+	);
+
 	it("explains a license it doesn't know in bartleby.toml", async () => {
 		const dir = await tempDir();
 		await writeFile(path.join(dir, "bartleby.toml"), 'license = "GPL"\n');
