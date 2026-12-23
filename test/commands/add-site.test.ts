@@ -40,6 +40,7 @@ describe("bartleby add site", () => {
 				"Next, before the page is first published, change two settings in the repo's Settings:",
 				"  Under Pages, set Source to GitHub Actions.",
 				"  Under Environments, open github-pages and add a deployment tag rule for v*, so a version tag can publish the page, and a branch rule for release/*, so you can republish it from a release branch.",
+				"  To change them with the gh CLI instead: https://github.com/codesue/bartleby/blob/main/docs/github-pages.md",
 				"To preview the page, run bartleby build site and open _site/index.html.",
 				"",
 			].join("\n"),

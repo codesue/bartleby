@@ -111,4 +111,4 @@ Then release 0.1.1 from [Set the version](#set-the-version), and bring it into m
 
 If the Pages workflow publishes the project's page, pushing a version tag publishes it. To publish a page fix between releases, cherry-pick it onto the release branch, then run the Pages workflow from the Actions tab and choose the release branch. Don't run it from main: main's page would show the next dev version.
 
-Before the first time, in the repo's Settings, under Environments, open github-pages and add a branch rule for `release/*`.
+Before the first time, in the repo's Settings, under Environments, open github-pages and add a branch rule for `release/*`. To add it from the command line instead, see [Set up GitHub Pages with the gh CLI](https://github.com/codesue/bartleby/blob/main/docs/github-pages.md).

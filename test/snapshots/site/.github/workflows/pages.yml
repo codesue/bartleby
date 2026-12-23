@@ -3,6 +3,8 @@
 # Before the first run, set Source to GitHub Actions under Settings, Pages, and add
 # a deployment tag rule for v* under Settings, Environments, github-pages. To run it
 # from a release branch, add a deployment branch rule for release/* there too.
+# To change these with the gh CLI instead:
+# https://github.com/codesue/bartleby/blob/main/docs/github-pages.md
 name: Pages
 
 on:
