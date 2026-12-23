@@ -98,7 +98,7 @@ export const help = {
 		styles: {
 			description:
 				"Add bartleby.css, the shared design tokens and base styles, and fonts.css with the web fonts it loads.",
-			out: "Folder to write to. Defaults to the current folder.",
+			out: "Folder to write to. Defaults to public/ if there is one, else styles/.",
 		},
 		readme: {
 			description:

@@ -8,6 +8,10 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 
 - A guide to setting up GitHub Pages with the gh CLI. `bartleby add site` and `bartleby new` link to it after the Settings steps, and so do the Pages workflow and `RELEASING.md` that Bartleby writes.
 
+### Changed
+
+- `bartleby add styles` writes to `public/` if there is one, else `styles/`, like `bartleby add icon`. To update styles you already have in the project's top folder, pass `--out .`.
+
 ### Fixed
 
 - `bartleby release` prints `gh release create` last, after the release is published, so its notes don't go out before the version they say to install.

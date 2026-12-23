@@ -53,11 +53,11 @@ const commands: Record<string, Case> = {
 	"add styles --out": { args: ["add", "styles", "--out", "public"] },
 	"add styles over an edited copy": {
 		args: ["add", "styles"],
-		existing: { "bartleby.css": "/* edited */" },
+		existing: { "styles/bartleby.css": "/* edited */" },
 	},
 	"add styles --force over an edited copy": {
 		args: ["add", "styles", "--force"],
-		existing: { "bartleby.css": "/* edited */" },
+		existing: { "styles/bartleby.css": "/* edited */" },
 	},
 	"add readme": { args: readme },
 	"add readme with changed settings": {

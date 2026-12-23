@@ -20,6 +20,8 @@ Every command that writes takes these three:
 
 `build site` takes only `--dry-run`. It replaces its own output in `_site/` without asking, and it runs in CI, so it never asks a question.
 
+`add styles` and `add icon` also take `--out`, which names the folder to write to. Without it, both write to `public/` if the project has one. If it doesn't, styles go in `styles/` and icons go in `icons/`.
+
 A flag that doesn't apply to a command is an error. Bartleby never quietly ignores one.
 
 ## Questions
@@ -48,7 +50,7 @@ Bartleby asks every question before it writes anything, so canceling leaves the 
 Bartleby reports one line for each file. A dry run says what it would do:
 
 ```text
-Would write bartleby.css (new)
+Would write styles/bartleby.css (new)
 Would leave bartleby.toml as it is (no changes)
 Would skip README.md (exists; use --force to replace it)
 ```

@@ -109,7 +109,7 @@ describe("the packed package", () => {
 
 		const dry = sh("npx --no-install bartleby add styles --dry-run", app);
 		expect(dry).toMatch(
-			/^Would write bartleby\.css \(new\)\nWould write fonts\.css \(new\)\n/,
+			/^Would write styles\/bartleby\.css \(new\)\nWould write styles\/fonts\.css \(new\)\n/,
 		);
 
 		sh("npx --no-install bartleby add styles", app);
@@ -117,7 +117,7 @@ describe("the packed package", () => {
 			app,
 			"node_modules/@codesue/bartleby/assets/bartleby.css",
 		);
-		expect(await readFile(path.join(app, "bartleby.css"))).toEqual(
+		expect(await readFile(path.join(app, "styles/bartleby.css"))).toEqual(
 			await readFile(installed),
 		);
 

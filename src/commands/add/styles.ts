@@ -1,6 +1,7 @@
 import { readdir } from "node:fs/promises";
 import path from "node:path";
 import type { Context } from "../../context.js";
+import { publicFolder } from "../../files.js";
 import { assetPath, readAsset } from "../../paths.js";
 import { Plan, runPlan, type WriteOptions } from "../../plan.js";
 
@@ -33,6 +34,7 @@ export async function planStyles(plan: Plan, folder: string): Promise<Plan> {
 
 /** Copies the bundled styles and fonts into a project. Asks nothing. */
 export async function addStyles(options: AddStylesOptions, ctx: Context) {
-	const plan = await planStyles(new Plan(ctx.cwd), options.out ?? ".");
+	const out = options.out ?? (await publicFolder(ctx.cwd, "styles"));
+	const plan = await planStyles(new Plan(ctx.cwd), out);
 	return runPlan(plan, options, ctx);
 }

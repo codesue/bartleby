@@ -1,5 +1,6 @@
-// Reading a project's own files, such as package.json or CHANGELOG.md.
-import { readFile } from "node:fs/promises";
+// Finding and reading a project's own files, such as package.json or CHANGELOG.md.
+import { readFile, stat } from "node:fs/promises";
+import path from "node:path";
 import { describeFsError, errors } from "./messages.js";
 
 /**
@@ -18,4 +19,17 @@ export async function readIfExists(
 		if (code === "ENOENT" || code === "ENOTDIR") return undefined;
 		throw errors.cannotReadFile(shown, describeFsError(error, "read"));
 	}
+}
+
+/**
+ * Where a command writes files a website serves, unless --out names a folder:
+ * `public` if the project has one, as Astro and Vite sites do, else `fallback`.
+ */
+export async function publicFolder(
+	root: string,
+	fallback: string,
+): Promise<string> {
+	const info = await stat(path.join(root, "public")).catch(() => undefined);
+	if (info?.isDirectory()) return "public";
+	return fallback;
 }

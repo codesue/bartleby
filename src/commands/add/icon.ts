@@ -1,4 +1,3 @@
-import { stat } from "node:fs/promises";
 import path from "node:path";
 import type { Font } from "opentype.js";
 import {
@@ -9,6 +8,7 @@ import {
 	updateConfig,
 } from "../../config.js";
 import type { Context } from "../../context.js";
+import { publicFolder } from "../../files.js";
 import { drawIcon, loadCharter, toInitial } from "../../icon.js";
 import {
 	errors,
@@ -147,12 +147,6 @@ async function chooseAccent(
 	return accent;
 }
 
-/** `public/` if the project has one, as Astro and Vite sites do, else `icons/`. */
-async function defaultFolder(cwd: string): Promise<string> {
-	const info = await stat(path.join(cwd, "public")).catch(() => undefined);
-	return info?.isDirectory() ? "public" : "icons";
-}
-
 export interface IconValues {
 	initial: string;
 	accent: Accent;
@@ -209,7 +203,7 @@ export async function addIcon(options: AddIconOptions, ctx: Context) {
 		name,
 		ctx,
 	);
-	const out = options.out ?? (await defaultFolder(ctx.cwd));
+	const out = options.out ?? (await publicFolder(ctx.cwd, "icons"));
 	const settings = updateConfig(config, {
 		initial: values.initial,
 		accent: values.accent.setting,
