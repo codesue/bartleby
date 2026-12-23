@@ -65,7 +65,7 @@ Run it on the release branch, or on main if you didn't test a candidate. `bartle
 
 ## Commit, tag, and publish
 
-Check the release notes, then run the commands `bartleby release` printed: commit, tag, push, create the GitHub release, and publish. If you started on main, they start the release branch first. If a workflow in `.github/workflows/` publishes the release, `bartleby release` says so, and also prints the commands to publish by hand, for when the workflow can't.
+Check the release notes, then run the commands `bartleby release` printed: commit, tag, push, publish, and create the GitHub release. The GitHub release comes last, so the version is published before its notes are. If you started on main, the commands start the release branch first. If a workflow in `.github/workflows/` publishes the release, `bartleby release` says so, and also prints the commands to publish by hand, for when the workflow can't.
 
 ## Bring the release into main
 

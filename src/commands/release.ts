@@ -492,7 +492,9 @@ export async function release(
 			commit = `chore: add ${brought} to the changelog and set version to ${formatted}`;
 			changed.push(CHANGELOG_FILE);
 		}
+		const byWorkflow = registries.filter((registry) => publishers[registry]);
 		const commands: string[] = [];
+		let githubRelease: string | undefined;
 		if (startsBranch) commands.push(`git switch -c ${branch}`);
 		commands.push(`git add ${changed.join(" ")}`, `git commit -m "${commit}"`);
 		if (version.stage === "rc" || brought) commands.push(push(""));
@@ -503,19 +505,24 @@ export async function release(
 			commands.push(
 				`git tag -a ${tag} -m "${commit}"`,
 				push(" --follow-tags"),
-				`gh release create ${tag} --notes-file ${shellQuote(shownNotes)}`,
 				...publishCommands(
 					versionFiles,
 					registries.filter((registry) => !publishers[registry]),
 				),
 			);
+			// The GitHub release comes last, because its notes say how to install
+			// the version. When a workflow publishes, it waits for that.
+			githubRelease = `gh release create ${tag} --notes-file ${shellQuote(shownNotes)}`;
+			if (byWorkflow.length === 0) commands.push(githubRelease);
 		}
 		lines.push(report.releaseNext(shownNotes, commands));
-		for (const registry of registries) {
+		for (const registry of byWorkflow) {
 			const publisher = publishers[registry];
 			if (publisher)
 				lines.push(ciPublishLines(registry, publisher, versionFiles));
 		}
+		if (githubRelease && byWorkflow.length > 0)
+			lines.push(report.githubRelease(githubRelease));
 		if (version.stage === "release") {
 			const shownFiles = files.map((file) =>
 				shellQuote(plan.display(path.join(root, file.file))),

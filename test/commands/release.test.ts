@@ -76,8 +76,13 @@ const pyproject = [
 	"",
 ].join("\n");
 
-/** What release prints after the files it changed, for a release of 0.1.0 from main's 0.1.0-dev.0. */
-const next = (files: string, publish: string[]) =>
+const GITHUB_RELEASE = `gh release create v0.1.0 --notes-file ${NOTES}`;
+
+/**
+ * What release prints after the files it changed, for a release of 0.1.0 from
+ * main's 0.1.0-dev.0. `last` is what comes after the push.
+ */
+const next = (files: string, last: string[]) =>
 	[
 		`Next, check ${NOTES}, then run:`,
 		"  git switch -c release/0.1",
@@ -85,8 +90,7 @@ const next = (files: string, publish: string[]) =>
 		'  git commit -m "chore: release 0.1.0"',
 		'  git tag -a v0.1.0 -m "chore: release 0.1.0"',
 		"  git push -u --follow-tags origin release/0.1",
-		`  gh release create v0.1.0 --notes-file ${NOTES}`,
-		...publish.map((command) => `  ${command}`),
+		...last.map((command) => `  ${command}`),
 		"",
 	].join("\n");
 
@@ -127,6 +131,7 @@ describe("bartleby release", () => {
 				`Wrote ${NOTES}`,
 				next("package.json package-lock.json CHANGELOG.md", [
 					"npm publish --access public",
+					GITHUB_RELEASE,
 				]).trimEnd(),
 				bring("v0.1.0", "package.json package-lock.json", [
 					"bartleby release 0.2.0-dev.0",
@@ -184,6 +189,7 @@ describe("bartleby release", () => {
 			next("package.json pyproject.toml CHANGELOG.md", [
 				"npm publish --access public",
 				"python -m build && python -m twine upload dist/*",
+				GITHUB_RELEASE,
 			]),
 		);
 		expect(await read(NOTES)).toContain(
@@ -197,9 +203,7 @@ describe("bartleby release", () => {
 	])("prints a plain npm publish for %s", async (_, fields) => {
 		const { cwd } = await project({ "package.json": packageJson(fields) });
 		const result = await cli(["release", "0.1.0"], { cwd });
-		expect(result.stdout).toContain(
-			`  gh release create v0.1.0 --notes-file ${NOTES}\n  npm publish\n`,
-		);
+		expect(result.stdout).toContain(`  npm publish\n  ${GITHUB_RELEASE}\n`);
 	});
 
 	it("says a workflow stages the npm release, and how to stage it by hand", async () => {
@@ -218,6 +222,8 @@ describe("bartleby release", () => {
 				"  npm stage approve STAGE_ID",
 				"To publish it by hand instead, stage it, then approve it the same way:",
 				"  npm stage publish",
+				"Once it's published, create the GitHub release:",
+				`  ${GITHUB_RELEASE}`,
 				"",
 			].join("\n"),
 		);
@@ -238,6 +244,8 @@ describe("bartleby release", () => {
 				]).trimEnd(),
 				"Pushing the tag starts .github/workflows/release.yml, which publishes the release to PyPI. To publish it by hand instead, run:",
 				"  python -m build && python -m twine upload dist/*",
+				"Once it's published, create the GitHub release:",
+				`  ${GITHUB_RELEASE}`,
 				"",
 			].join("\n"),
 		);
@@ -252,7 +260,7 @@ describe("bartleby release", () => {
 			"Updated bartleby.toml (sets version to 0.1.0)\n",
 		);
 		expect(result.stdout).toContain(
-			`  gh release create v0.1.0 --notes-file ${NOTES}\n`,
+			`  git push -u --follow-tags origin release/0.1\n  ${GITHUB_RELEASE}\n`,
 		);
 		expect(result.stdout).not.toContain("publish");
 		expect(await read("bartleby.toml")).toContain('version = "0.1.0"\n');

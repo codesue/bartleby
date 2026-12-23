@@ -314,6 +314,9 @@ export const report = {
 			"To publish it by hand instead, stage it, then approve it the same way:",
 			...byHand.map((c) => `  ${c}`),
 		].join("\n"),
+	/** After a workflow publishes the release. `command` creates the GitHub release. */
+	githubRelease: (command: string) =>
+		`Once it's published, create the GitHub release:\n  ${command}`,
 	microblogNext: "Next: finish the post, then post it yourself.",
 	newsletterNext: "Next: finish the newsletter, then send it yourself.",
 	nextSteps: (commands: string[]) =>
