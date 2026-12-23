@@ -30,3 +30,11 @@ export class CanceledError extends Error {
 		this.name = "CanceledError";
 	}
 }
+
+/** Thrown when bartleby check has reported problems, so the exit code is 1. There's nothing left to print. */
+export class ProblemsFoundError extends Error {
+	constructor() {
+		super("Problems found");
+		this.name = "ProblemsFoundError";
+	}
+}

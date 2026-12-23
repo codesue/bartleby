@@ -59,6 +59,10 @@ function sectionText(changelog: Changelog, section: Section): string {
 
 const isUnreleased = (title: string) => title.toLowerCase() === "unreleased";
 
+export function hasUnreleased(changelog: Changelog): boolean {
+	return findSection(changelog, isUnreleased) !== undefined;
+}
+
 /** What's under ## Unreleased. Fails if there's no such section or it's empty. */
 export function unreleased(changelog: Changelog): string {
 	const section = findSection(changelog, isUnreleased);

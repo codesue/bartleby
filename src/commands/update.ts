@@ -1,6 +1,4 @@
-import { stat } from "node:fs/promises";
 import path from "node:path";
-import { CHANGELOG_FILE } from "../changelog.js";
 import {
 	CONFIG_FILE,
 	type ProjectConfig,
@@ -10,58 +8,19 @@ import {
 } from "../config.js";
 import type { Context } from "../context.js";
 import { readIfExists } from "../files.js";
-import { projectLicense } from "../license.js";
 import { errors, report } from "../messages.js";
-import { packageVersion } from "../paths.js";
-import { Plan, runPlan, type WriteOptions } from "../plan.js";
+import { runPlan, type WriteOptions } from "../plan.js";
 import { SettingsOnlyPrompter } from "../prompter.js";
-import { detectRegistries, savedRegistries } from "../registries.js";
-import { caretRange, parseVersion, type Version } from "../semver.js";
 import { parsePage } from "../site.js";
-import { changelogName, planChangelog } from "./add/changelog.js";
-import { planGithub } from "./add/github.js";
-import { bartlebyVersion, PAGES_WORKFLOW } from "./add/site.js";
-import { planStyles } from "./add/styles.js";
+import { changelogName } from "./add/changelog.js";
+import { PAGES_WORKFLOW } from "./add/site.js";
 import { PAGE_FILE, pageSettings } from "./build/site.js";
-
-/** Where add styles writes: public/, styles/, or the top folder, which 0.2.0 used. */
-const STYLES_FOLDERS = ["public", "styles", "."];
-
-const exists = async (file: string) =>
-	(await stat(file).catch(() => undefined)) !== undefined;
-
-/** Adds each file of `part` that the project already has to `plan`. */
-async function keepExisting(plan: Plan, part: Plan): Promise<void> {
-	for (const file of part.files) {
-		// The changelog is yours, so update never offers to replace it.
-		if (path.basename(file.path) === CHANGELOG_FILE) continue;
-		if (await exists(file.path)) plan.write(file.path, file.contents);
-	}
-}
-
-/** What the Pages workflow runs, as in npx @codesue/bartleby@^0.2.0 build site. */
-interface Workflow {
-	text: string;
-	/** The version or range after the package's name, such as ^0.2.0. */
-	runs: string;
-	/** The version in `runs`, or undefined if it names a tag such as latest. */
-	version: Version | undefined;
-}
-
-/** The project's Pages workflow, or undefined if it has none that runs a version of Bartleby. */
-async function readWorkflow(root: string): Promise<Workflow | undefined> {
-	const text = await readIfExists(
-		path.join(root, PAGES_WORKFLOW),
-		PAGES_WORKFLOW,
-	);
-	const runs = text && /@codesue\/bartleby@([^\s"']+)/.exec(text)?.[1];
-	if (!runs) return undefined;
-	return { text, runs, version: parseVersion(runs.replace(/^\^/, "")) };
-}
-
-/** Negative when `a` is of an earlier minor version than `b`, 0 when they share one. */
-const compareMinors = (a: Version, b: Version) =>
-	a.major - b.major || a.minor - b.minor;
+import {
+	currentRange,
+	planExisting,
+	readWorkflow,
+	type Workflow,
+} from "./existing.js";
 
 /** The workflow with `range` in place of the one it runs, there and in the comment at the top. */
 function setRange({ text, runs }: Workflow, range: string): string {
@@ -114,41 +73,17 @@ async function missingSettings(
 export async function updateProject(options: WriteOptions, ctx: Context) {
 	const root = ctx.cwd;
 	const config = await readProjectConfig(root);
-	const running = bartlebyVersion();
-	const workflow = await readWorkflow(root);
-	if (workflow?.version && compareMinors(workflow.version, running) > 0)
-		throw errors.projectIsNewer(workflow.runs, packageVersion());
-
-	const plan = new Plan(root);
-	const registries = savedRegistries(config) ?? (await detectRegistries(root));
-	const name = changelogName(config);
-	const license = await projectLicense(config, root);
-	await keepExisting(
-		plan,
-		await planChangelog(new Plan(root), root, name, registries),
-	);
-	await keepExisting(
-		plan,
-		await planGithub(new Plan(root), root, registries, license),
-	);
+	const workflow = await readWorkflow(root, "update");
+	const plan = await planExisting(root, config);
 
 	// Only the range changes, so your own changes to the workflow stay.
-	const range = caretRange(running);
-	const hasRange = workflow?.runs.startsWith("^") ?? false;
-	let movedFrom: string | undefined;
-	if (workflow?.version && hasRange) {
-		const isOlder = compareMinors(workflow.version, running) < 0;
-		if (isOlder) movedFrom = workflow.runs.slice(1);
+	const range = currentRange();
+	if (workflow?.hasRange)
 		plan.edit(
 			PAGES_WORKFLOW,
-			isOlder ? setRange(workflow, range) : workflow.text,
+			workflow.isOlder ? setRange(workflow, range) : workflow.text,
 			`runs Bartleby ${range}`,
 		);
-	}
-
-	for (const folder of STYLES_FOLDERS)
-		if (await exists(path.join(root, folder, "bartleby.css")))
-			await keepExisting(plan, await planStyles(new Plan(root), folder));
 
 	const page = await readIfExists(path.join(root, PAGE_FILE), PAGE_FILE);
 	if (page !== undefined) {
@@ -166,14 +101,17 @@ export async function updateProject(options: WriteOptions, ctx: Context) {
 		{ ...options, warnBeforeReplacing: true },
 		ctx,
 	);
-	if (workflow && !hasRange) {
+	if (workflow && !workflow.hasRange) {
 		const lines = options.dryRun ? report.dryRun : report.done;
-		ctx.stdout.write(`${lines.noRange(PAGES_WORKFLOW, workflow.runs)}\n`);
+		ctx.stdout.write(
+			`${lines.noRange(PAGES_WORKFLOW, workflow.runs, range)}\n`,
+		);
 	}
 	const changed = outcomes.some(
 		({ status }) => status === "replace" || status === "update",
 	);
 	if (options.dryRun || !changed) return;
+	const movedFrom = workflow?.isOlder ? workflow.runs.slice(1) : undefined;
 	ctx.stdout.write(`${report.updateNext(movedFrom)}\n`);
 	if (page !== undefined) ctx.stdout.write(`${report.previewPage}\n`);
 	ctx.stdout.write(`${report.freshCopy}\n`);

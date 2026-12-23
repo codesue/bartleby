@@ -80,6 +80,14 @@ function sectionId(label: string, taken: Set<string>): string {
 	return id;
 }
 
+/** The text of each ## heading, in order. */
+export function sectionHeadings(source: string): string[] {
+	const tokens = markdown.parse(source, {});
+	return tokens.flatMap((token, i) =>
+		isHeading(token, "h2") ? [tokens[i + 1]?.content ?? ""] : [],
+	);
+}
+
 /**
  * Splits the page's Markdown into its title, intro, and sections. Undefined
  * when it has no # heading before its first ## heading.

@@ -1,0 +1,98 @@
+// What a project already has from Bartleby, for the commands that compare it
+// with the running version: update, which changes it, and check, which reports.
+import { stat } from "node:fs/promises";
+import path from "node:path";
+import { CHANGELOG_FILE } from "../changelog.js";
+import type { ProjectConfig } from "../config.js";
+import { readIfExists } from "../files.js";
+import { projectLicense } from "../license.js";
+import { errors } from "../messages.js";
+import { packageVersion } from "../paths.js";
+import { Plan } from "../plan.js";
+import { detectRegistries, savedRegistries } from "../registries.js";
+import { caretRange, parseVersion, type Version } from "../semver.js";
+import { changelogName, planChangelog } from "./add/changelog.js";
+import { planGithub } from "./add/github.js";
+import { bartlebyVersion, PAGES_WORKFLOW } from "./add/site.js";
+import { planStyles } from "./add/styles.js";
+
+/** Where add styles writes: public/, styles/, or the top folder, which 0.2.0 used. */
+const STYLES_FOLDERS = ["public", "styles", "."];
+
+const exists = async (file: string) =>
+	(await stat(file).catch(() => undefined)) !== undefined;
+
+/** Adds each file of `part` that the project already has to `plan`. */
+async function keepExisting(plan: Plan, part: Plan): Promise<void> {
+	for (const file of part.files) {
+		// The changelog is yours, so Bartleby never compares or replaces it here.
+		if (path.basename(file.path) === CHANGELOG_FILE) continue;
+		if (await exists(file.path)) plan.write(file.path, file.contents);
+	}
+}
+
+/**
+ * Plans the running Bartleby's version of each file the project has from it.
+ * The Pages workflow isn't one of them, because only its range is compared,
+ * and neither are favicons, because a project may have its own.
+ */
+export async function planExisting(
+	root: string,
+	config: ProjectConfig,
+): Promise<Plan> {
+	const plan = new Plan(root);
+	const registries = savedRegistries(config) ?? (await detectRegistries(root));
+	const name = changelogName(config);
+	const license = await projectLicense(config, root);
+	await keepExisting(
+		plan,
+		await planChangelog(new Plan(root), root, name, registries),
+	);
+	await keepExisting(
+		plan,
+		await planGithub(new Plan(root), root, registries, license),
+	);
+	for (const folder of STYLES_FOLDERS)
+		if (await exists(path.join(root, folder, "bartleby.css")))
+			await keepExisting(plan, await planStyles(new Plan(root), folder));
+	return plan;
+}
+
+/** What the Pages workflow runs, as in npx @codesue/bartleby@^0.2.0 build site. */
+export interface Workflow {
+	text: string;
+	/** The version or range after the package's name, such as ^0.2.0. */
+	runs: string;
+	/** True when `runs` is a range such as ^0.2.0, as Bartleby writes it. */
+	hasRange: boolean;
+	/** True when that range is for an earlier minor version than the running Bartleby. */
+	isOlder: boolean;
+}
+
+/** The range for the running Bartleby, such as ^0.3.0. */
+export const currentRange = () => caretRange(bartlebyVersion());
+
+/** Negative when `a` is of an earlier minor version than `b`, 0 when they share one. */
+const compareMinors = (a: Version, b: Version) =>
+	a.major - b.major || a.minor - b.minor;
+
+/**
+ * The project's Pages workflow, or undefined if it has none that runs a
+ * version of Bartleby. A later version than the running one is an error,
+ * which names `command` as the one to run again.
+ */
+export async function readWorkflow(
+	root: string,
+	command: "check" | "update",
+): Promise<Workflow | undefined> {
+	const file = path.join(root, PAGES_WORKFLOW);
+	const text = await readIfExists(file, PAGES_WORKFLOW);
+	const runs = text && /@codesue\/bartleby@([^\s"']+)/.exec(text)?.[1];
+	if (!runs) return undefined;
+	const version = parseVersion(runs.replace(/^\^/, ""));
+	if (!version) return { text, runs, hasRange: false, isOlder: false };
+	const order = compareMinors(version, bartlebyVersion());
+	if (order > 0) throw errors.projectIsNewer(command, runs, packageVersion());
+	const hasRange = runs.startsWith("^");
+	return { text, runs, hasRange, isOlder: hasRange && order < 0 };
+}

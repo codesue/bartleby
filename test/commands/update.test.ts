@@ -1,45 +1,7 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
 import { parse } from "smol-toml";
 import { describe, expect, it } from "vitest";
-import { packageVersion } from "../../src/paths.js";
 import { cli, FakePrompter, snapshotTree, tempDir } from "../helpers.js";
-
-const WORKFLOW = ".github/workflows/pages.yml";
-
-/** The range the running Bartleby writes, such as ^0.3.0. */
-const RANGE = `^${packageVersion().split(".").slice(0, 2).join(".")}.0`;
-
-const read = (dir: string, file: string) =>
-	readFile(path.join(dir, file), "utf8");
-
-async function write(dir: string, files: Record<string, string>) {
-	for (const [file, text] of Object.entries(files)) {
-		await mkdir(path.dirname(path.join(dir, file)), { recursive: true });
-		await writeFile(path.join(dir, file), text);
-	}
-}
-
-/** A project made with new, then changed to run Bartleby `runs` in its Pages workflow. */
-async function project(runs: string) {
-	const cwd = await tempDir();
-	const flags = {
-		name: "Demo",
-		tagline: "Does a thing.",
-		summary: "It does the thing for you.",
-		author: "Suzen Fylke",
-		"author-website": "https://suzenfylke.com",
-		url: "https://suzenfylke.com/demo/",
-		initial: "D",
-		accent: "teal",
-		registries: "npm",
-	};
-	const args = Object.entries(flags).flatMap(([k, v]) => [`--${k}`, v]);
-	await cli(["new", ".", ...args], { cwd });
-	const workflow = await read(cwd, WORKFLOW);
-	await write(cwd, { [WORKFLOW]: workflow.replaceAll(RANGE, runs) });
-	return cwd;
-}
+import { project, RANGE, read, WORKFLOW, write } from "../project.js";
 
 describe("bartleby update", () => {
 	it("sets the range in an edited workflow, and says what changed since", async () => {
@@ -117,7 +79,7 @@ describe("bartleby update", () => {
 		const result = await cli(["update"], { cwd });
 		expect(result.code).toBe(1);
 		expect(result.stderr).toMatch(
-			/^Could not update the project: bartleby\.toml has no url: the project page needs it, and Bartleby only asks/,
+			/^Could not update this project: bartleby\.toml has no url: the project page needs it, and Bartleby only asks/,
 		);
 		expect(await snapshotTree(cwd)).toEqual(before);
 	});
@@ -140,7 +102,7 @@ describe("bartleby update", () => {
 			const before = await read(cwd, WORKFLOW);
 			const result = await cli(["update"], { cwd });
 			expect(result.stdout).toContain(
-				`Left ${WORKFLOW} as it is (it runs Bartleby ${runs}, not a version range)\n`,
+				`Left ${WORKFLOW} as it is (it runs Bartleby ${runs}, not a range such as ${RANGE})\n`,
 			);
 			expect(await read(cwd, WORKFLOW)).toBe(before);
 		},

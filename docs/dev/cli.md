@@ -22,6 +22,8 @@ Every command that writes takes these three:
 
 `add styles` and `add icon` also take `--out`, which names the folder to write to. Without it, both write to `public/` if the project has one. If it doesn't, styles go in `styles/` and icons go in `icons/`.
 
+`check` takes none of them, because it writes nothing and asks nothing.
+
 A flag that doesn't apply to a command is an error. Bartleby never quietly ignores one.
 
 ## Questions
@@ -72,6 +74,15 @@ Pass an accent name, or a hex color such as 8db872. In a shell, quote a color th
 ```
 
 Help follows [clig.dev](https://clig.dev/). Where examples help, a command's help ends with them, one per line with a `#` comment, as in the README's Usage section.
+
+## Problems and differences
+
+`check` sorts what it finds into two groups:
+
+- **Problems** need a fix, such as an old version range in `pages.yml` or a missing `url`. `check` says how to fix each one, and exits with 1 if it finds any.
+- **Differences** are allowed, such as an edited `RELEASING.md` or a README with no Usage section. They never change the exit code.
+
+For `README.md` and `site/index.md`, `check` compares only the `##` headings. It ignores extra sections, order, and capital letters. `src/headings.ts` lists the other names it recognizes for a section, such as Installation for Install.
 
 ## Versions
 

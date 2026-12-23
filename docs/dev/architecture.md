@@ -30,7 +30,7 @@ A command never reaches for `process.cwd()`, the terminal, or the clock. It gets
 
 Every string people see lives in `src/messages.ts`: help text, report lines, questions, warnings, and errors. Keeping them together lets you review the voice in one place, and lets `test/voice.test.ts` check them all.
 
-An error Bartleby expects is a `BartlebyError` with three parts: what happened, why, and what to do next. Create one through `errors` in `src/messages.ts`. Bartleby exits with 0 on success, 1 for an error, and 2 for wrong usage, such as an unknown flag or a bad flag value.
+An error Bartleby expects is a `BartlebyError` with three parts: what happened, why, and what to do next. Create one through `errors` in `src/messages.ts`. Bartleby exits with 0 on success, 1 for an error or a problem that `check` finds, and 2 for wrong usage, such as an unknown flag or a bad flag value.
 
 ## Templates
 
@@ -48,9 +48,9 @@ A value a template uses but isn't given is an error, never an empty gap. HTML te
 
 `src/git.ts` reads the current branch and whether a release branch exists, so `bartleby release` prints the right steps. It only reads. Outside a git repository, Bartleby works out the steps from the versions alone. For `bartleby add` and `bartleby update`, it checks whether git could restore a file.
 
-## Updating a project
+## Checking and updating a project
 
-`bartleby update`, in `src/commands/update.ts`, builds the same plans as `add`, then keeps only the files the project already has. It reads the project's Bartleby version from the Pages workflow, the only place that records it. When you write a new part, add its plan to `update` too.
+`bartleby check` and `bartleby update` share `src/commands/existing.ts`. It builds the same plans as `add`, then keeps only the files the project already has. It also reads the project's Bartleby version from the Pages workflow, the only place that records it. When you add a part, add its plan to that file.
 
 ## Icons and the social preview
 

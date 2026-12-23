@@ -8,6 +8,7 @@ import { addReadme } from "./commands/add/readme.js";
 import { addSite } from "./commands/add/site.js";
 import { addStyles } from "./commands/add/styles.js";
 import { buildSite } from "./commands/build/site.js";
+import { checkProject } from "./commands/check.js";
 import {
 	draft as draftCommand,
 	FLAGS,
@@ -25,6 +26,7 @@ import {
 	EXIT_ERROR,
 	EXIT_OK,
 	EXIT_USAGE,
+	ProblemsFoundError,
 } from "./errors.js";
 import { help, report } from "./messages.js";
 import { packageVersion } from "./paths.js";
@@ -222,6 +224,14 @@ export function buildProgram(outerCtx: Context): Command {
 		await release(version, options, ctx);
 	});
 
+	// check only reads, so it takes none of the flags for writing.
+	program
+		.command("check")
+		.description(help.check.description)
+		.action(async () => {
+			await checkProject(ctx);
+		});
+
 	writes(
 		program
 			.command("update")
@@ -260,6 +270,7 @@ export async function run(argv: string[], ctx: Context): Promise<number> {
 			ctx.stderr.write(`${error.message}\n`);
 			return error.exitCode;
 		}
+		if (error instanceof ProblemsFoundError) return EXIT_ERROR;
 		if (error instanceof CanceledError) {
 			ctx.stderr.write(`${report.canceled}\n`);
 			return EXIT_ERROR;

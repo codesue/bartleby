@@ -27,6 +27,7 @@ bartleby draft post <template>        # a blog post: note, build, essay, or rele
 bartleby draft microblog <template>   # a Mastodon and Bluesky post: note or release
 bartleby draft newsletter <template>  # a newsletter post: note or release
 bartleby release [version]            # a new version, a changelog entry, and release notes
+bartleby check                        # problems to fix, and differences from Bartleby
 bartleby update                       # the project, updated to the Bartleby you have
 ```
 

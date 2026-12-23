@@ -208,6 +208,10 @@ export const help = {
 			"Set a new version in the version files. A release also moves what's under Unreleased in CHANGELOG.md under it, and a release or release candidate gets release notes in .bartleby/drafts/. Prints the git, GitHub, and publish commands to run, and never runs them.",
 		version: "The new version, such as 0.1.0, 0.1.0-rc.0, or 0.2.0-dev.0.",
 	},
+	check: {
+		description:
+			"Check a project for problems, such as a missing setting, and for differences from the version of Bartleby you're running. Changes nothing. Exits with 1 if it finds a problem, so you can run it in CI.",
+	},
 	update: {
 		description:
 			"Update a project to the version of Bartleby you're running. Asks before replacing a file, and never changes README.md, CHANGELOG.md, site/index.md, or LICENSE.",
@@ -280,8 +284,8 @@ export const report = {
 		ask: (file: string, change: Change) =>
 			`Would ask before replacing ${file} (${describeChange(change)})`,
 		/** A workflow that runs a version such as 0.2.0, or a tag such as latest. */
-		noRange: (file: string, runs: string) =>
-			`Would leave ${file} as it is (it runs Bartleby ${runs}, not a version range)`,
+		noRange: (file: string, runs: string, range: string) =>
+			`Would leave ${file} as it is (it runs Bartleby ${runs}, not a range such as ${range})`,
 	},
 	done: {
 		new: (file: string, saves?: string[]) =>
@@ -298,8 +302,8 @@ export const report = {
 		skipExists: (file: string) =>
 			`Skipped ${file} (exists; use --force to replace it)`,
 		skipDeclined: (file: string) => `Skipped ${file} (you chose to keep it)`,
-		noRange: (file: string, runs: string) =>
-			`Left ${file} as it is (it runs Bartleby ${runs}, not a version range)`,
+		noRange: (file: string, runs: string, range: string) =>
+			`Left ${file} as it is (it runs Bartleby ${runs}, not a range such as ${range})`,
 	},
 	/** After you ask to see the changes, before the question comes again. */
 	changedLines: (file: string, groups: DiffLine[][]) =>
@@ -465,6 +469,77 @@ export const warnings = {
 	/** Characters in the name, tagline, or address that the bundled Charter font doesn't have. */
 	charactersLeftOut: (file: string, characters: string[]) =>
 		`Warning: Charter doesn't have ${listWords(characters)}, so ${file} leaves ${characters.length === 1 ? "it" : "them"} out.`,
+} as const;
+
+/** Something for the reader to fix, and how. */
+export interface Problem {
+	what: string;
+	fix: string;
+}
+
+/** What bartleby check prints. */
+export const checks = {
+	oldRange: (file: string, range: string, version: string): Problem => ({
+		what: `${file} runs Bartleby ${range}, which doesn't include ${version}.`,
+		fix: "Run bartleby update.",
+	}),
+	missingSettings: (file: string, keys: string[]): Problem => ({
+		what: `${file} has no ${listWords(keys, "or")}, and the project page needs ${keys.length === 1 ? "it" : "them"}.`,
+		fix: "Run bartleby update.",
+	}),
+	noPage: (page: string, workflow: string): Problem => ({
+		what: `${workflow} builds the project page, but there's no ${page}.`,
+		fix: "Run bartleby add site.",
+	}),
+	noTitle: (page: string): Problem => ({
+		what: `${page} has no # title, and the project page needs it.`,
+		fix: `Start ${page} with a line such as # Lantern.`,
+	}),
+	/** `lines` are the ones in .gitignore that ignore site/, such as /site. */
+	pageIgnored: (page: string, lines: string[]): Problem => ({
+		what: `.gitignore ignores ${page} with the ${lines.length === 1 ? "line" : "lines"} ${listWords(lines)}, and the Pages workflow needs it.`,
+		fix: `Remove ${lines.length === 1 ? "that line" : "those lines"}.`,
+	}),
+	noUnreleased: (file: string): Problem => ({
+		what: `${file} has no Unreleased section, and bartleby release needs it.`,
+		fix: "Add a ## Unreleased heading above the latest version.",
+	}),
+	differentFile: (file: string) =>
+		`${file} isn't the same as Bartleby's version.`,
+	noRange: (file: string, runs: string, range: string) =>
+		`${file} runs Bartleby ${runs}. Bartleby uses a range such as ${range}.`,
+	missingSection: (file: string, heading: string) =>
+		`${file} has no ${heading} section.`,
+	renamedSection: (file: string, called: string, heading: string) =>
+		`${file} has a section called ${called}. Bartleby calls it ${heading}.`,
+	/** Everything check found. `files` are the ones update can compare. */
+	report: (
+		problems: Problem[],
+		differences: string[],
+		files: string[],
+		version: string,
+	) => {
+		if (problems.length === 0 && differences.length === 0)
+			return `No problems found. This project matches Bartleby ${version}.`;
+		const lines = [];
+		if (problems.length === 0) lines.push("No problems found.");
+		else
+			lines.push(
+				`Found ${problems.length} ${problems.length === 1 ? "problem" : "problems"}:`,
+				...problems.flatMap(({ what, fix }) => [`  ${what}`, `    ${fix}`]),
+			);
+		if (differences.length > 0)
+			lines.push(
+				"",
+				`Differences from Bartleby ${version}:`,
+				...differences.map((line) => `  ${line}`),
+			);
+		if (files.length > 0)
+			lines.push(
+				`To compare ${listWords(files)} with Bartleby's ${files.length === 1 ? "version" : "versions"}, run bartleby update.`,
+			);
+		return lines.join("\n");
+	},
 } as const;
 
 /** Why Bartleby didn't ask for a missing value. */
@@ -654,18 +729,24 @@ export const errors = {
 	/** `noInput` is true when --no-input, not the lack of a terminal, kept Bartleby from asking. */
 	missingPageSetting: (file: string, key: string, noInput = false) =>
 		new BartlebyError(
-			`Could not update the project: ${file} has no ${key}`,
+			`Could not update this project: ${file} has no ${key}`,
 			`the project page needs it, and ${noInput ? noQuestions.withNoInput : noQuestions.outsideTerminal}`,
 			noInput
 				? `Leave out --no-input to be asked for it, or add ${key} to ${file}, then run bartleby update again.`
 				: `Run bartleby update in a terminal to be asked for it, or add ${key} to ${file}, then run bartleby update again.`,
 		),
 	/** `range` is what the project's Pages workflow runs, such as ^0.4.0. */
-	projectIsNewer: (range: string, version: string) =>
+	projectIsNewer: (command: string, range: string, version: string) =>
 		new BartlebyError(
-			`Could not update the project with Bartleby ${version}`,
+			`Could not ${command} this project with Bartleby ${version}`,
 			`its Pages workflow runs a later version, ${range}`,
-			"Install the newest Bartleby with npm install -g @codesue/bartleby, then run bartleby update again.",
+			`Install the newest Bartleby with npm install -g @codesue/bartleby, then run bartleby ${command} again.`,
+		),
+	nothingToCheck: (folder: string) =>
+		new BartlebyError(
+			`Could not check ${folder}`,
+			"that folder has no files from Bartleby",
+			"Run bartleby check in the project's top folder, or run bartleby add to add a part here.",
 		),
 	nothingToUpdate: (folder: string) =>
 		new BartlebyError(

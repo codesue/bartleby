@@ -21,6 +21,15 @@ export async function readIfExists(
 	}
 }
 
+/** The bytes of a file that exists. A problem reading it is an error that names `shown`. */
+export async function readBytes(file: string, shown: string): Promise<Buffer> {
+	try {
+		return await readFile(file);
+	} catch (error) {
+		throw errors.cannotReadFile(shown, describeFsError(error, "read"));
+	}
+}
+
 /**
  * Where a command writes files a website serves, unless --out names a folder:
  * `public` if the project has one, as Astro and Vite sites do, else `fallback`.
