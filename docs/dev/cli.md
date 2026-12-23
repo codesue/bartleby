@@ -43,7 +43,7 @@ A dry run still asks its questions. It only skips the writing.
 | Differs, outside a terminal | Skips it, and suggests `--force` |
 | Differs, with `--force` | Replaces it |
 
-`add` and `update` warn you when git couldn't restore a file they're about to replace, because it has uncommitted changes or isn't in a git repository. With `--force`, they warn you and replace it anyway.
+`add`, `init`, and `update` warn you when git couldn't restore a file they're about to replace, because it has uncommitted changes or isn't in a git repository. With `--force`, they warn you and replace it anyway.
 
 Bartleby asks every question before it writes anything, so canceling leaves the project as it was. `bartleby.toml`, a line added to `.gitignore`, and the version files that `release` sets change without asking, because changing them is what you asked for.
 
@@ -54,7 +54,16 @@ Bartleby asks every question before it writes anything, so canceling leaves the 
 - It doesn't replace favicons, because a project may have its own.
 - In `pages.yml`, it changes only the version range, and doesn't ask first.
 
-`new` writes only into a folder that doesn't exist yet or is empty. In any other folder, it stops and suggests `bartleby add`. And Bartleby never deletes a file.
+`new` writes only into a folder that doesn't exist yet or is empty. In any other folder, it stops and suggests `bartleby init`. And Bartleby never deletes a file.
+
+## Adding Bartleby to a project
+
+`init` asks what to add, then asks only for what those choices need. It takes the same names in `--add`, as in `--add readme,changelog`. A flag that none of them uses is an error.
+
+- **What starts ticked:** anything with a missing file. The project page starts unticked if there's a `site/` folder or `.gitignore` ignores `site/`, because a tool such as MkDocs may build there.
+- **What it offers as answers:** the README's title, the description and author in `package.json` or `pyproject.toml`, and the GitHub Pages address for the repository in `package.json` or the git remote. It never changes the files it reads.
+- **Licenses:** `init` never replaces a license file with a different license, even with `--force`. If there's no license file, but `package.json` or `pyproject.toml` names MIT or Apache-2.0, it offers to add one. For any other license, it warns you.
+- **Versions:** it doesn't save a version for a project that has none, because that project may already have releases.
 
 ## Output
 

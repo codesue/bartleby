@@ -136,12 +136,14 @@ export function pagesAddress(repository: string): string | undefined {
 /**
  * The project page's address, for its canonical link and social preview:
  * from --url, then bartleby.toml, then a question. The question offers the
- * GitHub Pages address when bartleby.toml has a GitHub repository.
+ * GitHub Pages address when bartleby.toml has a GitHub repository, or else
+ * when `detected`, the repository from the project's files, is one.
  */
 export async function urlValue(
 	flagValue: string | undefined,
 	config: ProjectConfig,
 	ctx: Context,
+	detected?: string,
 ): Promise<string> {
 	const flag = "--url";
 	if (flagValue !== undefined) {
@@ -163,7 +165,7 @@ export async function urlValue(
 		return pageUrl(saved);
 	}
 	let suggested: string | undefined;
-	const repository = textSetting(config, "repository");
+	const repository = textSetting(config, "repository") ?? detected;
 	if (repository !== undefined) suggested = pagesAddress(repository);
 	const answer = await ctx.prompter.text({
 		message: questions.url,

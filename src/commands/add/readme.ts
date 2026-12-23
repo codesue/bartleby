@@ -3,11 +3,11 @@ import {
 	CONFIG_FILE,
 	type ProjectConfig,
 	readProjectConfig,
-	type TextSetting,
 	textSetting,
 	updateConfig,
 } from "../../config.js";
 import type { Context } from "../../context.js";
+import type { ProjectDetails } from "../../details.js";
 import { textValue } from "../../inputs.js";
 import { type License, projectLicense } from "../../license.js";
 import { questions } from "../../messages.js";
@@ -32,44 +32,75 @@ export interface ReadmeValues {
 }
 
 /**
- * The name, tagline, summary, and author, asking for any that weren't passed or saved.
- * `root` is the project folder, whose name is offered as the project's name.
+ * The project's name, asking if it wasn't passed or saved. The question offers
+ * the name in `details`, or else the name of `root`, the project folder.
+ */
+export async function nameValue(
+	flag: string | undefined,
+	config: ProjectConfig,
+	root: string,
+	ctx: Context,
+	details: ProjectDetails = {},
+): Promise<string> {
+	return textValue(
+		"name",
+		flag,
+		textSetting(config, "name"),
+		{
+			message: questions.name,
+			initialValue: details.name ?? path.basename(root),
+		},
+		ctx,
+	);
+}
+
+/** The name in the copyright notice or license, asking if it wasn't passed or saved. */
+export async function authorValue(
+	flag: string | undefined,
+	config: ProjectConfig,
+	ctx: Context,
+	details: ProjectDetails = {},
+): Promise<string> {
+	return textValue(
+		"author",
+		flag,
+		textSetting(config, "author"),
+		{ message: questions.author, initialValue: details.author },
+		ctx,
+	);
+}
+
+/**
+ * The name, tagline, summary, and author, asking for any that weren't passed
+ * or saved. The questions offer what `details` has.
  */
 export async function readmeValues(
 	options: ReadmeOptions,
 	config: ProjectConfig,
 	root: string,
 	ctx: Context,
+	details: ProjectDetails = {},
 ): Promise<ReadmeValues> {
-	const saved = (key: TextSetting) => textSetting(config, key);
-	const name = await textValue(
-		"name",
-		options.name,
-		saved("name"),
-		{ message: questions.name, initialValue: path.basename(root) },
-		ctx,
-	);
+	const name = await nameValue(options.name, config, root, ctx, details);
 	const tagline = await textValue(
 		"tagline",
 		options.tagline,
-		saved("tagline"),
-		{ message: questions.tagline, placeholder: questions.taglineHint },
+		textSetting(config, "tagline"),
+		{
+			message: questions.tagline,
+			placeholder: questions.taglineHint,
+			initialValue: details.description,
+		},
 		ctx,
 	);
 	const summary = await textValue(
 		"summary",
 		options.summary,
-		saved("summary"),
+		textSetting(config, "summary"),
 		{ message: questions.summary, placeholder: questions.summaryHint },
 		ctx,
 	);
-	const author = await textValue(
-		"author",
-		options.author,
-		saved("author"),
-		{ message: questions.author },
-		ctx,
-	);
+	const author = await authorValue(options.author, config, ctx, details);
 	return { name, tagline, summary, author };
 }
 

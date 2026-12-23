@@ -34,7 +34,7 @@ export const help = {
 	/** After an error in a command, such as bartleby new. */
 	afterCommandError: (command: string) =>
 		`(Run ${command} --help to see how to use it.)`,
-	/** At the end of the help for update, add, and each command under add. */
+	/** At the end of the help for init, update, add, and each command under add. */
 	commitFirst:
 		"Commit your work first, so you can undo any changes Bartleby makes.",
 	/** Headings for what's listed under add, build, and draft. */
@@ -52,6 +52,7 @@ export const help = {
 	examples: {
 		program: examples([
 			["bartleby new lantern", "a new project in lantern/"],
+			["bartleby init", "add Bartleby to the project you're in"],
 			[
 				"bartleby add icon --initial L --accent moss",
 				"favicons for the project you're in",
@@ -64,6 +65,11 @@ export const help = {
 			["bartleby new lantern", "asks for anything you leave out"],
 			["bartleby new lantern --license MIT", "with an MIT LICENSE file"],
 			["bartleby new lantern --dry-run", "show what it would write"],
+		]),
+		init: examples([
+			["bartleby init", "asks what to add"],
+			["bartleby init --add changelog,github", "add only these"],
+			["bartleby init --dry-run", "show what it would write"],
 		]),
 		icon: examples([
 			["bartleby add icon", "from bartleby.toml"],
@@ -219,6 +225,13 @@ export const help = {
 			"Update a project to the version of Bartleby you're running. Asks before replacing a file, and never changes README.md, CHANGELOG.md, site/index.md, or LICENSE.",
 		freshCopy,
 	},
+	init: {
+		description:
+			"Add Bartleby to a project you already have. Asks what to add, and offers answers from files such as package.json. Asks before replacing a file.",
+		add: "What to add: readme, changelog, github, site, or several separated by commas.",
+		license:
+			"Add a LICENSE file: MIT or Apache-2.0. Without it, Bartleby uses the license file the project has.",
+	},
 	new: {
 		description:
 			"Make a new project folder with a README, changelog, project page, Pages workflow, and .github/. The project starts at version 0.1.0-dev.0.",
@@ -330,6 +343,11 @@ export const report = {
 	/** After update changes a project that has a page. */
 	previewPage,
 	freshCopy,
+	/** After init, in a project that keeps files of its own. */
+	checkNext:
+		"Next, to see how this project differs from Bartleby, run bartleby check.",
+	/** When nothing is ticked in init. */
+	nothingChosen: "You didn't choose anything to add, so nothing was written.",
 	/** After update. `since` is the version the project was on, if its Pages workflow says. */
 	updateNext: (since: string | undefined) =>
 		`Next, check what changed in Bartleby${since ? ` since ${since}` : ""}, in case something needs your input:\n  ${REPOSITORY}/blob/main/CHANGELOG.md`,
@@ -380,6 +398,34 @@ export const questions = {
 	summary: "What does it do?",
 	summaryHint:
 		"Two or three sentences: what it does, who it's for, and why you made it",
+	add: "What do you want to add?",
+	addChoices: {
+		readme: { label: "README", hint: "README.md" },
+		changelog: { label: "Changelog", hint: "CHANGELOG.md and RELEASING.md" },
+		github: {
+			label: "GitHub files",
+			hint: "issue templates, a pull request template, and dependabot.yml",
+		},
+		site: {
+			label: "Project page",
+			hint: "site/index.md and a GitHub Pages workflow",
+		},
+	},
+	/** Why init doesn't tick something to begin with. */
+	notTicked: {
+		readme: "README.md already exists",
+		changelog: "CHANGELOG.md and RELEASING.md already exist",
+		github: "its files already exist",
+		siteExists: "there's already a site/ folder",
+		siteIgnored: ".gitignore ignores site/",
+	},
+	/** `file` is package.json or pyproject.toml, and `name` is the license it names. */
+	license: (file: string, name: string) =>
+		`${file} says the license is ${name}, but there's no license file. Add one?`,
+	licenseChoices: {
+		no: "No, this project has no license",
+		yes: (title: string) => `Yes, add LICENSE with the ${title}`,
+	},
 	initial: "Which letter goes on the icon?",
 	accent: "Which accent color?",
 	customAccent: "A custom hex color",
@@ -459,6 +505,9 @@ export const warnings = {
 	/** `lines` are the ones in .gitignore that ignore site/, such as /site. */
 	pageIgnored: (lines: string[]) =>
 		`Warning: .gitignore ignores site/ with the ${lines.length === 1 ? "line" : "lines"} ${listWords(lines)}, so git leaves out site/index.md and the Pages workflow can't build the page. Remove ${lines.length === 1 ? "that line" : "those lines"}. If another tool, such as MkDocs, builds into site/, set it to build into a different folder first.`,
+	/** `id` is what --license takes, if Bartleby has the license's text. */
+	noLicenseFile: (file: string, name: string, id: string | undefined) =>
+		`Warning: ${file} says the license is ${name}, but there's no license file, so Bartleby's files will say this project has no license. ${id ? `Pass --license ${id} to add one` : "Add a license file first"}, or remove the license from ${file}.`,
 	/** Files Bartleby may replace, in a folder that isn't in a git repository. */
 	noRepository: (files: string[]) =>
 		`Warning: this folder isn't in a git repository, so you can't undo replacing ${listWords(files)}. Run git init and commit your files first.`,
@@ -622,6 +671,30 @@ export const errors = {
 			`Pass ${choices}, or leave it out for no license.`,
 			EXIT_USAGE,
 		),
+	/** `title` is the license from --license, and `file` is the project's license file. */
+	licenseExists: (title: string, file: string) =>
+		new BartlebyError(
+			`Could not add the ${title}`,
+			`this project already has a different license in ${file}`,
+			`Leave out --license to keep the license in ${file}.`,
+			EXIT_USAGE,
+		),
+	/** `known` is "readme, changelog, github, and site". */
+	unknownChoice: (value: string, known: string) =>
+		new BartlebyError(
+			`Could not add "${value}"`,
+			`bartleby init can add ${known}`,
+			"Pass one or more of them, separated by commas, as in --add readme,changelog.",
+			EXIT_USAGE,
+		),
+	/** `choices` is what uses the flag, such as "readme or site". */
+	unusedFlag: (flag: string, choices: string) =>
+		new BartlebyError(
+			`Could not use ${flag}`,
+			"nothing you chose to add uses it",
+			`Leave out ${flag}, or also add ${choices}.`,
+			EXIT_USAGE,
+		),
 	invalidRegistries: (value: string) =>
 		new BartlebyError(
 			`Could not use "${value}" as the registries`,
@@ -645,7 +718,7 @@ export const errors = {
 		new BartlebyError(
 			`Could not make a new project in ${folder}`,
 			"that folder already has files in it",
-			`Pick a folder that doesn't exist yet, or run bartleby add in ${folder} to add parts to the project there.`,
+			`Pick a folder that doesn't exist yet, or run bartleby init in ${folder} to add Bartleby to the project there.`,
 		),
 	folderIsFile: (folder: string) =>
 		new BartlebyError(
@@ -717,7 +790,7 @@ export const errors = {
 		),
 	badVersionFile: (file: string, reason: string) =>
 		new BartlebyError(
-			`Could not read the version from ${file}`,
+			`Could not read ${file}`,
 			reason,
 			`Fix ${file}, then run the command again.`,
 		),
@@ -748,13 +821,13 @@ export const errors = {
 		new BartlebyError(
 			`Could not check ${folder}`,
 			"that folder has no files from Bartleby",
-			"Run bartleby check in the project's top folder, or run bartleby add to add a part here.",
+			"Run bartleby check in the project's top folder, or run bartleby init to add Bartleby to this project.",
 		),
 	nothingToUpdate: (folder: string) =>
 		new BartlebyError(
 			`Could not update ${folder}`,
 			"that folder has no files that Bartleby updates",
-			"Run bartleby update in the project's top folder, or run bartleby add to add a part here.",
+			"Run bartleby update in the project's top folder, or run bartleby init to add Bartleby to this project.",
 		),
 	noSitePage: (file: string) =>
 		new BartlebyError(

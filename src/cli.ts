@@ -16,6 +16,7 @@ import {
 	type Format,
 	TEMPLATES,
 } from "./commands/draft/draft.js";
+import { initProject } from "./commands/init.js";
 import { newProject } from "./commands/new.js";
 import { release } from "./commands/release.js";
 import { updateProject } from "./commands/update.js";
@@ -43,7 +44,7 @@ function writes(command: Command): Command {
 		.addOption(new Option("--no-input", help.noInput));
 }
 
-/** Adds the flags for what a README says about a project, which add readme, add site, and new take. */
+/** Adds the flags for what a README says about a project, which add readme, add site, init, and new take. */
 function readmeOptions(command: Command): Command {
 	return command
 		.option("--name <name>", help.add.readme.name)
@@ -52,7 +53,7 @@ function readmeOptions(command: Command): Command {
 		.option("--author <name>", help.add.readme.author);
 }
 
-/** Adds the README flags and the flags for the project page, which add site and new take. */
+/** Adds the README flags and the flags for the project page, which add site, init, and new take. */
 function siteOptions(command: Command): Command {
 	return readmeOptions(command)
 		.option("--author-website <url>", help.add.site.authorWebsite)
@@ -101,6 +102,20 @@ export function buildProgram(outerCtx: Context): Command {
 			.addHelpText("after", `\n${help.examples.new}`),
 	).action(async (folder: string | undefined, options) => {
 		await newProject(folder, options, ctx);
+	});
+
+	writes(
+		siteOptions(
+			program
+				.command("init")
+				.description(help.init.description)
+				.option("--add <list>", help.init.add),
+		)
+			.option("--registries <list>", help.add.github.registriesDetected)
+			.option("--license <id>", help.init.license)
+			.addHelpText("after", `\n${help.examples.init}\n\n${help.commitFirst}`),
+	).action(async (options) => {
+		await initProject(options, ctx);
 	});
 
 	const add = program

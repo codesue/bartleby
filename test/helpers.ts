@@ -18,10 +18,12 @@ import type {
  * Scripted answers, keyed by flag for text, select, and multiselect questions,
  * and by message for choices such as whether to replace a file. A multiselect answer is its values
  * separated by commas, "" for none. A list answers the same key several
- * times, in order. Records every question asked.
+ * times, in order. Records every question asked, and the answer or ticks each
+ * one starts with.
  */
 export class FakePrompter implements Prompter {
 	readonly asked: string[] = [];
+	readonly offered: Record<string, unknown> = {};
 
 	constructor(
 		private readonly answers: Record<string, string | string[]> = {},
@@ -42,6 +44,7 @@ export class FakePrompter implements Prompter {
 	}
 
 	async text(question: TextQuestion) {
+		this.offered[question.flag] = question.initialValue;
 		return this.answer(question.flag, question.flag);
 	}
 
@@ -50,11 +53,13 @@ export class FakePrompter implements Prompter {
 	}
 
 	async multiselect<T extends string>(question: MultiselectQuestion<T>) {
+		this.offered[question.flag] = question.initialValues;
 		const answer = this.answer(question.flag, question.flag);
 		return answer.split(",").filter(Boolean) as T[];
 	}
 
 	async choose(question: ChooseQuestion) {
+		this.offered[question.message] = question.initialValue;
 		return this.answer(question.message);
 	}
 }

@@ -16,6 +16,7 @@ npm install -g @codesue/bartleby
 
 ```sh
 bartleby new [path]                   # a new project folder: readme, changelog, github, and site
+bartleby init                         # Bartleby, added to a project you already have
 bartleby add styles                   # bartleby.css, fonts.css, and fonts/
 bartleby add readme                   # README.md
 bartleby add icon                     # favicon.svg, favicon.png, apple-touch-icon.png

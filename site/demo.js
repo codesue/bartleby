@@ -600,6 +600,10 @@
 			"Makes a new folder with a README, changelog, GitHub templates, and project page.",
 		],
 		[
+			"bartleby init",
+			"Adds Bartleby to a project you already have. You pick what to add, and it asks before replacing a file.",
+		],
+		[
 			"bartleby add",
 			"Adds one thing at a time to a project you already have: styles, readme, icon, changelog, github, or site.",
 		],

@@ -56,6 +56,14 @@ export async function registriesValue(
 	return sortRegistries(answer);
 }
 
+/** The files `add github` writes, in .github/. */
+export const GITHUB_FILES = [
+	"ISSUE_TEMPLATE/bug.md",
+	"ISSUE_TEMPLATE/idea.md",
+	"PULL_REQUEST_TEMPLATE.md",
+	"dependabot.yml",
+];
+
 /** Plans the issue templates, the pull request template, and dependabot.yml in `root`/.github. */
 export async function planGithub(
 	plan: Plan,
@@ -68,12 +76,7 @@ export async function planGithub(
 		license: license ?? null,
 		ecosystems: ecosystems(registries),
 	};
-	for (const file of [
-		"ISSUE_TEMPLATE/bug.md",
-		"ISSUE_TEMPLATE/idea.md",
-		"PULL_REQUEST_TEMPLATE.md",
-		"dependabot.yml",
-	])
+	for (const file of GITHUB_FILES)
 		plan.write(
 			path.join(github, file),
 			await render(`repo/.github/${file}.njk`, values),

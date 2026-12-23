@@ -52,7 +52,10 @@ function parseToml(file: string, text: string): Record<string, unknown> {
 	}
 }
 
-/** A JSON file in the project, such as package.json, or undefined if there's none. */
+/** package.json, or undefined if there's none. */
+export const readPackageJson = (root: string) => readJson(root, "package.json");
+
+/** A JSON file in the project, or undefined if there's none. */
 async function readJson(
 	root: string,
 	file: string,
@@ -62,7 +65,7 @@ async function readJson(
 }
 
 /** pyproject.toml, or undefined if there's none. */
-async function readPyproject(root: string): Promise<Source | undefined> {
+export async function readPyproject(root: string): Promise<Source | undefined> {
 	const file = "pyproject.toml";
 	const text = await readIfExists(path.join(root, file), file);
 	return text === undefined ? undefined : { text, data: parseToml(file, text) };
@@ -91,7 +94,7 @@ export async function projectVersion(
 	config: ProjectConfig,
 ): Promise<string | undefined> {
 	return (
-		versionText((await readJson(root, "package.json"))?.data.version) ??
+		versionText((await readPackageJson(root))?.data.version) ??
 		versionText(projectTable(await readPyproject(root))?.version) ??
 		textSetting(config, "version")
 	);

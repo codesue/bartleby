@@ -7,6 +7,7 @@ import {
 	updateConfig,
 } from "../../config.js";
 import type { Context } from "../../context.js";
+import type { ProjectDetails } from "../../details.js";
 import { pageIgnoredBy, planSiteIgnore } from "../../gitignore.js";
 import { authorWebsiteValue, urlValue } from "../../inputs.js";
 import { report, warnings } from "../../messages.js";
@@ -39,21 +40,22 @@ export interface SiteValues {
 /**
  * Everything `build site` needs from bartleby.toml, asking for any value that
  * wasn't passed or saved: the README values, the author's website, the page's
- * address, the initial, and the accent.
+ * address, the initial, and the accent. The questions offer what `details` has.
  */
 export async function siteValues(
 	options: AddSiteOptions,
 	config: ProjectConfig,
 	root: string,
 	ctx: Context,
+	details: ProjectDetails = {},
 ): Promise<SiteValues> {
-	const readme = await readmeValues(options, config, root, ctx);
+	const readme = await readmeValues(options, config, root, ctx, details);
 	const authorWebsite = await authorWebsiteValue(
 		options.authorWebsite,
 		config,
 		ctx,
 	);
-	const url = await urlValue(options.url, config, ctx);
+	const url = await urlValue(options.url, config, ctx, details.repository);
 	const icon = await iconValues(
 		options.initial,
 		options.accent,

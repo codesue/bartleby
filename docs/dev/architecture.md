@@ -46,7 +46,11 @@ A value a template uses but isn't given is an error, never an empty gap. HTML te
 
 `bartleby release` is the busiest command. `src/semver.ts` parses and orders versions, `src/versions.ts` reads and sets them in `package.json`, `package-lock.json`, `pyproject.toml`, and `bartleby.toml`, and `src/changelog.ts` moves Unreleased under the new version.
 
-`src/git.ts` reads the current branch and whether a release branch exists, so `bartleby release` prints the right steps. It only reads. Outside a git repository, Bartleby works out the steps from the versions alone. For `bartleby add` and `bartleby update`, it checks whether git could restore a file.
+`src/git.ts` reads the current branch and whether a release branch exists, so `bartleby release` prints the right steps. It only reads. Outside a git repository, Bartleby works out the steps from the versions alone. For `bartleby add`, `bartleby init`, and `bartleby update`, it checks whether git could restore a file.
+
+## Adding Bartleby to a project
+
+`bartleby init`, in `src/commands/init.ts`, puts the plans of several `add` commands into one, so one dry run covers them all. `src/details.ts` reads the project's README, `package.json`, `pyproject.toml`, and git remote, and the questions offer what it finds.
 
 ## Checking and updating a project
 

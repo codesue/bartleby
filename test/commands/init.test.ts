@@ -1,0 +1,217 @@
+import { parse } from "smol-toml";
+import { describe, expect, it } from "vitest";
+import { cli, FakePrompter, snapshotTree, tempDir } from "../helpers.js";
+import { read, write } from "../project.js";
+
+const MIT_TEXT = "MIT License\n\nCopyright (c) 2026 Suzen Fylke\n";
+const LICENSE_QUESTION =
+	"package.json says the license is MIT, but there's no license file. Add one?";
+
+/** Answers for everything the README and project page need. */
+const answers = {
+	"--name": "Demo",
+	"--tagline": "Does a thing.",
+	"--summary": "It does the thing for you.",
+	"--author": "Suzen Fylke",
+	"--author-website": "https://suzenfylke.com",
+	"--url": "https://suzenfylke.com/demo/",
+	"--initial": "D",
+	"--accent": "teal",
+	"--registries": "npm",
+};
+const flags = Object.entries(answers).flat();
+
+describe("bartleby init", () => {
+	it("asks what to add, then only for what that needs", async () => {
+		const cwd = await tempDir();
+		await write(cwd, {
+			"README.md": "# Mine\n",
+			"CHANGELOG.md": "# Changelog\n\n- Mine.\n",
+			".gitignore": "/site/\n",
+			LICENSE: MIT_TEXT,
+		});
+		const replace =
+			/^CHANGELOG\.md already exists\. Replacing it .* Replace it\?$/;
+		const prompter = new FakePrompter({
+			"--add": "github,changelog",
+			"--name": "Mine",
+			"--registries": "",
+		});
+		const choose = prompter.choose.bind(prompter);
+		prompter.choose = async (question) => {
+			if (replace.test(question.message)) return "no";
+			return choose(question);
+		};
+		const result = await cli(["init"], { cwd, prompter });
+		expect(result.code).toBe(0);
+		expect(prompter.asked).toEqual(["--add", "--name", "--registries"]);
+		// The README is there, and .gitignore ignores site/.
+		expect(prompter.offered["--add"]).toEqual(["changelog", "github"]);
+		expect(prompter.offered["--name"]).toBe("Mine");
+		expect(result.stdout).toBe(
+			[
+				"Skipped CHANGELOG.md (you chose to keep it)",
+				"Wrote RELEASING.md",
+				"Wrote .github/ISSUE_TEMPLATE/bug.md",
+				"Wrote .github/ISSUE_TEMPLATE/idea.md",
+				"Wrote .github/PULL_REQUEST_TEMPLATE.md",
+				"Wrote .github/dependabot.yml",
+				"Wrote bartleby.toml (saves name and registries)",
+				"Next, to see how this project differs from Bartleby, run bartleby check.",
+				"",
+			].join("\n"),
+		);
+		expect(await read(cwd, "README.md")).toBe("# Mine\n");
+		expect(await read(cwd, ".github/PULL_REQUEST_TEMPLATE.md")).not.toContain(
+			"not accepting",
+		);
+	});
+
+	it("adds everything to an almost empty project, and offers answers from its files", async () => {
+		const cwd = await tempDir();
+		await write(cwd, {
+			"package.json": JSON.stringify({
+				name: "lantern",
+				description: "A reading light for your terminal",
+				author: "Suzen Fylke <suzen@example.com>",
+				license: "MIT",
+				repository: "github:you/lantern",
+			}),
+		});
+		const before = await read(cwd, "package.json");
+		const prompter = new FakePrompter({
+			...answers,
+			"--add": "readme,changelog,github,site",
+			[LICENSE_QUESTION]: "yes",
+		});
+		const result = await cli(["init"], { cwd, prompter });
+		expect(result.code).toBe(0);
+		expect(prompter.asked).toEqual([
+			"--add",
+			LICENSE_QUESTION,
+			...Object.keys(answers),
+		]);
+		expect(prompter.offered).toMatchObject({
+			"--add": ["readme", "changelog", "github", "site"],
+			[LICENSE_QUESTION]: "no",
+			"--name": "lantern",
+			"--tagline": "A reading light for your terminal",
+			"--author": "Suzen Fylke",
+			"--url": "https://you.github.io/lantern/",
+			"--registries": ["npm"],
+		});
+		expect(result.stdout).toContain("Wrote LICENSE\n");
+		expect(result.stdout).toContain("Wrote .gitignore (adds _site/)\n");
+		expect(result.stdout).toContain("Next, before the page is first published");
+		expect(result.stdout).not.toContain("bartleby check");
+		expect(await read(cwd, "README.md")).toContain("[MIT License](LICENSE)");
+		expect(parse(await read(cwd, "bartleby.toml"))).toEqual({
+			name: "Demo",
+			tagline: "Does a thing.",
+			summary: "It does the thing for you.",
+			author: "Suzen Fylke",
+			author_website: "https://suzenfylke.com",
+			url: "https://suzenfylke.com/demo/",
+			initial: "D",
+			accent: "teal",
+			registries: ["npm"],
+			license: "MIT",
+		});
+		expect(await read(cwd, "package.json")).toBe(before);
+
+		const check = await cli(["check"], { cwd });
+		expect(check.stdout).toContain("No problems found.");
+	});
+
+	it("writes the same files as new", async () => {
+		const made = await tempDir();
+		await cli(["new", ".", ...flags, "--license", "MIT"], { cwd: made });
+		const added = await tempDir();
+		const args = ["--add", "readme,changelog,github,site", "--license", "MIT"];
+		const result = await cli(["init", ...args, ...flags], { cwd: added });
+		expect(result.code).toBe(0);
+		const fromNew = await snapshotTree(made);
+		const fromInit = await snapshotTree(added);
+		expect([...fromInit.keys()].sort()).toEqual([...fromNew.keys()].sort());
+		// new also saves a version and has more in .gitignore.
+		for (const file of fromNew.keys())
+			if (file !== "bartleby.toml" && file !== ".gitignore")
+				expect(fromInit.get(file), file).toBe(fromNew.get(file));
+	});
+
+	it("asks for the author when only the license needs it", async () => {
+		const cwd = await tempDir();
+		await write(cwd, { "package.json": '{ "license": "MIT" }' });
+		const prompter = new FakePrompter({
+			...answers,
+			"--add": "github",
+			[LICENSE_QUESTION]: "yes",
+		});
+		await cli(["init"], { cwd, prompter });
+		expect(prompter.asked).toEqual([
+			"--add",
+			LICENSE_QUESTION,
+			"--author",
+			"--registries",
+		]);
+		expect(await read(cwd, "LICENSE")).toContain("2026 Suzen Fylke");
+	});
+
+	it.each([
+		["MIT", "Pass --license MIT to add one"],
+		["ISC", "Add a license file first"],
+	])(
+		"warns about %s in package.json when it can't ask",
+		async (license, fix) => {
+			const cwd = await tempDir();
+			await write(cwd, { "package.json": JSON.stringify({ license }) });
+			const result = await cli(["init", "--add", "github"], { cwd });
+			expect(result.code).toBe(0);
+			expect(result.stderr).toBe(
+				`Warning: package.json says the license is ${license}, but there's no license file, so Bartleby's files will say this project has no license. ${fix}, or remove the license from package.json.\n`,
+			);
+		},
+	);
+
+	it("refuses to put another license beside the project's, even with --force", async () => {
+		const cwd = await tempDir();
+		await write(cwd, { COPYING: "GNU GENERAL PUBLIC LICENSE\n" });
+		const args = ["--add", "github", "--license", "MIT", "--force"];
+		const result = await cli(["init", ...args], { cwd });
+		expect(result.code).toBe(2);
+		expect(result.stderr).toBe(
+			"Could not add the MIT License: this project already has a different license in COPYING.\nLeave out --license to keep the license in COPYING.\n",
+		);
+		expect([...(await snapshotTree(cwd)).keys()]).toEqual(["COPYING"]);
+	});
+
+	it("writes nothing when nothing is ticked", async () => {
+		const cwd = await tempDir();
+		const prompter = new FakePrompter({ "--add": "" });
+		const result = await cli(["init"], { cwd, prompter });
+		expect(result).toEqual({
+			code: 0,
+			stdout: "You didn't choose anything to add, so nothing was written.\n",
+			stderr: "",
+		});
+		expect((await snapshotTree(cwd)).size).toBe(0);
+	});
+
+	it.each([
+		[["init"], /^Missing a value for --add/],
+		[
+			["init", "--add", "readme,icon"],
+			/^Could not add "readme,icon": bartleby init can add readme, changelog, github, and site\./,
+		],
+		[
+			["init", "--add", "changelog", "--author-website", "https://a.example"],
+			/^Could not use --author-website: .*\nLeave out --author-website, or also add site\./,
+		],
+	])("stops on %j outside a terminal", async (args, message) => {
+		const cwd = await tempDir();
+		const result = await cli(args, { cwd });
+		expect(result.code).toBe(2);
+		expect(result.stderr).toMatch(message);
+		expect((await snapshotTree(cwd)).size).toBe(0);
+	});
+});

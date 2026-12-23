@@ -33,7 +33,7 @@ Every page is marked as English, with `lang="en"`. The templates and the byline 
 
 ## Shared links
 
-The page's address comes from `url` in `bartleby.toml`, such as `https://you.github.io/project/`. `bartleby add site` asks for it, and offers the GitHub Pages address when `bartleby.toml` names a GitHub repository. Like every setting `build site` reads, a missing `url` is an error.
+The page's address comes from `url` in `bartleby.toml`, such as `https://you.github.io/project/`. `bartleby add site` asks for it, and offers the GitHub Pages address when `bartleby.toml` names a GitHub repository. `bartleby init` also looks for one in `package.json` and the git remote. Like every setting `build site` reads, a missing `url` is an error.
 
 The address goes in the page's canonical link and its Open Graph tags, which point to `social-preview.png`. Social sites and chat apps need a full address for that picture, which is why the setting is required.
 

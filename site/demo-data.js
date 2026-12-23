@@ -353,7 +353,7 @@ window.BARTLEBY_DEMO = {
 		],
 		"folderNotEmpty": [
 			"Could not make a new project in %name%: that folder already has files in it.",
-			"Pick a folder that doesn't exist yet, or run bartleby add in %name% to add parts to the project there."
+			"Pick a folder that doesn't exist yet, or run bartleby init in %name% to add Bartleby to the project there."
 		],
 		"path": [
 			"Could not use \"\" as the path: it has no folder name in it.",

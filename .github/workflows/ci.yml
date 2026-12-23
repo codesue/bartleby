@@ -109,6 +109,15 @@ jobs:
           b draft newsletter release --release-version 0.1.0 --repository https://github.com/codesue/bartleby-rc-test-placeholder --no-input
 
           cd ..
+          mkdir existing
+          cd existing
+          git init --quiet -b main
+          echo '{ "name": "demo", "version": "0.0.0", "license": "MIT" }' > package.json
+          printf '# Demo\n' > README.md
+          b init --add readme,changelog,github,site --name Demo --tagline "Does a thing." --summary "It does the thing for you." --author "Suzen Fylke" --author-website https://suzenfylke.com --url https://codesue.github.io/bartleby-rc-test-placeholder/ --initial D --accent moss --license MIT --no-input
+          b check
+          cd ..
+
           b new demo --name Demo --tagline "Does a thing." --summary "It does the thing for you." --author "Suzen Fylke" --author-website https://suzenfylke.com --url https://codesue.github.io/bartleby-rc-test-placeholder/ --initial D --accent moss --registries npm --license MIT --no-input
       - uses: actions/upload-artifact@v7
         with:

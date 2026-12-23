@@ -57,6 +57,15 @@ export function findLicense(id: string): KnownLicense | undefined {
 	return LICENSES.find((license) => license.id.toLowerCase() === wanted);
 }
 
+/** The license a project's files name, by its identifier or title, or undefined. */
+export function licenseByName(name: string): KnownLicense | undefined {
+	const title = name.toLowerCase();
+	return (
+		findLicense(name) ??
+		LICENSES.find((license) => license.title.toLowerCase() === title)
+	);
+}
+
 /** The license from --license. An identifier Bartleby has no text for is an error. */
 export function licenseFromFlag(value: string): KnownLicense {
 	const license = findLicense(value);
@@ -80,6 +89,19 @@ async function licenseFile(root: string): Promise<string | undefined> {
 	return names.sort()[0];
 }
 
+/** The license in the project's license file, or undefined if it has none. */
+export async function licenseInFile(
+	root: string,
+): Promise<License | undefined> {
+	const file = await licenseFile(root);
+	if (file === undefined) return undefined;
+	const text = (await readIfExists(path.join(root, file), file)) ?? "";
+	// A longer license can mention another one, so look only at the start.
+	const start = text.slice(0, 300);
+	const known = LICENSES.find((license) => license.wording.test(start));
+	return { title: known?.title ?? UNKNOWN_TITLE, file };
+}
+
 /**
  * The project's license: the one saved in bartleby.toml, or else the one its
  * license file has. Undefined if it has neither.
@@ -88,7 +110,6 @@ export async function projectLicense(
 	config: ProjectConfig,
 	root: string,
 ): Promise<License | undefined> {
-	const file = await licenseFile(root);
 	const saved = textSetting(config, "license");
 	if (saved !== undefined) {
 		const license = findLicense(saved);
@@ -99,12 +120,8 @@ export async function projectLicense(
 				saved,
 				`one of ${ids().join(" or ")}`,
 			);
-		return { title: license.title, file: file ?? LICENSE_FILE };
+		const file = (await licenseFile(root)) ?? LICENSE_FILE;
+		return { title: license.title, file };
 	}
-	if (file === undefined) return undefined;
-	const text = (await readIfExists(path.join(root, file), file)) ?? "";
-	// A longer license can mention another one, so look only at the start.
-	const start = text.slice(0, 300);
-	const known = LICENSES.find((license) => license.wording.test(start));
-	return { title: known?.title ?? UNKNOWN_TITLE, file };
+	return licenseInFile(root);
 }

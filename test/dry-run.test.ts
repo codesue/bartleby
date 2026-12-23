@@ -160,6 +160,33 @@ const commands: Record<string, Case> = {
 			"_site/index.html": "<p>Edited.</p>\n",
 		},
 	},
+	init: {
+		args: [
+			"init",
+			"--add",
+			"readme,changelog,github,site",
+			...readme.slice(2),
+			"--author-website",
+			"https://suzenfylke.com",
+			"--url",
+			"https://suzenfylke.com/demo/",
+			"--initial",
+			"D",
+			"--accent",
+			"plum",
+			"--license",
+			"MIT",
+		],
+		existing: {
+			"README.md": "# Mine\n",
+			"package.json": '{ "name": "demo" }',
+			".gitignore": "node_modules/\n",
+		},
+	},
+	"init --force over edited files": {
+		args: ["init", "--add", "changelog", "--name", "Demo", "--force"],
+		existing: { "CHANGELOG.md": "# Changelog\n\n- Mine.\n" },
+	},
 	new: {
 		args: [
 			"new",

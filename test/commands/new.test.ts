@@ -150,14 +150,14 @@ describe("bartleby new", () => {
 		);
 	});
 
-	it("refuses a folder with files in it, and suggests bartleby add", async () => {
+	it("refuses a folder with files in it, and suggests bartleby init", async () => {
 		const dir = await tempDir();
 		await mkdir(path.join(dir, "demo"));
 		await writeFile(path.join(dir, "demo", "notes.txt"), "mine\n");
 		const result = await cli(["new", "demo", ...flags], { cwd: dir });
 		expect(result.code).toBe(1);
 		expect(result.stderr).toMatch(
-			/^Could not make a new project in demo: that folder already has files in it\.\n.*bartleby add/,
+			/^Could not make a new project in demo: that folder already has files in it\.\n.*bartleby init in demo/,
 		);
 		expect([...(await snapshotTree(path.join(dir, "demo"))).keys()]).toEqual([
 			"notes.txt",

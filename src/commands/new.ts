@@ -56,7 +56,7 @@ async function checkEmpty(root: string, shown: string): Promise<void> {
 }
 
 /** Plans LICENSE with the current year and the author. */
-async function planLicense(
+export async function planLicense(
 	plan: Plan,
 	root: string,
 	license: KnownLicense,

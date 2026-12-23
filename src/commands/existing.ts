@@ -19,7 +19,8 @@ import { planStyles } from "./add/styles.js";
 /** Where add styles writes: public/, styles/, or the top folder, which 0.2.0 used. */
 const STYLES_FOLDERS = ["public", "styles", "."];
 
-const exists = async (file: string) =>
+/** True if there's a file or folder at this path. */
+export const exists = async (file: string) =>
 	(await stat(file).catch(() => undefined)) !== undefined;
 
 /** Adds each file in `planned` that the project already has to `plan`. */

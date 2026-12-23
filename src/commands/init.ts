@@ -1,0 +1,280 @@
+import path from "node:path";
+import {
+	CONFIG_FILE,
+	type ProjectConfig,
+	readProjectConfig,
+	type Settings,
+	updateConfig,
+} from "../config.js";
+import type { Context } from "../context.js";
+import { type NamedLicense, projectDetails } from "../details.js";
+import { pageIgnoredBy, planSiteIgnore } from "../gitignore.js";
+import {
+	type KnownLicense,
+	licenseByName,
+	licenseFromFlag,
+	licenseInFile,
+	projectLicense,
+} from "../license.js";
+import { errors, listWords, questions, report, warnings } from "../messages.js";
+import { Plan, runAddPlan, type WriteOptions } from "../plan.js";
+import { parseRegistries } from "../registries.js";
+import { planChangelog } from "./add/changelog.js";
+import { GITHUB_FILES, planGithub, registriesValue } from "./add/github.js";
+import {
+	authorValue,
+	nameValue,
+	type ReadmeValues,
+	readmeValues,
+	renderReadme,
+} from "./add/readme.js";
+import {
+	type AddSiteOptions,
+	PAGES_WORKFLOW,
+	planSite,
+	siteSettings,
+	siteValues,
+} from "./add/site.js";
+import { PAGE_FILE } from "./build/site.js";
+import { exists } from "./existing.js";
+import { planLicense } from "./new.js";
+
+/** What init can add, by the names --add takes. They match the add commands. */
+const CHOICES = ["readme", "changelog", "github", "site"] as const;
+type Choice = (typeof CHOICES)[number];
+
+/** The files each choice writes. */
+const FILES: Record<Choice, string[]> = {
+	readme: ["README.md"],
+	changelog: ["CHANGELOG.md", "RELEASING.md"],
+	github: GITHUB_FILES.map((file) => `.github/${file}`),
+	site: [PAGE_FILE, PAGES_WORKFLOW],
+};
+
+export interface InitOptions extends AddSiteOptions, WriteOptions {
+	add?: string;
+	registries?: string;
+	license?: string;
+}
+
+/** The choices that use each flag's value. */
+const USED_BY = {
+	name: ["readme", "changelog", "site"],
+	tagline: ["readme", "site"],
+	summary: ["readme", "site"],
+	author: ["readme", "site"],
+	authorWebsite: ["site"],
+	url: ["site"],
+	initial: ["site"],
+	accent: ["site"],
+	registries: ["changelog", "github"],
+} satisfies Partial<Record<keyof InitOptions, Choice[]>>;
+
+/** The choices from --add, such as readme,changelog, in a fixed order. */
+function parseChoices(value: string): Choice[] {
+	const names = value
+		.split(",")
+		.map((name) => name.trim().toLowerCase())
+		.filter(Boolean);
+	const known = CHOICES.filter((choice) => names.includes(choice));
+	if (known.length === 0 || names.some((name) => !isChoice(name)))
+		throw errors.unknownChoice(value, listWords([...CHOICES]));
+	return known;
+}
+
+function isChoice(name: string): name is Choice {
+	return (CHOICES as readonly string[]).includes(name);
+}
+
+/** How many of a choice's files the project already has. */
+async function countExisting(root: string, choice: Choice): Promise<number> {
+	const found = await Promise.all(
+		FILES[choice].map((file) => exists(path.join(root, file))),
+	);
+	return found.filter(Boolean).length;
+}
+
+/**
+ * Why a choice starts without a tick, or undefined if it starts with one: the
+ * project has all its files, or another tool may use site/.
+ */
+async function reasonNotTicked(
+	root: string,
+	choice: Choice,
+): Promise<string | undefined> {
+	const reasons = questions.notTicked;
+	if (choice === "site") {
+		if ((await pageIgnoredBy(root)).length > 0) return reasons.siteIgnored;
+		if (await exists(path.join(root, "site"))) return reasons.siteExists;
+		return undefined;
+	}
+	const count = await countExisting(root, choice);
+	return count === FILES[choice].length ? reasons[choice] : undefined;
+}
+
+/** What to add: from --add, or from a question that starts with what's missing ticked. */
+async function chooseWhat(
+	flag: string | undefined,
+	root: string,
+	ctx: Context,
+): Promise<Choice[]> {
+	if (flag !== undefined) return parseChoices(flag);
+	const options = [];
+	const ticked: Choice[] = [];
+	for (const value of CHOICES) {
+		const { label, hint } = questions.addChoices[value];
+		const reason = await reasonNotTicked(root, value);
+		if (reason === undefined) {
+			ticked.push(value);
+			options.push({ value, label, hint });
+		} else {
+			// A terminal shows a hint only once an option is ticked or in focus.
+			options.push({ value, label: `${label} (${reason})` });
+		}
+	}
+	const answer = await ctx.prompter.multiselect<Choice>({
+		message: questions.add,
+		flag: "--add",
+		options,
+		initialValues: ticked,
+	});
+	return CHOICES.filter((choice) => answer.includes(choice));
+}
+
+/** Fails on a flag that nothing being added uses, rather than ignoring it. */
+function checkFlags(options: InitOptions, chosen: Choice[]): void {
+	for (const [key, choices] of Object.entries(USED_BY)) {
+		if (options[key as keyof typeof USED_BY] === undefined) continue;
+		if (choices.some((choice) => chosen.includes(choice))) continue;
+		// A new LICENSE names the author.
+		if (key === "author" && options.license !== undefined) continue;
+		const flag = `--${key === "authorWebsite" ? "author-website" : key}`;
+		throw errors.unusedFlag(flag, listWords(choices, "or"));
+	}
+}
+
+/** Fails if --license names another license than the project's license file has. */
+async function checkLicenseFlag(root: string, license: KnownLicense) {
+	const existing = await licenseInFile(root);
+	if (existing && existing.title !== license.title)
+		throw errors.licenseExists(license.title, existing.file);
+}
+
+/**
+ * Asks whether to add the license that package.json or pyproject.toml names,
+ * for a project with no license file. Warns instead when Bartleby can't ask,
+ * or doesn't have that license's text.
+ */
+async function offerLicense(
+	{ file, name }: NamedLicense,
+	ctx: Context,
+): Promise<KnownLicense | undefined> {
+	const license = licenseByName(name);
+	if (!license || !ctx.prompter.interactive) {
+		ctx.stderr.write(`${warnings.noLicenseFile(file, name, license?.id)}\n`);
+		return undefined;
+	}
+	const answer = await ctx.prompter.choose({
+		message: questions.license(file, name),
+		options: [
+			{ value: "no", label: questions.licenseChoices.no },
+			{ value: "yes", label: questions.licenseChoices.yes(license.title) },
+		],
+		initialValue: "no",
+	});
+	return answer === "yes" ? license : undefined;
+}
+
+/** True if the project keeps a file of its own where Bartleby has one too. */
+async function keepsOwnFiles(
+	root: string,
+	chosen: Choice[],
+	skipped: boolean,
+): Promise<boolean> {
+	if (skipped) return true;
+	for (const choice of CHOICES)
+		if (!chosen.includes(choice) && (await countExisting(root, choice)) > 0)
+			return true;
+	return false;
+}
+
+/**
+ * Adds Bartleby to an existing project: any of the README, changelog, GitHub
+ * files, and project page, with bartleby.toml. Its questions offer what the
+ * project's files say, and it asks them all before it writes anything.
+ */
+export async function initProject(options: InitOptions, ctx: Context) {
+	const root = ctx.cwd;
+	const config: ProjectConfig = await readProjectConfig(root);
+	// Check the flags before asking anything.
+	let newLicense: KnownLicense | undefined;
+	if (options.license !== undefined) {
+		newLicense = licenseFromFlag(options.license);
+		await checkLicenseFlag(root, newLicense);
+	}
+	if (options.registries !== undefined) parseRegistries(options.registries);
+
+	const chosen = await chooseWhat(options.add, root, ctx);
+	if (chosen.length === 0) {
+		ctx.stdout.write(`${report.nothingChosen}\n`);
+		return;
+	}
+	checkFlags(options, chosen);
+	const has = (choice: Choice) => chosen.includes(choice);
+	if (has("site")) {
+		const ignoredBy = await pageIgnoredBy(root);
+		if (ignoredBy.length > 0)
+			ctx.stderr.write(`${warnings.pageIgnored(ignoredBy)}\n`);
+	}
+
+	const details = await projectDetails(root);
+	const existingLicense = await projectLicense(config, root);
+	// Only the README and the pull request template mention a license.
+	const mentionsLicense = has("readme") || has("github");
+	if (!newLicense && !existingLicense && mentionsLicense && details.license)
+		newLicense = await offerLicense(details.license, ctx);
+	const license = newLicense ?? existingLicense;
+
+	const settings: Settings = {};
+	let readme: ReadmeValues | undefined;
+	if (has("site")) {
+		const site = await siteValues(options, config, root, ctx, details);
+		readme = site.readme;
+		Object.assign(settings, siteSettings(site));
+	} else if (has("readme")) {
+		readme = await readmeValues(options, config, root, ctx, details);
+		Object.assign(settings, readme);
+	} else if (has("changelog")) {
+		settings.name = await nameValue(options.name, config, root, ctx, details);
+	}
+	let licenseToWrite: KnownLicense | undefined;
+	if (!(await licenseInFile(root))) licenseToWrite = newLicense;
+	if (licenseToWrite && !readme)
+		settings.author = await authorValue(options.author, config, ctx, details);
+	const usesRegistries = has("changelog") || has("github");
+	const registries = usesRegistries
+		? await registriesValue(options.registries, config, root, ctx)
+		: [];
+	if (usesRegistries) settings.registries = registries;
+	settings.license = newLicense?.id;
+
+	const plan = new Plan(root);
+	if (has("readme") && readme)
+		plan.write("README.md", await renderReadme(readme, license, ctx));
+	if (has("changelog"))
+		await planChangelog(plan, root, settings.name ?? "", registries);
+	if (licenseToWrite)
+		await planLicense(plan, root, licenseToWrite, settings.author ?? "", ctx);
+	if (has("site") && readme) await planSite(plan, root, readme);
+	if (has("github")) await planGithub(plan, root, registries, license);
+	if (has("site")) await planSiteIgnore(plan, root);
+	const saved = updateConfig(config, settings);
+	plan.update(CONFIG_FILE, saved.contents, saved.changed);
+
+	const outcomes = await runAddPlan(plan, options, ctx);
+	if (options.dryRun) return;
+	const skipped = outcomes.some(({ status }) => status.startsWith("skip"));
+	if (has("site")) ctx.stdout.write(`${report.pagesNext}\n`);
+	if (await keepsOwnFiles(root, chosen, skipped))
+		ctx.stdout.write(`${report.checkNext}\n`);
+}

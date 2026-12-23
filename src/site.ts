@@ -89,6 +89,21 @@ export function sectionHeadings(source: string): string[] {
 }
 
 /**
+ * The first # heading as plain text, without images, links, or other markup.
+ * Undefined if there is none, or it has no text.
+ */
+export function titleText(source: string): string | undefined {
+	const tokens = markdown.parse(source, {});
+	const at = tokens.findIndex((token) => isHeading(token, "h1"));
+	if (at === -1) return undefined;
+	const text = (tokens[at + 1]?.children ?? [])
+		.filter((token) => token.type === "text" || token.type === "code_inline")
+		.map((token) => token.content)
+		.join("");
+	return text.trim() || undefined;
+}
+
+/**
  * Splits the page's Markdown into its title, intro, and sections. Undefined
  * when it has no # heading before its first ## heading.
  */
