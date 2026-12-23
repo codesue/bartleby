@@ -82,6 +82,8 @@ Could not use "green" as the accent: it isn't one of blue, coral, moss, teal, or
 Pass an accent name, or a hex color such as 8db872. In a shell, quote a color that starts with #, as in --accent '#8db872'.
 ```
 
+Errors about the command line itself, such as a flag the command doesn't take, follow the same pattern.
+
 Help follows [clig.dev](https://clig.dev/). Where examples help, a command's help ends with them, one per line with a `#` comment, as in the README's Usage section.
 
 ## Problems and differences

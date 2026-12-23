@@ -594,6 +594,10 @@ export const checks = {
 	},
 } as const;
 
+/** A shell reads an unquoted # as the start of a comment, so it drops a color such as #8db872. */
+const quoteHex =
+	"In a shell, quote a color that starts with #, as in --accent '#8db872'.";
+
 /** Why Bartleby didn't ask for a missing value. */
 const noQuestions = {
 	outsideTerminal: "Bartleby only asks questions when it runs in a terminal",
@@ -655,7 +659,7 @@ export const errors = {
 		new BartlebyError(
 			`Could not use "${value}" as the accent`,
 			`it isn't one of ${names}, or a hex color`,
-			"Pass an accent name, or a hex color such as 8db872. In a shell, quote a color that starts with #, as in --accent '#8db872'.",
+			`Pass an accent name, or a hex color such as 8db872. ${quoteHex}`,
 			EXIT_USAGE,
 		),
 	badConfigList: (file: string, key: string) =>
@@ -962,6 +966,50 @@ export const errors = {
 			`Could not draft an announcement for ${value}`,
 			"announcements are for releases, not release candidates or dev versions",
 			`Pass a release, such as --release-version ${release}, once it's out.`,
+			EXIT_USAGE,
+		),
+	/** A flag the command doesn't take. `similar` is a flag it takes with a similar name. */
+	unknownOption: (flag: string, command: string, similar?: string) =>
+		new BartlebyError(
+			`Could not use ${flag}`,
+			`${command} doesn't take it`,
+			similar ? `Did you mean ${similar}?` : `Leave out ${flag}.`,
+			EXIT_USAGE,
+		),
+	/** `known` is "new, init, ..., or update". `similar` is a command with a similar name. */
+	unknownCommand: (
+		name: string,
+		command: string,
+		known: string,
+		similar?: string,
+	) =>
+		new BartlebyError(
+			`Could not run ${command} ${name}`,
+			`${name} isn't one of ${known}`,
+			similar ? `Did you mean ${command} ${similar}?` : "Pick one of those.",
+			EXIT_USAGE,
+		),
+	/** A flag at the end of the line, with no value after it. `syntax` is how help shows it, such as --initial <letter>. */
+	flagWithoutValue: (syntax: string) => {
+		const flag = syntax.split(" ")[0];
+		let next = `Put the value right after the flag, as in ${syntax}.`;
+		// An unquoted --accent #8db872 reaches Bartleby as --accent alone.
+		if (flag === "--accent") next = `${next} ${quoteHex}`;
+		return new BartlebyError(
+			`Missing a value for ${flag}`,
+			"nothing comes after it",
+			next,
+			EXIT_USAGE,
+		);
+	},
+	/** `value` is the first argument past the ones the command takes, and `argument` is the one it takes, if any, such as path. */
+	extraArgument: (value: string, command: string, argument?: string) =>
+		new BartlebyError(
+			`Could not use "${value}"`,
+			argument
+				? `${command} takes only one ${argument}`
+				: `${command} takes no arguments`,
+			"If it's part of a value with spaces, put the whole value in quotes. If not, leave it out.",
 			EXIT_USAGE,
 		),
 	missingAsset: (file: string, reason: string) =>

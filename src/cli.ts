@@ -1,6 +1,6 @@
 // The commander program. `run` takes its context as an argument so tests can
 // call it directly; bin.ts calls it with the real terminal.
-import { Command, CommanderError, Option } from "commander";
+import { Command, CommanderError, type ErrorOptions, Option } from "commander";
 import { addChangelog } from "./commands/add/changelog.js";
 import { addGithub } from "./commands/add/github.js";
 import { addIcon } from "./commands/add/icon.js";
@@ -29,7 +29,7 @@ import {
 	EXIT_USAGE,
 	ProblemsFoundError,
 } from "./errors.js";
-import { help, report } from "./messages.js";
+import { errors, help, listWords, report } from "./messages.js";
 import { packageVersion } from "./paths.js";
 import { NonInteractivePrompter } from "./prompter.js";
 
@@ -70,10 +70,57 @@ function fullName(command: Command): string {
 	return names.join(" ");
 }
 
+/**
+ * A commander usage error in Bartleby's words, or undefined for one Bartleby
+ * doesn't expect. commander puts the flag or command it means in quotes, and
+ * its suggestion in "(Did you mean ...?)".
+ */
+function usageError(
+	command: Command,
+	message: string,
+	code: string | undefined,
+): BartlebyError | undefined {
+	const name = fullName(command);
+	const quoted = /'([^']*)'/.exec(message)?.[1];
+	const similar = /\(Did you mean (.+)\?\)/.exec(message)?.[1];
+	if (code === "commander.unknownOption" && quoted)
+		return errors.unknownOption(quoted, name, similar);
+	if (code === "commander.unknownCommand") {
+		const known = command.commands.map((sub) => sub.name());
+		const unknown = command.args[0] ?? "";
+		return errors.unknownCommand(
+			unknown,
+			name,
+			listWords(known, "or"),
+			similar,
+		);
+	}
+	if (code === "commander.optionMissingArgument" && quoted)
+		return errors.flagWithoutValue(quoted);
+	if (code === "commander.excessArguments") {
+		const takes = command.registeredArguments;
+		const extra = command.args[takes.length] ?? "";
+		return errors.extraArgument(extra, name, takes[0]?.name());
+	}
+	return undefined;
+}
+
+/** A commander Command whose usage errors, such as an unknown flag, are in Bartleby's words. */
+class BartlebyCommand extends Command {
+	override createCommand(name?: string): Command {
+		return new BartlebyCommand(name);
+	}
+
+	override error(message: string, options?: ErrorOptions): never {
+		const error = usageError(this, message, options?.code);
+		return super.error(error ? error.message : message, options);
+	}
+}
+
 export function buildProgram(outerCtx: Context): Command {
 	// --no-input swaps in a prompter that never asks, before the action runs.
 	const ctx: Context = { ...outerCtx };
-	const program = new Command("bartleby")
+	const program = new BartlebyCommand("bartleby")
 		.description(help.program)
 		.version(packageVersion(), "-V, --version", help.version)
 		.helpOption("-h, --help", help.help)

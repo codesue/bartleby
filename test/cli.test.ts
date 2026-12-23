@@ -33,7 +33,41 @@ describe("bartleby", () => {
 			cwd: await tempDir(),
 		});
 		expect(result.code).toBe(2);
-		expect(result.stderr).toContain("unknown option '--nope'");
+		expect(result.stderr).toContain(
+			"Could not use --nope: bartleby add styles doesn't take it.\nLeave out --nope.\n",
+		);
+	});
+
+	it.each([
+		[
+			"a flag with a similar name",
+			["new", "--dryrun"],
+			"Could not use --dryrun: bartleby new doesn't take it.\nDid you mean --dry-run?\n",
+		],
+		[
+			"the commands it has",
+			["add", "scrivener"],
+			"Could not run bartleby add scrivener: scrivener isn't one of styles, readme, icon, changelog, github, or site.\n",
+		],
+		[
+			"how to pass a value",
+			["add", "icon", "--initial"],
+			"Missing a value for --initial: nothing comes after it.\nPut the value right after the flag, as in --initial <letter>.\n",
+		],
+		[
+			"how to quote a color, which a shell drops after an unquoted #",
+			["add", "icon", "--initial", "L", "--accent"],
+			"Missing a value for --accent: nothing comes after it.\nPut the value right after the flag, as in --accent <name-or-hex>. In a shell, quote a color that starts with #, as in --accent '#8db872'.\n",
+		],
+		[
+			"how to quote a value with spaces",
+			["draft", "post", "note", "--title", "My", "Post"],
+			'Could not use "Post": bartleby draft post note takes no arguments.\nIf it\'s part of a value with spaces, put the whole value in quotes. If not, leave it out.\n',
+		],
+	])("after a usage error, names %s", async (_name, argv, message) => {
+		const result = await cli(argv, { cwd: await tempDir() });
+		expect(result.code).toBe(2);
+		expect(result.stderr.slice(0, message.length)).toBe(message);
 	});
 
 	it("uses exit code 2 for an unknown command", async () => {
