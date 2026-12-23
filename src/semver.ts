@@ -135,3 +135,14 @@ export function nextVersions(current: Version): NextVersion[] {
 export function caretRange(version: Version): string {
 	return `^${version.major}.${version.minor}.0`;
 }
+
+/**
+ * True if npm treats the two versions as compatible, so the earlier one's
+ * range includes the later one. Before 1.0, they must share a minor version.
+ * From 1.0, they only need to share a major version.
+ */
+export function areCompatible(a: Version, b: Version): boolean {
+	if (a.major !== b.major) return false;
+	if (a.major === 0) return a.minor === b.minor;
+	return true;
+}

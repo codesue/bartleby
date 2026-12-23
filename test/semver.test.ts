@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+	areCompatible,
 	caretRange,
 	compareVersions,
 	formatPypiVersion,
@@ -79,5 +80,17 @@ describe("versions", () => {
 	])("gives %s the range %s", (text, range) => {
 		const version = parseVersion(text) ?? expect.fail(text);
 		expect(caretRange(version)).toBe(range);
+	});
+
+	it.each([
+		["0.2.0", "0.2.3", true],
+		["0.2.0", "0.3.0", false],
+		["0.9.0", "1.0.0", false],
+		["1.0.0", "1.4.2", true],
+		["1.4.0", "2.0.0", false],
+	])("compares %s and %s for compatibility: %s", (a, b, compatible) => {
+		const earlier = parseVersion(a) ?? expect.fail(a);
+		const later = parseVersion(b) ?? expect.fail(b);
+		expect(areCompatible(earlier, later)).toBe(compatible);
 	});
 });

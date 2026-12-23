@@ -10,7 +10,12 @@ import { errors } from "../messages.js";
 import { packageVersion } from "../paths.js";
 import { Plan } from "../plan.js";
 import { detectRegistries, savedRegistries } from "../registries.js";
-import { caretRange, parseVersion, type Version } from "../semver.js";
+import {
+	areCompatible,
+	caretRange,
+	parseVersion,
+	type Version,
+} from "../semver.js";
 import { changelogName, planChangelog } from "./add/changelog.js";
 import { planGithub } from "./add/github.js";
 import { bartlebyVersion, PAGES_WORKFLOW } from "./add/site.js";
@@ -66,7 +71,7 @@ export interface Workflow {
 	runs: string;
 	/** True when `runs` is a range such as ^0.2.0, as Bartleby writes it. */
 	hasRange: boolean;
-	/** True when that range is for an earlier minor version than the running Bartleby. */
+	/** True when that range is too old to include the running Bartleby. */
 	isOlder: boolean;
 }
 
@@ -92,8 +97,10 @@ export async function readWorkflow(
 	if (!runs) return undefined;
 	const version = parseVersion(runs.replace(/^\^/, ""));
 	if (!version) return { text, runs, hasRange: false, isOlder: false };
-	const order = compareMinors(version, bartlebyVersion());
+	const running = bartlebyVersion();
+	const order = compareMinors(version, running);
 	if (order > 0) throw errors.projectIsNewer(command, runs, packageVersion());
 	const hasRange = runs.startsWith("^");
-	return { text, runs, hasRange, isOlder: hasRange && order < 0 };
+	const isOlder = hasRange && order < 0 && !areCompatible(version, running);
+	return { text, runs, hasRange, isOlder };
 }
