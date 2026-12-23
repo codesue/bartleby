@@ -274,6 +274,30 @@ const commands: Record<string, Case> = {
 		],
 		existing: released,
 	},
+	retire: {
+		args: [
+			"retire",
+			"--repository",
+			"https://github.com/me/demo",
+			"--date",
+			"2026-12-23",
+		],
+		existing: {
+			...released,
+			"README.md": "# Demo\n\nDoes a thing.\n",
+			"site/index.md": "# Demo\n\nIt does the thing.\n",
+		},
+	},
+	"draft microblog farewell": {
+		args: [
+			"draft",
+			"microblog",
+			"farewell",
+			"--repository",
+			"https://github.com/me/demo",
+		],
+		existing: released,
+	},
 	"new in the current, empty folder": {
 		args: [
 			"new",

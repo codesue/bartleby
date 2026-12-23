@@ -43,25 +43,46 @@ const changes =
 	"Bartleby writes release notes.\n\n### Added\n\n- `bartleby release` sets a new version.\n\n### Fixed\n\n- Icons are sharper.";
 
 /**
- * The values draft.ts passes a draft template. Those about a release are null
- * in other templates, and a subject is only for notes outside posts.
+ * The values draft.ts passes a draft template. Those about a release or a
+ * farewell are null in other templates, and a subject is only for notes
+ * outside posts.
  */
 function draftValues(format: Format, template: TemplateName) {
 	const release = template === "release";
-	const subject = format === "post" || release ? null : "New icons";
+	const farewell = template === "farewell";
+	const project = release || farewell;
+	const subject = format === "post" || project ? null : "New icons";
+	let title = subject ?? "Bartleby 0.1.0";
+	if (farewell) title = "Retiring Bartleby";
+	if (format === "post") title = post.title;
 	return {
 		...post,
 		template,
-		title: format === "post" ? post.title : (subject ?? "Bartleby 0.1.0"),
+		title,
 		subject,
-		name: release ? "Bartleby" : null,
+		name: project ? "Bartleby" : null,
+		repository: project ? "https://github.com/codesue/bartleby" : null,
 		version: release ? "0.1.0" : null,
 		summary: release ? "Bartleby writes release notes." : null,
 		link: release
 			? "https://github.com/codesue/bartleby/releases/tag/v0.1.0"
 			: null,
+		releases: farewell
+			? { count: "three", first: "0.1.0", last: "0.3.0" }
+			: null,
 	};
 }
+
+/** What retire passes its templates, for a project whose last release is 0.4.1. */
+const retirement = {
+	name: "Bartleby",
+	date: "2026-12-23",
+	longDate: "December 23, 2026",
+	release: "0.4.1",
+	releaseLink: "https://github.com/codesue/bartleby/releases/tag/v0.4.1",
+	repository: "https://github.com/codesue/bartleby",
+	replacement: null,
+};
 
 interface Sample {
 	template: string;
@@ -134,6 +155,34 @@ const samples: Record<string, Sample> = {
 			installs: [],
 		},
 		snapshot: "release/release-notes-candidate.md",
+	},
+	"retirement notice": {
+		template: "retire/notice.md.njk",
+		values: retirement,
+		snapshot: "retire/notice.md",
+	},
+	"retirement notice with a replacement": {
+		template: "retire/notice.md.njk",
+		values: {
+			...retirement,
+			replacement: { name: "Tangerine", url: "https://example.com/tangerine" },
+		},
+		snapshot: "retire/notice-replacement.md",
+	},
+	"retirement notice before a first release": {
+		template: "retire/notice.md.njk",
+		values: { ...retirement, release: null, releaseLink: null },
+		snapshot: "retire/notice-unreleased.md",
+	},
+	"Retired section": {
+		template: "retire/changelog.md.njk",
+		values: retirement,
+		snapshot: "retire/changelog.md",
+	},
+	"Retired section before a first release": {
+		template: "retire/changelog.md.njk",
+		values: { ...retirement, release: null },
+		snapshot: "retire/changelog-unreleased.md",
 	},
 	".gitignore": {
 		template: "repo/.gitignore.njk",

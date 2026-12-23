@@ -7,6 +7,7 @@ import {
 	latestRelease,
 	readChangelog,
 	released,
+	releases,
 } from "../../changelog.js";
 import {
 	CONFIG_FILE,
@@ -36,7 +37,9 @@ import {
 	parseDate,
 	parseTags,
 	plainText,
+	type ReleaseHistory,
 	releaseFlag,
+	releaseHistory,
 	releaseLink,
 	releaseProblem,
 	repositoryFlag,
@@ -100,9 +103,13 @@ export const FLAGS: Record<DraftFlag, { syntax: string; help: string }> = {
 
 const POST: DraftFlag[] = ["title", "description", "tags", "date", "out"];
 const RELEASE: DraftFlag[] = ["releaseVersion", "name", "repository"];
+const FAREWELL: DraftFlag[] = ["name", "repository"];
 const SUBJECT: DraftFlag[] = ["subject"];
 
-export type TemplateName = "note" | "build" | "essay" | "release";
+/** Where drafts about retiring a project go, in .bartleby/drafts/. */
+export const FAREWELL_FOLDER = "farewell";
+
+export type TemplateName = "note" | "build" | "essay" | "release" | "farewell";
 
 export interface DraftTemplate {
 	name: TemplateName;
@@ -128,6 +135,14 @@ export const TEMPLATES: DraftTemplate[] = [
 			post: [...RELEASE, ...POST],
 			microblog: RELEASE,
 			newsletter: RELEASE,
+		},
+	},
+	{
+		name: "farewell",
+		formats: {
+			post: [...FAREWELL, ...POST],
+			microblog: FAREWELL,
+			newsletter: FAREWELL,
 		},
 	},
 ];
@@ -161,13 +176,34 @@ function checkFlags(options: DraftOptions, ctx: Context): Flags {
 	};
 }
 
-interface Release {
+/** The project a release or farewell is about. */
+interface Project {
 	name: string;
+	repository: string;
+}
+
+interface Release extends Project {
 	version: string;
 	/** The version's section in the changelog, as Markdown. */
 	changes: string;
-	repository: string;
 	link: string;
+}
+
+/** The project's name and repository, from flags, bartleby.toml, or questions. */
+async function projectValues(
+	flags: Flags,
+	config: ProjectConfig,
+	ctx: Context,
+): Promise<Project> {
+	const name = await textValue(
+		"name",
+		flags.name,
+		textSetting(config, "name"),
+		{ message: questions.name, initialValue: path.basename(ctx.cwd) },
+		ctx,
+	);
+	const repository = flags.repository ?? (await repositoryValue(config, ctx));
+	return { name, repository };
 }
 
 /** The changelog's summary of a release, as plain text for a microblog post and Markdown for the rest. */
@@ -202,21 +238,30 @@ async function releaseValues(
 	const changes = released(changelog, release);
 	if (!changes) throw errors.notInChangelog(CHANGELOG_FILE, release);
 
-	const name = await textValue(
-		"name",
-		flags.name,
-		textSetting(config, "name"),
-		{ message: questions.name, initialValue: path.basename(ctx.cwd) },
-		ctx,
-	);
-	const repository = flags.repository ?? (await repositoryValue(config, ctx));
+	const project = await projectValues(flags, config, ctx);
 	return {
-		name,
+		...project,
 		version: release,
 		changes,
-		repository,
-		link: releaseLink(repository, release),
+		link: releaseLink(project.repository, release),
 	};
+}
+
+interface Farewell extends Project {
+	/** The releases in the changelog, if it has any. */
+	releases: ReleaseHistory | null;
+}
+
+/** What a farewell needs: the project's name and repository, and its releases. */
+async function farewellValues(
+	flags: Flags,
+	config: ProjectConfig,
+	ctx: Context,
+): Promise<Farewell> {
+	const changelog = await readChangelog(ctx.cwd);
+	const project = await projectValues(flags, config, ctx);
+	const history = changelog ? releaseHistory(releases(changelog)) : undefined;
+	return { ...project, releases: history ?? null };
 }
 
 interface Post {
@@ -227,24 +272,24 @@ interface Post {
 
 /**
  * A post's title, description, and tags, asking for any that weren't passed.
- * A post about a release is titled after it, as in "Demo 0.1.0", unless you
- * say otherwise.
+ * A post about a release is titled after it, as in "Demo 0.1.0", and a
+ * farewell as in "Retiring Demo", unless you say otherwise.
  */
 async function postValues(
 	flags: Flags,
-	releaseTitle: string | undefined,
+	defaultTitle: string | undefined,
 	ctx: Context,
 ): Promise<Post> {
 	const { prompter } = ctx;
 	let title = flags.title;
-	if (title === undefined && releaseTitle && !prompter.interactive)
-		title = releaseTitle;
+	if (title === undefined && defaultTitle && !prompter.interactive)
+		title = defaultTitle;
 	title ??= (
 		await prompter.text({
 			message: questions.title,
 			flag: "--title",
 			placeholder: questions.titleHint,
-			initialValue: releaseTitle,
+			initialValue: defaultTitle,
 			validate: slugProblem,
 		})
 	).trim();
@@ -278,8 +323,9 @@ async function postValues(
 /**
  * Writes one draft: a post to .bartleby/drafts/<slug>.md (or <out>/<slug>.md),
  * a microblog post or newsletter about a subject to
- * .bartleby/drafts/<slug>-<format>.<extension>, and any draft about a
- * release into .bartleby/drafts/<version>/, beside its release notes.
+ * .bartleby/drafts/<slug>-<format>.<extension>, any draft about a release
+ * into .bartleby/drafts/<version>/, beside its release notes, and any
+ * farewell into .bartleby/drafts/farewell/.
  */
 export async function draft(
 	format: Format,
@@ -293,12 +339,19 @@ export async function draft(
 		template === "release"
 			? await releaseValues(flags, config, ctx)
 			: undefined;
+	const farewell =
+		template === "farewell"
+			? await farewellValues(flags, config, ctx)
+			: undefined;
+	const project = release ?? farewell;
 
-	const releaseTitle = release && `${release.name} ${release.version}`;
+	let defaultTitle: string | undefined;
+	if (release) defaultTitle = `${release.name} ${release.version}`;
+	if (farewell) defaultTitle = questions.farewellTitle(farewell.name);
 	let post: Post | undefined;
 	let subject: string | undefined;
-	if (format === "post") post = await postValues(flags, releaseTitle, ctx);
-	else if (!release)
+	if (format === "post") post = await postValues(flags, defaultTitle, ctx);
+	else if (!project)
 		subject =
 			flags.subject ??
 			(
@@ -311,7 +364,9 @@ export async function draft(
 			).trim();
 
 	const drafts = path.resolve(ctx.cwd, DRAFTS_FOLDER);
-	const folder = release ? path.join(drafts, release.version) : drafts;
+	let folder = drafts;
+	if (release) folder = path.join(drafts, release.version);
+	if (farewell) folder = path.join(drafts, FAREWELL_FOLDER);
 	const extension = EXTENSIONS[format];
 	let file = path.join(folder, `${format}.${extension}`);
 	if (subject)
@@ -323,22 +378,24 @@ export async function draft(
 	}
 	const contents = await render(`draft/${format}.${extension}.njk`, {
 		template,
-		title: post?.title ?? subject ?? releaseTitle,
+		title: post?.title ?? subject ?? defaultTitle,
 		subject: subject ?? null,
 		date: flags.date,
 		description: post?.description ?? null,
 		tags: post?.tags ?? [],
-		name: release?.name ?? null,
+		name: project?.name ?? null,
+		repository: project?.repository ?? null,
 		version: release?.version ?? null,
 		summary: release ? draftSummary(release.changes, format) : null,
 		link: release?.link ?? null,
+		releases: farewell?.releases ?? null,
 	});
 
 	const plan = new Plan(ctx.cwd).write(file, contents);
-	if (release) {
+	if (project) {
 		const settings = updateConfig(config, {
-			name: release.name,
-			repository: release.repository,
+			name: project.name,
+			repository: project.repository,
 		});
 		if (settings.changed.length > 0)
 			plan.update(CONFIG_FILE, settings.contents, settings.changed);

@@ -112,6 +112,36 @@ export function releaseLink(repository: string, version: string): string {
 	return `${base}/releases/tag/v${version}`;
 }
 
+/** Numbers up to nine are spelled out, as the Google style guide asks. */
+const SMALL_NUMBERS = [
+	"zero",
+	"one",
+	"two",
+	"three",
+	"four",
+	"five",
+	"six",
+	"seven",
+	"eight",
+	"nine",
+];
+
+/** How many releases a project had, spelled out up to nine, and its first and last. */
+export interface ReleaseHistory {
+	count: string;
+	first: string;
+	last: string;
+}
+
+/** The history of `versions`, newest first as a changelog lists them. Undefined if there are none. */
+export function releaseHistory(versions: string[]): ReleaseHistory | undefined {
+	const last = versions[0];
+	const first = versions.at(-1);
+	if (last === undefined || first === undefined) return undefined;
+	const count = SMALL_NUMBERS[versions.length] ?? String(versions.length);
+	return { count, first, last };
+}
+
 /** The summary at the top of a changelog section, before its first heading or list. Empty if there's none. */
 export function changelogSummary(markdown: string): string {
 	const lines = markdown.split(/\r?\n/);

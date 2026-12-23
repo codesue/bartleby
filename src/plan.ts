@@ -30,7 +30,7 @@ export type PlannedFile = {
 	| { kind: "settings"; saves: string[] }
 	/** A file that only gains this line, such as _site/ in .gitignore. */
 	| { kind: "line"; adds: string }
-	/** A file that `release` edits, such as package.json, and what the edit does, as in "sets version to 0.1.0". */
+	/** A file that `release` or `retire` edits, such as package.json, and what the edit does, as in "sets version to 0.1.0". */
 	| { kind: "edit"; edit: string }
 );
 

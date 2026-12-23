@@ -5,7 +5,7 @@ Bartleby should feel like one tool, whichever command you run. These rules keep 
 ## Names
 
 - **A command is one plain verb.** The word after it names what you get: `add styles`, `draft post`, `build site`.
-- **A name says what really happens.** Bartleby writes files, drafts text, and prints commands. No command is named as if it publishes, sends, or archives anything.
+- **A name says what really happens.** Bartleby writes files, drafts text, and prints commands. No command is named as if it publishes, sends, or archives anything. `retire` marks a project as retired in its files, and prints `gh repo archive` for you to run.
 - **Values go in flags,** such as `--initial L`, not in positional arguments. The exceptions are the path for `new`, the version for `release`, and the template for `draft`.
 - **`--version` is Bartleby's own version.** That's why the release template takes `--release-version`.
 - **Setting names say "directory",** not "folder".
@@ -19,6 +19,8 @@ Every command that writes takes these three:
 - `--no-input` never asks, even in a terminal.
 
 `build site` takes only `--dry-run`. It replaces its own output in `_site/` without asking, and it runs in CI, so it never asks a question.
+
+`retire` takes `--dry-run` and `--no-input`, but not `--force`. It only adds a notice to files, and never replaces one.
 
 `add styles` and `add icon` also take `--out`, which names the folder to write to. Without it, both write to `public/` if the project has one. If it doesn't, styles go in `styles/` and icons go in `icons/`.
 

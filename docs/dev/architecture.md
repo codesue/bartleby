@@ -18,7 +18,7 @@ A plan knows four kinds of file:
 - `write`: an ordinary file. Bartleby asks before replacing one that differs.
 - `update`: `bartleby.toml`. It records the answers you gave, so it changes without asking.
 - `addLine`: a file that gains one line, such as `_site/` in `.gitignore`.
-- `edit`: a targeted change that `bartleby release` makes, such as the version in `package.json`.
+- `edit`: a targeted change that `bartleby release` or `bartleby retire` makes, such as the version in `package.json` or the notice in `README.md`.
 
 The last three change without asking, and the report says what changed.
 
@@ -48,7 +48,7 @@ A value a template uses but isn't given is an error, never an empty gap. HTML te
 
 `src/workflows.ts` reads which workflows in `.github/workflows/` publish to npm or PyPI. `bartleby release` uses it to say that pushing the tag starts one, and `add github`, `init`, `update`, and `check` use it to find two workflows that publish to the same registry. The workflow that `add github` writes links to the [publishing guide](../publishing.md), so keep that guide in step with the template.
 
-`src/git.ts` reads the current branch and whether a release branch exists, so `bartleby release` prints the right steps. It only reads. Outside a git repository, Bartleby works out the steps from the versions alone. For `bartleby add`, `bartleby init`, and `bartleby update`, it checks whether git could restore a file.
+`src/git.ts` reads the current branch and whether a release branch exists, so `bartleby release` prints the right steps. It only reads. Outside a git repository, Bartleby works out the steps from the versions alone. For `bartleby add`, `bartleby init`, and `bartleby update`, it checks whether git could restore a file. For `bartleby retire`, it reads the branch, and whether the last release has a tag and a release branch.
 
 ## Adding Bartleby to a project
 

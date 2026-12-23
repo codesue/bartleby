@@ -11,7 +11,12 @@ import {
 	readChangelog,
 	unreleased,
 } from "../changelog.js";
-import { type ProjectConfig, readProjectConfig } from "../config.js";
+import {
+	CONFIG_FILE,
+	type ProjectConfig,
+	readProjectConfig,
+	textSetting,
+} from "../config.js";
 import type { Context } from "../context.js";
 import { type GitState, readGit } from "../git.js";
 import {
@@ -353,6 +358,8 @@ export async function release(
 ) {
 	const root = ctx.cwd;
 	const config = await readProjectConfig(root);
+	const retired = textSetting(config, "retired");
+	if (retired !== undefined) throw errors.releaseRetired(CONFIG_FILE, retired);
 	const versionFiles = await readVersionFiles(root, config);
 	const { files, current, versionFromTag } = versionFiles;
 	const git = await readGit(root);

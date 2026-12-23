@@ -26,6 +26,7 @@ The page follows one simple shape:
 - Each `##` heading starts a section, with its heading as a small label beside the text.
 - An HTML block with the class `wide`, such as `<figure class="wide">`, spans the whole page. That's where demos go.
 - The footer shows the project's name, its version, and the byline.
+- A retired project's page shows a notice under the tagline, in an `aside` with the class `retired`. `bartleby retire` writes it into `site/index.md`, right after the title.
 
 HTML is allowed anywhere, so a page can hold a live demo. An HTML comment on its own, such as the guidance in a new page, is left out.
 

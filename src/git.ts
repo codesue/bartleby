@@ -1,6 +1,7 @@
 // Reads the project's git state. For bartleby release: which branch it's on,
 // whether that branch has an upstream, whether a branch exists, and whether a
-// file is staged. For bartleby add, init, and update: whether git could bring
+// file is staged. For bartleby retire: the branch, whether a release branch
+// exists, and whether the last release has a tag. For bartleby add, init, and update: whether git could bring
 // back a file that Bartleby is about to replace. For bartleby init: the origin
 // remote's address. Bartleby only reads git. It never
 // runs a command that changes anything, and prints those for you instead.
@@ -38,6 +39,8 @@ export interface GitState {
 	hasBranch: (name: string) => Promise<boolean>;
 	/** True when the file has staged changes. */
 	isStaged: (file: string) => Promise<boolean>;
+	/** True when the tag exists here. */
+	hasTag: (name: string) => Promise<boolean>;
 }
 
 /** The git state of the repository `root` is in, or undefined if it isn't in one or git isn't installed. */
@@ -62,6 +65,7 @@ export async function readGit(root: string): Promise<GitState | undefined> {
 		// git diff --quiet exits with 1 when there are differences.
 		isStaged: async (file) =>
 			(await git(root, ["diff", "--cached", "--quiet", "--", file])).code === 1,
+		hasTag: (name) => refExists(`refs/tags/${name}`),
 	};
 }
 

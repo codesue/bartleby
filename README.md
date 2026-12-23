@@ -24,10 +24,11 @@ bartleby add changelog                # CHANGELOG.md and RELEASING.md
 bartleby add github                   # issue and pull request templates, dependabot.yml, publish.yml
 bartleby add site                     # site/index.md and a GitHub Pages workflow
 bartleby build site                   # the project page, from site/index.md into _site/
-bartleby draft post <template>        # a blog post: note, build, essay, or release
-bartleby draft microblog <template>   # a Mastodon and Bluesky post: note or release
-bartleby draft newsletter <template>  # a newsletter post: note or release
+bartleby draft post <template>        # a blog post: note, build, essay, release, or farewell
+bartleby draft microblog <template>   # a Mastodon and Bluesky post: note, release, or farewell
+bartleby draft newsletter <template>  # a newsletter post: note, release, or farewell
 bartleby release [version]            # a new version, a changelog entry, and release notes
+bartleby retire                       # a retirement notice in the README, changelog, and page
 bartleby check                        # problems to fix, and differences from Bartleby
 bartleby update                       # the project, updated to the Bartleby you have
 ```

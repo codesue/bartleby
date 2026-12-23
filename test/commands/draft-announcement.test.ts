@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import type { TextQuestion } from "../../src/prompter.js";
@@ -240,6 +240,61 @@ describe("bartleby draft <format> note", () => {
 		await cli(["draft", "newsletter", "note"], { cwd, prompter });
 		expect(await read(".bartleby/drafts/new-icons-newsletter.md")).toMatch(
 			/^# New icons\n/,
+		);
+	});
+});
+
+describe("bartleby draft <format> farewell", () => {
+	it("writes a microblog post with the project's releases and a link to its repository", async () => {
+		const { cwd, read } = await project();
+		const result = await cli(["draft", "microblog", "farewell"], { cwd });
+		expect(result).toEqual({
+			code: 0,
+			stdout:
+				"Wrote .bartleby/drafts/farewell/microblog.txt\nNext, finish the post, then post it yourself.\n",
+			stderr: "",
+		});
+		expect(await read(".bartleby/drafts/farewell/microblog.txt")).toBe(
+			`I've retired Demo. It had two releases, from 0.1.0 to 0.2.0.\n\n${REPOSITORY}\n`,
+		);
+	});
+
+	it("writes a newsletter and a post titled after the farewell, unless --title says otherwise", async () => {
+		const { cwd, read } = await project();
+		await cli(["draft", "newsletter", "farewell"], { cwd });
+		const newsletter = await read(".bartleby/drafts/farewell/newsletter.md");
+		expect(newsletter).toMatch(/^# Retiring Demo\n/);
+		expect(newsletter).toContain(`Its [repository](${REPOSITORY}) is now`);
+
+		const post = ["draft", "post", "farewell", "--description", "Goodbye."];
+		await cli(post, { cwd });
+		const text = await read(".bartleby/drafts/farewell/retiring-demo.md");
+		expect(text).toContain('title: "Retiring Demo"\n');
+		expect(text).toContain(
+			"\nI've retired Demo. It had two releases, from 0.1.0 to 0.2.0.\n",
+		);
+
+		await cli([...post, "--title", "So long"], { cwd });
+		expect(await read(".bartleby/drafts/farewell/so-long.md")).toContain(
+			'title: "So long"\n',
+		);
+	});
+
+	it("leaves out the releases without a changelog, or with one release", async () => {
+		const { cwd, read } = await project();
+		await rm(path.join(cwd, "CHANGELOG.md"));
+		await cli(["draft", "microblog", "farewell"], { cwd });
+		expect(await read(".bartleby/drafts/farewell/microblog.txt")).toBe(
+			`I've retired Demo.\n\n${REPOSITORY}\n`,
+		);
+
+		await writeFile(
+			path.join(cwd, "CHANGELOG.md"),
+			"# Changelog\n\n## 0.1.0 - 2026-12-01\n\n- The first release.\n",
+		);
+		await cli(["draft", "microblog", "farewell", "--force"], { cwd });
+		expect(await read(".bartleby/drafts/farewell/microblog.txt")).toContain(
+			"I've retired Demo. It had one release, 0.1.0.\n",
 		);
 	});
 });

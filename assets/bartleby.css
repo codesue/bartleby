@@ -469,6 +469,23 @@ label {
 	color: var(--ink-muted);
 }
 
+/* A retired project's notice, under the page's tagline. bartleby retire writes it. */
+.retired {
+	margin: var(--space-5) 0 var(--space-6);
+	padding: var(--space-4);
+	background: var(--surface);
+	border: 1px solid var(--rule);
+	border-radius: var(--radius-md);
+}
+
+.retired p {
+	margin: 0;
+}
+
+.retired strong {
+	font-weight: 600;
+}
+
 /* ---------- Page layout ---------- */
 
 /* One centered column. 128px of space above it on wide screens, down to 64px on phones. */

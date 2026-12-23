@@ -6,6 +6,11 @@
 
 {% endif %}
 {{ link }}
+{% elif template == "farewell" %}
+{% set history %}{% if releases %} {% if releases.first == releases.last %}It had one release, {{ releases.last }}.{% else %}It had {{ releases.count }} releases, from {{ releases.first }} to {{ releases.last }}.{% endif %}{% endif %}{% endset %}
+I've retired {{ name }}.{{ history }}
+
+{{ repository }}
 {% else %}
 {{ subject }}
 {% endif %}

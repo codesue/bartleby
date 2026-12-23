@@ -23,7 +23,8 @@ export type TextSetting =
 	| "license"
 	| "version"
 	| "repository"
-	| "url";
+	| "url"
+	| "retired";
 
 /** Settings stored as a list of text. */
 export type ListSetting = "registries";

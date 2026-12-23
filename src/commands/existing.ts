@@ -84,7 +84,7 @@ const compareMinors = (a: Version, b: Version) =>
  */
 export async function readWorkflow(
 	root: string,
-	command: "check" | "update",
+	command: "check" | "update" | "retire",
 ): Promise<Workflow | undefined> {
 	const file = path.join(root, PAGES_WORKFLOW);
 	const text = await readIfExists(file, PAGES_WORKFLOW);

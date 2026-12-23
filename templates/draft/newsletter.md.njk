@@ -1,5 +1,16 @@
 # {{ title }}
 
+{% if template == "farewell" %}
+{% set history %}{% if releases %} {% if releases.first == releases.last %}It had one release, {{ releases.last }}.{% else %}It had {{ releases.count }} releases, from {{ releases.first }} to {{ releases.last }}.{% endif %}{% endif %}{% endset %}
+<!--
+Why you're stopping, and what it means for readers who use the project.
+Link to the farewell post, if you wrote one.
+-->
+
+I've retired {{ name }}.{{ history }}
+
+Its [repository]({{ repository }}) is now read-only.
+{% else %}
 <!--
 A few paragraphs: what's new, and why it matters to the reader.
 Start with the change people will notice most, and show it: a command and its output, or a screenshot.
@@ -15,4 +26,5 @@ Start with the change people will notice most, and show it: a command and its ou
 <!-- The changes that matter to readers, in plain words. -->
 
 The full list is in the [release notes]({{ link }}).
+{% endif %}
 {% endif %}

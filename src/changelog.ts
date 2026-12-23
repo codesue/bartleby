@@ -1,5 +1,6 @@
 // Reads and edits CHANGELOG.md in Keep a Changelog format: what changed sits
-// under ## Unreleased until a release moves it under its own version.
+// under ## Unreleased until a release moves it under its own version. A
+// retired project ends with a ## Retired section at the top.
 import path from "node:path";
 import { readIfExists } from "./files.js";
 import { errors } from "./messages.js";
@@ -102,8 +103,54 @@ export function moveUnreleased(
 	].join(newline);
 }
 
+const isRelease = (title: string) => parseVersion(title)?.stage === "release";
+
 /** The newest release with its own heading, such as 0.1.0. Skips candidates and dev versions. */
 export function latestRelease(changelog: Changelog): string | undefined {
-	const isRelease = (title: string) => parseVersion(title)?.stage === "release";
 	return findSection(changelog, isRelease)?.title;
+}
+
+/** Every release with its own heading, newest first. Skips candidates and dev versions. */
+export function releases(changelog: Changelog): string[] {
+	const found: string[] = [];
+	for (const line of changelog.lines) {
+		const title = /^##\s+\[?([^\]\s]+)\]?/.exec(line)?.[1];
+		if (title !== undefined && isRelease(title)) found.push(title);
+	}
+	return found;
+}
+
+/** True when ## Unreleased lists changes that were never released. */
+export function listsUnreleased(changelog: Changelog): boolean {
+	const section = findSection(changelog, isUnreleased);
+	if (!section) return false;
+	return sectionText(changelog, section) !== "";
+}
+
+/**
+ * The changelog with `section`, such as ## Retired - 2026-12-23 and its text,
+ * at the top. It takes the place of an empty Unreleased section. An
+ * Unreleased section that lists changes stays, below it.
+ */
+export function addRetired(changelog: Changelog, section: string): string {
+	const newline = changelog.text.includes("\r\n") ? "\r\n" : "\n";
+	const { lines } = changelog;
+	const added = [...section.trimEnd().split(/\r?\n/), ""];
+	const unreleased = findSection(changelog, isUnreleased);
+	if (unreleased && !sectionText(changelog, unreleased)) {
+		return [
+			...lines.slice(0, unreleased.heading),
+			...added,
+			...lines.slice(unreleased.end),
+		].join(newline);
+	}
+	let at = unreleased?.heading;
+	if (at === undefined) at = lines.findIndex((line) => /^##\s/.test(line));
+	if (at === -1) {
+		// No ## sections yet, so it goes at the end.
+		const kept = [...lines];
+		while (kept.length > 0 && kept.at(-1)?.trim() === "") kept.pop();
+		return [...kept, "", ...added].join(newline);
+	}
+	return [...lines.slice(0, at), ...added, ...lines.slice(at)].join(newline);
 }

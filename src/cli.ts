@@ -19,6 +19,7 @@ import {
 import { initProject } from "./commands/init.js";
 import { newProject } from "./commands/new.js";
 import { release } from "./commands/release.js";
+import { retire } from "./commands/retire.js";
 import { updateProject } from "./commands/update.js";
 import type { Context } from "./context.js";
 import {
@@ -285,6 +286,23 @@ export function buildProgram(outerCtx: Context): Command {
 	).action(async (version: string | undefined, options) => {
 		await release(version, options, ctx);
 	});
+
+	// retire only adds to files, and never replaces one, so it takes no --force.
+	program
+		.command("retire")
+		.description(help.retire.description)
+		.option("--name <name>", help.retire.name)
+		.option("--date <date>", help.retire.date)
+		.option("--last-release <version>", help.retire.lastRelease)
+		.option("--repository <url>", help.retire.repository)
+		.option("--replacement <name>", help.retire.replacement)
+		.option("--replacement-url <url>", help.retire.replacementUrl)
+		.addOption(new Option("--dry-run", help.dryRun))
+		.addOption(new Option("--no-input", help.noInput))
+		.addHelpText("after", `\n${help.examples.retire}`)
+		.action(async (options) => {
+			await retire(options, ctx);
+		});
 
 	// check only reads, so it takes none of the flags for writing.
 	program

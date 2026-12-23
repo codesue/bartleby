@@ -1,0 +1,304 @@
+import { execFileSync } from "node:child_process";
+import { describe, expect, it } from "vitest";
+import { cli, FakePrompter, tempDir } from "../helpers.js";
+import { htmlProblems } from "../html.js";
+import { project, read, WORKFLOW, write } from "../project.js";
+
+const REPOSITORY = "https://github.com/me/demo";
+
+/** The flags that answer what retire would ask, outside a terminal. */
+const RETIRE = ["retire", "--repository", REPOSITORY, "--date", "2026-12-23"];
+
+const CHANGELOG = [
+	"# Changelog",
+	"",
+	"## Unreleased",
+	"",
+	"## 0.4.1 - 2026-11-30",
+	"",
+	"- Fixed a thing.",
+	"",
+	"## 0.1.0 - 2026-01-02",
+	"",
+	"- The first release.",
+	"",
+].join("\n");
+
+const NOTICE =
+	"I stopped working on Demo on December 23, 2026. You can still use [0.4.1](https://www.npmjs.com/package/@me/demo/v/0.4.1), the last release, but I won't fix bugs or publish updates. The [repository](https://github.com/me/demo) is read-only.";
+
+/** A project made with new, published to npm as @me/demo, whose last release is 0.4.1. */
+async function released() {
+	const cwd = await project();
+	await write(cwd, {
+		"CHANGELOG.md": CHANGELOG,
+		"package.json": '{\n\t"name": "@me/demo",\n\t"version": "0.5.0-dev.0"\n}\n',
+	});
+	return cwd;
+}
+
+/** Runs git in `cwd`, committing as a test user. */
+function git(cwd: string, ...args: string[]) {
+	execFileSync(
+		"git",
+		[
+			"-c",
+			"user.name=Test",
+			"-c",
+			"user.email=test@example.com",
+			"-c",
+			"commit.gpgsign=false",
+			...args,
+		],
+		{ cwd, stdio: "pipe" },
+	);
+}
+
+/** `cwd` committed on main in a new git repository. */
+function commitAll(cwd: string) {
+	git(cwd, "init", "-q", "-b", "main");
+	git(cwd, "add", "-A");
+	git(cwd, "commit", "-q", "-m", "Start");
+}
+
+describe("bartleby retire", () => {
+	it("adds the notice below the README's tagline and the page's title, and a Retired section in place of an empty Unreleased", async () => {
+		const cwd = await released();
+		const result = await cli(RETIRE, { cwd });
+		expect(result).toEqual({
+			code: 0,
+			stdout: [
+				"Updated README.md (adds the retirement notice)",
+				"Updated site/index.md (adds the retirement notice)",
+				"Updated CHANGELOG.md (adds a Retired section)",
+				"Updated bartleby.toml (saves repository and retired)",
+				"Next, commit the notice on main and push it:",
+				"  git add README.md site/index.md CHANGELOG.md bartleby.toml",
+				'  git commit -m "docs: retire Demo"',
+				"  git push",
+				"Then publish the page:",
+				"  gh workflow run pages.yml --ref main",
+				"Deprecate every version on npm, so npm warns anyone who installs it:",
+				"  npm deprecate @me/demo 'Demo is retired. Its last release is 0.4.1.'",
+				"When the page shows the notice, archive the repository so that it becomes read-only:",
+				"  gh repo archive",
+				"To announce it, run:",
+				"  bartleby draft post farewell",
+				"  bartleby draft microblog farewell",
+				"  bartleby draft newsletter farewell",
+				"",
+			].join("\n"),
+			stderr: "",
+		});
+
+		expect(await read(cwd, "README.md")).toMatch(
+			/^# Demo\n\nDoes a thing\.\n\n> \[!IMPORTANT\]\n> \*\*Retired\.\*\* (.+)\n\nIt does the thing for you\.\n/,
+		);
+		expect(await read(cwd, "README.md")).toContain(`**Retired.** ${NOTICE}\n`);
+		expect(await read(cwd, "site/index.md")).toMatch(
+			/^# Demo\n\n<aside class="retired" aria-label="Project status">\n<p><strong>Retired\.<\/strong> I stopped working on Demo on <time datetime="2026-12-23">December 23, 2026<\/time>\. You can still use <a href="https:\/\/www\.npmjs\.com\/package\/@me\/demo\/v\/0\.4\.1">0\.4\.1<\/a>, .+<\/p>\n<\/aside>\n\nIt does the thing for you\.\n/,
+		);
+		expect(await read(cwd, "CHANGELOG.md")).toBe(
+			CHANGELOG.replace(
+				"## Unreleased\n",
+				"## Retired - 2026-12-23\n\nDemo is retired, and its repository is read-only. The last release is 0.4.1.\n",
+			),
+		);
+		expect(await read(cwd, "bartleby.toml")).toMatch(
+			/\nrepository = "https:\/\/github\.com\/me\/demo"\nretired = "2026-12-23"\n$/,
+		);
+	});
+
+	it("builds a page with the notice that passes the HTML checks", async () => {
+		const cwd = await released();
+		await cli(RETIRE, { cwd });
+		expect(await cli(["build", "site"], { cwd })).toMatchObject({ code: 0 });
+		const html = await read(cwd, "_site/index.html");
+		expect(html).toContain(
+			'<aside class="retired" aria-label="Project status">',
+		);
+		expect(await htmlProblems("index.html", html)).toEqual([]);
+	});
+
+	it("keeps changes under Unreleased below the Retired section, and warns", async () => {
+		const cwd = await released();
+		const changelog = CHANGELOG.replace(
+			"## Unreleased\n",
+			"## Unreleased\n\n- Never released.\n",
+		);
+		await write(cwd, { "CHANGELOG.md": changelog });
+		const result = await cli(RETIRE, { cwd });
+		expect(result.stderr).toBe(
+			"Warning: CHANGELOG.md lists changes under Unreleased that were never released. They stay there, below the Retired section. To release them first, run bartleby release, then bartleby retire.\n",
+		);
+		expect(await read(cwd, "CHANGELOG.md")).toContain(
+			"read-only. The last release is 0.4.1.\n\n## Unreleased\n\n- Never released.\n\n## 0.4.1",
+		);
+	});
+
+	it("says the project was retired before its first release when the changelog has none", async () => {
+		const cwd = await project();
+		const result = await cli(RETIRE, { cwd });
+		expect(result.stdout).not.toContain("npm deprecate");
+		expect(await read(cwd, "README.md")).toContain(
+			`> **Retired.** I stopped working on Demo on December 23, 2026, before its first release. The [repository](${REPOSITORY}) is read-only.\n`,
+		);
+		expect(await read(cwd, "CHANGELOG.md")).toMatch(
+			/\n## Retired - 2026-12-23\n\nDemo was retired before its first release, and its repository is read-only\.\n$/,
+		);
+	});
+
+	it("puts the notice under the title when there's no tagline under it, and ends it with a replacement", async () => {
+		const cwd = await released();
+		await write(cwd, { "README.md": "# Demo\n\nSomething else.\n" });
+		await cli(
+			[
+				...RETIRE,
+				"--replacement",
+				"Tangerine",
+				"--replacement-url",
+				"https://example.com/tangerine",
+			],
+			{ cwd },
+		);
+		expect(await read(cwd, "README.md")).toBe(
+			`# Demo\n\n> [!IMPORTANT]\n> **Retired.** ${NOTICE} For something similar, try [Tangerine](https://example.com/tangerine).\n\nSomething else.\n`,
+		);
+		expect(await read(cwd, "site/index.md")).toContain(
+			' For something similar, try <a href="https://example.com/tangerine">Tangerine</a>.</p>\n',
+		);
+	});
+
+	it("asks in a terminal for the repository, the last release, and a replacement", async () => {
+		const cwd = await tempDir();
+		await write(cwd, {
+			"README.md": "# Demo\n",
+			"bartleby.toml": 'name = "Demo"\n',
+		});
+		const prompter = new FakePrompter({
+			"--repository": REPOSITORY,
+			"--last-release": "v0.4.1",
+			"--replacement": "Tangerine",
+			"--replacement-url": "",
+		});
+		const result = await cli(["retire", "--date", "2026-12-23"], {
+			cwd,
+			prompter,
+		});
+		expect(result.code).toBe(0);
+		expect(prompter.asked).toEqual([
+			"--repository",
+			"--last-release",
+			"--replacement",
+			"--replacement-url",
+		]);
+		expect(await read(cwd, "README.md")).toContain(
+			"You can still use 0.4.1, the last release, but I won't fix bugs or publish updates. The [repository](https://github.com/me/demo) is read-only. For something similar, try Tangerine.\n",
+		);
+		expect(result.stdout).not.toContain("gh workflow run");
+		expect(result.stdout).toContain(
+			"Then archive the repository so that it becomes read-only:\n  gh repo archive\n",
+		);
+	});
+
+	it("needs --last-release outside a terminal when there's no changelog, and takes none", async () => {
+		const cwd = await tempDir();
+		await write(cwd, { "README.md": "# Demo\n" });
+		const missing = await cli([...RETIRE, "--name", "Demo"], { cwd });
+		expect(missing.code).toBe(2);
+		expect(missing.stderr).toContain("Missing a value for --last-release");
+
+		const none = [...RETIRE, "--name", "Demo", "--last-release", "none"];
+		expect((await cli(none, { cwd })).code).toBe(0);
+		expect(await read(cwd, "README.md")).toContain("before its first release");
+	});
+
+	it("in a git repository, links to the GitHub release and publishes the page from the release branch", async () => {
+		const cwd = await released();
+		commitAll(cwd);
+		git(cwd, "tag", "v0.4.1");
+		git(cwd, "branch", "release/0.4");
+		const result = await cli(RETIRE, { cwd });
+		expect(await read(cwd, "README.md")).toContain(
+			`[0.4.1](${REPOSITORY}/releases/tag/v0.4.1)`,
+		);
+		expect(result.stdout).toContain(
+			[
+				"Then publish the page from release/0.4, so its footer keeps 0.4.1:",
+				"  git switch release/0.4",
+				"  git cherry-pick main",
+				"  git push",
+				"  gh workflow run pages.yml --ref release/0.4",
+				"",
+			].join("\n"),
+		);
+	});
+
+	it("stops a release, and check doesn't ask for an Unreleased section, once the project is retired", async () => {
+		const cwd = await released();
+		await cli(RETIRE, { cwd });
+		const release = await cli(["release", "0.5.0"], { cwd });
+		expect(release.code).toBe(1);
+		expect(release.stderr).toContain(
+			"This project was retired on 2026-12-23: bartleby.toml says so, and a retired project gets no new releases.",
+		);
+		expect((await cli(["check"], { cwd })).stdout).not.toContain("Unreleased");
+	});
+
+	describe("stops before writing anything", () => {
+		it("when the project is already retired", async () => {
+			const cwd = await released();
+			await cli(RETIRE, { cwd });
+			const result = await cli(RETIRE, { cwd });
+			expect(result.code).toBe(1);
+			expect(result.stderr).toContain(
+				"This project was retired on 2026-12-23: bartleby.toml says so, and the notice goes in only once.\nTo write a farewell post, run bartleby draft post farewell.",
+			);
+		});
+
+		it("on a branch other than main", async () => {
+			const cwd = await released();
+			commitAll(cwd);
+			git(cwd, "switch", "-q", "-c", "feature");
+			const result = await cli(RETIRE, { cwd });
+			expect(result.code).toBe(1);
+			expect(result.stderr).toContain(
+				"Could not retire this project on feature: changes go on main first.",
+			);
+		});
+
+		it("when the Pages workflow builds the page with a Bartleby that has no styles for the notice", async () => {
+			const cwd = await project("^0.0.1");
+			const before = await read(cwd, "README.md");
+			const result = await cli(RETIRE, { cwd });
+			expect(result.code).toBe(1);
+			expect(result.stderr).toContain(
+				`${WORKFLOW} builds the page with Bartleby ^0.0.1, which has no styles for the notice.\nRun bartleby update`,
+			);
+			expect(await read(cwd, "README.md")).toBe(before);
+		});
+
+		it("in a folder with no README, changelog, or page", async () => {
+			const result = await cli(RETIRE, { cwd: await tempDir() });
+			expect(result.code).toBe(1);
+			expect(result.stderr).toContain("Could not retire this folder");
+		});
+
+		it.each([
+			[
+				["--replacement-url", "https://example.com"],
+				"Could not use --replacement-url",
+			],
+			[
+				["--last-release", "0.5.0-rc.0"],
+				'Could not use "0.5.0-rc.0" as the last release',
+			],
+		])("with %j", async (flags, error) => {
+			const result = await cli([...RETIRE, ...flags], {
+				cwd: await released(),
+			});
+			expect(result.code).toBe(2);
+			expect(result.stderr).toContain(error);
+		});
+	});
+});

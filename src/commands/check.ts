@@ -164,8 +164,10 @@ export async function checkProject(ctx: Context) {
 		problems.push(checks.oldRange(PAGES_WORKFLOW, workflow.runs, version));
 	problems.push(...(await pageProblems(root, page, workflow, config, ctx)));
 	problems.push(...(await publisherProblems(root)));
+	// A retired project's changelog ends with its Retired section.
+	const retired = textSetting(config, "retired") !== undefined;
 	const changelog = await readChangelog(root);
-	if (changelog && !hasUnreleased(changelog))
+	if (changelog && !retired && !hasUnreleased(changelog))
 		problems.push(checks.noUnreleased(CHANGELOG_FILE));
 
 	const files = await differingFiles(plan);

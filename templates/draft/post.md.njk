@@ -57,4 +57,26 @@ Start with the change people will notice most, and show it: a command and its ou
 <!-- The changes that matter to readers, in plain words. -->
 
 The full list is in the [release notes]({{ link }}).
+{% elif template == "farewell" %}
+{% set history %}{% if releases %} {% if releases.first == releases.last %}It had one release, {{ releases.last }}.{% else %}It had {{ releases.count }} releases, from {{ releases.first }} to {{ releases.last }}.{% endif %}{% endif %}{% endset %}
+<!--
+A farewell: why you're stopping, and what it means for people who use the project, 300 to 800 words.
+Start with the news: the project is retired, and its repository is read-only.
+-->
+
+I've retired {{ name }}.{{ history }}
+
+## Why I'm stopping
+
+<!-- The real reason, in plain words. -->
+
+## What I learned
+
+<!-- One or two things you'll take into the next project. Delete this section if there aren't any. -->
+
+## If you use it
+
+<!-- What still works, and what to use instead, if anything. -->
+
+Its [repository]({{ repository }}) is now read-only.
 {% endif %}

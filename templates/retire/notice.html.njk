@@ -1,0 +1,8 @@
+{% set tail %}{% if replacement %} For something similar, try {% if replacement.url %}<a href="{{ replacement.url }}">{{ replacement.name }}</a>{% else %}{{ replacement.name }}{% endif %}.{% endif %}{% endset %}
+<aside class="retired" aria-label="Project status">
+{% if release %}
+<p><strong>Retired.</strong> I stopped working on {{ name }} on <time datetime="{{ date }}">{{ longDate }}</time>. You can still use {% if releaseLink %}<a href="{{ releaseLink }}">{{ release }}</a>{% else %}{{ release }}{% endif %}, the last release, but I won't fix bugs or publish updates. The <a href="{{ repository }}">repository</a> is read-only.{{ tail | safe }}</p>
+{% else %}
+<p><strong>Retired.</strong> I stopped working on {{ name }} on <time datetime="{{ date }}">{{ longDate }}</time>, before its first release. The <a href="{{ repository }}">repository</a> is read-only.{{ tail | safe }}</p>
+{% endif %}
+</aside>

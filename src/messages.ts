@@ -102,6 +102,11 @@ export const help = {
 				"about 0.1.0",
 			],
 		]),
+		retire: examples([
+			["bartleby retire", "asks for anything it can't find"],
+			["bartleby retire --replacement Tangerine", "recommend another project"],
+			["bartleby retire --dry-run", "show what it would change"],
+		]),
 		release: examples([
 			["bartleby release", "offers the likely next versions"],
 			["bartleby release 0.1.0-rc.0", "a release candidate, to test first"],
@@ -190,6 +195,13 @@ export const help = {
 				newsletter:
 					"A newsletter about a release, with what changed from CHANGELOG.md.",
 			},
+			farewell: {
+				post: "A post about retiring the project, with its releases from CHANGELOG.md.",
+				microblog:
+					"A post saying the project is retired, with a link to its repository.",
+				newsletter:
+					"A newsletter saying the project is retired, with its releases from CHANGELOG.md.",
+			},
 		},
 		title: "The post's title. The file name comes from it.",
 		descriptionOption:
@@ -200,9 +212,9 @@ export const help = {
 		subject: "What it's about. The file name comes from it.",
 		releaseVersion:
 			"The release it's about, such as 0.1.0. What changed comes from its section in CHANGELOG.md.",
-		name: "The project's name as people see it, such as Bartleby. The release's title starts with it.",
+		name: "The project's name as people see it, such as Bartleby.",
 		repository:
-			"The project's repository, such as https://github.com/you/project. The link to the release notes starts with it.",
+			"The project's repository, such as https://github.com/you/project.",
 	},
 	build: {
 		description: "Build output from files you edit, such as the project page.",
@@ -215,6 +227,20 @@ export const help = {
 		description:
 			"Set a new version in the version files. A release also moves what's under Unreleased in CHANGELOG.md under it, and a release or release candidate gets release notes in .bartleby/drafts/. Prints the git, GitHub, and publish commands to run, and never runs them.",
 		version: "The new version, such as 0.1.0, 0.1.0-rc.0, or 0.2.0-dev.0.",
+	},
+	retire: {
+		description:
+			"Mark a project as retired: add a notice to README.md and site/index.md, and a last section to CHANGELOG.md. Prints the commands that publish the page and archive the repository, and never runs them.",
+		name: "The project's name as people see it, such as Bartleby. The notice uses it.",
+		date: "The day you stopped working on it, as YYYY-MM-DD. Defaults to today.",
+		lastRelease:
+			"The last release, such as 0.4.1, or none. Defaults to the newest release in CHANGELOG.md.",
+		repository:
+			"The project's repository, such as https://github.com/you/project. The notice links to it.",
+		replacement:
+			"A project to recommend instead. The notice ends with a sentence that names it.",
+		replacementUrl:
+			"The address of the --replacement project, which the notice links to.",
 	},
 	check: {
 		description:
@@ -385,6 +411,56 @@ export const report = {
 	/** After a workflow publishes the release. `command` creates the GitHub release. */
 	githubRelease: (command: string) =>
 		`Once it's published, create the GitHub release:\n  ${command}`,
+	/** What retire does to README.md and site/index.md, and to CHANGELOG.md. */
+	addsNotice: "adds the retirement notice",
+	addsRetired: "adds a Retired section",
+	/** The message npm shows when someone installs a retired package. */
+	npmDeprecation: (name: string, release: string) =>
+		`${name} is retired. Its last release is ${release}.`,
+	/**
+	 * After retire. `page` publishes the page, from `branch` when there's a
+	 * release branch for `release`. `pypi` is the project's settings page.
+	 */
+	retireNext: (steps: {
+		commit: string[];
+		page?: { commands: string[]; branch?: string; release?: string };
+		npm?: string;
+		pypi?: string;
+		archive: string;
+		drafts: string[];
+	}) => {
+		const indent = (commands: string[]) => commands.map((c) => `  ${c}`);
+		const lines = [
+			"Next, commit the notice on main and push it:",
+			...indent(steps.commit),
+		];
+		const { page } = steps;
+		if (page?.branch)
+			lines.push(
+				`Then publish the page from ${page.branch}, so its footer keeps ${page.release}:`,
+			);
+		else if (page) lines.push("Then publish the page:");
+		if (page) lines.push(...indent(page.commands));
+		if (steps.npm)
+			lines.push(
+				"Deprecate every version on npm, so npm warns anyone who installs it:",
+				...indent([steps.npm]),
+			);
+		if (steps.pypi)
+			lines.push(
+				"Archive the project on PyPI, in its settings:",
+				...indent([steps.pypi]),
+			);
+		lines.push(
+			page
+				? "When the page shows the notice, archive the repository so that it becomes read-only:"
+				: "Then archive the repository so that it becomes read-only:",
+			...indent([steps.archive]),
+			"To announce it, run:",
+			...indent(steps.drafts),
+		);
+		return lines.join("\n");
+	},
 	microblogNext: "Next, finish the post, then post it yourself.",
 	newsletterNext: "Next, finish the newsletter, then send it yourself.",
 	nextSteps: (commands: string[]) =>
@@ -464,6 +540,14 @@ export const questions = {
 	subject: "What's it about?",
 	subjectHint: "The file name comes from it",
 	repository: "What's the project's repository?",
+	/** The title a farewell post starts with. */
+	farewellTitle: (name: string) => `Retiring ${name}`,
+	lastRelease: "What's the last release?",
+	lastReleaseHint: "Such as 0.4.1, or leave it empty if there's none",
+	replacement: "Is there a project to recommend instead?",
+	replacementHint: "Its name, or leave it empty for none",
+	replacementUrl: "What's its address?",
+	replacementUrlHint: "https://example.com, or leave it empty for no link",
 	repositoryHint: "https://github.com/you/project",
 	replace: (file: string, change: Change) =>
 		`${file} already exists. Replacing it ${describeChange(change)}. Replace it?`,
@@ -491,6 +575,8 @@ export const problems = {
 		`Type a patch, or on main, set a dev version first, such as ${dev}.`,
 	notRelease:
 		"Type a release, such as 0.1.0, not a release candidate or dev version.",
+	notLastRelease:
+		"Type a release, such as 0.4.1, or leave it empty if there's none.",
 } as const;
 
 /** Printed to stderr. Bartleby still writes the files. */
@@ -525,6 +611,9 @@ export const warnings = {
 	/** Files Bartleby may replace that have never been committed. */
 	neverCommitted: (files: string[], replacingNow: boolean) =>
 		`Warning: ${listWords(files)} ${files.length === 1 ? "isn't" : "aren't"} committed, so you can't undo replacing ${files.length === 1 ? "it" : "them"}.${replacingNow ? "" : ` Commit ${files.length === 1 ? "it" : "them"} first.`}`,
+	/** CHANGELOG.md lists changes under Unreleased when retire adds its Retired section. */
+	unreleasedKept: (file: string) =>
+		`Warning: ${file} lists changes under Unreleased that were never released. They stay there, below the Retired section. To release them first, run bartleby release, then bartleby retire.`,
 	/** Characters in the name, tagline, or address that the bundled Charter font doesn't have. */
 	charactersLeftOut: (file: string, characters: string[]) =>
 		`Warning: Charter doesn't have ${listWords(characters)}, so ${file} leaves ${characters.length === 1 ? "it" : "them"} out.`,
@@ -1027,6 +1116,60 @@ export const errors = {
 				? `${command} takes only one ${argument}`
 				: `${command} takes no arguments`,
 			"If it's part of a value with spaces, put the whole value in quotes. If not, leave it out.",
+			EXIT_USAGE,
+		),
+	/** `date` is when the project was retired, from `file`. */
+	alreadyRetired: (file: string, date: string) =>
+		new BartlebyError(
+			`This project was retired on ${date}`,
+			`${file} says so, and the notice goes in only once`,
+			"To write a farewell post, run bartleby draft post farewell.",
+		),
+	/** `date` is when the project was retired, from `file`. */
+	releaseRetired: (file: string, date: string) =>
+		new BartlebyError(
+			`This project was retired on ${date}`,
+			`${file} says so, and a retired project gets no new releases`,
+			`To release it again, delete the retired line from ${file}, then run bartleby release again.`,
+		),
+	retireOffMain: (branch: string | undefined) =>
+		new BartlebyError(
+			`Could not retire this project on ${branch ?? "a detached HEAD"}`,
+			"changes go on main first",
+			"Switch to it with git switch main, then run bartleby retire again.",
+		),
+	/** `range` is what the project's Pages workflow runs, such as ^0.2.0. */
+	oldRangeToRetire: (file: string, range: string, version: string) =>
+		new BartlebyError(
+			`Could not retire this project with Bartleby ${version}`,
+			`${file} builds the page with Bartleby ${range}, which has no styles for the notice`,
+			"Run bartleby update, commit the change, then run bartleby retire again.",
+		),
+	nothingToRetire: () =>
+		new BartlebyError(
+			"Could not retire this folder",
+			"it has no README.md, CHANGELOG.md, or site/index.md for the notice",
+			"Run bartleby retire in the project's top folder.",
+		),
+	invalidLastRelease: (value: string) =>
+		new BartlebyError(
+			`Could not use "${value}" as the last release`,
+			"it should be a release such as 0.4.1, not a release candidate or dev version",
+			"Pass --last-release with a release, or --last-release none if there's none.",
+			EXIT_USAGE,
+		),
+	replacementUrlAlone: () =>
+		new BartlebyError(
+			"Could not use --replacement-url",
+			"it's the address of the project you name with --replacement",
+			"Pass --replacement with the project's name too, or leave out --replacement-url.",
+			EXIT_USAGE,
+		),
+	invalidReplacementUrl: (flag: string, value: string) =>
+		new BartlebyError(
+			`Could not use "${value}" as the replacement's address`,
+			"it should be a full web address that starts with https:// or http://",
+			`Pass ${flag} with a full address, such as ${flag} https://example.com.`,
 			EXIT_USAGE,
 		),
 	missingAsset: (file: string, reason: string) =>
