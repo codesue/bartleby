@@ -1,0 +1,43 @@
+# Stability policy
+
+From 1.0, you can move to any later 1.x, and your project keeps working. A change that would break it waits for 2.0.
+
+Before 1.0, any minor version can change how Bartleby works. The [changelog](../CHANGELOG.md) says what changed.
+
+## What stays the same in 1.x
+
+- **Commands and flags.** Each one keeps its name, its defaults, and what it does. Exit codes stay the same, and no command starts to need a new flag.
+- **Settings.** Each setting in `bartleby.toml` keeps its name and the values it accepts.
+- **Files.** The files Bartleby reads and writes keep their names and locations.
+- **CSS names.** The classes, custom properties, and data attributes in `bartleby.css` keep their names.
+- **Imports.** Paths such as `@codesue/bartleby/bartleby.css` keep working.
+- **Publishing.** The workflow stays `publish.yml`, and its environments stay `npm` and `pypi`. npm and PyPI trust them by name.
+- **Your page.** If it builds with 1.0, it builds with every later 1.x. It needs no new settings, and Bartleby adds no file that clashes with one in your `site/` folder.
+- **Node.** Every 1.x runs on Node 24.
+
+## What can change in any release
+
+- **Wording.** This covers messages, help, templates, and the commands Bartleby prints.
+- **The look.** The colors, sizes, and spacing in `bartleby.css` can change.
+- **Additions.** We can add commands, flags, optional settings, templates, and CSS names.
+- **What `bartleby check` finds.** A later version can report a problem that an earlier one missed.
+
+## What this means for you
+
+- **In a script,** rely on exit codes, not on the text Bartleby prints.
+- **In CI,** `bartleby check` can start to fail after Bartleby updates. A new problem is always something that would stop a release or prevent your page from being published.
+- **On your page,** the look can shift a little when you publish. The Pages workflow installs the newest 1.x each time it runs.
+
+### Keep your page on one version
+
+In `.github/workflows/pages.yml`, replace the range, such as `^1.0.0`, with an exact version:
+
+```yaml
+- run: npx --yes @codesue/bartleby@VERSION build site
+```
+
+Replace `VERSION` with the version to stay on, such as `1.0.0`. `bartleby update` leaves an exact version alone, so change it yourself when you want a newer one.
+
+## When we replace a name
+
+The old name keeps working until 2.0. The changelog says what to use instead.

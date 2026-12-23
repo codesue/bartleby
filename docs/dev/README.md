@@ -65,7 +65,7 @@ Replace `REPO` with the path to your Bartleby checkout. Don't install a developm
 - `assets/` holds `bartleby.css` and the fonts.
 - `test/` holds the tests, with snapshots of every template in `test/snapshots/`.
 - `site/` is Bartleby's own project page, and `scripts/` records the page's demo.
-- `docs/` holds the guide to setting up GitHub Pages, the voice guide, the identity, and these guides.
+- `docs/` holds the setup guides for GitHub Pages and publishing, the stability policy, the voice guide, the identity, and these guides.
 
 The npm package ships `dist/`, `assets/`, and `templates/`. It leaves out `docs/`, `site/`, and `test/`, so `add site` links to the GitHub Pages guide on GitHub.
 
@@ -80,7 +80,7 @@ These are deliberate choices, not accidents of the code. Change one only on purp
 - **Projects have no license by default.** Neither does Bartleby, and its pull request template says it doesn't take outside code.
 - **The byline goes in the site footer only,** not in READMEs, release notes, posts, or newsletters.
 - **The main branch is always `main`.** Bartleby doesn't look for other names.
-- **Names stay fixed after 1.0.** Renaming a file, folder, or setting that Bartleby uses, or changing a default, means 2.0. So does renaming or removing a class, custom property, or data attribute in `bartleby.css`, because projects' pages use them. Its colors, sizes, and spacing can change in any release. When in doubt, keep a name fixed: we can add a setting or flag later without 2.0.
+- **Names stay fixed after 1.0.** The [stability policy](../stability.md) says what waits for 2.0, and what can change in any release. When in doubt, keep a name fixed: we can add a setting or flag later without 2.0.
 
 ## Write it down
 

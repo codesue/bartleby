@@ -12,6 +12,8 @@ It needs Node 24 or later.
 npm install -g @codesue/bartleby
 ```
 
+The [stability policy](docs/stability.md) says what stays the same from 1.0.
+
 ## Usage
 
 ```sh
