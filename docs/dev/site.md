@@ -29,6 +29,8 @@ The page follows one simple shape:
 
 HTML is allowed anywhere, so a page can hold a live demo. An HTML comment on its own, such as the guidance in a new page, is left out.
 
+Every page is marked as English, with `lang="en"`. The templates and the byline are in English, and there's no setting to change it.
+
 ## Shared links
 
 The page's address comes from `url` in `bartleby.toml`, such as `https://you.github.io/project/`. `bartleby add site` asks for it, and offers the GitHub Pages address when `bartleby.toml` names a GitHub repository. Like every setting `build site` reads, a missing `url` is an error.

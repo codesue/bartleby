@@ -2,6 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { packageVersion } from "../src/paths.js";
+import { FIRST_VERSION } from "../src/versions.js";
 import { cli, FakePrompter, tempDir } from "./helpers.js";
 
 describe("bartleby", () => {
@@ -19,6 +20,12 @@ describe("bartleby", () => {
 		expect(result.code).toBe(0);
 		expect(result.stdout).toContain("A copy clerk for your projects.");
 		expect(result.stdout).toContain("add");
+	});
+
+	it("says in new's help which version a project starts at", async () => {
+		const result = await cli(["new", "--help"], { cwd: await tempDir() });
+		const help = result.stdout.replace(/\s+/g, " ");
+		expect(help).toContain(`The project starts at version ${FIRST_VERSION}.`);
 	});
 
 	it("uses exit code 2 for an unknown option", async () => {

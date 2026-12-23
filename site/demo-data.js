@@ -58,7 +58,7 @@ window.BARTLEBY_DEMO = {
 				},
 				{
 					"path": "site/index.md",
-					"text": "# %name%\n\n{{summary}}\n\n<!-- bartleby build site turns this file into _site/index.html. The tagline from bartleby.toml goes under the title, and each ## heading starts a section with the heading as its label. -->\n\n<!-- Add a demo where it helps most, in its own section or under Usage: a command and its output in a sh code block, a screenshot, or HTML for a live demo. Keep its files, such as demo.js or images, in site/ next to this page. -->\n\n## Install\n\n<!-- How to install it, with the command in a sh code block. Add a sentence on requirements, if there are any. -->\n\n## Usage\n\n<!-- Start with the smallest real example in a sh code block, then say what it did. -->\n"
+					"text": "# %name%\n\n{{summary}}\n\n<!-- bartleby build site turns this file into _site/index.html. The tagline from bartleby.toml goes under the title, and each ## heading starts a section with the heading as its label. -->\n\n<!-- Add a demo where it helps most, in its own section or under Usage: a command and its output in a sh code block, a screenshot, or HTML for a live demo. To make a demo span the whole page, give its HTML element the class wide, as in <figure class=\"wide\">. Keep its files, such as demo.js or images, in site/ next to this page. -->\n\n## Install\n\n<!-- How to install it, with the command in a sh code block. Add a sentence on requirements, if there are any. -->\n\n## Usage\n\n<!-- Start with the smallest real example in a sh code block, then say what it did. -->\n"
 				},
 				{
 					"path": ".github/workflows/pages.yml",
@@ -154,7 +154,7 @@ window.BARTLEBY_DEMO = {
 				},
 				{
 					"path": "site/index.md",
-					"text": "# %name%\n\n{{summary}}\n\n<!-- bartleby build site turns this file into _site/index.html. The tagline from bartleby.toml goes under the title, and each ## heading starts a section with the heading as its label. -->\n\n<!-- Add a demo where it helps most, in its own section or under Usage: a command and its output in a sh code block, a screenshot, or HTML for a live demo. Keep its files, such as demo.js or images, in site/ next to this page. -->\n\n## Install\n\n<!-- How to install it, with the command in a sh code block. Add a sentence on requirements, if there are any. -->\n\n## Usage\n\n<!-- Start with the smallest real example in a sh code block, then say what it did. -->\n"
+					"text": "# %name%\n\n{{summary}}\n\n<!-- bartleby build site turns this file into _site/index.html. The tagline from bartleby.toml goes under the title, and each ## heading starts a section with the heading as its label. -->\n\n<!-- Add a demo where it helps most, in its own section or under Usage: a command and its output in a sh code block, a screenshot, or HTML for a live demo. To make a demo span the whole page, give its HTML element the class wide, as in <figure class=\"wide\">. Keep its files, such as demo.js or images, in site/ next to this page. -->\n\n## Install\n\n<!-- How to install it, with the command in a sh code block. Add a sentence on requirements, if there are any. -->\n\n## Usage\n\n<!-- Start with the smallest real example in a sh code block, then say what it did. -->\n"
 				},
 				{
 					"path": ".github/workflows/pages.yml",

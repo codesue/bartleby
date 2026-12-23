@@ -12,6 +12,7 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 ### Changed
 
 - `bartleby add styles` writes to `public/` if there is one, else `styles/`, like `bartleby add icon`. To update styles you already have in the project's top folder, pass `--out .`.
+- Help says which version a new project starts at, and that `bartleby add github` detects the registries. A new `site/index.md` says how to make a demo span the whole page.
 
 ### Fixed
 

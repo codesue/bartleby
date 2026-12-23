@@ -80,6 +80,7 @@ These are deliberate choices, not accidents of the code. Change one only on purp
 - **Projects have no license by default.** Neither does Bartleby, and its pull request template says it doesn't take outside code.
 - **The byline goes in the site footer only,** not in READMEs, release notes, posts, or newsletters.
 - **The main branch is always `main`.** Bartleby doesn't look for other names.
+- **Names stay fixed after 1.0.** Renaming a file, folder, or setting that Bartleby uses, or changing a default, means 2.0. So does renaming or removing a class, custom property, or data attribute in `bartleby.css`, because projects' pages use them. Its colors, sizes, and spacing can change in any release. When in doubt, keep a name fixed: we can add a setting or flag later without 2.0.
 
 ## Write it down
 

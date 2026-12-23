@@ -135,6 +135,8 @@ export const help = {
 				"Add .github/: issue templates, a pull request template, and dependabot.yml.",
 			registries:
 				"Where the project is published: npm, pypi, both separated by a comma, or none.",
+			registriesDetected:
+				"Where the project is published: npm, pypi, both separated by a comma, or none. Without it, Bartleby uses the saved registries, or detects them from package.json and pyproject.toml.",
 		},
 	},
 	draft: {
@@ -200,7 +202,7 @@ export const help = {
 	},
 	new: {
 		description:
-			"Make a new project folder with every part: README, changelog, project page, Pages workflow, and .github/.",
+			"Make a new project folder with every part: README, changelog, project page, Pages workflow, and .github/. The project starts at version 0.1.0-dev.0.",
 		path: "The folder to make, such as demo. It must not exist yet, or be empty.",
 		license:
 			"Add a LICENSE file: MIT or Apache-2.0. Without it, the project has no license and its README says so.",

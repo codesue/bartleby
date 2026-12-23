@@ -146,7 +146,7 @@ export function buildProgram(outerCtx: Context): Command {
 		add
 			.command("github")
 			.description(help.add.github.description)
-			.option("--registries <list>", help.add.github.registries),
+			.option("--registries <list>", help.add.github.registriesDetected),
 	).action(async (options) => {
 		await addGithub(options, ctx);
 	});
