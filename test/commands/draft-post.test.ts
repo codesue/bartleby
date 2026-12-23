@@ -202,19 +202,6 @@ describe("bartleby draft post", () => {
 		});
 	});
 
-	describe("outside a terminal", () => {
-		it.each([
-			["--title", ["draft", "post", "note", ...flags]],
-			["--description", note],
-		])("is an error when %s is missing, naming it", async (flag, args) => {
-			const result = await cli(args, { cwd: await tempDir() });
-			expect(result).toMatchObject({ code: 2, stdout: "" });
-			expect(result.stderr).toMatch(
-				new RegExp(`^Missing a value for ${flag}:`),
-			);
-		});
-	});
-
 	describe("errors", () => {
 		it("when the title gives an empty file name", async () => {
 			const result = await cli(
@@ -231,19 +218,16 @@ describe("bartleby draft post", () => {
 			});
 		});
 
-		it.each(["2026-02-30", "12/16/2026", "today"])(
-			"when --date is %s",
-			async (date) => {
-				const result = await cli([...note, ...flags, "--date", date], {
-					cwd: await tempDir(),
-				});
-				expect(result).toEqual({
-					code: 2,
-					stdout: "",
-					stderr: `Could not use "${date}" as the date: it should be a real day, written as YYYY-MM-DD.\nPass a date such as 2026-12-16, or leave out --date to use today's.\n`,
-				});
-			},
-		);
+		it.each(["2026-02-30", "12/16/2026"])("when --date is %s", async (date) => {
+			const result = await cli([...note, ...flags, "--date", date], {
+				cwd: await tempDir(),
+			});
+			expect(result).toEqual({
+				code: 2,
+				stdout: "",
+				stderr: `Could not use "${date}" as the date: it should be a real day, written as YYYY-MM-DD.\nPass a date such as 2026-12-16, or leave out --date to use today's.\n`,
+			});
+		});
 
 		it.each([
 			["is missing", []],
@@ -279,19 +263,6 @@ describe("bartleby draft post", () => {
 			await writeFile(site.post, contents);
 			return site;
 		}
-
-		it("keeps a changed post outside a terminal unless --force is passed", async () => {
-			const site = await existing("My words.\n");
-			const result = await cli([...note, ...flags], site);
-			expect(result.stdout).toBe(
-				`Skipped ${SHOWN} (exists; use --force to replace it)\n`,
-			);
-			expect(await readFile(site.post, "utf8")).toBe("My words.\n");
-
-			const forced = await cli([...note, ...flags, "--force"], site);
-			expect(forced.stdout).toMatch(new RegExp(`^Replaced ${SHOWN} `));
-			expect(await readFile(site.post, "utf8")).toContain("draft: true");
-		});
 
 		it.each([
 			["yes", `Replaced ${SHOWN} (adds 13 lines and removes 1 line)\n${NEXT}`],

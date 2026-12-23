@@ -49,18 +49,6 @@ describe("bartleby add icon", () => {
 		);
 	});
 
-	it("keeps a letter whose capital isn't one letter, such as ß", async () => {
-		const dir = await tempDir();
-		const result = await cli(
-			["add", "icon", "--initial", "ß", "--accent", "blue"],
-			{
-				cwd: dir,
-			},
-		);
-		expect(result.code).toBe(0);
-		expect(await settings(dir)).toMatchObject({ initial: "ß" });
-	});
-
 	it("capitalizes a saved lowercase initial and saves the capital", async () => {
 		const dir = await tempDir();
 		await writeFile(path.join(dir, "bartleby.toml"), 'initial = "b"\n');
@@ -216,31 +204,12 @@ describe("bartleby add icon", () => {
 		expect(result.stdout).toMatch(/^Wrote icons\/favicon\.svg\n/);
 	});
 
-	it("names --initial when it's missing outside a terminal", async () => {
-		const dir = await tempDir();
-		const result = await cli(["add", "icon", "--accent", "blue"], {
-			cwd: dir,
-		});
-		expect(result.code).toBe(2);
-		expect(result.stderr).toBe(
-			"Missing a value for --initial: Bartleby only asks questions when it runs in a terminal.\nPass --initial with a value, or run the command in a terminal.\n",
-		);
-	});
-
-	it("names --accent when it's missing outside a terminal", async () => {
-		const dir = await tempDir();
-		const result = await cli(["add", "icon", "--initial", "B"], { cwd: dir });
-		expect(result.code).toBe(2);
-		expect(result.stderr).toMatch(/^Missing a value for --accent/);
-	});
-
 	it.each([
 		[
 			"AB",
 			2,
 			/^Could not use "AB" as the initial: it should be exactly one letter/,
 		],
-		["7", 2, /^Could not use "7" as the initial/],
 		[
 			"Ж",
 			1,

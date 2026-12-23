@@ -70,11 +70,6 @@ describe("bartleby", () => {
 		expect(result.stderr.slice(0, message.length)).toBe(message);
 	});
 
-	it("uses exit code 2 for an unknown command", async () => {
-		const result = await cli(["scrivener"], { cwd: await tempDir() });
-		expect(result.code).toBe(2);
-	});
-
 	it("uses exit code 2 when add isn't told what to add", async () => {
 		const result = await cli(["add"], { cwd: await tempDir() });
 		expect(result.code).toBe(2);

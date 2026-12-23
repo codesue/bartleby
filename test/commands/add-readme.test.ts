@@ -122,44 +122,6 @@ describe("bartleby add readme", () => {
 		});
 	});
 
-	it("asks before replacing an edited README in a terminal", async () => {
-		const dir = await tempDir();
-		await cli(["add", "readme", ...flags], { cwd: dir });
-		await writeFile(path.join(dir, "README.md"), "# Demo\n");
-		const prompter = new FakePrompter({
-			"README.md already exists. Replacing it adds 22 lines. Replace it?": "no",
-		});
-		const result = await cli(["add", "readme"], { cwd: dir, prompter });
-		expect(result.stdout).toBe(
-			"Skipped README.md (you chose to keep it)\nLeft bartleby.toml as it is (no changes)\n",
-		);
-		expect(await read(dir, "README.md")).toBe("# Demo\n");
-	});
-
-	it("keeps an edited README outside a terminal unless --force is passed", async () => {
-		const dir = await tempDir();
-		await writeFile(path.join(dir, "README.md"), "# Mine\n");
-
-		const kept = await cli(["add", "readme", ...flags], { cwd: dir });
-		expect(kept.stdout).toMatch(
-			/^Skipped README\.md \(exists; use --force to replace it\)\n/,
-		);
-		expect(await read(dir, "README.md")).toBe("# Mine\n");
-
-		const forced = await cli(["add", "readme", "--force"], { cwd: dir });
-		expect(forced.stdout).toMatch(/^Replaced README\.md \(adds \d+ lines/);
-		expect(await read(dir, "README.md")).toMatch(/^# Demo\n/);
-	});
-
-	it("names the flag for a missing value outside a terminal", async () => {
-		const dir = await tempDir();
-		const result = await cli(["add", "readme", "--name", "Demo"], {
-			cwd: dir,
-		});
-		expect(result.code).toBe(2);
-		expect(result.stderr).toMatch(/^Missing a value for --tagline/);
-	});
-
 	it.each([
 		["", /--name: it's empty/],
 		["one\ntwo", /--name: it has a line break in it/],

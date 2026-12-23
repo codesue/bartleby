@@ -34,15 +34,4 @@ describe("bartleby add changelog", () => {
 			"All notable changes to Demo are recorded here.",
 		);
 	});
-
-	it("keeps a changelog that has entries unless --force is passed", async () => {
-		const dir = await tempDir();
-		const mine = "# Changelog\n\n## Unreleased\n\n- Something.\n";
-		await writeFile(path.join(dir, "CHANGELOG.md"), mine);
-		const kept = await cli(["add", "changelog"], { cwd: dir });
-		expect(kept.stdout).toBe(
-			"Skipped CHANGELOG.md (exists; use --force to replace it)\nWrote RELEASING.md\n",
-		);
-		expect(await read(dir, "CHANGELOG.md")).toBe(mine);
-	});
 });

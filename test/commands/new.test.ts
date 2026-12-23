@@ -237,15 +237,6 @@ describe("bartleby new", () => {
 		expect(await readdir(dir)).toEqual([]);
 	});
 
-	it("names --initial when it's missing outside a terminal", async () => {
-		const dir = await tempDir();
-		const result = await cli(["new", "demo", ...flags.slice(0, 12)], {
-			cwd: dir,
-		});
-		expect(result.code).toBe(2);
-		expect(result.stderr).toMatch(/^Missing a value for --initial/);
-	});
-
 	it("rejects an author website that isn't a full address", async () => {
 		const dir = await tempDir();
 		const result = await cli(

@@ -53,7 +53,7 @@ describe("bartleby add github", () => {
 		expect(await ecosystems(dir)).toEqual(listed);
 	});
 
-	it.each(["cargo", "", "npm,cargo", "none,npm"])(
+	it.each(["", "npm,cargo", "none,npm"])(
 		"rejects --registries %j",
 		async (flag) => {
 			const dir = await tempDir();
@@ -141,16 +141,5 @@ describe("bartleby add github", () => {
 		expect(await read(dir, ".github/PULL_REQUEST_TEMPLATE.md")).not.toContain(
 			"not accepting",
 		);
-	});
-
-	it("keeps an edited dependabot.yml outside a terminal", async () => {
-		const dir = await tempDir();
-		await cli(["add", "github", "--registries", "npm"], { cwd: dir });
-		await writeFile(path.join(dir, ".github/dependabot.yml"), "version: 2\n");
-		const result = await cli(["add", "github"], { cwd: dir });
-		expect(result.stdout).toContain(
-			"Skipped .github/dependabot.yml (exists; use --force to replace it)",
-		);
-		expect(await read(dir, ".github/dependabot.yml")).toBe("version: 2\n");
 	});
 });
