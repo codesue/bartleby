@@ -2,7 +2,11 @@ import { execFileSync } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { planBartlebyIgnore, planSiteIgnore } from "../src/gitignore.js";
+import {
+	pageIgnoredBy,
+	planBartlebyIgnore,
+	planSiteIgnore,
+} from "../src/gitignore.js";
 import { Plan } from "../src/plan.js";
 import { tempDir } from "./helpers.js";
 
@@ -24,6 +28,25 @@ describe("planSiteIgnore", () => {
 		const plan = new Plan(dir);
 		expect(await planSiteIgnore(plan, dir)).toBe(adds);
 		expect(plan.files.length).toBe(adds ? 1 : 0);
+	});
+});
+
+describe("pageIgnoredBy", () => {
+	it.each([
+		["/site", ["/site"]],
+		["site/\n**/site/", ["site/", "**/site/"]],
+		["_site/", []],
+		["# site/", []],
+		["site/\n!site/", []],
+		["", []],
+	])("with %j in .gitignore, finds %j", async (text, lines) => {
+		const dir = await tempDir();
+		await writeFile(path.join(dir, ".gitignore"), text);
+		expect(await pageIgnoredBy(dir)).toEqual(lines);
+	});
+
+	it("finds nothing without a .gitignore", async () => {
+		expect(await pageIgnoredBy(await tempDir())).toEqual([]);
 	});
 });
 

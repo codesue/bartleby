@@ -6,6 +6,8 @@ Every Bartleby project can have a one-page site. You write the page in Markdown,
 
 A project commits only what someone edits: `site/index.md`, anything else in `site/` such as images or a demo script, and the Pages workflow. Everything in `_site/` is built, by the workflow when it publishes, or by you to preview. Git ignores `_site/`.
 
+GitHub's `.gitignore` for Python ignores `site/`, because MkDocs builds into it. `bartleby add site` warns when a project's `.gitignore` does, since git would leave the page out.
+
 `bartleby build site` writes these into `_site/`:
 
 - `index.html`, from `site/index.md`

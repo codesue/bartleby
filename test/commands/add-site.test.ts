@@ -100,6 +100,17 @@ describe("bartleby add site", () => {
 		expect(await read(dir, ".gitignore")).toBe("node_modules/\n/_site\n");
 	});
 
+	it("warns when .gitignore ignores site/, naming the line", async () => {
+		const dir = await tempDir();
+		await writeFile(path.join(dir, ".gitignore"), "# MkDocs\n/site\n");
+		const result = await cli(["add", "site", ...flags], { cwd: dir });
+		expect(result.code).toBe(0);
+		expect(result.stderr).toBe(
+			"Warning: .gitignore ignores site/ with the line /site, so git leaves out site/index.md and the Pages workflow can't build the page. Remove that line. If another tool, such as MkDocs, builds into site/, set it to build into a different folder first.\n",
+		);
+		expect(await read(dir, ".gitignore")).toBe("# MkDocs\n/site\n_site/\n");
+	});
+
 	it("asks only for the settings bartleby.toml doesn't have", async () => {
 		const dir = await tempDir();
 		await writeFile(

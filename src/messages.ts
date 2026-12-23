@@ -408,6 +408,9 @@ export const warnings = {
 	/** `length` and `limit` are counts of characters. */
 	longMicroblog: (file: string, length: number, limit: number) =>
 		`Warning: ${file} is ${length} characters, over Bluesky's limit of ${limit}. Shorten it before you post it.`,
+	/** `lines` are the ones in .gitignore that ignore site/, such as /site. */
+	pageIgnored: (lines: string[]) =>
+		`Warning: .gitignore ignores site/ with the ${lines.length === 1 ? "line" : "lines"} ${listWords(lines)}, so git leaves out site/index.md and the Pages workflow can't build the page. Remove ${lines.length === 1 ? "that line" : "those lines"}. If another tool, such as MkDocs, builds into site/, set it to build into a different folder first.`,
 	/** Characters in the name, tagline, or address that the bundled Charter font doesn't have. */
 	charactersLeftOut: (file: string, characters: string[]) =>
 		`Warning: Charter doesn't have ${listWords(characters)}, so ${file} leaves ${characters.length === 1 ? "it" : "them"} out.`,

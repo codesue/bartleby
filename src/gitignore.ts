@@ -15,6 +15,9 @@ export const DRAFTS_FOLDER = ".bartleby/drafts/";
 /** Where `bartleby build site` writes the page. It's build output, so git ignores it. */
 export const SITE_FOLDER = "_site/";
 
+/** Where the page you edit is. Git should keep it. */
+const PAGE_FOLDER = "site/";
+
 /** The .gitignore inside .bartleby/: it ignores the folder, itself included. */
 const BARTLEBY_IGNORE = "# Bartleby's drafts stay out of git.\n*\n";
 
@@ -28,17 +31,26 @@ function folderPatterns(folder: string): Set<string> {
 	);
 }
 
-/** True when these gitignore lines ignore `folder`. A later "!" line undoes an earlier one. */
-function ignoresFolder(text: string, folder: string): boolean {
+/** The lines in this gitignore text that ignore `folder`. A later "!" line undoes the ones before it. */
+function linesIgnoring(text: string, folder: string): string[] {
 	const patterns = folderPatterns(folder);
-	let ignored = false;
+	let lines: string[] = [];
 	for (const raw of text.split(/\r?\n/)) {
 		const line = raw.trim();
-		if (patterns.has(line)) ignored = true;
-		else if (line.startsWith("!") && patterns.has(line.slice(1)))
-			ignored = false;
+		if (patterns.has(line)) lines.push(line);
+		else if (line.startsWith("!") && patterns.has(line.slice(1))) lines = [];
 	}
-	return ignored;
+	return lines;
+}
+
+/**
+ * The lines in the .gitignore in `root` that ignore site/, where the page you
+ * edit is. GitHub's .gitignore for Python has one, because MkDocs builds into
+ * site/.
+ */
+export async function pageIgnoredBy(root: string): Promise<string[]> {
+	const text = await readIfExists(path.join(root, ".gitignore"), ".gitignore");
+	return linesIgnoring(text ?? "", PAGE_FOLDER);
 }
 
 /**
@@ -51,7 +63,7 @@ export async function planSiteIgnore(
 ): Promise<boolean> {
 	const file = path.join(root, ".gitignore");
 	const text = (await readIfExists(file, plan.display(file))) ?? "";
-	if (ignoresFolder(text, SITE_FOLDER)) return false;
+	if (linesIgnoring(text, SITE_FOLDER).length > 0) return false;
 	const separator = text === "" || text.endsWith("\n") ? "" : "\n";
 	plan.addLine(file, `${text}${separator}${SITE_FOLDER}\n`, SITE_FOLDER);
 	return true;

@@ -7,6 +7,7 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 ### Added
 
 - A guide to setting up GitHub Pages with the gh CLI. `bartleby add site` and `bartleby new` link to it after the Settings steps, and so do the Pages workflow and `RELEASING.md` that Bartleby writes.
+- `bartleby add site` warns when `.gitignore` ignores `site/`, as GitHub's `.gitignore` for Python does, because git would leave the page out.
 
 ### Changed
 
