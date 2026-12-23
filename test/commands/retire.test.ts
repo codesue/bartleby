@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
-import { cli, FakePrompter, tempDir } from "../helpers.js";
+import { cli, FakePrompter, snapshotTree, tempDir } from "../helpers.js";
 import { htmlProblems } from "../html.js";
 import { project, read, WORKFLOW, write } from "../project.js";
 
@@ -23,6 +23,12 @@ const CHANGELOG = [
 	"- The first release.",
 	"",
 ].join("\n");
+
+/** CHANGELOG with a change that was never released. */
+const UNRELEASED = CHANGELOG.replace(
+	"## Unreleased\n",
+	"## Unreleased\n\n- Never released.\n",
+);
 
 const NOTICE =
 	"I stopped working on Demo on December 23, 2026. You can still use [0.4.1](https://www.npmjs.com/package/@me/demo/v/0.4.1), the last release, but I won't fix bugs or publish updates. The [repository](https://github.com/me/demo) is read-only.";
@@ -120,20 +126,45 @@ describe("bartleby retire", () => {
 		expect(await htmlProblems("index.html", html)).toEqual([]);
 	});
 
-	it("keeps changes under Unreleased below the Retired section, and warns", async () => {
+	it("keeps changes under Unreleased below the Retired section, and warns when it can't ask", async () => {
 		const cwd = await released();
-		const changelog = CHANGELOG.replace(
-			"## Unreleased\n",
-			"## Unreleased\n\n- Never released.\n",
+		await write(cwd, { "CHANGELOG.md": UNRELEASED });
+		const warning =
+			"Warning: CHANGELOG.md lists changes under Unreleased that were never released. They stay there, below the Retired section. To release them first, ";
+		const dryRun = await cli([...RETIRE, "--dry-run"], { cwd });
+		expect(dryRun.stderr).toBe(
+			`${warning}run bartleby release, then bartleby retire.\n`,
 		);
-		await write(cwd, { "CHANGELOG.md": changelog });
 		const result = await cli(RETIRE, { cwd });
 		expect(result.stderr).toBe(
-			"Warning: CHANGELOG.md lists changes under Unreleased that were never released. They stay there, below the Retired section. To release them first, run bartleby release, then bartleby retire.\n",
+			`${warning}undo what bartleby retire changed, then run bartleby release and bartleby retire again.\n`,
 		);
 		expect(await read(cwd, "CHANGELOG.md")).toContain(
 			"read-only. The last release is 0.4.1.\n\n## Unreleased\n\n- Never released.\n\n## 0.4.1",
 		);
+	});
+
+	it("asks in a terminal before it retires a project with changes under Unreleased", async () => {
+		const cwd = await released();
+		await write(cwd, { "CHANGELOG.md": UNRELEASED });
+		const question =
+			"CHANGELOG.md lists changes under Unreleased that were never released. Retire the project without releasing them?";
+		const before = await snapshotTree(cwd);
+		const no = new FakePrompter({ [question]: "no" });
+		expect(await cli(RETIRE, { cwd, prompter: no })).toEqual({
+			code: 0,
+			stdout:
+				"Nothing was written. Run bartleby release, then run bartleby retire again.\n",
+			stderr: "",
+		});
+		expect(no.asked).toEqual([question]);
+		expect(no.offered[question]).toBe("no");
+		expect(await snapshotTree(cwd)).toEqual(before);
+
+		const yes = new FakePrompter({ [question]: "yes", "--replacement": "" });
+		const result = await cli(RETIRE, { cwd, prompter: yes });
+		expect(result.stderr).toBe("");
+		expect(result.stdout).toContain("Updated CHANGELOG.md");
 	});
 
 	it("says the project was retired before its first release when the changelog has none", async () => {

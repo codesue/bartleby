@@ -155,6 +155,20 @@ async function replacementValue(
 	return { name: name.trim(), url: url.trim() || null };
 }
 
+/** Asks whether to retire a project that has changes it never released. */
+async function retireAnyway(ctx: Context): Promise<boolean> {
+	const { no, yes } = questions.unreleasedChoices;
+	const answer = await ctx.prompter.choose({
+		message: questions.unreleased(CHANGELOG_FILE),
+		options: [
+			{ value: "no", label: no },
+			{ value: "yes", label: yes },
+		],
+		initialValue: "no",
+	});
+	return answer === "yes";
+}
+
 /** The package's name on npm and on PyPI, from package.json and pyproject.toml. */
 async function packageNames(
 	root: string,
@@ -275,8 +289,13 @@ export async function retire(options: RetireOptions, ctx: Context) {
 	const changelog = await readChangelog(root);
 	if (readme === undefined && page === undefined && !changelog)
 		throw errors.nothingToRetire();
-	if (changelog && listsUnreleased(changelog))
-		ctx.stderr.write(`${warnings.unreleasedKept(CHANGELOG_FILE)}\n`);
+	const keepsUnreleased = changelog !== undefined && listsUnreleased(changelog);
+	if (keepsUnreleased && ctx.prompter.interactive) {
+		if (!(await retireAnyway(ctx))) {
+			ctx.stdout.write(`${report.releaseFirst}\n`);
+			return;
+		}
+	}
 
 	const name = await textValue(
 		"name",
@@ -342,6 +361,10 @@ export async function retire(options: RetireOptions, ctx: Context) {
 	);
 
 	const outcomes = await runPlan(plan, { dryRun: options.dryRun }, ctx);
+	if (keepsUnreleased && !ctx.prompter.interactive)
+		ctx.stderr.write(
+			`${warnings.unreleasedKept(CHANGELOG_FILE, !options.dryRun)}\n`,
+		);
 	if (options.dryRun) return;
 
 	const changed = outcomes

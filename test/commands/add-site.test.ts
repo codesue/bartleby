@@ -76,6 +76,19 @@ describe("bartleby add site", () => {
 		expect(again.stdout).not.toContain(report.pagesNext);
 	});
 
+	it("warns about an accent with low contrast when it saves it, and so does build site", async () => {
+		const dir = await tempDir();
+		const dark = flags.map((flag) => (flag === "teal" ? "#333" : flag));
+		const warning =
+			'Warning: the letter\'s contrast with #333333 is 1.3:1, below 4.5:1, so it may be hard to read. For a clearer icon, pick a lighter accent in bartleby.toml, such as accent = "moss"';
+		const added = await cli(["add", "site", ...dark], { cwd: dir });
+		expect(added.stderr).toBe(`${warning}.\n`);
+		const built = await cli(["build", "site"], { cwd: dir });
+		expect(built.stderr).toBe(
+			`${warning}, then run bartleby build site again.\n`,
+		);
+	});
+
 	it("saves the page's address with a slash at the end", async () => {
 		const dir = await tempDir();
 		const withoutSlash = flags.map((flag) =>

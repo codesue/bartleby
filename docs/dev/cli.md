@@ -36,6 +36,15 @@ Outside a terminal, or with `--no-input`, Bartleby never asks. A missing value i
 
 A dry run still asks its questions. It only skips the writing.
 
+## Warnings
+
+A warning never stops a command. What Bartleby does depends on whether it can ask:
+
+- **In a terminal,** it asks before it writes something you'd probably want to change first: an accent that makes the icon's letter hard to read, a license with no license file, or unreleased changes in a project you're retiring. The default answer is No.
+- **Outside a terminal, or with `--no-input`,** it warns you and writes the files, in every command. The warning says how to fix the files once they're written, such as a command to run again with `--force`. In a dry run, it says what to change before the real run.
+
+`build site` never asks, so it always warns. `add icon` doesn't ask about an accent that's already saved in `bartleby.toml`, so it warns about that one too.
+
 ## When a file already exists
 
 | The file | What Bartleby does |
@@ -64,7 +73,7 @@ Bartleby asks every question before it writes anything, so canceling leaves the 
 
 - **What starts ticked:** anything with a missing file. The project page starts unticked if there's a `site/` folder or `.gitignore` ignores `site/`, because a tool such as MkDocs may build there.
 - **What it offers as answers:** the README's title, the description and author in `package.json` or `pyproject.toml`, and the GitHub Pages address for the repository in `package.json` or the git remote. It never changes the files it reads.
-- **Licenses:** `init` never replaces a license file with a different license, even with `--force`. If there's no license file, but `package.json` or `pyproject.toml` names MIT or Apache-2.0, it offers to add one. For any other license, it warns you.
+- **Licenses:** `init` never replaces a license file with a different license, even with `--force`. If there's no license file, but `package.json` or `pyproject.toml` names MIT or Apache-2.0, it offers to add one. For any other license, it asks whether to go on without a license file.
 - **Versions:** it doesn't save a version for a project that has none, because that project may already have releases.
 
 ## Output

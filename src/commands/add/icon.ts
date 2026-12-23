@@ -11,6 +11,7 @@ import type { Context } from "../../context.js";
 import { publicFolder } from "../../files.js";
 import { drawIcon, loadCharter, toInitial } from "../../icon.js";
 import {
+	contrastFixes,
 	errors,
 	listWords,
 	problems,
@@ -18,6 +19,7 @@ import {
 	warnings,
 } from "../../messages.js";
 import { Plan, runAddPlan, type WriteOptions } from "../../plan.js";
+import { shellQuote } from "../../shell.js";
 import {
 	type Accent,
 	accentTones,
@@ -93,19 +95,11 @@ async function chooseAccent(
 	flag: string | undefined,
 	config: ProjectConfig,
 	ctx: Context,
-): Promise<Accent> {
+): Promise<{ accent: Accent; keptLowContrast: boolean }> {
 	const tones = await accentTones();
-	const names = [...tones.keys()];
-	const nameList = listWords(names, "or");
-
-	if (flag !== undefined) {
-		const accent = resolveAccent(flag, tones);
-		if (!accent) throw errors.invalidAccent(flag, nameList);
-		return accent;
-	}
 
 	const saved = textSetting(config, "accent");
-	if (saved !== undefined) {
+	if (flag === undefined && saved !== undefined) {
 		const accent = resolveAccent(saved, tones);
 		if (!accent)
 			throw errors.badSavedValue(
@@ -114,9 +108,70 @@ async function chooseAccent(
 				saved,
 				"an accent name or a hex color",
 			);
-		return accent;
+		return { accent, keptLowContrast: false };
 	}
 
+	let accent: Accent;
+	if (flag === undefined) {
+		accent = await askAccent(tones, ctx);
+	} else {
+		const given = resolveAccent(flag, tones);
+		if (!given)
+			throw errors.invalidAccent(flag, listWords([...tones.keys()], "or"));
+		accent = given;
+	}
+
+	// Outside a terminal, the command warns instead.
+	if (!ctx.prompter.interactive) return { accent, keptLowContrast: false };
+	while (hasLowContrast(accent)) {
+		if (await useAnyway(accent, ctx)) return { accent, keptLowContrast: true };
+		accent = await askAccent(tones, ctx);
+	}
+	return { accent, keptLowContrast: false };
+}
+
+/** True when the letter would be hard to read on this accent. */
+function hasLowContrast(accent: Accent): boolean {
+	return contrastRatio(INK, accent.fill) < MIN_CONTRAST;
+}
+
+/** Asks whether to use an accent that makes the letter hard to read. */
+async function useAnyway({ fill }: Accent, ctx: Context): Promise<boolean> {
+	const { no, yes } = questions.lowContrastChoices;
+	const answer = await ctx.prompter.choose({
+		message: questions.lowContrast(
+			fill,
+			contrastRatio(INK, fill),
+			MIN_CONTRAST,
+		),
+		options: [
+			{ value: "no", label: no },
+			{ value: "yes", label: yes },
+		],
+		initialValue: "no",
+	});
+	return answer === "yes";
+}
+
+/** Warns if the letter would be hard to read. `fix` is one of contrastFixes. */
+export function warnLowContrast(
+	accent: Accent,
+	fix: string,
+	ctx: Context,
+): void {
+	if (!hasLowContrast(accent)) return;
+	const ratio = contrastRatio(INK, accent.fill);
+	ctx.stderr.write(
+		`${warnings.lowContrast(accent.fill, ratio, MIN_CONTRAST, fix)}\n`,
+	);
+}
+
+/** The accent from a question: a name, or a hex color. */
+async function askAccent(
+	tones: Map<string, string>,
+	ctx: Context,
+): Promise<Accent> {
+	const names = [...tones.keys()];
 	const choice = await ctx.prompter.select({
 		message: questions.accent,
 		flag: "--accent",
@@ -143,13 +198,15 @@ async function chooseAccent(
 		validate: (value) => (normalizeHex(value) ? undefined : problems.notHex),
 	});
 	const accent = resolveAccent(hex, tones);
-	if (!accent) throw errors.invalidAccent(hex, nameList);
+	if (!accent) throw errors.invalidAccent(hex, listWords(names, "or"));
 	return accent;
 }
 
 export interface IconValues {
 	initial: string;
 	accent: Accent;
+	/** True when someone was asked about an accent that's hard to read, and kept it. */
+	keptLowContrast: boolean;
 	font: Font;
 }
 
@@ -166,22 +223,16 @@ export async function iconValues(
 ): Promise<IconValues> {
 	const font = await loadCharter();
 	const initial = await resolveInitial(font, initialFlag, config, name, ctx);
-	const accent = await chooseAccent(accentFlag, config, ctx);
-	return { initial, accent, font };
+	const chosen = await chooseAccent(accentFlag, config, ctx);
+	return { initial, ...chosen, font };
 }
 
-/** Plans the three favicon files in `folder`, warning first if the letter would be hard to read. */
+/** Plans the three favicon files in `folder`. */
 export function planIcon(
 	plan: Plan,
 	folder: string,
 	{ initial, accent, font }: IconValues,
-	ctx: Context,
 ): Plan {
-	const ratio = contrastRatio(INK, accent.fill);
-	if (ratio < MIN_CONTRAST)
-		ctx.stderr.write(
-			`${warnings.lowContrast(accent.fill, ratio, MIN_CONTRAST)}\n`,
-		);
 	const icon = drawIcon(font, initial, accent.fill);
 	return plan
 		.write(path.join(folder, "favicon.svg"), icon.svg)
@@ -208,7 +259,17 @@ export async function addIcon(options: AddIconOptions, ctx: Context) {
 		initial: values.initial,
 		accent: values.accent.setting,
 	});
-	const plan = planIcon(new Plan(ctx.cwd), out, values, ctx).update(
+	if (!values.keptLowContrast) {
+		let fix: string = contrastFixes.flag;
+		if (!options.dryRun) {
+			const to = options.out ? ` --out ${shellQuote(options.out)}` : "";
+			fix = contrastFixes.replaceIcons(
+				`bartleby add icon --accent moss${to} --force`,
+			);
+		}
+		warnLowContrast(values.accent, fix, ctx);
+	}
+	const plan = planIcon(new Plan(ctx.cwd), out, values).update(
 		CONFIG_FILE,
 		settings.contents,
 		settings.changed,

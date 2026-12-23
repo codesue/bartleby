@@ -336,7 +336,7 @@ window.BARTLEBY_DEMO = {
 			}
 		},
 		"svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\">\n  <rect width=\"100\" height=\"100\" rx=\"22\" fill=\"%fill%\"/>\n  <path d=\"M…\" fill=\"#1f1e1c\"/>\n</svg>\n",
-		"lowContrast": "Warning: the letter's contrast with %fill% is %ratio%:1, below 4.5:1, so it may be hard to read. Pick a lighter --accent for a clearer icon."
+		"lowContrast": "With this accent, the letter's contrast with %fill% is %ratio%:1, below 4.5:1, so it may be hard to read. Use it anyway?"
 	},
 	"errors": {
 		"accent": [

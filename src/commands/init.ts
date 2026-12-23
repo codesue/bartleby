@@ -17,7 +17,7 @@ import {
 	projectLicense,
 } from "../license.js";
 import { errors, listWords, questions, report, warnings } from "../messages.js";
-import { Plan, runAddPlan, type WriteOptions } from "../plan.js";
+import { type Outcome, Plan, runAddPlan, type WriteOptions } from "../plan.js";
 import { parseRegistries } from "../registries.js";
 import { planChangelog } from "./add/changelog.js";
 import {
@@ -57,6 +57,12 @@ const FILES: Record<Choice, string[]> = {
 	github: GITHUB_FILES.map((file) => `.github/${file}`),
 	site: [PAGE_FILE, PAGES_WORKFLOW],
 };
+
+/** The file that says which license the project has, for each choice with one. */
+const MENTIONS_LICENSE = {
+	readme: "README.md",
+	github: ".github/PULL_REQUEST_TEMPLATE.md",
+} satisfies Partial<Record<Choice, string>>;
 
 export interface InitOptions extends AddSiteOptions, WriteOptions {
 	add?: string;
@@ -169,18 +175,13 @@ async function checkLicenseFlag(root: string, license: KnownLicense) {
 
 /**
  * Asks whether to add the license that package.json or pyproject.toml names,
- * for a project with no license file. Warns instead when Bartleby can't ask,
- * or doesn't have that license's text.
+ * for a project with no license file.
  */
 async function offerLicense(
 	{ file, name }: NamedLicense,
+	license: KnownLicense,
 	ctx: Context,
 ): Promise<KnownLicense | undefined> {
-	const license = licenseByName(name);
-	if (!license || !ctx.prompter.interactive) {
-		ctx.stderr.write(`${warnings.noLicenseFile(file, name, license?.id)}\n`);
-		return undefined;
-	}
 	const answer = await ctx.prompter.choose({
 		message: questions.license(file, name),
 		options: [
@@ -190,6 +191,49 @@ async function offerLicense(
 		initialValue: "no",
 	});
 	return answer === "yes" ? license : undefined;
+}
+
+/** Asks whether to go on without a license file, when Bartleby doesn't have the license's text. */
+async function continueUnlicensed(
+	{ file, name }: NamedLicense,
+	ctx: Context,
+): Promise<boolean> {
+	const { no, yes } = questions.noLicenseFileChoices;
+	const answer = await ctx.prompter.choose({
+		message: questions.noLicenseFile(file, name),
+		options: [
+			{ value: "no", label: no },
+			{ value: "yes", label: yes },
+		],
+		initialValue: "no",
+	});
+	return answer === "yes";
+}
+
+/**
+ * Warns that the project's files name a license it has no file for, when
+ * Bartleby couldn't ask and a file it wrote says there's no license.
+ */
+function warnNoLicenseFile(
+	{ file, name }: NamedLicense,
+	outcomes: Outcome[],
+	dryRun: boolean,
+	ctx: Context,
+): void {
+	const says: string[] = [];
+	const add: string[] = [];
+	for (const [choice, mentions] of Object.entries(MENTIONS_LICENSE)) {
+		const outcome = outcomes.find(({ display }) => display === mentions);
+		if (!outcome || outcome.status.startsWith("skip")) continue;
+		says.push(mentions);
+		add.push(choice);
+	}
+	if (says.length === 0) return;
+	const id = licenseByName(name)?.id;
+	let rerun: string | undefined;
+	if (!dryRun)
+		rerun = `bartleby init --add ${add.join(",")}${id ? ` --license ${id}` : ""} --force`;
+	ctx.stderr.write(`${warnings.noLicenseFile(file, name, says, id, rerun)}\n`);
 }
 
 /** True if the project keeps a file of its own where Bartleby has one too. */
@@ -236,10 +280,18 @@ export async function initProject(options: InitOptions, ctx: Context) {
 
 	const details = await projectDetails(root);
 	const existingLicense = await projectLicense(config, root);
-	// Only the README and the pull request template mention a license.
 	const mentionsLicense = has("readme") || has("github");
-	if (!newLicense && !existingLicense && mentionsLicense && details.license)
-		newLicense = await offerLicense(details.license, ctx);
+	const hasLicense = Boolean(newLicense || existingLicense);
+	// The license that package.json or pyproject.toml names, with no file for it.
+	const named = mentionsLicense && !hasLicense ? details.license : undefined;
+	if (named && ctx.prompter.interactive) {
+		const known = licenseByName(named.name);
+		if (known) newLicense = await offerLicense(named, known, ctx);
+		else if (!(await continueUnlicensed(named, ctx))) {
+			ctx.stdout.write(`${report.licenseFirst}\n`);
+			return;
+		}
+	}
 	const license = newLicense ?? existingLicense;
 
 	const settings: Settings = {};
@@ -280,6 +332,8 @@ export async function initProject(options: InitOptions, ctx: Context) {
 	if (has("github")) await warnOtherPublishers(root, registries, ctx);
 
 	const outcomes = await runAddPlan(plan, options, ctx);
+	if (named && !ctx.prompter.interactive)
+		warnNoLicenseFile(named, outcomes, options.dryRun ?? false, ctx);
 	if (options.dryRun) return;
 	const skipped = outcomes.some(({ status }) => status.startsWith("skip"));
 	if (has("site") && wroteNewWorkflow(outcomes, root))

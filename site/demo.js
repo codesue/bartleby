@@ -235,20 +235,31 @@
 		}
 		const a = resolveAcc(f);
 		if (!a) await fail(DATA.errors.accent, { value: f.hex });
+		// After No, Bartleby asks for another accent. Here, you pick one in the form.
+		if (a && !(await contrastOk(a))) return null;
 		return a;
 	};
-	// add icon prints it before it writes anything.
-	const contrastWarn = async (a) => {
+	// Prints a question, asks it, and prints the answer after it.
+	const askInOutput = async (question) => {
+		await L(question);
+		const answer = await ask(question);
+		$("#now").previousElementSibling.insertAdjacentHTML(
+			"beforeend",
+			` <span class="m">${answer ? "Yes" : "No"}</span>`,
+		);
+		return answer;
+	};
+	// Asks about an accent that makes the letter hard to read, before anything is written.
+	const contrastOk = async (a) => {
 		const r = ratio(INK, a.soft);
-		// Rounded down, as Bartleby does, so 4.46 reads as 4.4 and never as 4.5.
-		if (r < 4.5)
-			await L(
-				fillIn(DATA.icon.lowContrast, {
-					fill: a.soft,
-					ratio: (Math.floor(r * 10) / 10).toFixed(1),
-				}),
-				"w",
-			);
+		if (r >= 4.5) return true;
+		return askInOutput(
+			fillIn(DATA.icon.lowContrast, {
+				fill: a.soft,
+				// Rounded down, as Bartleby does, so 4.46 reads as 4.4 and never as 4.5.
+				ratio: (Math.floor(r * 10) / 10).toFixed(1),
+			}),
+		);
 	};
 	async function doNew(f) {
 		if (!f.name) return fail(DATA.errors.path, {});
@@ -290,7 +301,6 @@
 	async function doIcon(f) {
 		const a = await checkCommon(f);
 		if (!a) return;
-		await contrastWarn(a);
 		// Before new, add icon writes the icons and bartleby.toml in the folder it's in.
 		if (!F) {
 			const alone = DATA.icon.alone;
@@ -336,15 +346,7 @@
 			return savedLine(f, a);
 		}
 		const yes = [];
-		for (const qn of replace.questions) {
-			await L(qn);
-			const ans = await ask(qn);
-			$("#now").previousElementSibling.insertAdjacentHTML(
-				"beforeend",
-				` <span class="m">${ans ? "Yes" : "No"}</span>`,
-			);
-			yes.push(ans);
-		}
+		for (const qn of replace.questions) yes.push(await askInOutput(qn));
 		for (let i = 0; i < ICONS.length; i++)
 			await R(yes[i] ? replace.replaced[i] : replace.kept[i]);
 		for (const x of F.files) x.st = "";

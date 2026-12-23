@@ -174,20 +174,70 @@ describe("bartleby init", () => {
 	});
 
 	it.each([
-		["MIT", "Pass --license MIT to add one"],
-		["ISC", "Add a license file first"],
+		["MIT", "To add one, run", " --license MIT"],
+		["ISC", "Add a license file, then run", ""],
 	])(
-		"warns about %s in package.json when it can't ask",
-		async (license, fix) => {
+		"warns about %s in package.json when it can't ask, with a command that fixes its files",
+		async (license, fix, flag) => {
 			const cwd = await tempDir();
 			await write(cwd, { "package.json": JSON.stringify({ license }) });
-			const result = await cli(["init", "--add", "github"], { cwd });
+			const add = ["init", "--add", "readme,github,changelog"];
+			const values = [
+				...["--name", "Demo", "--tagline", "Does a thing."],
+				...["--summary", "It does the thing for you."],
+				...["--author", "Suzen Fylke"],
+			];
+			const result = await cli([...add, ...values], { cwd });
 			expect(result.code).toBe(0);
 			expect(result.stderr).toBe(
-				`Warning: package.json says the license is ${license}, but there's no license file, so Bartleby's files will say this project has no license. ${fix}, or remove the license from package.json.\n`,
+				`Warning: package.json says the license is ${license}, but there's no license file, so README.md and .github/PULL_REQUEST_TEMPLATE.md say this project has no license. ${fix} bartleby init --add readme,github${flag} --force, which replaces files without asking. If the project has no license, remove it from package.json.\n`,
 			);
+
+			if (license === "ISC") await write(cwd, { LICENSE: "ISC License\n" });
+			const rerun = ["init", "--add", "readme,github", "--force"];
+			const fixed = await cli([...rerun, ...flag.split(" ").filter(Boolean)], {
+				cwd,
+			});
+			expect(fixed.code).toBe(0);
+			expect(fixed.stderr).not.toContain("license");
+			for (const file of ["README.md", ".github/PULL_REQUEST_TEMPLATE.md"])
+				expect(await read(cwd, file)).not.toMatch(
+					/not have a license|no license/,
+				);
 		},
 	);
+
+	it("doesn't warn about a missing license file when it writes nothing that mentions a license", async () => {
+		const cwd = await tempDir();
+		await write(cwd, {
+			"package.json": '{ "license": "MIT" }',
+			".github/PULL_REQUEST_TEMPLATE.md": "Mine.\n",
+		});
+		const result = await cli(["init", "--add", "github"], { cwd });
+		expect(result.stderr).toBe("");
+	});
+
+	it("asks in a terminal before it goes on without a license file for a license it has no text for", async () => {
+		const cwd = await tempDir();
+		await write(cwd, { "package.json": '{ "license": "ISC" }' });
+		const question =
+			"package.json says the license is ISC, but there's no license file, so Bartleby's files will say this project has no license. Continue?";
+		const args = ["init", "--add", "github", "--registries", "none"];
+		const no = new FakePrompter({ [question]: "no" });
+		expect(await cli(args, { cwd, prompter: no })).toEqual({
+			code: 0,
+			stdout:
+				"Nothing was written. Add a license file, then run bartleby init again.\n",
+			stderr: "",
+		});
+		expect(no.offered[question]).toBe("no");
+		expect([...(await snapshotTree(cwd)).keys()]).toEqual(["package.json"]);
+
+		const yes = new FakePrompter({ [question]: "yes" });
+		const result = await cli(args, { cwd, prompter: yes });
+		expect(result.stderr).toBe("");
+		expect(result.stdout).toContain("Wrote .github/PULL_REQUEST_TEMPLATE.md");
+	});
 
 	it("refuses to put another license beside the project's, even with --force", async () => {
 		const cwd = await tempDir();

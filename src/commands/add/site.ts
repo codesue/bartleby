@@ -10,7 +10,7 @@ import type { Context } from "../../context.js";
 import type { ProjectDetails } from "../../details.js";
 import { pageIgnoredBy, planSiteIgnore } from "../../gitignore.js";
 import { authorWebsiteValue, urlValue } from "../../inputs.js";
-import { report, warnings } from "../../messages.js";
+import { contrastFixes, report, warnings } from "../../messages.js";
 import { packageVersion } from "../../paths.js";
 import {
 	type Outcome,
@@ -21,7 +21,7 @@ import {
 } from "../../plan.js";
 import { caretRange, parseVersion } from "../../semver.js";
 import { render } from "../../templates.js";
-import { type IconValues, iconValues } from "./icon.js";
+import { type IconValues, iconValues, warnLowContrast } from "./icon.js";
 import {
 	type ReadmeOptions,
 	type ReadmeValues,
@@ -47,6 +47,8 @@ export interface SiteValues {
  * Everything `build site` needs from bartleby.toml, asking for any value that
  * wasn't passed or saved: the README values, the author's website, the page's
  * address, the initial, and the accent. The questions offer what `details` has.
+ * Warns about an --accent that makes the icon's letter hard to read, when
+ * Bartleby can't ask about it.
  */
 export async function siteValues(
 	options: AddSiteOptions,
@@ -69,6 +71,12 @@ export async function siteValues(
 		readme.name,
 		ctx,
 	);
+	if (options.accent !== undefined && !ctx.prompter.interactive) {
+		const fix = options.dryRun
+			? contrastFixes.flag
+			: contrastFixes.setting(CONFIG_FILE);
+		warnLowContrast(icon.accent, fix, ctx);
+	}
 	return { readme, authorWebsite, url, icon };
 }
 

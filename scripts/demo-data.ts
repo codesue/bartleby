@@ -44,7 +44,7 @@ const ASKED = [
 /** Another initial and accent, for add icon runs that change them. */
 const OTHER = { initial: "K", accent: "coral" };
 
-/** A hex color too dark for the letter, for the contrast warning. */
+/** A hex color too dark for the letter, for the question about contrast. */
 const DARK = "#333333";
 
 /** A fixed date, so the data doesn't change with the year. */
@@ -56,7 +56,7 @@ const README_LABELS: Record<string, string> = {
 	Usage: "the smallest real example",
 };
 
-/** Answers every question to replace a file with `answer`, and records the questions. */
+/** Answers every yes-or-no question with `answer`, and records the questions. */
 class Answers implements Prompter {
 	readonly interactive = true;
 	readonly asked: string[] = [];
@@ -409,11 +409,16 @@ export async function demoData(run: Run): Promise<DemoData> {
 		}
 
 		// A dark accent, and values add icon can't use.
-		const dark = await bartleby(run, icon(SAMPLE.initial, DARK), await fresh());
-		const [warning] = dark.stderr;
-		if (!warning) throw new Error("add icon gave no contrast warning.");
+		const dark = await bartleby(
+			run,
+			icon(SAMPLE.initial, DARK),
+			await fresh(),
+			{ answer: true },
+		);
+		const [question] = dark.asked;
+		if (!question) throw new Error("add icon didn't ask about the contrast.");
 		const lowContrast = swap(
-			swap(warning, DARK, "%fill%"),
+			swap(question, DARK, "%fill%"),
 			/\d+\.\d:1, below/,
 			"%ratio%:1, below",
 		);

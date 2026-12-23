@@ -12,7 +12,7 @@ import type { Context } from "../../context.js";
 import { readIfExists } from "../../files.js";
 import { SITE_FOLDER } from "../../gitignore.js";
 import { authorWebsiteValue, textValue, urlValue } from "../../inputs.js";
-import { errors, questions, warnings } from "../../messages.js";
+import { contrastFixes, errors, questions, warnings } from "../../messages.js";
 import { packageVersion } from "../../paths.js";
 import { Plan, runPlan, type WriteOptions } from "../../plan.js";
 import { SettingsOnlyPrompter } from "../../prompter.js";
@@ -27,7 +27,7 @@ import {
 import { renderHtml } from "../../templates.js";
 import { darkColors } from "../../tokens.js";
 import { projectVersion } from "../../versions.js";
-import { iconValues, planIcon } from "../add/icon.js";
+import { iconValues, planIcon, warnLowContrast } from "../add/icon.js";
 import { planStyles } from "../add/styles.js";
 
 /** The page you edit, and the folder its files sit in. */
@@ -171,7 +171,8 @@ export async function buildSite(options: WriteOptions, ctx: Context) {
 	const out = path.join(root, SITE_FOLDER);
 	const plan = new Plan(root).write(path.join(out, "index.html"), html);
 	await planStyles(plan, out);
-	planIcon(plan, out, values.icon, ctx);
+	warnLowContrast(accent, contrastFixes.rebuild(CONFIG_FILE), ctx);
+	planIcon(plan, out, values.icon);
 	await planSocialPreview(
 		plan,
 		out,

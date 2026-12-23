@@ -300,6 +300,10 @@ const DIFF_MARKS = { kept: " ", removed: "-", added: "+" };
 const diffLine = ({ kind, text }: DiffLine) =>
 	`  ${DIFF_MARKS[kind]} ${text}`.trimEnd();
 
+/** `ratio` is rounded down, so 4.46 reads as 4.4 and never as 4.5. */
+const contrastProblem = (color: string, ratio: number, minimum: number) =>
+	`the letter's contrast with ${color} is ${(Math.floor(ratio * 10) / 10).toFixed(1)}:1, below ${minimum}:1, so it may be hard to read`;
+
 const previewPage =
 	"To preview the page, run bartleby build site and open _site/index.html.";
 
@@ -376,6 +380,12 @@ export const report = {
 		"Next, to see how this project differs from Bartleby, run bartleby check.",
 	/** When nothing is ticked in init. */
 	nothingChosen: "You didn't choose anything to add, so nothing was written.",
+	/** When you choose to add a license file before running init. */
+	licenseFirst:
+		"Nothing was written. Add a license file, then run bartleby init again.",
+	/** When you choose to release what's under Unreleased before retiring a project. */
+	releaseFirst:
+		"Nothing was written. Run bartleby release, then run bartleby retire again.",
 	/** After update. `since` is the version the project was on, if its Pages workflow says. */
 	updateNext: (since: string | undefined) =>
 		`Next, check what changed in Bartleby${since ? ` since ${since}` : ""}, in case something needs your input:\n  ${REPOSITORY}/blob/main/CHANGELOG.md`,
@@ -504,10 +514,20 @@ export const questions = {
 		no: "No, this project has no license",
 		yes: (title: string) => `Yes, add LICENSE with the ${title}`,
 	},
+	/** For a license Bartleby doesn't have the text of, such as GPL-3.0-only. */
+	noLicenseFile: (file: string, name: string) =>
+		`${file} says the license is ${name}, but there's no license file, so Bartleby's files will say this project has no license. Continue?`,
+	noLicenseFileChoices: {
+		no: "No, I'll add a license file first",
+		yes: "Yes, this project has no license",
+	},
 	initial: "Which letter goes on the icon?",
 	accent: "Which accent color?",
 	customAccent: "A custom hex color",
 	customAccentHint: "Such as #8db872",
+	lowContrast: (color: string, ratio: number, minimum: number) =>
+		`With this accent, ${contrastProblem(color, ratio, minimum)}. Use it anyway?`,
+	lowContrastChoices: { no: "No, pick another accent", yes: "Yes" },
 	hex: "What's the hex color?",
 	hexHint: "#8db872",
 	path: "Where should the new project go?",
@@ -540,6 +560,13 @@ export const questions = {
 	subject: "What's it about?",
 	subjectHint: "The file name comes from it",
 	repository: "What's the project's repository?",
+	/** `file` is CHANGELOG.md. */
+	unreleased: (file: string) =>
+		`${file} lists changes under Unreleased that were never released. Retire the project without releasing them?`,
+	unreleasedChoices: {
+		no: "No, I'll release them first",
+		yes: "Yes, leave them under Unreleased",
+	},
 	/** The title a farewell post starts with. */
 	farewellTitle: (name: string) => `Retiring ${name}`,
 	lastRelease: "What's the last release?",
@@ -579,11 +606,29 @@ export const problems = {
 		"Type a release, such as 0.4.1, or leave it empty if there's none.",
 } as const;
 
-/** Printed to stderr. Bartleby still writes the files. */
+/** What to do about an accent that makes the letter hard to read. */
+export const contrastFixes = {
+	/** In a dry run, before anything is written. */
+	flag: "Pick a lighter --accent for a clearer icon.",
+	/** After add icon. `command` runs it again with another accent. */
+	replaceIcons: (command: string) =>
+		`For a clearer icon, pick a lighter accent and replace these icons, as in ${command}.`,
+	/** After a command that saves the accent and draws no icon. */
+	setting: (file: string) =>
+		`For a clearer icon, pick a lighter accent in ${file}, such as accent = "moss".`,
+	/** After build site, which takes the accent from `file`. */
+	rebuild: (file: string) =>
+		`For a clearer icon, pick a lighter accent in ${file}, such as accent = "moss", then run bartleby build site again.`,
+} as const;
+
+/**
+ * Printed to stderr. Bartleby still writes the files, so the advice has to
+ * work once they're written, except in a dry run.
+ */
 export const warnings = {
-	/** `ratio` is rounded down, so 4.46 reads as 4.4 and never as 4.5. */
-	lowContrast: (color: string, ratio: number, minimum: number) =>
-		`Warning: the letter's contrast with ${color} is ${(Math.floor(ratio * 10) / 10).toFixed(1)}:1, below ${minimum}:1, so it may be hard to read. Pick a lighter --accent for a clearer icon.`,
+	/** `fix` is one of contrastFixes. */
+	lowContrast: (color: string, ratio: number, minimum: number, fix: string) =>
+		`Warning: ${contrastProblem(color, ratio, minimum)}. ${fix}`,
 	/** `length` and `limit` are counts of characters. */
 	longDescription: (file: string, length: number, limit: number) =>
 		`Warning: the description in ${file} is ${length} characters, over ${limit}, so search results and link previews may cut it off.`,
@@ -596,9 +641,23 @@ export const warnings = {
 	/** Another workflow publishes to `registries`, such as npm and PyPI, as publish.yml does. */
 	otherPublisher: (workflow: string, registries: string[], ours: string) =>
 		`Warning: ${workflow} publishes to ${listWords(registries)}, and so does ${ours}, so two workflows would try to publish each release. Delete one of them.`,
-	/** `id` is what --license takes, if Bartleby has the license's text. */
-	noLicenseFile: (file: string, name: string, id: string | undefined) =>
-		`Warning: ${file} says the license is ${name}, but there's no license file, so Bartleby's files will say this project has no license. ${id ? `Pass --license ${id} to add one` : "Add a license file first"}, or remove the license from ${file}.`,
+	/**
+	 * `says` are the files that say the project has no license, and `id` is
+	 * what --license takes, if Bartleby has the license's text. `rerun`
+	 * replaces those files, and is left out in a dry run.
+	 */
+	noLicenseFile: (
+		file: string,
+		name: string,
+		says: string[],
+		id: string | undefined,
+		rerun: string | undefined,
+	) => {
+		const problem = `Warning: ${file} says the license is ${name}, but there's no license file, so ${listWords(says)}`;
+		if (rerun === undefined)
+			return `${problem} would say this project has no license. ${id ? `Pass --license ${id} to add one` : "Add a license file first"}, or remove the license from ${file}.`;
+		return `${problem} ${says.length === 1 ? "says" : "say"} this project has no license. ${id ? "To add one," : "Add a license file, then"} run ${rerun}, which replaces files without asking. If the project has no license, remove it from ${file}.`;
+	},
 	/**
 	 * Files Bartleby may replace, in a folder that isn't in a git repository.
 	 * `replacingNow` is true with --force, when there's no chance to commit first.
@@ -611,9 +670,12 @@ export const warnings = {
 	/** Files Bartleby may replace that have never been committed. */
 	neverCommitted: (files: string[], replacingNow: boolean) =>
 		`Warning: ${listWords(files)} ${files.length === 1 ? "isn't" : "aren't"} committed, so you can't undo replacing ${files.length === 1 ? "it" : "them"}.${replacingNow ? "" : ` Commit ${files.length === 1 ? "it" : "them"} first.`}`,
-	/** CHANGELOG.md lists changes under Unreleased when retire adds its Retired section. */
-	unreleasedKept: (file: string) =>
-		`Warning: ${file} lists changes under Unreleased that were never released. They stay there, below the Retired section. To release them first, run bartleby release, then bartleby retire.`,
+	/**
+	 * CHANGELOG.md lists changes under Unreleased when retire adds its Retired
+	 * section. `retired` is false in a dry run, when there's nothing to undo.
+	 */
+	unreleasedKept: (file: string, retired: boolean) =>
+		`Warning: ${file} lists changes under Unreleased that were never released. They stay there, below the Retired section. To release them first, ${retired ? "undo what bartleby retire changed, then run bartleby release and bartleby retire again" : "run bartleby release, then bartleby retire"}.`,
 	/** Characters in the name, tagline, or address that the bundled Charter font doesn't have. */
 	charactersLeftOut: (file: string, characters: string[]) =>
 		`Warning: Charter doesn't have ${listWords(characters)}, so ${file} leaves ${characters.length === 1 ? "it" : "them"} out.`,
@@ -1130,7 +1192,7 @@ export const errors = {
 		new BartlebyError(
 			`This project was retired on ${date}`,
 			`${file} says so, and a retired project gets no new releases`,
-			`To release it again, delete the retired line from ${file}, then run bartleby release again.`,
+			`To release it again, delete the notice and the Retired section that bartleby retire added, and the retired line from ${file}. Then run bartleby release again.`,
 		),
 	retireOffMain: (branch: string | undefined) =>
 		new BartlebyError(
