@@ -12,3 +12,4 @@ registries = [ "npm" ]
 license = "MIT"
 repository = "https://github.com/codesue/bartleby"
 page_url = "https://codesue.github.io/bartleby/"
+topics = [ "cli", "scaffolding", "project-template", "changelog", "github-pages" ]

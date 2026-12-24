@@ -2,6 +2,13 @@
 	"name": "@codesue/bartleby",
 	"version": "0.3.0-dev.0",
 	"description": "A copy clerk for your projects.",
+	"keywords": [
+		"cli",
+		"scaffolding",
+		"project-template",
+		"changelog",
+		"github-pages"
+	],
 	"author": "Suzen Fylke (https://suzenfylke.com)",
 	"license": "MIT",
 	"homepage": "https://codesue.github.io/bartleby/",
