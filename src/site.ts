@@ -156,8 +156,8 @@ export function titleText(source: string): string | undefined {
 
 /**
  * Splits the page's Markdown into its title, intro, and sections, leaving out
- * a section with nothing in it. Undefined
- * when it has no # heading before its first ## heading.
+ * a section with nothing in it. Undefined when it has no # heading before its
+ * first ## heading.
  */
 export function parsePage(source: string): Page | undefined {
 	const env: Record<string, unknown> = {};

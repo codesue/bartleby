@@ -336,7 +336,7 @@ describe("bartleby retire", () => {
 		);
 		expect(result.stdout).toContain(
 			[
-				"Then publish the page from release/0.4, so its footer keeps 0.4.1. If git reports a conflict in bartleby.toml, the git restore command settles it.",
+				"Then publish the page from release/0.4, so its footer keeps 0.4.1. If git reports a conflict in bartleby.toml, the git restore command resolves it.",
 				"  git switch release/0.4",
 				"  git cherry-pick --no-commit main",
 				"  git restore --source=HEAD --staged --worktree bartleby.toml",

@@ -233,7 +233,7 @@ describe("bartleby draft <format> release", () => {
 			name: "a release candidate",
 			args: ["--release-version", "0.3.0-rc.0"],
 			error:
-				"Could not draft an announcement for 0.3.0-rc.0: announcements are for releases, not release candidates or dev versions.\nPass a release, such as --release-version 0.3.0, once it's out.",
+				"Could not draft an announcement for 0.3.0-rc.0: announcements are for releases, not release candidates or dev versions.\nPass a release, such as --release-version 0.3.0, after it's out.",
 		},
 		{
 			name: "a release that isn't in the changelog",

@@ -67,7 +67,7 @@ describe("bartleby new", () => {
 				"  git remote add origin https://github.com/codesue/demo.git",
 				"  git push -u origin main",
 				"",
-				"Before you publish the page, change two things in the repo's Settings:",
+				"Before you publish the page, change two things in the repository's Settings:",
 				"  Under Pages, set Source to GitHub Actions.",
 				"  Under Environments, open github-pages and add a deployment tag rule for v*, so a version tag can publish the page, and a branch rule for release/*, so you can republish it from a release branch.",
 				"  To change them with the gh CLI instead: https://github.com/codesue/bartleby/blob/main/docs/github-pages.md",
@@ -355,7 +355,7 @@ describe("bartleby new", () => {
 		const result = await cli(["new"], { cwd });
 		expect(result.code).toBe(2);
 		expect(result.stderr).toBe(
-			"Missing the path, and values for --name, --tagline, --summary, --author, --author-website, --repository, --page-url, --initial, and --accent: Bartleby only asks questions when it runs in a terminal.\nPass the path after the command, as in bartleby new demo, and each flag with a value, or run the command in a terminal.\n",
+			"Missing the path, and values for --name, --tagline, --summary, --author, --author-website, --repository, --page-url, --initial, and --accent: Bartleby only asks questions when it runs in a terminal.\nPass them all, as in bartleby new demo --name VALUE, or run the command in a terminal.\n",
 		);
 	});
 

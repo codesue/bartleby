@@ -71,7 +71,7 @@ Replace `COMMIT` with the fix's commit on main. Then run the commands `bartleby 
 bartleby release
 ```
 
-Run it on the release branch, or on main if you didn't test a candidate. `bartleby release` asks which version to release and sets it in the project's files. In `CHANGELOG.md`, it moves what's under Unreleased into a section for the release. It writes the release notes to `.bartleby/drafts/`, and saves the steps it prints next to them, in `next-steps.md`.
+Run `bartleby release` on the release branch, or on main if you didn't test a candidate. It asks which version to release and sets it in the project's files. In `CHANGELOG.md`, it moves what's under Unreleased into a section for the release. It writes the release notes to `.bartleby/drafts/`, and saves the steps it prints next to them, in `next-steps.md`.
 
 ## Commit, tag, and publish
 
@@ -81,9 +81,9 @@ Check the release notes, then run the commands `bartleby release` printed: commi
 
 Main needs the release's changelog section, but not its version. Run the last commands `bartleby release` printed: they switch to main, take the release commit without committing it, keep main's version files, and set the next dev version, such as 0.2.0-dev.0. Then run the commands it prints for the dev version, which commit the changelog section with it.
 
-If Git reports a conflict in a version file, such as `package.json`, keep going: the `git restore` command settles it.
+If git reports a conflict in a version file, such as `package.json`, keep going: the `git restore` command resolves it.
 
-Before you commit, check `CHANGELOG.md`, even if it doesn't conflict. If main gained entries meanwhile, Git can put them under the release. Keep main's new entries under Unreleased and the release's section below them, holding only what the release shipped.
+Before you commit, check `CHANGELOG.md`, even if it doesn't conflict. If main gained entries meanwhile, git can put them under the release. Keep main's new entries under Unreleased and the release's section below them, holding only what the release shipped.
 
 ## Optional: Announce the release
 
@@ -119,4 +119,4 @@ Then release 0.1.1 from [Set the version](#set-the-version), and bring it into m
 
 If the Pages workflow publishes the project's page, pushing a version tag publishes it. To publish a page fix between releases, cherry-pick it onto the release branch, then run the Pages workflow from the Actions tab and choose the release branch. Don't run it from main: main's page would show the next dev version.
 
-Before the first time, in the repo's Settings, under Environments, open github-pages and add a branch rule for `release/*`. To add it from the command line instead, see [Set up GitHub Pages with the gh CLI](https://github.com/codesue/bartleby/blob/main/docs/github-pages.md).
+Before the first time, in the repository's Settings, under Environments, open github-pages and add a branch rule for `release/*`. To add it from the command line instead, see [Set up GitHub Pages with the gh CLI](https://github.com/codesue/bartleby/blob/main/docs/github-pages.md).

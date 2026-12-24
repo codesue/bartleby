@@ -132,7 +132,7 @@ export const help = {
 		styles: {
 			description:
 				"Add bartleby.css, the shared design tokens and base styles, and fonts.css with the web fonts it loads.",
-			out: "Folder to write to, saved as styles_directory in bartleby.toml. Defaults to the saved one, or else public/ if there is one, or styles/.",
+			out: "Folder to write to, saved as styles_directory in bartleby.toml. Defaults to the saved folder, then public/ if there is one, then styles/.",
 		},
 		readme: {
 			description:
@@ -151,7 +151,7 @@ export const help = {
 				"The letter on the icon, such as B. Lowercase letters become capitals.",
 			accent:
 				"An accent name (blue, coral, moss, teal, or plum) or a hex color such as 8db872.",
-			out: "Folder to write to, saved as icons_directory in bartleby.toml. Defaults to the saved one, or else public/ if there is one, or icons/.",
+			out: "Folder to write to, saved as icons_directory in bartleby.toml. Defaults to the saved folder, then public/ if there is one, then icons/.",
 		},
 		changelog: {
 			description:
@@ -176,7 +176,7 @@ export const help = {
 			repository:
 				"The project's repository, such as https://github.com/you/project. The gh commands Bartleby prints use it.",
 			topics:
-				"The GitHub repository's topics, separated by commas, such as css,fonts, or none.",
+				"The GitHub repository's topics, separated by commas, such as css,fonts. Pass none for no topics.",
 			registries:
 				"Where the project is published: npm, pypi, both separated by a comma, or none.",
 			registriesDetected:
@@ -327,9 +327,9 @@ const diffLine = ({ kind, text }: DiffLine) =>
 const contrastProblem = (color: string, ratio: number, minimum: number) =>
 	`the letter's contrast with ${color} is ${(Math.floor(ratio * 10) / 10).toFixed(1)}:1, below ${minimum}:1, so it may be hard to read`;
 
-/** What to expect when a printed git cherry-pick conflicts in `files`, and the git restore after it settles that. */
-const restoreSettles = (files: string[]) =>
-	`If git reports a conflict in ${listWords(files, "or")}, the git restore command settles it.`;
+/** What to expect when a printed git cherry-pick conflicts in `files`, which the git restore after it resolves. */
+const restoreResolves = (files: string[]) =>
+	`If git reports a conflict in ${listWords(files, "or")}, the git restore command resolves it.`;
 
 /** One line per planned file. `file` is the path as shown to the reader. */
 export const report = {
@@ -394,7 +394,7 @@ export const report = {
 	/** After add site, init, or new writes the Pages workflow. */
 	pagesNext: {
 		text: [
-			"Before you publish the page, change two things in the repo's Settings:",
+			"Before you publish the page, change two things in the repository's Settings:",
 			"  Under Pages, set Source to GitHub Actions.",
 			"  Under Environments, open github-pages and add a deployment tag rule for v*, so a version tag can publish the page, and a branch rule for release/*, so you can republish it from a release branch.",
 			`  To change them with the gh CLI instead: ${REPOSITORY}/blob/main/docs/github-pages.md`,
@@ -438,7 +438,7 @@ export const report = {
 	 */
 	bringIntoMain: (commands: string[], versionFiles: string[]): Step => {
 		let lead = "Then bring the release into main.";
-		if (versionFiles.length > 0) lead += ` ${restoreSettles(versionFiles)}`;
+		if (versionFiles.length > 0) lead += ` ${restoreResolves(versionFiles)}`;
 		return {
 			text: `${lead} Before you commit, check CHANGELOG.md, even if it doesn't conflict, and keep main's new entries under Unreleased:`,
 			commands,
@@ -450,7 +450,7 @@ export const report = {
 		registry: string,
 		byHand: string[],
 	): Step => ({
-		text: `Pushing the tag starts ${workflow}, which publishes the release to ${registry}. If the run waits for approval, approve it in the repo's Actions tab.`,
+		text: `Pushing the tag starts ${workflow}, which publishes the release to ${registry}. If the run waits for approval, approve it in the repository's Actions tab.`,
 		instead: {
 			text: "To publish it by hand instead, run:",
 			commands: byHand,
@@ -467,7 +467,7 @@ export const report = {
 	}),
 	/** After a workflow publishes the release. `command` creates the GitHub release. */
 	githubRelease: (command: string): Step => ({
-		text: "Once it's published, create the GitHub release:",
+		text: "After it's published, create the GitHub release:",
 		commands: [command],
 	}),
 	/** After release or retire saves its steps in `file`. */
@@ -490,9 +490,10 @@ export const report = {
 	npmDeprecation: (name: string, release: string) =>
 		`${name} is retired. Its final release is ${release}.`,
 	/**
-	 * After retire. `page` publishes the page, from `branch` when there's a
-	 * release branch for `release`. One of its commands then restores
-	 * `settings`, which can conflict. `pypi` is the project's settings page.
+	 * After retire. `page` publishes the page. When there's a release branch,
+	 * `page.from` names it and its release, and `settings`, a file that can
+	 * conflict and that one of the commands restores. `pypi` is the project's
+	 * settings page.
 	 */
 	retireNext: (retired: {
 		commit: string[];
@@ -516,7 +517,7 @@ export const report = {
 			let text = "Then publish the page:";
 			if (page.from) {
 				const { branch, release, settings } = page.from;
-				text = `Then publish the page from ${branch}, so its footer keeps ${release}. ${restoreSettles([settings])}`;
+				text = `Then publish the page from ${branch}, so its footer keeps ${release}. ${restoreResolves([settings])}`;
 			}
 			steps.push({ text, commands: page.commands });
 		}
@@ -706,7 +707,7 @@ export const problems = {
 	multiline: "Keep it on one line.",
 	notOneLetter: "Type one letter, such as B.",
 	notInCharter:
-		"Charter doesn't have that letter. Try a letter from the Latin alphabet.",
+		"The bundled Charter font doesn't have that letter. Try one from the Latin alphabet.",
 	notHex: "Type a hex color, such as #8db872.",
 	notPath: "Type a folder name, such as demo.",
 	noSlug: "Use at least one letter or digit, so the post gets a file name.",
@@ -745,7 +746,7 @@ export const contrastFixes = {
 
 /**
  * Printed to stderr. Bartleby still writes the files, so the advice has to
- * work once they're written, except in a dry run.
+ * work after they're written, except in a dry run.
  */
 export const warnings = {
 	/** `fix` is one of contrastFixes. */
@@ -800,13 +801,13 @@ export const warnings = {
 		`Warning: ${file} lists changes under Unreleased that were never released. They stay there, below the Retired section. To release them first, ${retired ? "undo what bartleby retire changed, then run bartleby release and bartleby retire again" : "run bartleby release, then bartleby retire"}.`,
 	/** Characters in the name, tagline, or address that the bundled Charter font doesn't have. */
 	charactersLeftOut: (file: string, characters: string[]) =>
-		`Warning: Charter doesn't have ${listWords(characters)}, so ${file} leaves ${characters.length === 1 ? "it" : "them"} out.`,
+		`Warning: the bundled Charter font doesn't have ${listWords(characters)}, so ${file} leaves ${characters.length === 1 ? "it" : "them"} out.`,
 	/** Sections of the page, `file`, with a heading and nothing under it. */
 	emptySections: (file: string, sections: string[]) =>
 		`Warning: ${file} has nothing under ${listWords(sections, "or")}, so the page leaves ${sections.length === 1 ? "it" : "them"} out. Write something there, then run bartleby build site again.`,
 	/** A link in site/ to a folder, or to something that isn't there. */
 	linkLeftOut: (link: string) =>
-		`Warning: the page leaves out ${link}, because it's a link that doesn't lead to a file. To include what it links to, copy that into site/ instead.`,
+		`Warning: the page leaves out ${link}, because it's a link that doesn't lead to a file. To include what it leads to, put a copy in site/ instead.`,
 } as const;
 
 /** Something for the reader to fix, and how. */
@@ -1013,7 +1014,7 @@ export const errors = {
 		if (flags.length > 0) {
 			const one = flags.length === 1;
 			what += `, and ${one ? "a value" : "values"} for ${listWords(flags)}`;
-			pass = `Pass the ${argument} after the command, as in ${example}, and ${one ? flags[0] : "each flag"} with a value`;
+			pass = `Pass ${one ? "both" : "them all"}, as in ${example} ${flags[0]} VALUE`;
 		}
 		return new BartlebyError(
 			what,
@@ -1108,7 +1109,7 @@ export const errors = {
 		new BartlebyError(
 			`Could not read ${file}`,
 			reason,
-			"Check that you can read that file, then run the command again.",
+			"Fix that, then run the command again.",
 		),
 	folderNotEmpty: (folder: string) =>
 		new BartlebyError(
@@ -1196,7 +1197,7 @@ export const errors = {
 		new BartlebyError(
 			`Could not write ${file}`,
 			reason,
-			"Check that you can write to that folder, then run the command again.",
+			"Fix that, then run the command again.",
 		),
 	badVersionFile: (file: string, reason: string) =>
 		new BartlebyError(
@@ -1204,7 +1205,7 @@ export const errors = {
 			reason,
 			`Fix ${file}, then run the command again.`,
 		),
-	/** `key` is the setting, such as author_website. */
+	/** From build site. `keys` are the settings, such as author_website. */
 	missingSettings: (file: string, keys: string[]) => {
 		const it = keys.length === 1 ? "it" : "them";
 		return new BartlebyError(
@@ -1213,15 +1214,15 @@ export const errors = {
 			`Run bartleby update in a terminal to be asked for ${it}, or add ${it} to ${file}, then run bartleby build site again.`,
 		);
 	},
-	/** `noInput` is true when --no-input, not the lack of a terminal, kept Bartleby from asking. */
+	/** From update. `noInput` is true when --no-input, not the lack of a terminal, kept Bartleby from asking. */
 	missingPageSettings: (file: string, keys: string[], noInput = false) => {
 		const it = keys.length === 1 ? "it" : "them";
 		return new BartlebyError(
 			`Could not find ${listWords(keys, "or")} in ${file}`,
 			`the project page needs ${it}, and ${noInput ? noQuestions.withNoInput : noQuestions.outsideTerminal}`,
 			noInput
-				? `Leave out --no-input to be asked for ${it}, or add ${it} to ${file}, then run bartleby update again.`
-				: `Run bartleby update in a terminal to be asked for ${it}, or add ${it} to ${file}, then run bartleby update again.`,
+				? `Leave out --no-input to be asked for ${it}, or add ${it} to ${file} first.`
+				: `Run bartleby update in a terminal to be asked for ${it}, or add ${it} to ${file} first.`,
 			EXIT_USAGE,
 		);
 	},
@@ -1420,7 +1421,7 @@ export const errors = {
 		new BartlebyError(
 			`Could not draft an announcement for ${value}`,
 			"announcements are for releases, not release candidates or dev versions",
-			`Pass a release, such as --release-version ${release}, once it's out.`,
+			`Pass a release, such as --release-version ${release}, after it's out.`,
 			EXIT_USAGE,
 		),
 	/** A flag the command doesn't take. `similar` is a flag it takes with a similar name. */

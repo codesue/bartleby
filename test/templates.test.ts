@@ -312,7 +312,7 @@ const needsValues = (sample: Sample) =>
 	sample.needsValues !== false &&
 	Object.keys(sample.values).some((key) => key !== "license");
 
-/** The text as Biome would format it, using the repo's biome.json. */
+/** The text as Biome would format it, using the repository's biome.json. */
 function biomeFormat(name: string, text: string): string {
 	const biome = path.join(packageRoot, "node_modules/@biomejs/biome/bin/biome");
 	return execFileSync(

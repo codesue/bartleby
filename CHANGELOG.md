@@ -28,7 +28,7 @@ You can now add Bartleby to a project you already have, and check, update, or re
 - Bartleby now has the MIT License. You can use, change, and share the files it writes into your projects without including the license.
 - The `url` setting is now `page_url`, and `--url` is now `--page-url`, because they mean the project page and not the author's website. In a project made with an earlier version, rename `url` to `page_url` in `bartleby.toml`.
 - The version in a project page's footer links to its release on GitHub, so the page now needs `repository` in `bartleby.toml`. For a page you already have, `bartleby update` asks for it.
-- `bartleby add styles` writes to `public/` if there is one, else `styles/`, like `bartleby add icon`. To update styles you already have in the project's top folder, pass `--out .`.
+- `bartleby add styles` writes to `public/` if there is one, as `bartleby add icon` does. If not, it writes to `styles/`. To update styles you already have in the project's top folder, pass `--out .`.
 - `bartleby.toml` records every project setting that a command uses, so you pass a flag such as `--out` only once. `bartleby add changelog` asks for the name and registries, or takes `--name` and `--registries`. `bartleby add github` asks for the repository, and outside a terminal it needs `--repository` or a saved one.
 - Bartleby asks before it uses an accent that makes the icon's letter hard to read, and lets you pick another. Outside a terminal, it warns you and says how to change the accent.
 - Bartleby checks the flags you pass before it asks anything. Before, a typo in `--accent` could cost you the answers you'd typed.
@@ -45,7 +45,7 @@ You can now add Bartleby to a project you already have, and check, update, or re
 
 - When you pipe Bartleby's output to a command that stops reading early, such as `head`, Bartleby still writes every file. Before, it crashed partway through.
 - In a project that isn't on GitHub, a draft about a release points to `CHANGELOG.md` in the repository. Before, it linked to a release page that didn't exist.
-- `bartleby add site` prints the steps for the repo's Pages settings only when it writes a new workflow, not each time you run it.
+- `bartleby add site` prints the steps for the repository's Pages settings only when it writes a new workflow, not each time you run it.
 - `bartleby add readme` and `bartleby add github` no longer say a project has no license when it has a license file.
 - `bartleby release` prints `gh release create` last, so the release notes don't go out before the version they say to install.
 - The commands that `bartleby release` prints quote project and package names, so the shell reads them as written.

@@ -21,7 +21,7 @@ Most commands that write take these three:
 
 `build site` takes only `--dry-run`. It replaces its own output in `_site/` without asking, and it runs in CI, so it never asks a question.
 
-`new` and `retire` take `--dry-run` and `--no-input`, but not `--force`, because they never replace a file. `new` writes only into an empty folder. `retire` only adds a notice to files, and saves its next steps.
+`new` and `retire` take `--dry-run` and `--no-input`, but not `--force`, because they never replace a file of yours. `new` writes only into an empty folder, and `retire` only adds its notice to files.
 
 `add styles` and `add icon` also take `--out`, which names the folder to write to. They save it as `styles_directory` and `icons_directory`, and use it the next time. With no saved folder, both write to `public/` if the project has one. If it doesn't, styles go in `styles/` and icons go in `icons/`.
 
@@ -44,7 +44,7 @@ A dry run still asks its questions. It only skips the writing.
 A warning never stops a command. What Bartleby does depends on whether it can ask:
 
 - **In a terminal,** it asks before it writes something you'd probably want to change first: an accent that makes the icon's letter hard to read, a license with no license file, or unreleased changes in a project you're retiring. The default answer is No.
-- **Outside a terminal, or with `--no-input`,** it warns you and writes the files, in every command. The warning says how to fix the files once they're written, such as a command to run again with `--force`. In a dry run, it says what to change before the real run.
+- **Outside a terminal, or with `--no-input`,** it warns you and writes the files, in every command. The warning says how to fix the files after they're written, such as a command to run again with `--force`. In a dry run, it says what to change before the real run.
 
 `build site` never asks, so it always warns. `add icon` doesn't ask about an accent that's already saved in `bartleby.toml`, so it warns about that one too.
 
@@ -112,7 +112,7 @@ Help follows [clig.dev](https://clig.dev/). `bartleby --help` describes each com
 
 Asking for help with a command Bartleby doesn't have, such as `bartleby add logo --help`, is an error that lists the commands it does have.
 
-## Problems and differences
+## What `check` finds
 
 `check` sorts what it finds into three groups:
 
@@ -125,7 +125,7 @@ Asking for help with a command Bartleby doesn't have, such as `bartleby add logo
 | The value | Compared with | If it doesn't match |
 | --- | --- | --- |
 | Version | Each other, and `version` | A problem, because `bartleby release` stops |
-| Repository, in an npm package that `publish.yml` publishes | `repository` | A problem, because npm needs it to match the GitHub repo. A missing one is a problem too. |
+| Repository, in an npm package that `publish.yml` publishes | `repository` | A problem, because npm needs it to match the GitHub repository. A missing one is a problem too. |
 | Description | `tagline` | A difference |
 | Author | `author` | A difference |
 | License | `license`, or else the license file | A difference |
@@ -137,7 +137,7 @@ For `README.md` and `site/index.md`, `check` compares only the `##` headings. It
 
 `new`, `init`, `add github`, and `add site` print the commands that put a project on GitHub. Bartleby never runs them.
 
-- **No `origin` remote:** it prints `gh repo create` on every run until there's one, with `--private` because you can make a repo public later. It asks git, not GitHub, so it works offline, and GitHub gives the same answer for a missing repo as for a private one you can't see. In case the repo exists, it also prints how to connect the folder to it.
+- **No `origin` remote:** it prints `gh repo create` on every run until there's one, with `--private` because you can make a repository public later. It asks git, not GitHub, so it works offline, and GitHub gives the same answer for a missing repository as for a private one you can't see. In case the repository exists, it also prints how to connect the folder to it.
 - **An `origin` remote:** `new` prints `gh repo edit`, and the other commands print it only when they change one of the settings it uses. It's safe to run again. To change the topics, run `add github` with `--topics`, which also removes the ones you leave out. It finds those by comparing the new topics with the ones saved in `bartleby.toml`, not with GitHub. So if you delete a topic from the file by hand, or don't run the printed command, remove that topic on GitHub yourself.
 - **What the commands set:** the description from `tagline`, the website from `page_url`, and the topics from `topics`. They leave out a setting that isn't saved. When `add readme` changes the tagline of a project with an `origin`, it prints how to set the description.
 - **Topics:** `new`, `init`, and `add github` ask for them once, and an empty answer is saved as `[]`. The question offers the keywords in `package.json` or `pyproject.toml`, in the form GitHub accepts: `Node.js` becomes `node-js`.

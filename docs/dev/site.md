@@ -53,7 +53,7 @@ The workflow can't change two repository settings itself, so `add site` prints t
 
 ## Bartleby's own page
 
-Bartleby's page is built from this repo with the code you're working on, not from npm. Its own `pages.yml` runs the same build as CI. Build it and check its HTML:
+Bartleby's page is built from this repository with the code you're working on, not from npm. Its own `pages.yml` runs the same build as CI. Build it and check its HTML:
 
 ```sh
 npm run site

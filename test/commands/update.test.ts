@@ -128,7 +128,7 @@ describe("bartleby update", () => {
 			const result = await cli(["update"], { cwd });
 			expect(result.code).toBe(2);
 			expect(result.stderr).toBe(
-				`Could not find ${listed} in bartleby.toml: the project page needs ${it}, and Bartleby only asks questions when it runs in a terminal.\nRun bartleby update in a terminal to be asked for ${it}, or add ${it} to bartleby.toml, then run bartleby update again.\n`,
+				`Could not find ${listed} in bartleby.toml: the project page needs ${it}, and Bartleby only asks questions when it runs in a terminal.\nRun bartleby update in a terminal to be asked for ${it}, or add ${it} to bartleby.toml first.\n`,
 			);
 			expect(await snapshotTree(cwd)).toEqual(before);
 		},

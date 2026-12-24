@@ -184,7 +184,7 @@ export async function planSite(
 
 /**
  * True when the plan wrote the Pages workflow where there was none, so the
- * repo's Pages settings may still need changing.
+ * repository's Pages settings may still need changing.
  */
 export function wroteNewWorkflow(outcomes: Outcome[], root: string): boolean {
 	return wroteNewFile(outcomes, path.join(root, PAGES_WORKFLOW));

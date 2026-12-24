@@ -1,6 +1,6 @@
 # How Bartleby works
 
-Every Bartleby command does the same thing in the same order: it gathers values, plans the files it would write, and then writes them or describes them. Once you know that path, you can read any command.
+Every Bartleby command does the same thing in the same order: it gathers values, plans the files it would write, and then writes them or describes them. When you know that path, you can read any command.
 
 ## From command to files
 

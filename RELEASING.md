@@ -10,7 +10,7 @@ The commands below use 0.1.0 as the example. Change the versions to the ones you
 
 ### Set up the project page
 
-In the repo's Settings:
+In the repository's Settings:
 
 1. Under Pages, set Source to GitHub Actions.
 2. Under Environments, open github-pages and add a tag rule with this pattern, so a version tag can publish the page:
@@ -27,7 +27,7 @@ In the repo's Settings:
 
 ### Set up publishing to npm
 
-The Publish workflow, `publish.yml`, stages each release on npm. npm's trusted publishing lets it sign in without a stored token, and adds provenance to every release from a public repo. Trusted publishing only works for a package that's already on npm, so the first version is published by hand.
+The Publish workflow, `publish.yml`, stages each release on npm. npm's trusted publishing lets it sign in without a stored token, and adds provenance to every release from a public repository. Trusted publishing only works for a package that's already on npm, so the first version is published by hand.
 
 1. Create the `npm` environment and limit it to version tags:
 
@@ -38,7 +38,7 @@ The Publish workflow, `publish.yml`, stages each release on npm. npm's trusted p
 
    GitHub only adds a tag rule to an environment that uses custom rules, so the first command creates `npm` with custom rules in place of the protected-branches limit. The second adds a rule for tags that match `v*`.
 
-2. Skip this step while the repo is private: on the Free, Pro, and Team plans, GitHub offers required reviewers only for public repos. Once the repo is public, open `npm` in the repo's Settings, under Environments, and add required reviewers. Clear Allow administrators to bypass configured protection rules, so the run waits for approval even when you push the tag.
+2. Skip this step while the repository is private: on the Free, Pro, and Team plans, GitHub offers required reviewers only for public repositories. After the repository is public, open `npm` in the repository's Settings, under Environments, and add required reviewers. Clear Allow administrators to bypass configured protection rules, so the run waits for approval even when you push the tag.
 
 3. Add the workflow as the package's trusted publisher. This needs npm 11.15.0 or later and asks for your two-factor code:
 
@@ -46,7 +46,7 @@ The Publish workflow, `publish.yml`, stages each release on npm. npm's trusted p
    npm trust github @codesue/bartleby --file publish.yml --repo codesue/bartleby --env npm --allow-stage-publish
    ```
 
-   The publisher can stage a version but not publish one, so a version is only public once you approve it on npm. Run this shortly before the next release: npm removes a trusted publisher that hasn't published within 2 days.
+   The publisher can stage a version but not publish one, so a version is public only after you approve it on npm. Run this shortly before the next release: npm removes a trusted publisher that hasn't published within 2 days.
 
 4. On npmjs.com, open the package's Settings. Under Publishing access, choose Require two-factor authentication and disallow tokens.
 
@@ -123,7 +123,7 @@ Replace `COMMIT` with the fix's commit on main. Then commit, push, and test agai
 
 ### Optional: Update what changes with the release
 
-On the release branch, make any change that's only true once the release is out, such as install steps that use npm.
+On the release branch, make any change that's true only after the release is out, such as install steps that use npm.
 
 ### Set the version
 
@@ -133,7 +133,9 @@ bartleby release 0.1.0
 
 `bartleby release` sets the version, moves what's under Unreleased under 0.1.0, and writes the notes to `.bartleby/drafts/0.1.0/release-notes.md`. Check the notes.
 
-`bartleby release` also prints the commands to commit, tag, push, and publish, and the ones that bring the release into main. It says that pushing the tag starts the Publish workflow. Bartleby doesn't run the commands for you. It also prints `npm stage publish`, which stages the release by hand: use it only if a release ever has to be cut without the workflow, then approve it as in [Publish](#publish).
+`bartleby release` also prints the commands to commit, tag, push, and publish, and the ones that bring the release into main. It saves them next to the notes, in `next-steps.md`, and doesn't run them for you.
+
+Pushing the tag starts the Publish workflow, which stages the release on npm. If the workflow can't run, stage the release by hand with `npm stage publish`, then approve it as in [Publish](#publish).
 
 ### Commit, tag, and push
 
@@ -212,7 +214,7 @@ Replace `COMMIT` with the commit from the release branch. To pick several, list 
 git cherry-pick --no-commit v0.1.0
 ```
 
-Check `CHANGELOG.md`, even if it doesn't conflict. If main gained entries meanwhile, Git can put them under the release. Keep main's new entries under Unreleased and the release's section below them, holding only what the release shipped.
+Check `CHANGELOG.md`, even if it doesn't conflict. If main gained entries meanwhile, git can put them under the release. Keep main's new entries under Unreleased and the release's section below them, holding only what the release shipped.
 
 ### Keep main's version files
 
@@ -220,7 +222,7 @@ Check `CHANGELOG.md`, even if it doesn't conflict. If main gained entries meanwh
 git restore --source=HEAD --staged --worktree package.json package-lock.json
 ```
 
-Restoring the version files also settles any conflict in them.
+Restoring the version files also resolves any conflict in them.
 
 ### Set the next dev version
 

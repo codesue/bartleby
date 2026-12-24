@@ -1,15 +1,15 @@
 # Set up GitHub Pages with the gh CLI
 
-A project made with Bartleby has a workflow that publishes its page with GitHub Pages. Before the page is first published, the repo needs two settings. `bartleby add site` prints how to change them in the repo's Settings. This guide does the same from the command line.
+A project made with Bartleby has a workflow that publishes its page with GitHub Pages. Before the page is first published, the repository needs two settings. `bartleby add site` prints how to change them in the repository's Settings. This guide does the same from the command line.
 
 You need:
 
-- The [gh CLI](https://cli.github.com/), signed in to an account that's an admin of the repo.
-- The project's repo on GitHub. If it doesn't have one yet, [create it](#create-the-repo) first. A private repo needs a paid plan, such as GitHub Pro, and its page is still public.
+- The [gh CLI](https://cli.github.com/), signed in to an account that's an admin of the repository.
+- The project's repository on GitHub. If it doesn't have one yet, [create it](#create-the-repository) first. A private repository needs a paid plan, such as GitHub Pro, and its page is still public.
 
-In each command, replace `OWNER` with your GitHub username or organization, and `REPO` with the repo's name.
+In each command, replace `OWNER` with your GitHub username or organization, and `REPO` with the repository's name.
 
-## Create the repo
+## Create the repository
 
 If the project is on GitHub already, skip this step. If it isn't, commit your work, then run this command in the project's folder:
 
@@ -17,7 +17,7 @@ If the project is on GitHub already, skip this step. If it isn't, commit your wo
 gh repo create OWNER/REPO --private --source . --push
 ```
 
-To make the repo public, use `--public` instead of `--private`. `bartleby new`, `bartleby init`, and `bartleby add site` print this command for your project, and one that sets the repo's description, website, and topics.
+To make the repository public, use `--public` instead of `--private`. `bartleby new`, `bartleby init`, and `bartleby add site` print this command for your project, and one that sets the repository's description, website, and topics.
 
 ## Set the source to GitHub Actions
 
@@ -59,7 +59,7 @@ With this rule, you can fix the page between releases: run the Pages workflow fr
 gh api repos/OWNER/REPO/environments/github-pages/deployment-branch-policies --jq '.branch_policies[] | "\(.type) \(.name)"'
 ```
 
-With both rules added, a new repo shows:
+With both rules added, a new repository shows:
 
 ```text
 branch main

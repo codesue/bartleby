@@ -1,4 +1,4 @@
-# Builds Bartleby's own page from this repo and publishes it with GitHub Pages,
+# Builds Bartleby's own page from this repository and publishes it with GitHub Pages,
 # when a version tag such as v0.1.0 is pushed, or when it's run from the Actions tab.
 # Projects get a simpler workflow from bartleby add site, which runs the published package.
 name: Pages

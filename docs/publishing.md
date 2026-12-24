@@ -1,6 +1,6 @@
 # Set up publishing to npm and PyPI
 
-A project that Bartleby sets up for npm or PyPI has a workflow, `.github/workflows/publish.yml`, that publishes a release when you push a version tag such as `v0.1.0`. It signs in with trusted publishing, so no token is stored in the repo or in GitHub. Each release waits for your approval before anyone can install it.
+A project that Bartleby sets up for npm or PyPI has a workflow, `.github/workflows/publish.yml`, that publishes a release when you push a version tag such as `v0.1.0`. It signs in with trusted publishing, so no token is stored in the repository or in GitHub. Each release waits for your approval before anyone can install it.
 
 If your project doesn't have the workflow, add it, along with issue and pull request templates:
 
@@ -8,24 +8,24 @@ If your project doesn't have the workflow, add it, along with issue and pull req
 bartleby add github --registries REGISTRIES
 ```
 
-Replace `REGISTRIES` with `npm`, `pypi`, or `npm,pypi`. If the project has no GitHub repo yet, `bartleby add github` also prints the command that creates one.
+Replace `REGISTRIES` with `npm`, `pypi`, or `npm,pypi`. If the project has no GitHub repository yet, `bartleby add github` also prints the command that creates one.
 
 This guide covers the setup the workflow can't do itself. Do it once, before the first release that the workflow publishes.
 
 You need:
 
-- The [gh CLI](https://cli.github.com/), signed in to an account that's an admin of the repo.
+- The [gh CLI](https://cli.github.com/), signed in to an account that's an admin of the repository.
 - Two-factor authentication on your npm and PyPI accounts.
 - For npm, npm 11.15.0 or later on your computer.
 
-In each command, replace `OWNER` with your GitHub username or organization, and `REPO` with the repo's name.
+In each command, replace `OWNER` with your GitHub username or organization, and `REPO` with the repository's name.
 
 ## How each release is approved
 
 - **npm:** the workflow can only stage a release. A staged version stays private until you approve it on npm, which asks for your two-factor code.
-- **PyPI:** PyPI can't hold a release for approval, so the workflow waits instead. The `pypi` environment in GitHub has you as a required reviewer, and the release goes to PyPI once you approve the run.
+- **PyPI:** PyPI can't hold a release for approval, so the workflow waits instead. The `pypi` environment in GitHub has you as a required reviewer, and the release goes to PyPI after you approve the run.
 
-GitHub offers required reviewers only for public repos on its Free, Pro, and Team plans. In a private repo on those plans, the workflow publishes to PyPI as soon as you push the tag, without approval. npm's approval works in any repo.
+GitHub offers required reviewers only for public repositories on its Free, Pro, and Team plans. In a private repository on those plans, the workflow publishes to PyPI as soon as you push the tag, without approval. npm's approval works in any repository.
 
 ## Limit the environments to version tags
 
@@ -47,13 +47,13 @@ gh api -X POST repos/OWNER/REPO/environments/pypi/deployment-branch-policies -f 
 
 GitHub only adds a tag rule to an environment that uses custom rules, so the first command of each pair turns them on. The second adds the rule for tags that match `v*`.
 
-A private repo on the Free plan has no environments. To use them, make the repo public or move to a paid plan, such as GitHub Pro.
+A private repository on the Free plan has no environments. To use them, make the repository public or move to a paid plan, such as GitHub Pro.
 
 ## Add yourself as a reviewer
 
-Skip this step while the repo is private, unless your plan offers required reviewers for private repos.
+Skip this step while the repository is private, unless your plan offers required reviewers for private repositories.
 
-1. In the repo's Settings, under Environments, open `pypi`.
+1. In the repository's Settings, under Environments, open `pypi`.
 2. Select Required reviewers, and add yourself.
 3. Leave Prevent self-review cleared. Otherwise, you can't approve a release you tagged yourself.
 4. Clear Allow administrators to bypass configured protection rules, so the run waits even when an admin pushes the tag.
@@ -85,7 +85,7 @@ If you push a tag for this version, the workflow runs and its npm job fails, bec
 
 ### Check the repository in package.json
 
-npm only accepts a release from the repo that `package.json` names. Make sure its `repository` field points to the project's repo on GitHub:
+npm only accepts a release from the repository that `package.json` names. Make sure its `repository` field points to the project's repository on GitHub:
 
 ```json
 "repository": {
@@ -108,7 +108,7 @@ The workflow can now stage a version, but not publish one. Run this command shor
 
 On npmjs.com, open the package's Settings. Under Publishing access, choose Require two-factor authentication and disallow tokens. The workflow still works, because it doesn't use a token.
 
-If the repo has an `NPM_TOKEN` secret from an older workflow, delete it, and revoke the token on npmjs.com.
+If the repository has an `NPM_TOKEN` secret from an older workflow, delete it, and revoke the token on npmjs.com.
 
 ## Set up PyPI
 
@@ -132,7 +132,7 @@ For a pending publisher, also fill in the project's name, as `pyproject.toml` ha
 
 ### Remove old tokens
 
-If the repo has a `PYPI_API_TOKEN` secret from an older workflow, delete it, and remove the token in your PyPI account settings.
+If the repository has a `PYPI_API_TOKEN` secret from an older workflow, delete it, and remove the token in your PyPI account settings.
 
 ## Publish a release
 

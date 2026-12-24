@@ -48,7 +48,7 @@ describe("bartleby add site", () => {
 				"  git remote add origin https://github.com/codesue/demo.git",
 				"  git push -u origin main",
 				"",
-				"Before you publish the page, change two things in the repo's Settings:",
+				"Before you publish the page, change two things in the repository's Settings:",
 				"  Under Pages, set Source to GitHub Actions.",
 				"  Under Environments, open github-pages and add a deployment tag rule for v*, so a version tag can publish the page, and a branch rule for release/*, so you can republish it from a release branch.",
 				"  To change them with the gh CLI instead: https://github.com/codesue/bartleby/blob/main/docs/github-pages.md",

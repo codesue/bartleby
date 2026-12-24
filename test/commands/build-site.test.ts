@@ -150,7 +150,7 @@ describe("bartleby build site", () => {
 		const result = await cli(["build", "site"], { cwd: dir });
 		expect(result.code).toBe(0);
 		expect(result.stderr).toBe(
-			"Warning: Charter doesn't have ź, 日, and 本, so social-preview.png leaves them out.\n",
+			"Warning: the bundled Charter font doesn't have ź, 日, and 本, so social-preview.png leaves them out.\n",
 		);
 	});
 
@@ -218,7 +218,7 @@ describe("bartleby build site", () => {
 		expect(result.code).toBe(0);
 		expect(await read(dir, "_site/logo.svg")).toBe("<svg/>");
 		expect(result.stderr).toBe(
-			"Warning: the page leaves out site/assets, because it's a link that doesn't lead to a file. To include what it links to, copy that into site/ instead.\n",
+			"Warning: the page leaves out site/assets, because it's a link that doesn't lead to a file. To include what it leads to, put a copy in site/ instead.\n",
 		);
 	});
 

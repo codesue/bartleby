@@ -36,7 +36,7 @@ Install it from npm. It needs Node 24 or later.
 
 <div class="cl"><pre><code id="npmline">npm install -g @codesue/bartleby</code></pre><button type="button" id="copynpm">Copy</button></div>
 <ul class="cmds" id="cmds"></ul>
-<p class="small muted install-note">Every command that writes can do a dry run with <code>--dry-run</code>. The commands that add files leave identical ones alone and ask before replacing one you've edited. No command deletes a file.</p>
+<p class="small muted install-note">Add <code>--dry-run</code> to any command that writes files to see what it would write. The commands that add files leave identical ones alone and ask before replacing one you've edited. No command deletes a file.</p>
 
 <!-- When the first post about Bartleby is live, remove the comment marks around this section. List every post, newest first. -->
 
