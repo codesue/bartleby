@@ -80,12 +80,33 @@ function sectionId(label: string, taken: Set<string>): string {
 	return id;
 }
 
+export interface Heading {
+	/** The heading's text, as Markdown. */
+	text: string;
+	/** The heading's first line, counting from 0. */
+	start: number;
+	/** The line after the heading. */
+	end: number;
+}
+
+/**
+ * Each h1 or h2 heading, in order. A line that starts with # in a code block
+ * or a comment isn't a heading.
+ */
+export function headings(source: string, tag: "h1" | "h2"): Heading[] {
+	const tokens = markdown.parse(source, {});
+	const found: Heading[] = [];
+	for (const [i, token] of tokens.entries()) {
+		if (!isHeading(token, tag) || !token.map) continue;
+		const [start, end] = token.map;
+		found.push({ text: tokens[i + 1]?.content ?? "", start, end });
+	}
+	return found;
+}
+
 /** The text of each ## heading, in order. */
 export function sectionHeadings(source: string): string[] {
-	const tokens = markdown.parse(source, {});
-	return tokens.flatMap((token, i) =>
-		isHeading(token, "h2") ? [tokens[i + 1]?.content ?? ""] : [],
-	);
+	return headings(source, "h2").map((heading) => heading.text);
 }
 
 /**

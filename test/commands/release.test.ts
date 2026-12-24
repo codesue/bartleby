@@ -300,6 +300,17 @@ describe("bartleby release", () => {
 		);
 	});
 
+	it("keeps what comes after a ## line in a code block", async () => {
+		const changes =
+			"- Config:\n\n```sh\n## a comment\n```\n\n- Another change.";
+		const { cwd, read } = await project({
+			"bartleby.toml": 'version = "0.1.0-dev.0"\nregistries = []\n',
+			"CHANGELOG.md": `# Changelog\n\n## Unreleased\n\n${changes}\n\n## 0.0.1\n\n- Old.\n`,
+		});
+		await cli(["release", "0.1.0"], { cwd });
+		expect(await read(NOTES)).toBe(`${changes}\n`);
+	});
+
 	it("says the version comes from the tag when pyproject.toml has none", async () => {
 		const { cwd, read } = await project({
 			"pyproject.toml": '[project]\nname = "demo"\ndynamic = ["version"]\n',

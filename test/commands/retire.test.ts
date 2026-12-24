@@ -202,6 +202,38 @@ describe("bartleby retire", () => {
 		);
 	});
 
+	it.each([
+		["below an underlined title", "Demo\n====\n\n", "Text.\n"],
+		[
+			"above a title in HTML, not inside a code block",
+			"",
+			"<h1>Demo</h1>\n\n```sh\n# install it\n```\n",
+		],
+		[
+			"above a title in HTML, not under a later heading",
+			"",
+			"<h1>Demo</h1>\n\n# Install\n",
+		],
+	])("puts the README's notice %s", async (_, above, below) => {
+		const cwd = await released();
+		await write(cwd, { "README.md": above + below });
+		await cli(RETIRE, { cwd });
+		expect(await read(cwd, "README.md")).toBe(
+			`${above}> [!IMPORTANT]\n> **Retired.** ${NOTICE}\n\n${below}`,
+		);
+	});
+
+	it("reads the final release from a heading such as ## v0.4.1", async () => {
+		const cwd = await released();
+		const text = CHANGELOG.replace("## 0.4.1", "## v0.4.1");
+		await write(cwd, { "CHANGELOG.md": text });
+		await cli(RETIRE, { cwd });
+		expect(await read(cwd, "README.md")).toContain(NOTICE);
+		expect(await read(cwd, "bartleby.toml")).toContain(
+			'final_release = "0.4.1"\n',
+		);
+	});
+
 	it("quotes names a shell would act on in the commands it prints", async () => {
 		const cwd = await released();
 		await write(cwd, {

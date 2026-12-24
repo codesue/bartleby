@@ -4,7 +4,8 @@
 import path from "node:path";
 import { readIfExists } from "./files.js";
 import { errors } from "./messages.js";
-import { parseVersion } from "./semver.js";
+import { formatVersion, parseVersion } from "./semver.js";
+import { headings } from "./site.js";
 
 export const CHANGELOG_FILE = "CHANGELOG.md";
 
@@ -32,20 +33,36 @@ interface Section {
 	end: number;
 }
 
-/** The first ## section whose title passes `matches`. Titles may be in brackets, as in ## [0.1.0] - 2026-12-17. */
+/**
+ * The first word of a ## heading, which may be in brackets, as in
+ * ## [0.1.0] - 2026-12-17. A version is written without a v, so ## v0.1.0
+ * counts as 0.1.0.
+ */
+function sectionTitle(heading: string): string {
+	const title = /^\[?([^\]\s]+)/.exec(heading)?.[1] ?? "";
+	const version = parseVersion(title);
+	return version ? formatVersion(version) : title;
+}
+
+/** Every ## section, in order. */
+function sections({ text, lines }: Changelog): Section[] {
+	// A line of text above --- is an h2 too, but not a section here.
+	const found = headings(text, "h2").filter(({ start }) =>
+		/^\s*##\s/.test(lines[start] ?? ""),
+	);
+	return found.map((heading, i) => ({
+		title: sectionTitle(heading.text),
+		heading: heading.start,
+		end: found[i + 1]?.start ?? lines.length,
+	}));
+}
+
+/** The first ## section whose title passes `matches`. */
 function findSection(
 	changelog: Changelog,
 	matches: (title: string) => boolean,
 ): Section | undefined {
-	const { lines } = changelog;
-	for (let heading = 0; heading < lines.length; heading++) {
-		const title = /^##\s+\[?([^\]\s]+)\]?/.exec(lines[heading] ?? "")?.[1];
-		if (title === undefined || !matches(title)) continue;
-		let end = heading + 1;
-		while (end < lines.length && !/^##\s/.test(lines[end] ?? "")) end++;
-		return { title, heading, end };
-	}
-	return undefined;
+	return sections(changelog).find(({ title }) => matches(title));
 }
 
 /** The section's text, without blank lines around it. Empty if it holds only comments. */
@@ -112,12 +129,9 @@ export function latestRelease(changelog: Changelog): string | undefined {
 
 /** Every release with its own heading, newest first. Skips candidates and dev versions. */
 export function releases(changelog: Changelog): string[] {
-	const found: string[] = [];
-	for (const line of changelog.lines) {
-		const title = /^##\s+\[?([^\]\s]+)\]?/.exec(line)?.[1];
-		if (title !== undefined && isRelease(title)) found.push(title);
-	}
-	return found;
+	return sections(changelog)
+		.map(({ title }) => title)
+		.filter(isRelease);
 }
 
 /** True when ## Unreleased lists changes that were never released. */
@@ -144,9 +158,8 @@ export function addRetired(changelog: Changelog, section: string): string {
 			...lines.slice(unreleased.end),
 		].join(newline);
 	}
-	let at = unreleased?.heading;
-	if (at === undefined) at = lines.findIndex((line) => /^##\s/.test(line));
-	if (at === -1) {
+	const at = unreleased?.heading ?? sections(changelog)[0]?.heading;
+	if (at === undefined) {
 		// No ## sections yet, so it goes at the end.
 		const kept = [...lines];
 		while (kept.length > 0 && kept.at(-1)?.trim() === "") kept.pop();

@@ -39,6 +39,7 @@ import { Plan, runPlan } from "../plan.js";
 import { projectRegistries, savedRegistries } from "../registries.js";
 import { formatVersion, parseVersion, releaseBranch } from "../semver.js";
 import { shellQuote } from "../shell.js";
+import { headings } from "../site.js";
 import { render, renderHtml } from "../templates.js";
 import { readPackageJson, readPyproject } from "../versions.js";
 import { PAGES_WORKFLOW } from "../workflows.js";
@@ -227,17 +228,19 @@ function longDate(date: string): string {
 
 /**
  * `text` with `notice` below its # title, or below the paragraph after the
- * title when that paragraph is `tagline`. With no title, the notice goes at
- * the top.
+ * title when that paragraph is `tagline`. With no title, or one in HTML, the
+ * notice goes at the top.
  */
 function addNotice(text: string, notice: string, tagline?: string): string {
 	const newline = text.includes("\r\n") ? "\r\n" : "\n";
 	const lines = text.split(/\r?\n/);
 	const noticeLines = notice.trimEnd().split(/\r?\n/);
-	const title = lines.findIndex((line) => /^#\s/.test(line));
-	if (title === -1) return [...noticeLines, "", ...lines].join(newline);
+	const title = headings(text, "h1")[0];
+	const above = lines.slice(0, title?.start).join("\n");
+	if (!title || /<h1[\s>]/i.test(above))
+		return [...noticeLines, "", ...lines].join(newline);
 
-	let at = title + 1;
+	let at = title.end;
 	let start = at;
 	while (start < lines.length && lines[start]?.trim() === "") start++;
 	let end = start;
