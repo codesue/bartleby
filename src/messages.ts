@@ -846,6 +846,14 @@ export const errors = {
 			"Pass a folder name, as in bartleby new demo.",
 			EXIT_USAGE,
 		),
+	/** An empty folder flag, such as --out "". */
+	emptyFolder: (flag: string) =>
+		new BartlebyError(
+			`Could not use the value of ${flag}`,
+			"it's empty",
+			`Pass ${flag} with a folder, such as ${flag} public, or leave it out.`,
+			EXIT_USAGE,
+		),
 	invalidInitial: (value: string) =>
 		new BartlebyError(
 			`Could not use "${value}" as the initial`,

@@ -20,6 +20,7 @@ import type { Context } from "../../context.js";
 import { releaseLink } from "../../github.js";
 import { DRAFTS_FOLDER, planBartlebyIgnore } from "../../gitignore.js";
 import {
+	folderFlag,
 	lineFlag,
 	localDate,
 	parseDate,
@@ -157,6 +158,7 @@ interface Flags {
 	description?: string;
 	tags?: string[];
 	date: string;
+	out?: string;
 	subject?: string;
 	releaseVersion?: string;
 	name?: string;
@@ -173,6 +175,7 @@ function checkFlags(options: DraftOptions, ctx: Context): Flags {
 		),
 		tags: check(options.tags, parseTags),
 		date: check(options.date, parseDate) ?? localDate(ctx.now),
+		out: check(options.out, (value) => folderFlag("--out", value)),
 		subject: check(options.subject, (value) => slugFlag("--subject", value)),
 		releaseVersion: check(options.releaseVersion, releaseFlag),
 		name: check(options.name, (value) => lineFlag("--name", value)),
@@ -378,7 +381,7 @@ export async function draft(
 		file = path.join(folder, `${slugify(subject)}-${format}.${extension}`);
 	if (post) {
 		const out =
-			options.out === undefined ? folder : path.resolve(ctx.cwd, options.out);
+			flags.out === undefined ? folder : path.resolve(ctx.cwd, flags.out);
 		file = path.join(out, `${slugify(post.title)}.${extension}`);
 	}
 	const contents = await render(`draft/${format}.${extension}.njk`, {

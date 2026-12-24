@@ -2,7 +2,7 @@ import { mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { assetPath } from "../../src/paths.js";
-import { cli, tempDir } from "../helpers.js";
+import { cli, snapshotTree, tempDir } from "../helpers.js";
 
 const master = () => readFile(assetPath("bartleby.css"));
 
@@ -78,6 +78,16 @@ describe("bartleby add styles", () => {
 		expect(again.stdout).toMatch(
 			/^Left docs\/styles\/bartleby\.css as it is \(no changes\)\n/,
 		);
+	});
+
+	it("refuses an empty --out, instead of writing into the top folder", async () => {
+		const dir = await tempDir();
+		const result = await cli(["add", "styles", "--out", ""], { cwd: dir });
+		expect(result.code).toBe(2);
+		expect(result.stderr).toBe(
+			"Could not use the value of --out: it's empty.\nPass --out with a folder, such as --out public, or leave it out.\n",
+		);
+		expect((await snapshotTree(dir)).size).toBe(0);
 	});
 
 	it("saves the project's top folder as a dot", async () => {

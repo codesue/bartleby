@@ -245,6 +245,14 @@ export function planIcon(
  */
 export async function addIcon(options: AddIconOptions, ctx: Context) {
 	const config = await readProjectConfig(ctx.cwd);
+	// Before the questions, so a bad --out stops the command first.
+	const directory = await directoryValue(
+		"icons_directory",
+		options.out,
+		config,
+		ctx.cwd,
+		"icons",
+	);
 	const name = textSetting(config, "name") ?? path.basename(ctx.cwd);
 	const values = await iconValues(
 		options.initial,
@@ -252,13 +260,6 @@ export async function addIcon(options: AddIconOptions, ctx: Context) {
 		config,
 		name,
 		ctx,
-	);
-	const directory = await directoryValue(
-		"icons_directory",
-		options.out,
-		config,
-		ctx.cwd,
-		"icons",
 	);
 	const settings = updateConfig(config, {
 		initial: values.initial,

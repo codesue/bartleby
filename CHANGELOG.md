@@ -50,6 +50,7 @@ You can now add Bartleby to a project you already have, and check, update, or re
 - `bartleby build site` keeps HTML that has a comment on each side, and copies files that links in `site/` lead to.
 - A `page_url` with a dot in the project's name, such as `https://you.github.io/sketch.js`, gets the right address for the social preview.
 - Saving a setting keeps the comments in `bartleby.toml` when the last setting spans lines.
+- An empty `--out`, such as from an unset shell variable, is an error. Before, Bartleby wrote into the current folder.
 
 ## 0.2.0 - 2026-12-23
 
