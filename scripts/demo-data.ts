@@ -37,7 +37,7 @@ const ASKED = [
 	"https://suzenfylke.com",
 	"--repository",
 	"https://github.com/codesue/demo",
-	"--url",
+	"--page-url",
 	"https://codesue.github.io/demo/",
 	"--registries",
 	"none",

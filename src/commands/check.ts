@@ -43,7 +43,7 @@ const PAGE_SETTINGS: TextSetting[] = [
 	"author",
 	"author_website",
 	"repository",
-	"url",
+	"page_url",
 	"initial",
 	"accent",
 ];

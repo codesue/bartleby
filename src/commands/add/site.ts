@@ -9,7 +9,11 @@ import {
 import type { Context } from "../../context.js";
 import type { ProjectDetails } from "../../details.js";
 import { pageIgnoredBy, planSiteIgnore } from "../../gitignore.js";
-import { authorWebsiteValue, repositoryValue, urlValue } from "../../inputs.js";
+import {
+	authorWebsiteValue,
+	pageUrlValue,
+	repositoryValue,
+} from "../../inputs.js";
 import { contrastFixes, report, warnings } from "../../messages.js";
 import { packageVersion } from "../../paths.js";
 import {
@@ -31,7 +35,7 @@ import {
 export interface AddSiteOptions extends ReadmeOptions, WriteOptions {
 	authorWebsite?: string;
 	repository?: string;
-	url?: string;
+	pageUrl?: string;
 	initial?: string;
 	accent?: string;
 }
@@ -42,7 +46,7 @@ export interface SiteValues {
 	/** The repository's address, such as https://github.com/you/project. */
 	repository: string;
 	/** The page's address, such as https://you.github.io/project/. */
-	url: string;
+	pageUrl: string;
 	icon: IconValues;
 }
 
@@ -68,7 +72,7 @@ export async function siteValues(
 		ctx,
 	);
 	const repository = await repositoryValue(options.repository, config, ctx);
-	const url = await urlValue(options.url, config, ctx, repository);
+	const pageUrl = await pageUrlValue(options.pageUrl, config, ctx, repository);
 	const icon = await iconValues(
 		options.initial,
 		options.accent,
@@ -82,7 +86,7 @@ export async function siteValues(
 			: contrastFixes.setting(CONFIG_FILE);
 		warnLowContrast(icon.accent, fix, ctx);
 	}
-	return { readme, authorWebsite, repository, url, icon };
+	return { readme, authorWebsite, repository, pageUrl, icon };
 }
 
 /** The settings `build site` reads, as bartleby.toml saves them. */
@@ -90,14 +94,14 @@ export function siteSettings({
 	readme,
 	authorWebsite,
 	repository,
-	url,
+	pageUrl,
 	icon,
 }: SiteValues): Settings {
 	return {
 		...readme,
 		author_website: authorWebsite,
 		repository,
-		url,
+		page_url: pageUrl,
 		initial: icon.initial,
 		accent: icon.accent.setting,
 	};

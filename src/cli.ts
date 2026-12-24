@@ -59,7 +59,7 @@ function siteOptions(command: Command): Command {
 	return readmeOptions(command)
 		.option("--author-website <url>", help.add.site.authorWebsite)
 		.option("--repository <url>", help.add.site.repository)
-		.option("--url <url>", help.add.site.url)
+		.option("--page-url <url>", help.add.site.pageUrl)
 		.option("--initial <letter>", help.add.icon.initial)
 		.option("--accent <name-or-hex>", help.add.icon.accent);
 }

@@ -12,7 +12,7 @@ const settings = {
 	author: "Suzen Fylke",
 	author_website: "https://suzenfylke.com",
 	repository: "https://github.com/codesue/lantern",
-	url: "https://suzenfylke.com/lantern/",
+	page_url: "https://suzenfylke.com/lantern/",
 	initial: "L",
 	accent: "teal",
 	version: "0.1.0-dev.0",
@@ -118,7 +118,7 @@ describe("bartleby build site", () => {
 	it("links the page to its address and its social preview", async () => {
 		const dir = await project(
 			{},
-			{ ...settings, url: "https://lantern.example" },
+			{ ...settings, page_url: "https://lantern.example" },
 		);
 		await cli(["build", "site"], { cwd: dir });
 		const html = await read(dir, "_site/index.html");
@@ -228,8 +228,8 @@ describe("bartleby build site", () => {
 		[
 			"the page's address is missing",
 			{},
-			{ ...settings, url: "" },
-			"Could not find url in bartleby.toml: bartleby build site needs it for the project page, and never asks for settings.",
+			{ ...settings, page_url: "" },
+			"Could not find page_url in bartleby.toml: bartleby build site needs it for the project page, and never asks for settings.",
 		],
 		[
 			"the repository is missing",

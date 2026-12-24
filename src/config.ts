@@ -23,7 +23,7 @@ export type TextSetting =
 	| "license"
 	| "version"
 	| "repository"
-	| "url"
+	| "page_url"
 	| "retired";
 
 /** Settings stored as a list of text. */

@@ -18,7 +18,7 @@ const flags = [
 	"https://suzenfylke.com",
 	"--repository",
 	"https://github.com/codesue/demo",
-	"--url",
+	"--page-url",
 	"https://suzenfylke.com/demo/",
 	"--initial",
 	"d",
@@ -39,7 +39,7 @@ describe("bartleby add site", () => {
 				"Wrote site/index.md",
 				"Wrote .github/workflows/pages.yml",
 				"Wrote .gitignore (adds _site/)",
-				"Wrote bartleby.toml (saves name, tagline, summary, author, author_website, repository, url, initial, and accent)",
+				"Wrote bartleby.toml (saves name, tagline, summary, author, author_website, repository, page_url, initial, and accent)",
 				"Next, before the page is first published, change two settings in the repo's Settings:",
 				"  Under Pages, set Source to GitHub Actions.",
 				"  Under Environments, open github-pages and add a deployment tag rule for v*, so a version tag can publish the page, and a branch rule for release/*, so you can republish it from a release branch.",
@@ -62,7 +62,7 @@ describe("bartleby add site", () => {
 			author: "Suzen Fylke",
 			author_website: "https://suzenfylke.com",
 			repository: "https://github.com/codesue/demo",
-			url: "https://suzenfylke.com/demo/",
+			page_url: "https://suzenfylke.com/demo/",
 			initial: "D",
 			accent: "teal",
 		});
@@ -101,7 +101,7 @@ describe("bartleby add site", () => {
 		);
 		const result = await cli(["add", "site", ...withoutSlash], { cwd: dir });
 		expect(result.code).toBe(0);
-		expect(parse(await read(dir, "bartleby.toml")).url).toBe(
+		expect(parse(await read(dir, "bartleby.toml")).page_url).toBe(
 			"https://suzenfylke.com/demo/",
 		);
 	});
@@ -109,12 +109,12 @@ describe("bartleby add site", () => {
 	it("rejects a page address that isn't a full address", async () => {
 		const dir = await tempDir();
 		const result = await cli(
-			["add", "site", ...flags, "--url", "suzenfylke.com/demo"],
+			["add", "site", ...flags, "--page-url", "suzenfylke.com/demo"],
 			{ cwd: dir },
 		);
 		expect(result.code).toBe(2);
 		expect(result.stderr).toBe(
-			"Could not use \"suzenfylke.com/demo\" as the page's address: it should be a full web address that starts with https:// or http://.\nPass --url with the page's full address, such as --url https://you.github.io/project/.\n",
+			"Could not use \"suzenfylke.com/demo\" as the page's address: it should be a full web address that starts with https:// or http://.\nPass --page-url with the page's full address, such as --page-url https://you.github.io/project/.\n",
 		);
 		expect((await snapshotTree(dir)).size).toBe(0);
 	});
@@ -148,7 +148,7 @@ describe("bartleby add site", () => {
 		const prompter = new FakePrompter({
 			"--author-website": "https://suzenfylke.com",
 			"--repository": "https://github.com/codesue/demo",
-			"--url": "https://suzenfylke.com/demo/",
+			"--page-url": "https://suzenfylke.com/demo/",
 			"--initial": "D",
 			"--accent": "plum",
 		});
@@ -157,12 +157,14 @@ describe("bartleby add site", () => {
 		expect(prompter.asked).toEqual([
 			"--author-website",
 			"--repository",
-			"--url",
+			"--page-url",
 			"--initial",
 			"--accent",
 		]);
 		// The page's address comes from the repository just given.
-		expect(prompter.offered["--url"]).toBe("https://codesue.github.io/demo/");
+		expect(prompter.offered["--page-url"]).toBe(
+			"https://codesue.github.io/demo/",
+		);
 		expect([...(await snapshotTree(dir)).keys()].sort()).toEqual([
 			".github/workflows/pages.yml",
 			".gitignore",

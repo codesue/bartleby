@@ -21,7 +21,7 @@ describe("bartleby check", () => {
 		const cwd = await project("^0.1.0");
 		const toml = await read(cwd, "bartleby.toml");
 		await write(cwd, {
-			"bartleby.toml": toml.replace(/^(author_website|url) = .*\n/gm, ""),
+			"bartleby.toml": toml.replace(/^(author_website|page_url) = .*\n/gm, ""),
 			"CHANGELOG.md": "# Changelog\n",
 			".gitignore": "/site\n",
 		});
@@ -36,7 +36,7 @@ describe("bartleby check", () => {
 				"    Run bartleby update.",
 				"  .gitignore ignores site/index.md with the line /site, and the Pages workflow needs it.",
 				"    Remove that line.",
-				"  bartleby.toml has no author_website or url, and the project page needs them.",
+				"  bartleby.toml has no author_website or page_url, and the project page needs them.",
 				"    Run bartleby update.",
 				"  CHANGELOG.md has no Unreleased section, and bartleby release needs it.",
 				"    Add a ## Unreleased heading above the latest version.",
@@ -92,7 +92,7 @@ describe("bartleby check", () => {
 			"a setting the page can't use",
 			{
 				"bartleby.toml":
-					'tagline = "T"\nauthor = "A"\nauthor_website = "example"\nrepository = "https://github.com/codesue/demo"\nurl = "https://example.com/"\ninitial = "D"\naccent = "teal"\nregistries = ["npm"]\nname = "Demo"\n',
+					'tagline = "T"\nauthor = "A"\nauthor_website = "example"\nrepository = "https://github.com/codesue/demo"\npage_url = "https://example.com/"\ninitial = "D"\naccent = "teal"\nregistries = ["npm"]\nname = "Demo"\n',
 			},
 			'Could not use author_website = "example" from bartleby.toml: it should be',
 		],

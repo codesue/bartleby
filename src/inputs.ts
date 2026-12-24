@@ -194,39 +194,39 @@ export function pagesAddress(repository: string): string | undefined {
 
 /**
  * The project page's address, for its canonical link and social preview:
- * from --url, then bartleby.toml, then a question. The question offers the
+ * from --page-url, then bartleby.toml, then a question. The question offers the
  * GitHub Pages address when `repository` is on GitHub.
  */
-export async function urlValue(
+export async function pageUrlValue(
 	flagValue: string | undefined,
 	config: ProjectConfig,
 	ctx: Context,
 	repository: string,
 ): Promise<string> {
-	const flag = "--url";
+	const flag = "--page-url";
 	if (flagValue !== undefined) {
 		const problem = websiteProblem(flagValue);
 		if (problem === "notWebsite")
-			throw errors.invalidUrl(flag, flagValue.trim());
+			throw errors.invalidPageUrl(flag, flagValue.trim());
 		if (problem) throw errors.invalidValue(flag, problem);
 		return pageUrl(flagValue);
 	}
-	const saved = textSetting(config, "url");
+	const saved = textSetting(config, "page_url");
 	if (saved !== undefined) {
 		if (!isWebsite(saved))
 			throw errors.badSavedValue(
 				CONFIG_FILE,
-				"url",
+				"page_url",
 				saved,
 				"a full web address that starts with https:// or http://",
 			);
 		return pageUrl(saved);
 	}
 	const answer = await ctx.prompter.text({
-		message: questions.url,
+		message: questions.pageUrl,
 		flag,
-		setting: "url",
-		placeholder: questions.urlHint,
+		setting: "page_url",
+		placeholder: questions.pageUrlHint,
 		initialValue: pagesAddress(repository),
 		validate: (value) => {
 			const problem = websiteProblem(value);

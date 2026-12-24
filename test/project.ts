@@ -29,7 +29,7 @@ export async function project(runs = RANGE) {
 		author: "Suzen Fylke",
 		"author-website": "https://suzenfylke.com",
 		repository: "https://github.com/codesue/demo",
-		url: "https://suzenfylke.com/demo/",
+		"page-url": "https://suzenfylke.com/demo/",
 		initial: "D",
 		accent: "teal",
 		registries: "npm",

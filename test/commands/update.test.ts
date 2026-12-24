@@ -79,19 +79,21 @@ describe("bartleby update", () => {
 		);
 		expect(parse(await read(cwd, "bartleby.toml"))).toMatchObject({
 			author_website: "https://example.com",
-			url: "https://suzenfylke.com/demo",
+			page_url: "https://suzenfylke.com/demo",
 		});
 	});
 
 	it("outside a terminal, explains a missing setting and changes nothing", async () => {
 		const cwd = await project("^0.1.0");
 		const toml = await read(cwd, "bartleby.toml");
-		await write(cwd, { "bartleby.toml": toml.replace(/^url = .*\n/m, "") });
+		await write(cwd, {
+			"bartleby.toml": toml.replace(/^page_url = .*\n/m, ""),
+		});
 		const before = await snapshotTree(cwd);
 		const result = await cli(["update"], { cwd });
 		expect(result.code).toBe(2);
 		expect(result.stderr).toMatch(
-			/^Could not find url in bartleby\.toml: the project page needs it, and Bartleby only asks/,
+			/^Could not find page_url in bartleby\.toml: the project page needs it, and Bartleby only asks/,
 		);
 		expect(await snapshotTree(cwd)).toEqual(before);
 	});

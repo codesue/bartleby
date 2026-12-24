@@ -14,9 +14,9 @@ import { SITE_FOLDER } from "../../gitignore.js";
 import {
 	authorWebsiteValue,
 	githubRepository,
+	pageUrlValue,
 	repositoryValue,
 	textValue,
-	urlValue,
 } from "../../inputs.js";
 import { contrastFixes, errors, questions, warnings } from "../../messages.js";
 import { packageVersion } from "../../paths.js";
@@ -96,9 +96,9 @@ export async function pageSettings(
 	);
 	const authorWebsite = await authorWebsiteValue(undefined, config, ctx);
 	const repository = await repositoryValue(undefined, config, ctx);
-	const url = await urlValue(undefined, config, ctx, repository);
+	const pageUrl = await pageUrlValue(undefined, config, ctx, repository);
 	const icon = await iconValues(undefined, undefined, config, title, ctx);
-	return { tagline, author, authorWebsite, repository, url, icon };
+	return { tagline, author, authorWebsite, repository, pageUrl, icon };
 }
 
 /**
@@ -179,9 +179,9 @@ export async function buildSite(options: WriteOptions, ctx: Context) {
 		page,
 		...introParts(page),
 		tagline: values.tagline,
-		url: values.url,
+		url: values.pageUrl,
 		socialPreview: {
-			url: new URL(SOCIAL_PREVIEW.file, values.url).href,
+			url: new URL(SOCIAL_PREVIEW.file, values.pageUrl).href,
 			width: SOCIAL_PREVIEW.width,
 			height: SOCIAL_PREVIEW.height,
 			alt: `${page.title}: ${values.tagline}`,
@@ -206,7 +206,7 @@ export async function buildSite(options: WriteOptions, ctx: Context) {
 		{
 			name: page.title,
 			tagline: values.tagline,
-			address: shownAddress(values.url),
+			address: shownAddress(values.pageUrl),
 		},
 		{ accent: accent.setting, named },
 		values.icon.font,

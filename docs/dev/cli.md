@@ -101,7 +101,7 @@ Help follows [clig.dev](https://clig.dev/). Where examples help, a command's hel
 
 `check` sorts what it finds into two groups:
 
-- **Problems** need a fix, such as an old version range in `pages.yml` or a missing `url`. `check` says how to fix each one, and exits with 1 if it finds any.
+- **Problems** need a fix, such as an old version range in `pages.yml` or a missing `page_url`. `check` says how to fix each one, and exits with 1 if it finds any.
 - **Differences** are allowed, such as an edited `RELEASING.md` or a README with no Usage section. They never change the exit code.
 
 For `README.md` and `site/index.md`, `check` compares only the `##` headings. It ignores extra sections, order, and capital letters. `src/headings.ts` lists the other names it recognizes for a section, such as Installation for Install.

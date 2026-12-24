@@ -151,7 +151,8 @@ export const help = {
 				"The author's website, which the byline on the project page links to. A full address, such as https://example.com.",
 			repository:
 				"The project's repository, such as https://github.com/you/project. The version on the page links to its release there.",
-			url: "The project page's address, such as https://you.github.io/project/. Shared links to the page and its social preview use it.",
+			pageUrl:
+				"The project page's address, such as https://you.github.io/project/, not the author's website. Shared links to the page and its social preview use it.",
 		},
 		github: {
 			description:
@@ -544,8 +545,8 @@ export const questions = {
 	author: "What name goes in the copyright notice?",
 	authorWebsite: "Which website should the byline link to?",
 	authorWebsiteHint: "https://example.com",
-	url: "What's the project page's address?",
-	urlHint: "https://you.github.io/project/",
+	pageUrl: "What's the project page's address?",
+	pageUrlHint: "https://you.github.io/project/",
 	version: "Which version is this?",
 	versionHints: {
 		dev: "The next dev version, for the work that comes next",
@@ -924,7 +925,7 @@ export const errors = {
 			`Pass ${flag} with a full address, such as ${flag} https://example.com.`,
 			EXIT_USAGE,
 		),
-	invalidUrl: (flag: string, value: string) =>
+	invalidPageUrl: (flag: string, value: string) =>
 		new BartlebyError(
 			`Could not use "${value}" as the page's address`,
 			"it should be a full web address that starts with https:// or http://",

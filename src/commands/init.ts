@@ -78,7 +78,7 @@ const USED_BY = {
 	author: ["readme", "site"],
 	authorWebsite: ["site"],
 	repository: ["site"],
-	url: ["site"],
+	pageUrl: ["site"],
 	initial: ["site"],
 	accent: ["site"],
 	registries: ["changelog", "github"],
@@ -162,7 +162,8 @@ function checkFlags(options: InitOptions, chosen: Choice[]): void {
 		if (choices.some((choice) => chosen.includes(choice))) continue;
 		// A new LICENSE names the author.
 		if (key === "author" && options.license !== undefined) continue;
-		const flag = `--${key === "authorWebsite" ? "author-website" : key}`;
+		// The flag for pageUrl is --page-url.
+		const flag = `--${key.replace(/[A-Z]/g, "-$&").toLowerCase()}`;
 		throw errors.unusedFlag(flag, listWords(choices, "or"));
 	}
 }

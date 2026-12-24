@@ -16,7 +16,7 @@ const answers = {
 	"--author": "Suzen Fylke",
 	"--author-website": "https://suzenfylke.com",
 	"--repository": "https://github.com/codesue/demo",
-	"--url": "https://suzenfylke.com/demo/",
+	"--page-url": "https://suzenfylke.com/demo/",
 	"--initial": "D",
 	"--accent": "teal",
 	"--registries": "npm",
@@ -98,7 +98,7 @@ describe("bartleby init", () => {
 			"--name": "lantern",
 			"--tagline": "A reading light for your terminal",
 			"--author": "Suzen Fylke",
-			"--url": "https://codesue.github.io/demo/",
+			"--page-url": "https://codesue.github.io/demo/",
 			"--registries": ["npm"],
 		});
 		expect(result.stdout).toContain("Wrote LICENSE\n");
@@ -114,7 +114,7 @@ describe("bartleby init", () => {
 			author: "Suzen Fylke",
 			author_website: "https://suzenfylke.com",
 			repository: "https://github.com/codesue/demo",
-			url: "https://suzenfylke.com/demo/",
+			page_url: "https://suzenfylke.com/demo/",
 			initial: "D",
 			accent: "teal",
 			registries: ["npm"],
@@ -273,6 +273,10 @@ describe("bartleby init", () => {
 		[
 			["init", "--add", "changelog", "--author-website", "https://a.example"],
 			/^Could not use --author-website: .*\nLeave out --author-website, or also add site\./,
+		],
+		[
+			["init", "--add", "changelog", "--page-url", "https://a.example"],
+			/^Could not use --page-url: .*\nLeave out --page-url, or also add site\./,
 		],
 	])("stops on %j outside a terminal", async (args, message) => {
 		const cwd = await tempDir();
