@@ -562,9 +562,8 @@
 /* ---------- The look ---------- */
 /* Last, because its #look selectors are the most specific in this file. */
 
-/* Day and Night each set the theme, so the panel matches the switch on any system. */
+/* The panel follows the system's theme until Day or Night sets one. */
 #look .panel {
-	color-scheme: light;
 	grid-column: 1 / -1;
 	background: var(--paper);
 	color: var(--ink);
@@ -575,6 +574,9 @@
 		background 0.25s,
 		color 0.25s,
 		border-color 0.25s;
+}
+#look .panel.day {
+	color-scheme: light;
 }
 #look .panel.night {
 	color-scheme: dark;
