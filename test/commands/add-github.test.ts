@@ -87,6 +87,26 @@ describe("bartleby add github", () => {
 	});
 
 	it.each([
+		["pnpm publish", "npm"],
+		["pnpm -r publish", "npm"],
+		["uv publish", "PyPI"],
+		["poetry publish --build", "PyPI"],
+	])("knows that %s publishes to %s", async (command, registry) => {
+		const dir = await tempDir();
+		await mkdir(path.join(dir, ".github/workflows"), { recursive: true });
+		await writeFile(
+			path.join(dir, ".github/workflows/release.yml"),
+			`      - run: ${command}\n`,
+		);
+		const result = await cli(["add", "github", "--registries", "npm,pypi"], {
+			cwd: dir,
+		});
+		expect(result.stderr).toContain(
+			`.github/workflows/release.yml publishes to ${registry}, and so does`,
+		);
+	});
+
+	it.each([
 		["npm,pypi", ["npm", "pypi"], ["github-actions", "npm", "pip"]],
 		["PyPI, npm", ["npm", "pypi"], ["github-actions", "npm", "pip"]],
 		["none", [], ["github-actions"]],

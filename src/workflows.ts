@@ -42,6 +42,13 @@ export interface Publisher {
 	stagesNpm: boolean;
 }
 
+/** The commands that publish to npm. pnpm -r publishes every package in a workspace. */
+const NPM_PUBLISH = /\b(npm|pnpm|yarn|bun) ((stage|-r) )?publish\b/;
+
+/** The commands that publish to PyPI, and the PyPI publish action. */
+const PYPI_PUBLISH =
+	/pypi-publish|\btwine upload\b|\b(uv|poetry|hatch|flit|pdm) publish\b/;
+
 /** The workflow files in .github/workflows, sorted, or none if there's no such folder. */
 async function workflowFiles(root: string): Promise<string[]> {
 	try {
@@ -56,8 +63,8 @@ async function workflowFiles(root: string): Promise<string[]> {
 
 /**
  * The workflows that publish to a registry, sorted by file name, read from
- * the lines that run npm publish, npm stage publish, twine upload, or the
- * PyPI publish action. Comments and dry runs don't count.
+ * the lines that run a publish command, such as npm publish or uv publish, or
+ * the PyPI publish action. Comments and dry runs don't count.
  */
 export async function publishers(root: string): Promise<Publisher[]> {
 	const found: Publisher[] = [];
@@ -70,8 +77,8 @@ export async function publishers(root: string): Promise<Publisher[]> {
 				(line) =>
 					!line.trimStart().startsWith("#") && !line.includes("--dry-run"),
 			);
-		const npm = lines.find((line) => /\bnpm (stage )?publish\b/.test(line));
-		const pypi = lines.some((line) => /pypi-publish|twine upload/.test(line));
+		const npm = lines.find((line) => NPM_PUBLISH.test(line));
+		const pypi = lines.some((line) => PYPI_PUBLISH.test(line));
 		const registries: Registry[] = [];
 		if (npm) registries.push("npm");
 		if (pypi) registries.push("pypi");
