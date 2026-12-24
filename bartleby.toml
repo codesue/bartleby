@@ -9,5 +9,6 @@ author_blog = "https://codesue.com"
 initial = "B"
 accent = "blue"
 registries = [ "npm" ]
+license = "MIT"
 repository = "https://github.com/codesue/bartleby"
 page_url = "https://codesue.github.io/bartleby/"

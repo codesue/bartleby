@@ -30,7 +30,7 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 - The version in a project page's footer links to its release on GitHub. The link uses `repository` in `bartleby.toml`, which the page now needs. `bartleby new` and `bartleby add site` ask for it, or take `--repository`. For a page you already have, `bartleby update` asks for it.
 - The guidance in the `note`, `build`, and `essay` drafts that `bartleby draft post` writes is plainer and suits more kinds of posts.
 - In the Pages workflow that Bartleby writes, only the job that publishes the page has permission to. `bartleby update` changes only the workflow's version range, so to get this in a project you already have, run `bartleby add site`, then replace `pages.yml` and keep your `site/index.md`.
-- The README says that you can use, change, and share the files Bartleby writes into your projects.
+- Bartleby now has the MIT License. You can use, change, and share the files it writes into your projects without including the license.
 
 ### Fixed
 

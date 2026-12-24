@@ -51,7 +51,7 @@ async function builtFiles(): Promise<string[]> {
 }
 
 describe("the packed package", () => {
-	it("holds exactly package.json, README.md, dist/, assets/, and templates/", async () => {
+	it("holds exactly package.json, README.md, LICENSE, dist/, assets/, and templates/", async () => {
 		const assets = [
 			"bartleby.css",
 			"fonts.css",
@@ -92,6 +92,7 @@ describe("the packed package", () => {
 		const expected = [
 			"package.json",
 			"README.md",
+			"LICENSE",
 			...(await builtFiles()),
 			...assets.map((file) => `assets/${file}`),
 			...templates.map((file) => `templates/${file}`),

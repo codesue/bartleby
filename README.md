@@ -39,12 +39,10 @@ Each command asks for what you leave out and remembers your answers in `bartleby
 
 ## Contributing
 
-I'm not accepting pull requests for this project. It intentionally has no license, so I can't take in outside code. If you've found a bug or have an idea, please open an issue instead.
+I'm not accepting pull requests for this project. If you've found a bug or have an idea, please open an issue instead.
 
-## Copyright
+## License
 
-Copyright © 2026 Suzen Fylke. All rights reserved.
+Bartleby is released under the [MIT License](LICENSE).
 
-This project intentionally does not have a license. The code is public so you can read it, but I haven't given permission to copy, change, or redistribute it.
-
-The exception is anything Bartleby writes into your projects, such as `bartleby.css`: you can use, change, and share those files. The bundled fonts have their own licenses, in `assets/fonts/`.
+You can use, change, and share the files Bartleby writes into your projects, such as `bartleby.css`, without including that license. The bundled fonts have their own licenses, in `assets/fonts/`.
