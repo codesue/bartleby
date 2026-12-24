@@ -13,7 +13,7 @@ Bartleby should feel like one tool, whichever command you run. These rules keep 
 
 ## Flags every command shares
 
-Every command that writes takes these three:
+Most commands that write take these three:
 
 - `--dry-run` shows what would be written and writes nothing.
 - `--force` replaces changed files without asking.
@@ -21,7 +21,7 @@ Every command that writes takes these three:
 
 `build site` takes only `--dry-run`. It replaces its own output in `_site/` without asking, and it runs in CI, so it never asks a question.
 
-`retire` takes `--dry-run` and `--no-input`, but not `--force`. It only adds a notice to files, and never replaces one.
+`new` and `retire` take `--dry-run` and `--no-input`, but not `--force`, because they never replace a file. `new` writes only into an empty folder, and `retire` only adds a notice to files.
 
 `add styles` and `add icon` also take `--out`, which names the folder to write to. They save it as `styles_directory` and `icons_directory`, and use it the next time. With no saved folder, both write to `public/` if the project has one. If it doesn't, styles go in `styles/` and icons go in `icons/`.
 

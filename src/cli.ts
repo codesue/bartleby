@@ -34,14 +34,18 @@ import { errors, help, listWords, report } from "./messages.js";
 import { packageVersion } from "./paths.js";
 import { NonInteractivePrompter } from "./prompter.js";
 
-/**
- * Adds --dry-run, --force, and --no-input, which every command that writes
- * takes.
- */
+/** Adds --dry-run, --force, and --no-input, for a command that can replace a file. */
 function writes(command: Command): Command {
 	return command
 		.addOption(new Option("--dry-run", help.dryRun))
 		.addOption(new Option("--force", help.force))
+		.addOption(new Option("--no-input", help.noInput));
+}
+
+/** Adds --dry-run and --no-input, for a command that writes but never replaces a file. */
+function neverReplaces(command: Command): Command {
+	return command
+		.addOption(new Option("--dry-run", help.dryRun))
 		.addOption(new Option("--no-input", help.noInput));
 }
 
@@ -140,7 +144,8 @@ export function buildProgram(outerCtx: Context): Command {
 				ctx.prompter = new NonInteractivePrompter(true);
 		});
 
-	writes(
+	// new writes only into an empty folder.
+	neverReplaces(
 		siteOptions(
 			program
 				.command("new")
@@ -293,22 +298,21 @@ export function buildProgram(outerCtx: Context): Command {
 		await release(version, options, ctx);
 	});
 
-	// retire only adds to files, and never replaces one, so it takes no --force.
-	program
-		.command("retire")
-		.description(help.retire.description)
-		.option("--name <name>", help.retire.name)
-		.option("--date <date>", help.retire.date)
-		.option("--final-release <version>", help.retire.finalRelease)
-		.option("--repository <url>", help.retire.repository)
-		.option("--alternative <name>", help.retire.alternative)
-		.option("--alternative-url <url>", help.retire.alternativeUrl)
-		.addOption(new Option("--dry-run", help.dryRun))
-		.addOption(new Option("--no-input", help.noInput))
-		.addHelpText("after", `\n${help.examples.retire}`)
-		.action(async (options) => {
-			await retire(options, ctx);
-		});
+	// retire only adds to files.
+	neverReplaces(
+		program
+			.command("retire")
+			.description(help.retire.description)
+			.option("--name <name>", help.retire.name)
+			.option("--date <date>", help.retire.date)
+			.option("--final-release <version>", help.retire.finalRelease)
+			.option("--repository <url>", help.retire.repository)
+			.option("--alternative <name>", help.retire.alternative)
+			.option("--alternative-url <url>", help.retire.alternativeUrl)
+			.addHelpText("after", `\n${help.examples.retire}`),
+	).action(async (options) => {
+		await retire(options, ctx);
+	});
 
 	// check only reads, so it takes none of the flags for writing.
 	program

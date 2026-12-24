@@ -45,6 +45,11 @@ describe("bartleby", () => {
 			"Could not use --dryrun: bartleby new doesn't take it.\nDid you mean --dry-run?\n",
 		],
 		[
+			"--force on new, which never replaces a file",
+			["new", "demo", "--force"],
+			"Could not use --force: bartleby new doesn't take it.\nLeave out --force.\n",
+		],
+		[
 			"the commands it has",
 			["add", "scrivener"],
 			"Could not run bartleby add scrivener: scrivener isn't one of styles, readme, icon, changelog, github, or site.\n",

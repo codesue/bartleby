@@ -19,7 +19,8 @@ import {
 	siteValues,
 } from "./add/site.js";
 
-export interface NewOptions extends AddSiteOptions {
+/** It writes only into an empty folder, so there's nothing for --force to replace. */
+export interface NewOptions extends Omit<AddSiteOptions, "force"> {
 	registries?: string;
 	license?: string;
 }
@@ -127,7 +128,7 @@ export async function newProject(
 		settings.changed,
 	);
 
-	await runPlan(plan, options, ctx);
+	await runPlan(plan, { dryRun: options.dryRun }, ctx);
 	if (options.dryRun) return;
 	const steps = root === ctx.cwd ? [] : [`cd ${shellQuote(shown)}`];
 	ctx.stdout.write(`${report.nextSteps([...steps, "git init -b main"])}\n`);
