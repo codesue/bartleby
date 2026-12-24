@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parse } from "smol-toml";
@@ -213,5 +214,29 @@ describe("bartleby add readme", () => {
 			now: new Date(2031, 0, 1),
 		});
 		expect(await read(dir, "README.md")).toContain("Copyright © 2031");
+	});
+
+	it("says how to change the description on GitHub when the tagline changes", async () => {
+		const dir = await tempDir();
+		await writeFile(
+			path.join(dir, "bartleby.toml"),
+			'repository = "https://github.com/codesue/demo"\ntopics = ["css"]\n',
+		);
+		const step =
+			"Next, set the repository's description on GitHub with the gh CLI:\n  gh repo edit codesue/demo --description 'Does a thing.'\n";
+		const git = (...args: string[]) => execFileSync("git", args, { cwd: dir });
+		git("init", "--quiet");
+		git("remote", "add", "origin", "https://github.com/codesue/demo");
+		const first = await cli(["add", "readme", ...flags], { cwd: dir });
+		expect(first.stdout.endsWith(step)).toBe(true);
+		const again = await cli(["add", "readme", ...flags], { cwd: dir });
+		expect(again.stdout).not.toContain("gh repo");
+
+		// With no origin, there's no repository to change.
+		git("remote", "remove", "origin");
+		const changed = [...flags, "--tagline", "Does another thing."];
+		const result = await cli(["add", "readme", ...changed], { cwd: dir });
+		expect(result.stdout).toContain("(saves tagline)");
+		expect(result.stdout).not.toContain("gh repo");
 	});
 });

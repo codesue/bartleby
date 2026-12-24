@@ -6,6 +6,8 @@ import {
 	updateConfig,
 } from "../../config.js";
 import type { Context } from "../../context.js";
+import { projectDetails } from "../../details.js";
+import { repositoryValue } from "../../inputs.js";
 import { type License, projectLicense } from "../../license.js";
 import { questions, report, warnings } from "../../messages.js";
 import {
@@ -26,10 +28,14 @@ import {
 	sortRegistries,
 } from "../../registries.js";
 import { render } from "../../templates.js";
+import { parseTopics, topicsValue } from "../../topics.js";
 import { otherPublishers, PUBLISH_WORKFLOW } from "../../workflows.js";
+import { printRepositorySteps, repositoryDetails } from "../repository.js";
 
 export interface AddGithubOptions extends WriteOptions {
+	repository?: string;
 	registries?: string;
+	topics?: string;
 }
 
 /**
@@ -129,19 +135,28 @@ export function wroteNewPublishWorkflow(
 }
 
 /**
- * Writes .github/ and saves the registries in bartleby.toml. Warns about any
- * other workflow that publishes to the same registries.
+ * Writes .github/ and saves the repository, registries, and topics in
+ * bartleby.toml. Warns about any other workflow that publishes to the same
+ * registries. Prints how to create the GitHub repository, or set its details.
  */
 export async function addGithub(options: AddGithubOptions, ctx: Context) {
 	const config = await readProjectConfig(ctx.cwd);
+	// Check the flags before asking anything.
+	if (options.registries !== undefined) parseRegistries(options.registries);
+	if (options.topics !== undefined) parseTopics(options.topics);
 	const license = await projectLicense(config, ctx.cwd);
+	const repository = await repositoryValue(options.repository, config, ctx);
 	const registries = await registriesValue(
 		options.registries,
 		config,
 		ctx.cwd,
 		ctx,
 	);
-	const settings = updateConfig(config, { registries });
+	const { keywords } = await projectDetails(ctx.cwd);
+	const topics = await topicsValue(options.topics, config, ctx, keywords);
+	const values = { repository, registries, topics };
+	const github = repositoryDetails(config, values);
+	const settings = updateConfig(config, values);
 	const plan = await planGithub(
 		new Plan(ctx.cwd),
 		ctx.cwd,
@@ -151,7 +166,9 @@ export async function addGithub(options: AddGithubOptions, ctx: Context) {
 	plan.update(CONFIG_FILE, settings.contents, settings.changed);
 	await warnOtherPublishers(ctx.cwd, registries, ctx);
 	const outcomes = await runAddPlan(plan, options, ctx);
-	if (!options.dryRun && wroteNewPublishWorkflow(outcomes, ctx.cwd))
+	if (options.dryRun) return;
+	if (github)
+		await printRepositorySteps(github, settings.changed, ctx.cwd, ctx);
+	if (wroteNewPublishWorkflow(outcomes, ctx.cwd))
 		ctx.stdout.write(`${report.publishNext}\n`);
-	return outcomes;
 }

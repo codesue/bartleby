@@ -8,7 +8,7 @@ If your project doesn't have the workflow, add it, along with issue and pull req
 bartleby add github --registries REGISTRIES
 ```
 
-Replace `REGISTRIES` with `npm`, `pypi`, or `npm,pypi`.
+Replace `REGISTRIES` with `npm`, `pypi`, or `npm,pypi`. If the project has no GitHub repo yet, `bartleby add github` also prints the command that creates one.
 
 This guide covers the setup the workflow can't do itself. Do it once, before the first release that the workflow publishes.
 

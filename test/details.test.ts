@@ -13,6 +13,7 @@ describe("projectDetails", () => {
 				description: "A mini Python REPL\n for the browser",
 				author: "Ada Lovelace <ada@example.com> (https://example.com)",
 				license: "MIT",
+				keywords: ["Python", " repl ", 3],
 			}),
 		});
 		expect(await projectDetails(root)).toEqual({
@@ -20,6 +21,7 @@ describe("projectDetails", () => {
 			description: "A mini Python REPL for the browser",
 			author: "Ada Lovelace",
 			license: { file: "package.json", name: "MIT" },
+			keywords: ["Python", "repl"],
 		});
 	});
 
@@ -30,6 +32,7 @@ describe("projectDetails", () => {
 name = "clementine"
 description = "A sweet little Python package"
 authors = [{name = "Ada Lovelace", email = "ada@example.com"}]
+keywords = ["fruit"]
 classifiers = ["Topic :: Utilities", "License :: OSI Approved :: MIT License"]
 `,
 		});
@@ -38,6 +41,7 @@ classifiers = ["Topic :: Utilities", "License :: OSI Approved :: MIT License"]
 			description: "A sweet little Python package",
 			author: "Ada Lovelace",
 			license: { file: "pyproject.toml", name: "MIT License" },
+			keywords: ["fruit"],
 		});
 	});
 
@@ -50,6 +54,7 @@ classifiers = ["Topic :: Utilities", "License :: OSI Approved :: MIT License"]
 				description: "",
 				author: "",
 				license: "UNLICENSED",
+				keywords: [],
 			}),
 		});
 		const details = await projectDetails(root);

@@ -341,8 +341,8 @@
 	}
 
 	/**
-	 * A folder name as new prints it after cd: in single quotes if it has spaces
-	 * or symbols, as src/shell.ts does.
+	 * A folder name or tagline as new prints it in a command: in single quotes
+	 * if it has spaces or symbols, as src/shell.ts does.
 	 */
 	function shellQuote(value) {
 		if (/^[\w./@%+=:,-]+$/.test(value)) return value;
@@ -359,7 +359,11 @@
 		if (!accent) return;
 
 		const recorded = recordedNew(license);
-		const values = { name, path: shellQuote(name) };
+		const values = {
+			name,
+			path: shellQuote(name),
+			description: shellQuote(tagline),
+		};
 		await printReport(linesFor(form, recorded.files), values);
 		for (const note of linesFor(form, recorded.notes))
 			await printLine(fillIn(note, values), "m");

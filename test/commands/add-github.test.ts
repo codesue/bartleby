@@ -1,7 +1,9 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parse } from "smol-toml";
 import { describe, expect, it } from "vitest";
+import { report } from "../../src/messages.js";
 import { cli, FakePrompter, tempDir } from "../helpers.js";
 
 const read = (dir: string, file: string) =>
@@ -17,10 +19,17 @@ const ecosystems = async (dir: string) =>
 		),
 	].map((match) => match[1]);
 
+const ADD = [
+	"add",
+	"github",
+	"--repository",
+	"https://github.com/codesue/demo",
+];
+
 describe("bartleby add github", () => {
 	it("writes .github/ and saves the registries", async () => {
 		const dir = await tempDir();
-		const result = await cli(["add", "github", "--registries", "npm"], {
+		const result = await cli([...ADD, "--registries", "npm"], {
 			cwd: dir,
 		});
 		expect(result).toEqual({
@@ -31,7 +40,12 @@ describe("bartleby add github", () => {
 				"Wrote .github/PULL_REQUEST_TEMPLATE.md",
 				"Wrote .github/dependabot.yml",
 				"Wrote .github/workflows/publish.yml",
-				"Wrote bartleby.toml (saves registries)",
+				"Wrote bartleby.toml (saves repository and registries)",
+				"Next, run git init -b main and commit your work. Then create the repository on GitHub with the gh CLI, and push to it. To make it public, use --public instead of --private:",
+				"  gh repo create codesue/demo --private --source . --push",
+				"If the repository is on GitHub already, run these instead of gh repo create:",
+				"  git remote add origin https://github.com/codesue/demo.git",
+				"  git push -u origin main",
 				"Next, before the first release, set up trusted publishing on each registry, and approval in GitHub:",
 				"  https://github.com/codesue/bartleby/blob/main/docs/publishing.md",
 				"",
@@ -39,7 +53,10 @@ describe("bartleby add github", () => {
 			stderr: "",
 		});
 		expect(await ecosystems(dir)).toEqual(["github-actions", "npm"]);
-		expect(await settings(dir)).toEqual({ registries: ["npm"] });
+		expect(await settings(dir)).toEqual({
+			repository: "https://github.com/codesue/demo",
+			registries: ["npm"],
+		});
 		expect(await read(dir, ".github/PULL_REQUEST_TEMPLATE.md")).toContain(
 			"I'm not accepting pull requests for this project.",
 		);
@@ -47,7 +64,7 @@ describe("bartleby add github", () => {
 
 	it("writes no publish workflow for no registry", async () => {
 		const dir = await tempDir();
-		const result = await cli(["add", "github", "--registries", "none"], {
+		const result = await cli([...ADD, "--registries", "none"], {
 			cwd: dir,
 		});
 		expect(result.stdout).not.toContain("publish");
@@ -58,12 +75,12 @@ describe("bartleby add github", () => {
 
 	it("says how to set up publishing only when the workflow is new", async () => {
 		const dir = await tempDir();
-		await cli(["add", "github", "--registries", "pypi"], { cwd: dir });
-		const again = await cli(["add", "github"], { cwd: dir });
+		await cli([...ADD, "--registries", "pypi"], { cwd: dir });
+		const again = await cli(ADD, { cwd: dir });
 		expect(again.stdout).toContain(
 			"Left .github/workflows/publish.yml as it is (no changes)\n",
 		);
-		expect(again.stdout).not.toContain("Next,");
+		expect(again.stdout).not.toContain(report.publishNext);
 	});
 
 	it("warns about another workflow that publishes to the same registry", async () => {
@@ -77,7 +94,7 @@ describe("bartleby add github", () => {
 			path.join(dir, ".github/workflows/npm.yml"),
 			"      - run: npm publish\n",
 		);
-		const result = await cli(["add", "github", "--registries", "pypi"], {
+		const result = await cli([...ADD, "--registries", "pypi"], {
 			cwd: dir,
 		});
 		expect(result.code).toBe(0);
@@ -98,7 +115,7 @@ describe("bartleby add github", () => {
 			path.join(dir, ".github/workflows/release.yml"),
 			`      - run: ${command}\n`,
 		);
-		const result = await cli(["add", "github", "--registries", "npm,pypi"], {
+		const result = await cli([...ADD, "--registries", "npm,pypi"], {
 			cwd: dir,
 		});
 		expect(result.stderr).toContain(
@@ -112,8 +129,8 @@ describe("bartleby add github", () => {
 		["none", [], ["github-actions"]],
 	])("reads --registries %j", async (flag, saved, listed) => {
 		const dir = await tempDir();
-		await cli(["add", "github", "--registries", flag], { cwd: dir });
-		expect(await settings(dir)).toEqual({ registries: saved });
+		await cli([...ADD, "--registries", flag], { cwd: dir });
+		expect(await settings(dir)).toMatchObject({ registries: saved });
 		expect(await ecosystems(dir)).toEqual(listed);
 	});
 
@@ -121,7 +138,7 @@ describe("bartleby add github", () => {
 		"rejects --registries %j",
 		async (flag) => {
 			const dir = await tempDir();
-			const result = await cli(["add", "github", "--registries", flag], {
+			const result = await cli([...ADD, "--registries", flag], {
 				cwd: dir,
 			});
 			expect(result.code).toBe(2);
@@ -136,28 +153,36 @@ describe("bartleby add github", () => {
 			path.join(dir, "pyproject.toml"),
 			'[project]\nname = "demo"\n',
 		);
-		await cli(["add", "github"], { cwd: dir });
-		expect(await settings(dir)).toEqual({ registries: ["npm", "pypi"] });
+		await cli(ADD, { cwd: dir });
+		expect(await settings(dir)).toMatchObject({
+			registries: ["npm", "pypi"],
+		});
 	});
 
 	it("asks in a terminal, with the detected registries ticked", async () => {
 		const dir = await tempDir();
 		await writeFile(path.join(dir, "package.json"), '{ "name": "demo" }\n');
-		const prompter = new FakePrompter({ "--registries": "pypi" });
+		const prompter = new FakePrompter({
+			"--registries": "pypi",
+			"--topics": "",
+		});
 		let ticked: string[] | undefined;
 		const multiselect = prompter.multiselect.bind(prompter);
 		prompter.multiselect = async (question) => {
 			ticked = question.initialValues;
 			return multiselect(question);
 		};
-		await cli(["add", "github"], { cwd: dir, prompter });
+		await cli(ADD, { cwd: dir, prompter });
 		expect(ticked).toEqual(["npm"]);
-		expect(await settings(dir)).toEqual({ registries: ["pypi"] });
+		expect(await settings(dir)).toMatchObject({ registries: ["pypi"] });
 	});
 
-	it("doesn't ask again once the registries are saved", async () => {
+	it("doesn't ask again once its settings are saved", async () => {
 		const dir = await tempDir();
-		await writeFile(path.join(dir, "bartleby.toml"), "registries = []\n");
+		await writeFile(
+			path.join(dir, "bartleby.toml"),
+			'repository = "https://github.com/codesue/demo"\nregistries = []\ntopics = []\n',
+		);
 		const prompter = new FakePrompter();
 		const result = await cli(["add", "github"], { cwd: dir, prompter });
 		expect(prompter.asked).toEqual([]);
@@ -171,7 +196,7 @@ describe("bartleby add github", () => {
 			path.join(dir, "bartleby.toml"),
 			'registries = ["cargo"]\n',
 		);
-		const result = await cli(["add", "github"], { cwd: dir });
+		const result = await cli(ADD, { cwd: dir });
 		expect(result.code).toBe(1);
 		expect(result.stderr).toMatch(
 			/^Could not use registries = "cargo" from bartleby\.toml/,
@@ -181,7 +206,7 @@ describe("bartleby add github", () => {
 	it("explains a package.json it can't read", async () => {
 		const dir = await tempDir();
 		await writeFile(path.join(dir, "package.json"), "{ nope");
-		const result = await cli(["add", "github"], { cwd: dir });
+		const result = await cli(ADD, { cwd: dir });
 		expect(result.code).toBe(1);
 		expect(result.stderr).toMatch(
 			/^Could not read package\.json: it isn't valid JSON/,
@@ -191,10 +216,129 @@ describe("bartleby add github", () => {
 		);
 	});
 
+	it("needs the repository outside a terminal", async () => {
+		const dir = await tempDir();
+		const result = await cli(["add", "github"], { cwd: dir });
+		expect(result.code).toBe(2);
+		expect(result.stderr).toMatch(/^Missing a value for --repository/);
+	});
+
+	it("offers the package's keywords as topics, and saves the answer", async () => {
+		const dir = await tempDir();
+		await writeFile(
+			path.join(dir, "package.json"),
+			'{ "keywords": ["Node.js", "static site", "nöje", "日本"] }\n',
+		);
+		const prompter = new FakePrompter({
+			"--registries": "",
+			"--topics": "node-js, CSS, css",
+		});
+		const result = await cli(ADD, { cwd: dir, prompter });
+		expect(prompter.offered["--topics"]).toBe("node-js, static-site, noje");
+		expect(await settings(dir)).toMatchObject({ topics: ["node-js", "css"] });
+		expect(result.stdout).toContain(
+			"\n  gh repo edit codesue/demo --add-topic node-js,css\n",
+		);
+	});
+
+	it.each([
+		["c++", /^Could not use "c\+\+" as a topic: GitHub doesn't accept it\./],
+		["-css", /^Could not use "-css" as a topic/],
+		["a".repeat(51), /^Could not use "a{51}" as a topic/],
+		["", /^Could not use "" as a topic/],
+		[
+			Array.from({ length: 21 }, (_, i) => `t${i}`).join(","),
+			/^Could not use 21 topics: a GitHub repository can have up to 20\./,
+		],
+	])("rejects --topics=%s", async (flag, message) => {
+		const dir = await tempDir();
+		const result = await cli([...ADD, `--topics=${flag}`], { cwd: dir });
+		expect(result.code).toBe(2);
+		expect(result.stderr).toMatch(message);
+	});
+
+	it("explains a saved topic that GitHub doesn't accept, before it writes", async () => {
+		const dir = await tempDir();
+		await writeFile(path.join(dir, "bartleby.toml"), 'topics = ["Node.js"]\n');
+		const result = await cli(ADD, { cwd: dir });
+		expect(result.code).toBe(1);
+		expect(result.stderr).toMatch(
+			/^Could not use the topic "Node\.js" from bartleby\.toml/,
+		);
+		await expect(read(dir, ".github/dependabot.yml")).rejects.toThrow(/ENOENT/);
+	});
+
+	describe("in a git repository", () => {
+		const git = (dir: string, ...args: string[]) =>
+			execFileSync("git", args, { cwd: dir });
+
+		it("says how to create the GitHub repository until there's an origin", async () => {
+			const dir = await tempDir();
+			git(dir, "init", "--quiet");
+			const create =
+				"\nNext, commit your work. Then create the repository on GitHub with the gh CLI, and push to it.";
+			const first = await cli(ADD, { cwd: dir });
+			expect(first.stdout).toContain(create);
+			const again = await cli(ADD, { cwd: dir });
+			expect(again.stdout).toContain(create);
+		});
+
+		it("sets the details of the repository that origin leads to, and only when they change", async () => {
+			const dir = await tempDir();
+			git(dir, "init", "--quiet");
+			git(dir, "remote", "add", "origin", "https://github.com/codesue/demo");
+			await writeFile(
+				path.join(dir, "bartleby.toml"),
+				'tagline = "It\'s a demo."\npage_url = "https://codesue.github.io/demo/"\n',
+			);
+			const topics = ["--topics", "css,fonts"];
+			const first = await cli([...ADD, ...topics], { cwd: dir });
+			expect(first.stdout).toContain(
+				[
+					"Next, set the repository's description, website, and topics on GitHub with the gh CLI:",
+					"  gh repo edit codesue/demo --description 'It'\\''s a demo.' --homepage https://codesue.github.io/demo/ --add-topic css,fonts",
+					"",
+				].join("\n"),
+			);
+			expect(first.stdout).not.toContain("gh repo create");
+
+			// A file that's written again changes nothing on GitHub.
+			await rm(path.join(dir, ".github/dependabot.yml"));
+			const again = await cli([...ADD, ...topics], { cwd: dir });
+			expect(again.stdout).toContain("Wrote .github/dependabot.yml\n");
+			expect(again.stdout).not.toContain("gh repo");
+			const fewer = await cli([...ADD, "--topics", "css"], { cwd: dir });
+			expect(fewer.stdout).toContain("--add-topic css --remove-topic fonts\n");
+			const none = await cli([...ADD, "--topics", "none"], { cwd: dir });
+			expect(none.stdout).toContain("/demo/ --remove-topic css\n");
+		});
+
+		it("prints nothing for a repository with no details to set", async () => {
+			const dir = await tempDir();
+			git(dir, "init", "--quiet");
+			git(dir, "remote", "add", "origin", "https://github.com/codesue/demo");
+			const result = await cli(ADD, { cwd: dir });
+			expect(result.stdout).not.toContain("Next,");
+		});
+	});
+
+	it("prints no gh commands for a project that isn't on GitHub", async () => {
+		const dir = await tempDir();
+		const args = [
+			"add",
+			"github",
+			"--repository",
+			"https://codeberg.org/me/demo",
+		];
+		const result = await cli(args, { cwd: dir });
+		expect(result.code).toBe(0);
+		expect(result.stdout).not.toContain("gh repo");
+	});
+
 	it("writes an ordinary pull request template when the project has a license", async () => {
 		const dir = await tempDir();
 		await writeFile(path.join(dir, "bartleby.toml"), 'license = "MIT"\n');
-		await cli(["add", "github", "--registries", "none"], { cwd: dir });
+		await cli([...ADD, "--registries", "none"], { cwd: dir });
 		const template = await read(dir, ".github/PULL_REQUEST_TEMPLATE.md");
 		expect(template).toContain("What does this change, and why?");
 		expect(template).not.toContain("not accepting");
@@ -203,7 +347,7 @@ describe("bartleby add github", () => {
 	it("writes an ordinary pull request template when there's a license file", async () => {
 		const dir = await tempDir();
 		await writeFile(path.join(dir, "LICENSE"), "MIT License\n");
-		await cli(["add", "github", "--registries", "none"], { cwd: dir });
+		await cli([...ADD, "--registries", "none"], { cwd: dir });
 		expect(await read(dir, ".github/PULL_REQUEST_TEMPLATE.md")).not.toContain(
 			"not accepting",
 		);

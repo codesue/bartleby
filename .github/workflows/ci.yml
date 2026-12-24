@@ -69,7 +69,7 @@ jobs:
           b add icon --initial D --accent moss --no-input
           b add styles --no-input
           b add changelog --no-input
-          b add github --registries npm --no-input
+          b add github --repository https://github.com/codesue/bartleby-rc-test-placeholder --registries npm --topics css,fonts --no-input
           b add site --author-website https://suzenfylke.com --repository https://github.com/codesue/bartleby-rc-test-placeholder --page-url https://codesue.github.io/bartleby-rc-test-placeholder/ --no-input
           b build site
           b update --no-input

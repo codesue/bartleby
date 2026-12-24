@@ -1,6 +1,7 @@
 // Reads the project's git state. For bartleby release: which branch it's on,
 // whether that branch has an upstream, whether a branch exists, and whether a
-// file is staged. For bartleby retire: the branch, whether a release branch
+// file is staged. For new, init, add github, and add site: whether there's an
+// origin remote. For bartleby retire: the branch, whether a release branch
 // exists, and whether the final release has a tag. For bartleby add, init, and
 // update: whether git could bring back a file that Bartleby is about to
 // replace. Bartleby only reads git. It never runs a command that changes
@@ -35,6 +36,8 @@ export interface GitState {
 	branch: string | undefined;
 	/** True when the current branch has an upstream, so git push needs no -u. */
 	hasUpstream: boolean;
+	/** True when there's a remote named origin, so the project is probably on GitHub already. */
+	hasOrigin: boolean;
 	/** True when the branch exists here or on origin. */
 	hasBranch: (name: string) => Promise<boolean>;
 	/** True when the file has staged changes. */
@@ -54,11 +57,13 @@ export async function readGit(root: string): Promise<GitState | undefined> {
 		"--symbolic-full-name",
 		"@{upstream}",
 	]);
+	const origin = await git(root, ["remote", "get-url", "origin"]);
 	const refExists = async (ref: string) =>
 		(await git(root, ["rev-parse", "--verify", "--quiet", ref])).ok;
 	return {
 		branch: branch.stdout || undefined,
 		hasUpstream: upstream.ok,
+		hasOrigin: origin.ok,
 		hasBranch: async (name) =>
 			(await refExists(`refs/heads/${name}`)) ||
 			(await refExists(`refs/remotes/origin/${name}`)),

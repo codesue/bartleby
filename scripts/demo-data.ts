@@ -43,6 +43,8 @@ const ASKED = [
 	"https://codesue.github.io/demo/",
 	"--registries",
 	"none",
+	"--topics",
+	"none",
 ];
 
 /** Another initial and accent, for add icon runs that change them. */
@@ -208,11 +210,14 @@ function markSample(text: string): string {
 }
 
 /**
- * A line after the files, with %path% for the folder in `cd`, since new
- * quotes a folder name with spaces in it there.
+ * A line after the files, with %path% for the folder in `cd` and
+ * %description% for the tagline in `gh repo edit`, since new quotes them
+ * for the shell there.
  */
 function markNote(line: string): string {
-	return markSample(line).replace(/^ {2}cd %name%$/, "  cd %path%");
+	return markSample(line)
+		.replace(/^ {2}cd %name%$/, "  cd %path%")
+		.replace("'%tagline%'", "%description%");
 }
 
 /** A file's contents with markers for the sample values, the year, and the version. */

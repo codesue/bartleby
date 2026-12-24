@@ -14,7 +14,7 @@ window.BARTLEBY_DEMO = {
 					"Wrote %name%/.github/PULL_REQUEST_TEMPLATE.md",
 					"Wrote %name%/.github/dependabot.yml",
 					"Wrote %name%/.gitignore",
-					"Wrote %name%/bartleby.toml (saves name, tagline, summary, author, author_website, author_blog, repository, page_url, initial, accent, registries, and version)"
+					"Wrote %name%/bartleby.toml (saves name, tagline, summary, author, author_website, author_blog, repository, page_url, initial, accent, registries, topics, and version)"
 				],
 				"dryRun": [
 					"Would write %name%/README.md (new)",
@@ -27,14 +27,22 @@ window.BARTLEBY_DEMO = {
 					"Would write %name%/.github/PULL_REQUEST_TEMPLATE.md (new)",
 					"Would write %name%/.github/dependabot.yml (new)",
 					"Would write %name%/.gitignore (new)",
-					"Would write %name%/bartleby.toml (new; saves name, tagline, summary, author, author_website, author_blog, repository, page_url, initial, accent, registries, and version)"
+					"Would write %name%/bartleby.toml (new; saves name, tagline, summary, author, author_website, author_blog, repository, page_url, initial, accent, registries, topics, and version)"
 				]
 			},
 			"notes": {
 				"done": [
-					"Next, start a git repository:",
+					"Next, start a git repository and commit the new files:",
 					"  cd %path%",
 					"  git init -b main",
+					"  git add .",
+					"  git commit -m \"chore: start the project\"",
+					"Then create the repository on GitHub with the gh CLI, and push to it. To make it public, use --public instead of --private:",
+					"  gh repo create codesue/demo --private --source . --push",
+					"  gh repo edit codesue/demo --description %description% --homepage https://codesue.github.io/demo/",
+					"If the repository is on GitHub already, run these instead of gh repo create:",
+					"  git remote add origin https://github.com/codesue/demo.git",
+					"  git push -u origin main",
 					"Next, before the page is first published, change two settings in the repo's Settings:",
 					"  Under Pages, set Source to GitHub Actions.",
 					"  Under Environments, open github-pages and add a deployment tag rule for v*, so a version tag can publish the page, and a branch rule for release/*, so you can republish it from a release branch.",
@@ -86,7 +94,7 @@ window.BARTLEBY_DEMO = {
 				},
 				{
 					"path": "bartleby.toml",
-					"text": "# Bartleby's settings for this project. Bartleby commands read their defaults from here.\n\nname = \"%name%\"\ntagline = \"%tagline%\"\nsummary = \"{{summary}}\"\nauthor = \"Suzen Fylke\"\nauthor_website = \"https://suzenfylke.com\"\nauthor_blog = \"https://codesue.com\"\nrepository = \"https://github.com/codesue/demo\"\npage_url = \"https://codesue.github.io/demo/\"\ninitial = \"%initial%\"\naccent = \"%accent%\"\nregistries = []\nversion = \"0.1.0-dev.0\"\n"
+					"text": "# Bartleby's settings for this project. Bartleby commands read their defaults from here.\n\nname = \"%name%\"\ntagline = \"%tagline%\"\nsummary = \"{{summary}}\"\nauthor = \"Suzen Fylke\"\nauthor_website = \"https://suzenfylke.com\"\nauthor_blog = \"https://codesue.com\"\nrepository = \"https://github.com/codesue/demo\"\npage_url = \"https://codesue.github.io/demo/\"\ninitial = \"%initial%\"\naccent = \"%accent%\"\nregistries = []\ntopics = []\nversion = \"0.1.0-dev.0\"\n"
 				}
 			],
 			"readme": "<h1>%name%</h1>\n<p class=\"sub\">%tagline%</p>\n<p><span class=\"tag\">{{summary}}</span></p>\n<h2>Install</h2>\n<p><span class=\"tag\">{{how to install it}}</span></p>\n<h2>Usage</h2>\n<p><span class=\"tag\">{{the smallest real example}}</span></p>\n<h2>Contributing</h2>\n<p>I'm not accepting pull requests for this project. It intentionally has no license, so I can't take in outside code. If you've found a bug or have an idea, please open an issue instead.</p>\n<h2>Copyright</h2>\n<p>Copyright © %year% Suzen Fylke. All rights reserved.</p>\n<p>This project intentionally does not have a license. The code is public so you can read it, but I haven't given permission to copy, change, or redistribute it.</p>"
@@ -105,7 +113,7 @@ window.BARTLEBY_DEMO = {
 					"Wrote %name%/.github/PULL_REQUEST_TEMPLATE.md",
 					"Wrote %name%/.github/dependabot.yml",
 					"Wrote %name%/.gitignore",
-					"Wrote %name%/bartleby.toml (saves name, tagline, summary, author, author_website, author_blog, repository, page_url, initial, accent, registries, license, and version)"
+					"Wrote %name%/bartleby.toml (saves name, tagline, summary, author, author_website, author_blog, repository, page_url, initial, accent, registries, topics, license, and version)"
 				],
 				"dryRun": [
 					"Would write %name%/README.md (new)",
@@ -119,14 +127,22 @@ window.BARTLEBY_DEMO = {
 					"Would write %name%/.github/PULL_REQUEST_TEMPLATE.md (new)",
 					"Would write %name%/.github/dependabot.yml (new)",
 					"Would write %name%/.gitignore (new)",
-					"Would write %name%/bartleby.toml (new; saves name, tagline, summary, author, author_website, author_blog, repository, page_url, initial, accent, registries, license, and version)"
+					"Would write %name%/bartleby.toml (new; saves name, tagline, summary, author, author_website, author_blog, repository, page_url, initial, accent, registries, topics, license, and version)"
 				]
 			},
 			"notes": {
 				"done": [
-					"Next, start a git repository:",
+					"Next, start a git repository and commit the new files:",
 					"  cd %path%",
 					"  git init -b main",
+					"  git add .",
+					"  git commit -m \"chore: start the project\"",
+					"Then create the repository on GitHub with the gh CLI, and push to it. To make it public, use --public instead of --private:",
+					"  gh repo create codesue/demo --private --source . --push",
+					"  gh repo edit codesue/demo --description %description% --homepage https://codesue.github.io/demo/",
+					"If the repository is on GitHub already, run these instead of gh repo create:",
+					"  git remote add origin https://github.com/codesue/demo.git",
+					"  git push -u origin main",
 					"Next, before the page is first published, change two settings in the repo's Settings:",
 					"  Under Pages, set Source to GitHub Actions.",
 					"  Under Environments, open github-pages and add a deployment tag rule for v*, so a version tag can publish the page, and a branch rule for release/*, so you can republish it from a release branch.",
@@ -182,7 +198,7 @@ window.BARTLEBY_DEMO = {
 				},
 				{
 					"path": "bartleby.toml",
-					"text": "# Bartleby's settings for this project. Bartleby commands read their defaults from here.\n\nname = \"%name%\"\ntagline = \"%tagline%\"\nsummary = \"{{summary}}\"\nauthor = \"Suzen Fylke\"\nauthor_website = \"https://suzenfylke.com\"\nauthor_blog = \"https://codesue.com\"\nrepository = \"https://github.com/codesue/demo\"\npage_url = \"https://codesue.github.io/demo/\"\ninitial = \"%initial%\"\naccent = \"%accent%\"\nregistries = []\nlicense = \"MIT\"\nversion = \"0.1.0-dev.0\"\n"
+					"text": "# Bartleby's settings for this project. Bartleby commands read their defaults from here.\n\nname = \"%name%\"\ntagline = \"%tagline%\"\nsummary = \"{{summary}}\"\nauthor = \"Suzen Fylke\"\nauthor_website = \"https://suzenfylke.com\"\nauthor_blog = \"https://codesue.com\"\nrepository = \"https://github.com/codesue/demo\"\npage_url = \"https://codesue.github.io/demo/\"\ninitial = \"%initial%\"\naccent = \"%accent%\"\nregistries = []\ntopics = []\nlicense = \"MIT\"\nversion = \"0.1.0-dev.0\"\n"
 				}
 			],
 			"readme": "<h1>%name%</h1>\n<p class=\"sub\">%tagline%</p>\n<p><span class=\"tag\">{{summary}}</span></p>\n<h2>Install</h2>\n<p><span class=\"tag\">{{how to install it}}</span></p>\n<h2>Usage</h2>\n<p><span class=\"tag\">{{the smallest real example}}</span></p>\n<h2>Contributing</h2>\n<p>Bug reports, ideas, and pull requests are welcome. Before a large change, please open an issue so we can talk it over first.</p>\n<h2>License</h2>\n<p>%name% is released under the <a href=\"#\">MIT License</a>.</p>"

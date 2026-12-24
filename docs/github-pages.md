@@ -5,13 +5,23 @@ A project made with Bartleby has a workflow that publishes its page with GitHub 
 You need:
 
 - The [gh CLI](https://cli.github.com/), signed in to an account that's an admin of the repo.
-- The project's repo on GitHub. A private repo needs a paid plan, such as GitHub Pro, and its page is still public.
+- The project's repo on GitHub. If it doesn't have one yet, [create it](#create-the-repo) first. A private repo needs a paid plan, such as GitHub Pro, and its page is still public.
 
 In each command, replace `OWNER` with your GitHub username or organization, and `REPO` with the repo's name.
 
+## Create the repo
+
+If the project is on GitHub already, skip this step. If it isn't, commit your work, then run this command in the project's folder:
+
+```sh
+gh repo create OWNER/REPO --private --source . --push
+```
+
+To make the repo public, use `--public` instead of `--private`. `bartleby new`, `bartleby init`, and `bartleby add site` print this command for your project, and one that sets the repo's description, website, and topics.
+
 ## Set the source to GitHub Actions
 
-Run this command first:
+Run this command:
 
 ```sh
 gh api -X POST repos/OWNER/REPO/pages -f build_type=workflow

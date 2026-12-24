@@ -11,6 +11,7 @@ import type { Context } from "../context.js";
 import { type NamedLicense, projectDetails } from "../details.js";
 import { exists, PAGE_FILE, PAGE_FOLDER, README_FILE } from "../files.js";
 import { pageIgnoredBy, planSiteIgnore } from "../gitignore.js";
+import { repositoryValue } from "../inputs.js";
 import {
 	type KnownLicense,
 	licenseByName,
@@ -22,6 +23,7 @@ import {
 import { errors, listWords, questions, report, warnings } from "../messages.js";
 import { type Outcome, Plan, runAddPlan, type WriteOptions } from "../plan.js";
 import { parseRegistries } from "../registries.js";
+import { parseTopics, topicsValue } from "../topics.js";
 import { PAGES_WORKFLOW } from "../workflows.js";
 import { planChangelog } from "./add/changelog.js";
 import {
@@ -46,6 +48,11 @@ import {
 	siteValues,
 	wroteNewWorkflow,
 } from "./add/site.js";
+import {
+	printDescriptionStep,
+	printRepositorySteps,
+	repositoryDetails,
+} from "./repository.js";
 
 /** What init can add, by the names --add takes. They match the add commands. */
 const CHOICES = ["readme", "changelog", "github", "site"] as const;
@@ -68,6 +75,7 @@ const MENTIONS_LICENSE = {
 export interface InitOptions extends AddSiteOptions, WriteOptions {
 	add?: string;
 	registries?: string;
+	topics?: string;
 	license?: string;
 }
 
@@ -79,11 +87,12 @@ const USED_BY = {
 	author: ["readme", "site"],
 	authorWebsite: ["site"],
 	authorBlog: ["site"],
-	repository: ["site"],
+	repository: ["github", "site"],
 	pageUrl: ["site"],
 	initial: ["site"],
 	accent: ["site"],
 	registries: ["changelog", "github"],
+	topics: ["github"],
 } satisfies Partial<Record<keyof InitOptions, Choice[]>>;
 
 /** The choices from --add, such as readme,changelog, in a fixed order. */
@@ -268,6 +277,7 @@ export async function initProject(options: InitOptions, ctx: Context) {
 		await checkLicenseFlag(root, newLicense);
 	}
 	if (options.registries !== undefined) parseRegistries(options.registries);
+	if (options.topics !== undefined) parseTopics(options.topics);
 
 	const chosen = await chooseWhat(options.add, root, ctx);
 	if (chosen.length === 0) {
@@ -315,12 +325,29 @@ export async function initProject(options: InitOptions, ctx: Context) {
 	if (!(await licenseInFile(root))) licenseToWrite = newLicense;
 	if (licenseToWrite && !readme)
 		settings.author = await authorValue(options.author, config, ctx, details);
+	if (has("github") && !site)
+		settings.repository = await repositoryValue(
+			options.repository,
+			config,
+			ctx,
+		);
 	const usesRegistries = has("changelog") || has("github");
 	const registries = usesRegistries
 		? await registriesValue(options.registries, config, root, ctx)
 		: [];
 	if (usesRegistries) settings.registries = registries;
+	if (has("github"))
+		settings.topics = await topicsValue(
+			options.topics,
+			config,
+			ctx,
+			details.keywords,
+		);
 	settings.license = newLicense?.id;
+	const usesRepository = has("github") || has("site");
+	const github = usesRepository
+		? repositoryDetails(config, settings)
+		: undefined;
 
 	const plan = new Plan(root);
 	if (has("readme") && readme)
@@ -341,6 +368,10 @@ export async function initProject(options: InitOptions, ctx: Context) {
 		warnNoLicenseFile(named, outcomes, options.dryRun ?? false, ctx);
 	if (options.dryRun) return;
 	const skipped = outcomes.some(({ status }) => status.startsWith("skip"));
+	const { changed } = saved;
+	if (github) await printRepositorySteps(github, changed, root, ctx);
+	else if (readme)
+		await printDescriptionStep(config, readme.tagline, changed, root, ctx);
 	if (has("site") && wroteNewWorkflow(outcomes, root))
 		ctx.stdout.write(`${report.pagesNext}\n`);
 	if (has("github") && wroteNewPublishWorkflow(outcomes, root))

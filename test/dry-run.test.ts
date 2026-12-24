@@ -24,6 +24,13 @@ const readme = [
 	"Suzen Fylke",
 ];
 
+const github = [
+	"add",
+	"github",
+	"--repository",
+	"https://github.com/codesue/demo",
+];
+
 const post = [
 	"draft",
 	"post",
@@ -103,9 +110,9 @@ const commands: Record<string, Case> = {
 		args: ["add", "changelog", "--name", "Demo"],
 		existing: { "CHANGELOG.md": "# Changelog\n\n- Mine.\n" },
 	},
-	"add github": { args: ["add", "github", "--registries", "npm,pypi"] },
+	"add github": { args: [...github, "--registries", "npm,pypi"] },
 	"add github with detected registries over an edited file": {
-		args: ["add", "github"],
+		args: github,
 		existing: {
 			"package.json": "{}",
 			".github/dependabot.yml": "version: 2\n",
@@ -113,7 +120,7 @@ const commands: Record<string, Case> = {
 		},
 	},
 	"add github --force over an edited file": {
-		args: ["add", "github", "--registries", "none", "--force"],
+		args: [...github, "--registries", "none", "--force"],
 		existing: { ".github/dependabot.yml": "version: 2\n" },
 	},
 	"add site": {

@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parse } from "smol-toml";
@@ -52,9 +53,17 @@ describe("bartleby new", () => {
 				...FILES.map((file) => `Wrote demo/${file}`),
 				"Wrote demo/.gitignore",
 				"Wrote demo/bartleby.toml (saves name, tagline, summary, author, author_website, repository, page_url, initial, accent, registries, and version)",
-				"Next, start a git repository:",
+				"Next, start a git repository and commit the new files:",
 				"  cd demo",
 				"  git init -b main",
+				"  git add .",
+				'  git commit -m "chore: start the project"',
+				"Then create the repository on GitHub with the gh CLI, and push to it. To make it public, use --public instead of --private:",
+				"  gh repo create codesue/demo --private --source . --push",
+				"  gh repo edit codesue/demo --description 'Does a thing.' --homepage https://suzenfylke.com/demo/",
+				"If the repository is on GitHub already, run these instead of gh repo create:",
+				"  git remote add origin https://github.com/codesue/demo.git",
+				"  git push -u origin main",
 				"Next, before the page is first published, change two settings in the repo's Settings:",
 				"  Under Pages, set Source to GitHub Actions.",
 				"  Under Environments, open github-pages and add a deployment tag rule for v*, so a version tag can publish the page, and a branch rule for release/*, so you can republish it from a release branch.",
@@ -117,7 +126,13 @@ describe("bartleby new", () => {
 		const add = (args: string[]) => cli(["add", ...args], { cwd: added });
 		await add(["readme", ...flags.slice(0, 8)]);
 		// add github saves the registries, which add changelog then reads.
-		await add(["github", "--registries", "npm"]);
+		await add([
+			"github",
+			"--repository",
+			"https://github.com/codesue/demo",
+			"--registries",
+			"npm",
+		]);
 		await add(["changelog"]);
 		await add(["site", ...flags]);
 
@@ -200,7 +215,7 @@ describe("bartleby new", () => {
 		expect(result.code).toBe(0);
 		expect(result.stdout).toContain("Wrote README.md\n");
 		expect(result.stdout).toMatch(
-			/Next, start a git repository:\n {2}git init -b main\nNext, before the page/,
+			/Next, start a git repository and commit the new files:\n {2}git init -b main\n/,
 		);
 	});
 
@@ -211,6 +226,39 @@ describe("bartleby new", () => {
 		const result = await cli(["new", ".", ...flags], { cwd: dir });
 		expect(result.code).toBe(0);
 		expect(result.stdout).not.toContain("git init");
+		expect(result.stdout).toContain(
+			"Next, commit the new files:\n  git add .\n",
+		);
+		expect(result.stdout).toContain("\n  gh repo create codesue/demo ");
+	});
+
+	it("pushes to origin in a clone, and sets the repository's details", async () => {
+		const dir = await tempDir();
+		const git = (...args: string[]) => execFileSync("git", args, { cwd: dir });
+		git("init", "--quiet");
+		git("remote", "add", "origin", "https://github.com/codesue/demo");
+		const args = ["new", ".", ...flags, "--topics", "css,fonts"];
+		const result = await cli(args, { cwd: dir });
+		expect(result.stdout).toContain(
+			[
+				"Next, commit the new files and push them:",
+				"  git add .",
+				'  git commit -m "chore: start the project"',
+				"  git push -u origin main",
+				"Then set the repository's description, website, and topics on GitHub with the gh CLI:",
+				"  gh repo edit codesue/demo --description 'Does a thing.' --homepage https://suzenfylke.com/demo/ --add-topic css,fonts",
+				"",
+			].join("\n"),
+		);
+		expect(result.stdout).not.toContain("gh repo create");
+	});
+
+	it("prints only the git steps for a project that isn't on GitHub", async () => {
+		const dir = await tempDir();
+		const args = ["--repository", "https://codeberg.org/me/demo"];
+		const result = await cli(["new", "demo", ...flags, ...args], { cwd: dir });
+		expect(result.stdout).toContain("\n  git init -b main\n");
+		expect(result.stdout).not.toContain("gh repo");
 	});
 
 	it("quotes the folder in the cd step so a shell reads it literally", async () => {
@@ -235,6 +283,7 @@ describe("bartleby new", () => {
 			"--initial": "D",
 			"--accent": "teal",
 			"--registries": "npm",
+			"--topics": "css, fonts",
 		});
 		const result = await cli(["new"], { cwd: dir, prompter });
 		expect(result.code).toBe(0);
@@ -251,9 +300,14 @@ describe("bartleby new", () => {
 			"--initial",
 			"--accent",
 			"--registries",
+			"--topics",
 		]);
 		const settings = parse(await read(path.join(dir, "demo"), "bartleby.toml"));
-		expect(settings).toMatchObject({ accent: "teal", registries: ["npm"] });
+		expect(settings).toMatchObject({
+			accent: "teal",
+			registries: ["npm"],
+			topics: ["css", "fonts"],
+		});
 	});
 
 	it("needs the path outside a terminal", async () => {

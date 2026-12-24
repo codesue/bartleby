@@ -33,7 +33,7 @@ export type TextSetting =
 	| "alternative_url";
 
 /** Settings stored as a list of text. */
-export type ListSetting = "registries";
+export type ListSetting = "registries" | "topics";
 
 export type Settings = Partial<
 	Record<TextSetting, string> & Record<ListSetting, string[]>

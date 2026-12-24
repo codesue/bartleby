@@ -21,8 +21,10 @@ const answers = {
 	"--initial": "D",
 	"--accent": "teal",
 	"--registries": "npm",
+	"--topics": "css",
 };
 const flags = Object.entries(answers).flat();
+const REPOSITORY = ["--repository", "https://github.com/codesue/demo"];
 
 describe("bartleby init", () => {
 	it("asks what to add, then only for what that needs", async () => {
@@ -38,7 +40,9 @@ describe("bartleby init", () => {
 		const prompter = new FakePrompter({
 			"--add": "github,changelog",
 			"--name": "Mine",
+			"--repository": "https://github.com/codesue/demo",
 			"--registries": "",
+			"--topics": "",
 		});
 		const choose = prompter.choose.bind(prompter);
 		prompter.choose = async (question) => {
@@ -47,7 +51,13 @@ describe("bartleby init", () => {
 		};
 		const result = await cli(["init"], { cwd, prompter });
 		expect(result.code).toBe(0);
-		expect(prompter.asked).toEqual(["--add", "--name", "--registries"]);
+		expect(prompter.asked).toEqual([
+			"--add",
+			"--name",
+			"--repository",
+			"--registries",
+			"--topics",
+		]);
 		// The README is there, and .gitignore ignores site/.
 		expect(prompter.offered["--add"]).toEqual(["changelog", "github"]);
 		expect(prompter.offered["--name"]).toBe("Mine");
@@ -59,7 +69,12 @@ describe("bartleby init", () => {
 				"Wrote .github/ISSUE_TEMPLATE/idea.md",
 				"Wrote .github/PULL_REQUEST_TEMPLATE.md",
 				"Wrote .github/dependabot.yml",
-				"Wrote bartleby.toml (saves name and registries)",
+				"Wrote bartleby.toml (saves name, repository, registries, and topics)",
+				"Next, run git init -b main and commit your work. Then create the repository on GitHub with the gh CLI, and push to it. To make it public, use --public instead of --private:",
+				"  gh repo create codesue/demo --private --source . --push",
+				"If the repository is on GitHub already, run these instead of gh repo create:",
+				"  git remote add origin https://github.com/codesue/demo.git",
+				"  git push -u origin main",
 				"Next, to see how this project differs from Bartleby, run bartleby check.",
 				"",
 			].join("\n"),
@@ -104,6 +119,9 @@ describe("bartleby init", () => {
 		});
 		expect(result.stdout).toContain("Wrote LICENSE\n");
 		expect(result.stdout).toContain("Wrote .gitignore (adds _site/)\n");
+		expect(result.stdout).toContain(
+			"\n  gh repo edit codesue/demo --description 'Does a thing.' --homepage https://suzenfylke.com/demo/ --add-topic css\n",
+		);
 		expect(result.stdout).toContain(report.pagesNext);
 		expect(result.stdout).toContain(report.publishNext);
 		expect(result.stdout).not.toContain(report.checkNext);
@@ -123,6 +141,7 @@ describe("bartleby init", () => {
 			initial: "D",
 			accent: "teal",
 			registries: ["npm"],
+			topics: ["css"],
 			license: "MIT",
 		});
 		expect(await read(cwd, "package.json")).toBe(before);
@@ -136,7 +155,7 @@ describe("bartleby init", () => {
 		await write(cwd, {
 			".github/workflows/release.yml": "      - run: npm publish\n",
 		});
-		const args = ["--add", "github", "--registries", "npm"];
+		const args = ["--add", "github", "--registries", "npm", ...REPOSITORY];
 		const result = await cli(["init", ...args], { cwd });
 		expect(result.code).toBe(0);
 		expect(result.stderr).toContain(
@@ -174,7 +193,9 @@ describe("bartleby init", () => {
 			"--add",
 			LICENSE_QUESTION,
 			"--author",
+			"--repository",
 			"--registries",
+			"--topics",
 		]);
 		expect(await read(cwd, "LICENSE")).toContain("2026 Suzen Fylke");
 	});
@@ -192,6 +213,7 @@ describe("bartleby init", () => {
 				...["--name", "Demo", "--tagline", "Does a thing."],
 				...["--summary", "It does the thing for you."],
 				...["--author", "Suzen Fylke"],
+				...REPOSITORY,
 			];
 			const result = await cli([...add, ...values], { cwd });
 			expect(result.code).toBe(0);
@@ -219,7 +241,9 @@ describe("bartleby init", () => {
 			"package.json": '{ "license": "MIT" }',
 			".github/PULL_REQUEST_TEMPLATE.md": "Mine.\n",
 		});
-		const result = await cli(["init", "--add", "github"], { cwd });
+		const result = await cli(["init", "--add", "github", ...REPOSITORY], {
+			cwd,
+		});
 		expect(result.stderr).toBe("");
 	});
 
@@ -229,6 +253,7 @@ describe("bartleby init", () => {
 		const question =
 			"package.json says the license is ISC, but there's no license file, so Bartleby's files will say this project has no license. Continue?";
 		const args = ["init", "--add", "github", "--registries", "none"];
+		args.push("--topics", "none", ...REPOSITORY);
 		const no = new FakePrompter({ [question]: "no" });
 		expect(await cli(args, { cwd, prompter: no })).toEqual({
 			code: 0,
@@ -282,6 +307,10 @@ describe("bartleby init", () => {
 		[
 			["init", "--add", "changelog", "--page-url", "https://a.example"],
 			/^Could not use --page-url: .*\nLeave out --page-url, or also add site\./,
+		],
+		[
+			["init", "--add", "changelog", "--topics", "css"],
+			/^Could not use --topics: .*\nLeave out --topics, or also add github\./,
 		],
 	])("stops on %j outside a terminal", async (args, message) => {
 		const cwd = await tempDir();

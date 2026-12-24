@@ -165,13 +165,17 @@ export const help = {
 			authorBlog:
 				"The author's blog, such as https://blog.example.com. With one, a new page has a Writing section for posts about the project.",
 			repository:
-				"The project's repository, such as https://github.com/you/project. The version on the page links to its release there.",
+				"The project's repository, such as https://github.com/you/project. The version on the page links to its release there, and the gh commands Bartleby prints use it.",
 			pageUrl:
 				"The project page's address, such as https://you.github.io/project/, not the author's website. Shared links to the page and its social preview use it.",
 		},
 		github: {
 			description:
-				"Add .github/: issue templates, a pull request template, dependabot.yml, and a workflow that publishes to the registries when you push a version tag.",
+				"Add .github/: issue templates, a pull request template, dependabot.yml, and a workflow that publishes to the registries when you push a version tag. Prints the gh commands that create the repository, or set its description, website, and topics, and never runs them.",
+			repository:
+				"The project's repository, such as https://github.com/you/project. The gh commands Bartleby prints use it.",
+			topics:
+				"The GitHub repository's topics, separated by commas, such as css,fonts, or none.",
 			registries:
 				"Where the project is published: npm, pypi, both separated by a comma, or none.",
 			registriesDetected:
@@ -500,10 +504,47 @@ export const report = {
 	},
 	microblogNext: "Next, finish the post, then post it yourself.",
 	newsletterNext: "Next, finish the newsletter, then send it yourself.",
-	nextSteps: (commands: string[]) =>
-		["Next, start a git repository:", ...commands.map((c) => `  ${c}`)].join(
-			"\n",
-		),
+	/**
+	 * After new. `starts` is true unless the folder is a git repository
+	 * already, and `pushes` is true when that repository has a remote.
+	 */
+	firstCommit: (
+		{ starts, pushes }: { starts: boolean; pushes: boolean },
+		commands: string[],
+	) => {
+		let lead = "Next, commit the new files:";
+		if (starts) lead = "Next, start a git repository and commit the new files:";
+		if (pushes) lead = "Next, commit the new files and push them:";
+		return [lead, ...commands.map((c) => `  ${c}`)].join("\n");
+	},
+	/**
+	 * For a project with no origin remote. `before` is what's left to do in
+	 * git first: nothing after new, which prints its own git commands.
+	 * `connect` replaces the first of `commands` for a repository that exists.
+	 */
+	createRepository: (
+		before: "nothing" | "commit" | "init and commit",
+		commands: string[],
+		connect: string[],
+	) => {
+		let lead = "Then create";
+		if (before === "commit") lead = "Next, commit your work. Then create";
+		if (before === "init and commit")
+			lead = "Next, run git init -b main and commit your work. Then create";
+		return [
+			`${lead} the repository on GitHub with the gh CLI, and push to it. To make it public, use --public instead of --private:`,
+			...commands.map((c) => `  ${c}`),
+			"If the repository is on GitHub already, run these instead of gh repo create:",
+			...connect.map((c) => `  ${c}`),
+		].join("\n");
+	},
+	/** For a project with an origin remote. `sets` is what the command sets, such as description and topics. */
+	describeRepository: (
+		lead: "Next" | "Then",
+		sets: string[],
+		command: string,
+	) =>
+		`${lead === "Next" ? "Next," : "Then"} set the repository's ${listWords(sets)} on GitHub with the gh CLI:\n  ${command}`,
 } as const;
 
 export const questions = {
@@ -560,6 +601,8 @@ export const questions = {
 	path: "Where should the new project go?",
 	pathHint: "demo",
 	registries: "Where will it be published?",
+	topics: "Which topics describe it on GitHub?",
+	topicsHint: "Separated by commas, or leave it empty for none",
 	title: "What's the post's title?",
 	titleHint: "The file name comes from it",
 	description: "How would you describe it in one sentence?",
@@ -610,6 +653,10 @@ export const questions = {
 	replaceChoices: { no: "No", yes: "Yes", show: "Show the changes" },
 } as const;
 
+/** What GitHub accepts as a topic. */
+const topicRule =
+	"Use up to 50 characters: the letters a to z, numbers, and hyphens, but no hyphen at the start.";
+
 /** Problems with an answer, shown under the question while it's asked. */
 export const problems = {
 	empty: "Type a value, or press Escape to cancel.",
@@ -624,6 +671,9 @@ export const problems = {
 		"Type a full address that starts with https:// or http://, such as https://example.com.",
 	notRepository:
 		"Type a full address that starts with https:// or http://, such as https://github.com/you/project.",
+	notTopic: (topic: string) =>
+		`GitHub doesn't accept "${topic}" as a topic. ${topicRule}`,
+	tooManyTopics: "A GitHub repository can have up to 20 topics.",
 	notVersion: "Type a version such as 0.1.0, 0.1.0-rc.0, or 0.2.0-dev.0.",
 	notNewer: (current: string) => `Type a version after ${current}.`,
 	/** A release version going on to another minor version's candidate or release. */
@@ -1073,6 +1123,32 @@ export const errors = {
 			`it should be ${webAddress}`,
 			`Pass ${flag} with the repository's address, such as ${flag} https://github.com/you/project.`,
 			EXIT_USAGE,
+		),
+	invalidTopic: (value: string) =>
+		new BartlebyError(
+			`Could not use "${value}" as a topic`,
+			"GitHub doesn't accept it",
+			`${topicRule} Separate topics with commas, as in --topics css,fonts, or pass --topics none.`,
+			EXIT_USAGE,
+		),
+	tooManyTopics: (count: number) =>
+		new BartlebyError(
+			`Could not use ${count} topics`,
+			"a GitHub repository can have up to 20",
+			"Pass 20 or fewer, separated by commas.",
+			EXIT_USAGE,
+		),
+	badSavedTopic: (file: string, topic: string) =>
+		new BartlebyError(
+			`Could not use the topic "${topic}" from ${file}`,
+			"GitHub doesn't accept it",
+			`Change it in ${file}, then run the command again. ${topicRule}`,
+		),
+	tooManySavedTopics: (file: string, count: number) =>
+		new BartlebyError(
+			`Could not use the ${count} topics from ${file}`,
+			"a GitHub repository can have up to 20",
+			`Remove some from ${file}, then run the command again.`,
 		),
 	invalidVersion: (value: string) =>
 		new BartlebyError(

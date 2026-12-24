@@ -27,6 +27,7 @@ import {
 import { shownAddress } from "../../social-preview.js";
 import { render } from "../../templates.js";
 import { currentRange, PAGES_WORKFLOW } from "../../workflows.js";
+import { printRepositorySteps, repositoryDetails } from "../repository.js";
 import { type IconValues, iconValues, warnLowContrast } from "./icon.js";
 import {
 	type ReadmeOptions,
@@ -154,10 +155,12 @@ export function wroteNewWorkflow(outcomes: Outcome[], root: string): boolean {
  * Writes site/index.md and the Pages workflow, adds _site/ to .gitignore,
  * and saves what `build site` needs in bartleby.toml. Warns when .gitignore
  * ignores site/, because the workflow can't build a page git leaves out.
+ * Prints how to create the GitHub repository, or set its details.
  */
 export async function addSite(options: AddSiteOptions, ctx: Context) {
 	const config = await readProjectConfig(ctx.cwd);
 	const values = await siteValues(options, config, ctx.cwd, ctx);
+	const github = repositoryDetails(config, siteSettings(values));
 	const settings = updateConfig(config, siteSettings(values));
 	const plan = await planSite(new Plan(ctx.cwd), ctx.cwd, values);
 	await planSiteIgnore(plan, ctx.cwd);
@@ -166,6 +169,9 @@ export async function addSite(options: AddSiteOptions, ctx: Context) {
 	if (ignoredBy.length > 0)
 		ctx.stderr.write(`${warnings.pageIgnored(ignoredBy)}\n`);
 	const outcomes = await runAddPlan(plan, options, ctx);
-	if (!options.dryRun && wroteNewWorkflow(outcomes, ctx.cwd))
+	if (options.dryRun) return;
+	if (github)
+		await printRepositorySteps(github, settings.changed, ctx.cwd, ctx);
+	if (wroteNewWorkflow(outcomes, ctx.cwd))
 		ctx.stdout.write(`${report.pagesNext}\n`);
 }

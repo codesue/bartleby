@@ -1,14 +1,21 @@
 import { readdir, stat } from "node:fs/promises";
 import path from "node:path";
-import { CONFIG_FILE, type ProjectConfig, updateConfig } from "../config.js";
+import {
+	CONFIG_FILE,
+	type ProjectConfig,
+	type Settings,
+	updateConfig,
+} from "../config.js";
 import type { Context } from "../context.js";
 import { exists, README_FILE } from "../files.js";
+import { readGit } from "../git.js";
 import { licenseFromFlag, planLicense } from "../license.js";
 import { errors, problems, questions, report } from "../messages.js";
 import { Plan, runPlan } from "../plan.js";
 import { parseRegistries } from "../registries.js";
 import { shellQuote } from "../shell.js";
 import { render } from "../templates.js";
+import { parseTopics, topicsValue } from "../topics.js";
 import { FIRST_VERSION } from "../versions.js";
 import { planChangelog } from "./add/changelog.js";
 import { planGithub, registriesValue } from "./add/github.js";
@@ -19,10 +26,17 @@ import {
 	siteSettings,
 	siteValues,
 } from "./add/site.js";
+import {
+	createStep,
+	describeStep,
+	type RepositoryDetails,
+	repositoryDetails,
+} from "./repository.js";
 
 /** It writes only into an empty folder, so there's nothing for --force to replace. */
 export interface NewOptions extends Omit<AddSiteOptions, "force"> {
 	registries?: string;
+	topics?: string;
 	license?: string;
 }
 
@@ -67,6 +81,38 @@ async function checkEmpty(root: string, shown: string): Promise<void> {
 }
 
 /**
+ * The steps that put the new project on GitHub: commit it, then create its
+ * repository. In a clone, which has an origin remote, push to that instead,
+ * and set the repository's details. `github` is undefined for a project that
+ * isn't on GitHub, which gets only the git steps.
+ */
+async function repositorySteps(
+	root: string,
+	shown: string,
+	github: RepositoryDetails | undefined,
+	ctx: Context,
+): Promise<string[]> {
+	// Without .git here, git would answer for a repository this folder is in.
+	const starts = !(await exists(path.join(root, ".git")));
+	const git = starts ? undefined : await readGit(root);
+	const pushes = git?.hasOrigin ?? false;
+
+	const commands: string[] = [];
+	if (root !== ctx.cwd) commands.push(`cd ${shellQuote(shown)}`);
+	if (starts) commands.push("git init -b main");
+	commands.push("git add .", 'git commit -m "chore: start the project"');
+	if (pushes) commands.push("git push -u origin main");
+
+	const steps = [report.firstCommit({ starts, pushes }, commands)];
+	if (!github) return steps;
+	const next = pushes
+		? describeStep(github, "Then")
+		: createStep(github, "nothing");
+	if (next) steps.push(next);
+	return steps;
+}
+
+/**
  * Makes a new project folder with a README, changelog, project page, Pages
  * workflow, and .github/, plus .gitignore and bartleby.toml, and LICENSE only
  * with --license. The styles and favicons come with the page, from build site.
@@ -82,6 +128,7 @@ export async function newProject(
 			? undefined
 			: licenseFromFlag(options.license);
 	if (options.registries !== undefined) parseRegistries(options.registries);
+	if (options.topics !== undefined) parseTopics(options.topics);
 
 	const folder = await chooseFolder(folderArgument, ctx);
 	const root = path.resolve(ctx.cwd, folder);
@@ -98,6 +145,7 @@ export async function newProject(
 		root,
 		ctx,
 	);
+	const topics = await topicsValue(options.topics, config, ctx);
 
 	plan.write(
 		path.join(root, README_FILE),
@@ -111,12 +159,14 @@ export async function newProject(
 		path.join(root, ".gitignore"),
 		await render("repo/.gitignore.njk", {}),
 	);
-	const settings = updateConfig(config, {
+	const values: Settings = {
 		...siteSettings(site),
 		registries,
+		topics,
 		license: license?.id,
 		version: FIRST_VERSION,
-	});
+	};
+	const settings = updateConfig(config, values);
 	plan.update(
 		path.join(root, CONFIG_FILE),
 		settings.contents,
@@ -125,10 +175,9 @@ export async function newProject(
 
 	await runPlan(plan, { dryRun: options.dryRun }, ctx);
 	if (options.dryRun) return;
-	if (!(await exists(path.join(root, ".git")))) {
-		const steps = root === ctx.cwd ? [] : [`cd ${shellQuote(shown)}`];
-		ctx.stdout.write(`${report.nextSteps([...steps, "git init -b main"])}\n`);
-	}
+	const github = repositoryDetails(config, values);
+	for (const step of await repositorySteps(root, shown, github, ctx))
+		ctx.stdout.write(`${step}\n`);
 	ctx.stdout.write(`${report.pagesNext}\n`);
 	if (registries.length > 0) ctx.stdout.write(`${report.publishNext}\n`);
 }

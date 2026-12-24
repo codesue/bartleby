@@ -14,6 +14,7 @@ import { type License, projectLicense } from "../../license.js";
 import { questions } from "../../messages.js";
 import { Plan, runAddPlan, type WriteOptions } from "../../plan.js";
 import { render } from "../../templates.js";
+import { printDescriptionStep } from "../repository.js";
 
 export interface ReadmeOptions {
 	name?: string;
@@ -120,7 +121,8 @@ export function renderReadme(
 
 /**
  * Writes README.md from the name, tagline, summary, and author, and saves
- * them in bartleby.toml so running it again asks nothing.
+ * them in bartleby.toml so running it again asks nothing. Prints how to set
+ * the GitHub repository's description when the tagline changes.
  */
 export async function addReadme(options: AddReadmeOptions, ctx: Context) {
 	const config = await readProjectConfig(ctx.cwd);
@@ -130,5 +132,8 @@ export async function addReadme(options: AddReadmeOptions, ctx: Context) {
 	const plan = new Plan(ctx.cwd)
 		.write(README_FILE, await renderReadme(values, license, ctx))
 		.update(CONFIG_FILE, settings.contents, settings.changed);
-	return runAddPlan(plan, options, ctx);
+	await runAddPlan(plan, options, ctx);
+	if (options.dryRun) return;
+	const { changed } = settings;
+	await printDescriptionStep(config, values.tagline, changed, ctx.cwd, ctx);
 }

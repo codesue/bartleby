@@ -14,6 +14,7 @@ You can now add Bartleby to a project you already have, and check, update, or re
 - `bartleby retire` marks a project as retired. It adds a notice to `README.md` and the project page, and a Retired section to `CHANGELOG.md`. Then it prints the steps that publish the page, deprecate the package, and archive the repository. To announce it, run `bartleby draft post farewell`, or its microblog or newsletter version.
 - `bartleby add github` writes `publish.yml`, a workflow that publishes to npm and PyPI when you push a version tag. It needs no stored token. npm releases are staged until you approve them, and PyPI releases wait for a reviewer in GitHub. A new guide covers the setup. `bartleby update` doesn't add new files, so to get the workflow in a project you already have, run `bartleby add github`.
 - Bartleby warns when two workflows publish to the same registry, and `bartleby check` reports it as a problem.
+- Bartleby prints the gh commands that put a project on GitHub. `bartleby new`, `init`, `add github`, and `add site` print how to create the repository, or how to set its description, website, and topics if it has an `origin` remote. The topics are a new setting, `topics`, which `--topics` or a question fills in, starting from your package's keywords.
 - A guide to setting up GitHub Pages with the gh CLI. Bartleby links to it wherever it lists the Settings steps.
 - `bartleby add site` warns when `.gitignore` ignores `site/`, as GitHub's `.gitignore` for Python does, because git would leave the page out.
 - When Bartleby asks before replacing a file, you can look at the changes first. `bartleby add` also warns you if git couldn't restore the file.
@@ -26,7 +27,7 @@ You can now add Bartleby to a project you already have, and check, update, or re
 - The `url` setting is now `page_url`, and `--url` is now `--page-url`, because they mean the project page and not the author's website. In a project made with an earlier version, rename `url` to `page_url` in `bartleby.toml`.
 - The version in a project page's footer links to its release on GitHub, so the page now needs `repository` in `bartleby.toml`. For a page you already have, `bartleby update` asks for it.
 - `bartleby add styles` writes to `public/` if there is one, else `styles/`, like `bartleby add icon`. To update styles you already have in the project's top folder, pass `--out .`.
-- `bartleby.toml` records every project setting that a command uses, so you pass a flag such as `--out` only once. `bartleby add changelog` asks for the name and registries, or takes `--name` and `--registries`.
+- `bartleby.toml` records every project setting that a command uses, so you pass a flag such as `--out` only once. `bartleby add changelog` asks for the name and registries, or takes `--name` and `--registries`. `bartleby add github` asks for the repository, and outside a terminal it needs `--repository` or a saved one.
 - Bartleby asks before it uses an accent that makes the icon's letter hard to read, and lets you pick another. Outside a terminal, it warns you and says how to change the accent.
 - `bartleby new` no longer takes `--force`. It did nothing, because `new` writes only into an empty folder.
 - `bartleby new` works in a clone of an empty repository. Before, it refused any folder with a `.git` folder in it.

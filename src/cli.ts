@@ -154,6 +154,7 @@ export function buildProgram(outerCtx: Context): Command {
 				.argument("[path]", help.new.path),
 		)
 			.option("--registries <list>", help.add.github.registries)
+			.option("--topics <list>", help.add.github.topics)
 			.option("--license <id>", help.new.license)
 			.addHelpText("after", `\n${help.examples.new}`),
 	).action(async (folder: string | undefined, options) => {
@@ -169,6 +170,7 @@ export function buildProgram(outerCtx: Context): Command {
 				.option("--add <list>", help.init.add),
 		)
 			.option("--registries <list>", help.add.github.registriesDetected)
+			.option("--topics <list>", help.add.github.topics)
 			.option("--license <id>", help.init.license)
 			.addHelpText("after", `\n${help.examples.init}\n\n${help.commitFirst}`),
 	).action(async (options) => {
@@ -226,7 +228,9 @@ export function buildProgram(outerCtx: Context): Command {
 		add
 			.command("github")
 			.description(help.add.github.description)
-			.option("--registries <list>", help.add.github.registriesDetected),
+			.option("--repository <url>", help.add.github.repository)
+			.option("--registries <list>", help.add.github.registriesDetected)
+			.option("--topics <list>", help.add.github.topics),
 	).action(async (options) => {
 		await addGithub(options, ctx);
 	});

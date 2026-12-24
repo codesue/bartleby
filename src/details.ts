@@ -1,6 +1,6 @@
 // What an existing project's files say about it: its name, description,
-// author, and license. `init` offers these as answers. It only reads the
-// files.
+// author, license, and keywords. `init` offers these as answers, and
+// `add github` offers the keywords. They only read the files.
 import path from "node:path";
 import { README_FILE, readIfExists } from "./files.js";
 import { titleText } from "./site.js";
@@ -20,6 +20,8 @@ export interface ProjectDetails {
 	/** The author's name, without the email address. */
 	author?: string;
 	license?: NamedLicense;
+	/** The package's keywords, as its file writes them. */
+	keywords?: string[];
 }
 
 /** A value's text on one line, or undefined if it isn't text or is empty. */
@@ -67,6 +69,14 @@ function pypiLicense(project: unknown): NamedLicense | undefined {
 	return name === undefined ? undefined : { file: "pyproject.toml", name };
 }
 
+/** The keywords in package.json or pyproject.toml's [project] table. */
+function keywords(source: unknown): string[] | undefined {
+	const list = field(source, "keywords");
+	if (!Array.isArray(list)) return undefined;
+	const found = list.flatMap((keyword) => line(keyword) ?? []);
+	return found.length > 0 ? found : undefined;
+}
+
 /**
  * Reads what the project's files say about it. package.json comes before
  * pyproject.toml, and the README's title comes before a package's name, which
@@ -87,5 +97,6 @@ export async function projectDetails(root: string): Promise<ProjectDetails> {
 			line(manifest?.description) ?? line(field(project, "description")),
 		author: npmAuthor(manifest?.author) ?? line(field(firstAuthor, "name")),
 		license: npmLicense(manifest) ?? pypiLicense(project),
+		keywords: keywords(manifest) ?? keywords(project),
 	};
 }

@@ -18,6 +18,16 @@ function githubRepository(
 }
 
 /**
+ * A GitHub repository's owner and name as gh takes them, such as you/project.
+ * Undefined for a repository anywhere else.
+ */
+export function repositoryName(repository: string): string | undefined {
+	const github = githubRepository(repository);
+	if (!github) return undefined;
+	return `${github.owner}/${github.repo}`;
+}
+
+/**
  * The GitHub Pages address for a GitHub repository, such as
  * https://you.github.io/project/ for https://github.com/you/project.
  * Undefined for a repository anywhere else.

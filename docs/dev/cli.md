@@ -33,7 +33,7 @@ A flag that doesn't apply to a command is an error. Bartleby never quietly ignor
 
 In a terminal, Bartleby asks for any value you didn't pass as a flag and haven't saved. It saves project settings, such as the name and accent, in `bartleby.toml`, so you aren't asked for them twice in the same project.
 
-Outside a terminal, or with `--no-input`, Bartleby never asks. A missing value is an error that names the flag to pass, unless it's one you can leave empty, such as `author_blog`.
+Outside a terminal, or with `--no-input`, Bartleby never asks. A missing value is an error that names the flag to pass, unless it's one you can leave empty, such as `author_blog` or `topics`.
 
 A dry run still asks its questions. It only skips the writing.
 
@@ -73,7 +73,7 @@ Bartleby asks every question before it writes anything, so canceling leaves the 
 `init` asks what to add, then asks only for what those choices need. It takes the same names in `--add`, as in `--add readme,changelog`. A flag that none of them uses is an error.
 
 - **What starts ticked:** anything with a missing file. The project page starts unticked if there's a `site/` folder or `.gitignore` ignores `site/`, because a tool such as MkDocs may build there.
-- **What it offers as answers:** the README's title, and the description and author in `package.json` or `pyproject.toml`. It asks for the repository, then offers its GitHub Pages address. It never changes the files it reads.
+- **What it offers as answers:** the README's title, and the description, author, and keywords in `package.json` or `pyproject.toml`. It asks for the repository, then offers its GitHub Pages address. It never changes the files it reads.
 - **Licenses:** `init` never replaces a license file with a different license, even with `--force`. If there's no license file, but `package.json` or `pyproject.toml` names MIT or Apache-2.0, it offers to add one. For any other license, it asks whether to go on without a license file.
 - **Versions:** it doesn't save a version for a project that has none, because that project may already have releases.
 
@@ -106,6 +106,17 @@ Help follows [clig.dev](https://clig.dev/). `bartleby --help` describes each com
 - **Differences** are allowed, such as an edited `RELEASING.md` or a README with no Usage section. They never change the exit code.
 
 For `README.md` and `site/index.md`, `check` compares only the `##` headings. It ignores extra sections, order, and capital letters. `src/headings.ts` lists the other names it recognizes for a section, such as Installation for Install.
+
+## The GitHub repository
+
+`new`, `init`, `add github`, and `add site` print the commands that put a project on GitHub. Bartleby never runs them.
+
+- **No `origin` remote:** it prints `gh repo create` on every run until there's one, with `--private` because you can make a repo public later. It asks git, not GitHub, so it works offline, and GitHub gives the same answer for a missing repo as for a private one you can't see. In case the repo exists, it also prints how to connect the folder to it.
+- **An `origin` remote:** `new` prints `gh repo edit`, and the other commands print it only when they change one of the settings it uses. It's safe to run again. To change the topics, run `add github` with `--topics`, which also removes the ones you leave out. It finds those by comparing the new topics with the ones saved in `bartleby.toml`, not with GitHub. So if you delete a topic from the file by hand, or don't run the printed command, remove that topic on GitHub yourself.
+- **What the commands set:** the description from `tagline`, the website from `page_url`, and the topics from `topics`. They leave out a setting that isn't saved. When `add readme` changes the tagline of a project with an `origin`, it prints how to set the description.
+- **Topics:** `new`, `init`, and `add github` ask for them once, and an empty answer is saved as `[]`. The question offers the keywords in `package.json` or `pyproject.toml`, in the form GitHub accepts: `Node.js` becomes `node-js`.
+
+A project hosted anywhere else gets no gh commands.
 
 ## Versions
 

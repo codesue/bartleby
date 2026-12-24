@@ -8,7 +8,7 @@ export interface TextQuestion {
 	/** The flag that supplies this value, such as `--name`. Named in the error outside a terminal. */
 	flag: string;
 	/** The bartleby.toml setting that can hold this value, if one can. */
-	setting?: TextSetting;
+	setting?: TextSetting | ListSetting;
 	placeholder?: string;
 	initialValue?: string;
 	/** Returns a problem to show, or undefined if the value is fine. */
