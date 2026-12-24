@@ -52,7 +52,7 @@ const UNKNOWN_TITLE = "terms in its license file";
 const ids = () => LICENSES.map((license) => license.id);
 
 /** The license with this identifier, ignoring case, or undefined. */
-export function findLicense(id: string): KnownLicense | undefined {
+function findLicense(id: string): KnownLicense | undefined {
 	const wanted = id.trim().toLowerCase();
 	return LICENSES.find((license) => license.id.toLowerCase() === wanted);
 }

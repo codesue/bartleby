@@ -30,10 +30,10 @@ function offered(
 
 /**
  * Scripted answers, keyed by flag for text, select, and multiselect questions,
- * and by message for choices such as whether to replace a file. A multiselect answer is its values
- * separated by commas, "" for none. A list answers the same key several
- * times, in order. Records every question asked, and the answer or ticks each
- * one starts with.
+ * and by message for choices such as whether to replace a file. A multiselect
+ * answer is its values separated by commas, "" for none. A list answers the
+ * same key several times, in order. Records every question asked, and the
+ * answer or ticks each one starts with.
  */
 export class FakePrompter implements Prompter {
 	readonly asked: string[] = [];

@@ -4,21 +4,22 @@ import { CONFIG_FILE, type ProjectConfig, updateConfig } from "../config.js";
 import type { Context } from "../context.js";
 import { type KnownLicense, licenseFromFlag } from "../license.js";
 import { errors, problems, questions, report } from "../messages.js";
-import { Plan, runPlan, type WriteOptions } from "../plan.js";
+import { Plan, runPlan } from "../plan.js";
 import { parseRegistries } from "../registries.js";
 import { shellQuote } from "../shell.js";
 import { render } from "../templates.js";
 import { FIRST_VERSION } from "../versions.js";
 import { planChangelog } from "./add/changelog.js";
 import { planGithub, registriesValue } from "./add/github.js";
-import { type ReadmeOptions, renderReadme } from "./add/readme.js";
-import { planSite, siteSettings, siteValues } from "./add/site.js";
+import { renderReadme } from "./add/readme.js";
+import {
+	type AddSiteOptions,
+	planSite,
+	siteSettings,
+	siteValues,
+} from "./add/site.js";
 
-export interface NewOptions extends ReadmeOptions, WriteOptions {
-	authorWebsite?: string;
-	url?: string;
-	initial?: string;
-	accent?: string;
+export interface NewOptions extends AddSiteOptions {
 	registries?: string;
 	license?: string;
 }

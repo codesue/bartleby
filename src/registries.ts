@@ -1,11 +1,12 @@
 // The registries a project publishes to. They decide which ecosystems
-// .github/dependabot.yml lists, and later which version files a release bumps.
+// .github/dependabot.yml lists, what the publish workflow does, and which
+// publish and install commands Bartleby prints.
 import path from "node:path";
 import { CONFIG_FILE, listSetting, type ProjectConfig } from "./config.js";
 import { readIfExists } from "./files.js";
 import { errors } from "./messages.js";
-
 import { readPackageJson } from "./versions.js";
+
 export const REGISTRIES = ["npm", "pypi"] as const;
 export type Registry = (typeof REGISTRIES)[number];
 
@@ -29,7 +30,7 @@ export function ecosystems(registries: readonly Registry[]): string[] {
 	];
 }
 
-export function isRegistry(value: string): value is Registry {
+function isRegistry(value: string): value is Registry {
 	return (REGISTRIES as readonly string[]).includes(value);
 }
 

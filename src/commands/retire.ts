@@ -1,8 +1,8 @@
 // bartleby retire: marks a project as retired. It adds a notice to README.md,
 // below the tagline, and to site/index.md, below the title, where the page
 // shows it under the tagline. It adds a Retired section to CHANGELOG.md, and
-// saves what the notice says in bartleby.toml. Bartleby prints the commands that publish
-// the page and archive the repository, and never runs them.
+// saves what the notice says in bartleby.toml. Bartleby prints the commands
+// that publish the page and archive the repository, and never runs them.
 import path from "node:path";
 import {
 	addRetired,
@@ -34,7 +34,7 @@ import { errors, problems, questions, report, warnings } from "../messages.js";
 import { packageVersion } from "../paths.js";
 import { Plan, runPlan } from "../plan.js";
 import { detectRegistries, savedRegistries } from "../registries.js";
-import { formatVersion, parseVersion } from "../semver.js";
+import { formatVersion, parseVersion, releaseBranch } from "../semver.js";
 import { shellQuote } from "../shell.js";
 import { render, renderHtml } from "../templates.js";
 import { readPackageJson, readPyproject } from "../versions.js";
@@ -246,11 +246,7 @@ function longDate(date: string): string {
  * title when that paragraph is `tagline`. With no title, the notice goes at
  * the top.
  */
-export function addNotice(
-	text: string,
-	notice: string,
-	tagline?: string,
-): string {
+function addNotice(text: string, notice: string, tagline?: string): string {
 	const newline = text.includes("\r\n") ? "\r\n" : "\n";
 	const lines = text.split(/\r?\n/);
 	const noticeLines = notice.trimEnd().split(/\r?\n/);
@@ -271,17 +267,11 @@ export function addNotice(
 	return [...before, "", ...noticeLines, "", ...after].join(newline);
 }
 
-/** The release branch for a version, such as release/0.4 for 0.4.1. */
-function releaseBranch(release: string): string | undefined {
-	const version = parseVersion(release);
-	if (!version) return undefined;
-	return `release/${version.major}.${version.minor}`;
-}
-
 /**
  * Adds the retirement notice to README.md and site/index.md, adds a Retired
  * section to CHANGELOG.md, and saves the date, the final release, and the
- * alternative in bartleby.toml. Then prints the steps that publish the page and archive the repository.
+ * alternative in bartleby.toml. Then prints the steps that publish the page
+ * and archive the repository.
  */
 export async function retire(options: RetireOptions, ctx: Context) {
 	const root = ctx.cwd;
@@ -407,7 +397,8 @@ export async function retire(options: RetireOptions, ctx: Context) {
 	};
 	if (page !== undefined && workflow) {
 		const workflowFile = path.basename(PAGES_WORKFLOW);
-		const branch = release ? releaseBranch(release) : undefined;
+		const version = release ? parseVersion(release) : undefined;
+		const branch = version && releaseBranch(version);
 		if (git && branch && release && (await git.hasBranch(branch)))
 			steps.page = {
 				branch,

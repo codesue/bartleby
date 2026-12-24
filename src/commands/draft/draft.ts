@@ -63,10 +63,10 @@ export const EXTENSIONS: Record<Format, string> = {
 };
 
 /** Past this many characters, search results and link previews may cut a description off. */
-export const DESCRIPTION_LIMIT = 160;
+const DESCRIPTION_LIMIT = 160;
 
 /** Bluesky's limit, which is lower than Mastodon's. */
-export const MICROBLOG_LIMIT = 300;
+const MICROBLOG_LIMIT = 300;
 
 export interface DraftOptions extends WriteOptions {
 	title?: string;
@@ -111,7 +111,7 @@ const FAREWELL: DraftFlag[] = ["name", "repository"];
 const SUBJECT: DraftFlag[] = ["subject"];
 
 /** Where drafts about retiring a project go, in .bartleby/drafts/. */
-export const FAREWELL_FOLDER = "farewell";
+const FAREWELL_FOLDER = "farewell";
 
 export type TemplateName = "note" | "build" | "essay" | "release" | "farewell";
 

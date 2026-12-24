@@ -1,9 +1,10 @@
 // Reads the project's git state. For bartleby release: which branch it's on,
 // whether that branch has an upstream, whether a branch exists, and whether a
 // file is staged. For bartleby retire: the branch, whether a release branch
-// exists, and whether the final release has a tag. For bartleby add, init, and update: whether git could bring
-// back a file that Bartleby is about to replace. Bartleby only reads git. It never
-// runs a command that changes anything, and prints those for you instead.
+// exists, and whether the final release has a tag. For bartleby add, init, and
+// update: whether git could bring back a file that Bartleby is about to
+// replace. Bartleby only reads git. It never runs a command that changes
+// anything, and prints those for you instead.
 import { execFile } from "node:child_process";
 import path from "node:path";
 

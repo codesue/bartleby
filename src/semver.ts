@@ -2,7 +2,7 @@
 // candidates for testing, then the release. npm and PyPI write them differently.
 
 /** dev comes before rc, and both come before the release itself. */
-export const STAGES = ["dev", "rc", "release"] as const;
+const STAGES = ["dev", "rc", "release"] as const;
 export type Stage = (typeof STAGES)[number];
 
 export interface Version {
@@ -49,6 +49,11 @@ export function formatVersion(version: Version): string {
 	const core = `${version.major}.${version.minor}.${version.patch}`;
 	if (version.stage === "release") return core;
 	return `${core}-${version.stage}.${version.number}`;
+}
+
+/** The release branch for a version, such as release/0.1 for 0.1.2. */
+export function releaseBranch(version: Version): string {
+	return `release/${version.major}.${version.minor}`;
 }
 
 /** PyPI's form: 0.1.0.dev0, 0.1.0rc0, or 0.1.0. */

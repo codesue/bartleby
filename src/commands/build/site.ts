@@ -71,8 +71,9 @@ async function otherFiles(root: string): Promise<string[]> {
 /**
  * The settings the page uses: the tagline, the author and their website for
  * the byline, the repository, the page's address, and the icon's initial and
- * accent. Each comes from bartleby.toml, or else from a question to the context's prompter.
- * `title` is the page's # heading, which an initial question would offer from.
+ * accent. Each comes from bartleby.toml, or else from the context's prompter.
+ * The question about the initial offers the first letter of `title`, the
+ * page's # heading.
  */
 export async function pageSettings(
 	config: ProjectConfig,
@@ -157,8 +158,8 @@ async function planSocialPreview(
 /**
  * Builds the project page into _site/: index.html from site/index.md, with
  * bartleby.css, fonts.css, the fonts, the favicons, and the social preview,
- * and a copy of every other file in site/. Replaces files in _site/ without asking, because
- * nobody edits them.
+ * and a copy of every other file in site/. Replaces files in _site/ without
+ * asking, because nobody edits them.
  */
 export async function buildSite(options: WriteOptions, ctx: Context) {
 	const root = ctx.cwd;

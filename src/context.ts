@@ -10,6 +10,6 @@ export interface Context {
 	prompter: Prompter;
 	stdout: Output;
 	stderr: Output;
-	/** The current time, fixed in tests. Used for the year in copyright notices. */
+	/** The current time, fixed in tests. Used for dates, and for the year in copyright notices. */
 	now: Date;
 }

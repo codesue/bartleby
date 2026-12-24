@@ -55,18 +55,14 @@ export async function pageIgnoredBy(root: string): Promise<string[]> {
 
 /**
  * Plans adding _site/ to the .gitignore in `root`, unless that .gitignore
- * already ignores it. Every other line is kept. Returns true when it plans the line.
+ * already ignores it. Every other line is kept.
  */
-export async function planSiteIgnore(
-	plan: Plan,
-	root: string,
-): Promise<boolean> {
+export async function planSiteIgnore(plan: Plan, root: string): Promise<void> {
 	const file = path.join(root, ".gitignore");
 	const text = (await readIfExists(file, plan.display(file))) ?? "";
-	if (linesIgnoring(text, SITE_FOLDER).length > 0) return false;
+	if (linesIgnoring(text, SITE_FOLDER).length > 0) return;
 	const separator = text === "" || text.endsWith("\n") ? "" : "\n";
 	plan.addLine(file, `${text}${separator}${SITE_FOLDER}\n`, SITE_FOLDER);
-	return true;
 }
 
 /**

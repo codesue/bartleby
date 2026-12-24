@@ -41,6 +41,7 @@ import {
 	formatVersion,
 	nextVersions,
 	parseVersion,
+	releaseBranch,
 	type Version,
 } from "../semver.js";
 import { shellQuote } from "../shell.js";
@@ -241,11 +242,6 @@ function ciPublishLines(
 // release/0.1. Changes land on main first and are cherry-picked onto it, so
 // main holds a dev version and a release branch never does. Bartleby reads
 // the branch from git. Outside a git repository, it goes by the versions.
-
-/** The release branch for a version, such as release/0.1 for 0.1.2. */
-function releaseBranch(version: Version): string {
-	return `release/${version.major}.${version.minor}`;
-}
 
 /** How the printed git commands start and push. */
 interface BranchSteps {

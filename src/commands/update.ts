@@ -63,7 +63,8 @@ async function missingSettings(
 		initial: values.icon.initial,
 		accent: values.icon.accent.setting,
 	};
-	// Keep saved settings as they're written, such as an address with no slash at the end.
+	// Keep saved settings as they're written, such as an address with no slash
+	// at the end.
 	return Object.fromEntries(
 		Object.entries(settings).filter(([key]) => !config.raw[key]),
 	);
@@ -72,8 +73,9 @@ async function missingSettings(
 /**
  * Moves a project to the running Bartleby: offers the current version of each
  * file it has from Bartleby, sets the range in the Pages workflow, and asks
- * for settings the project needs and hasn't saved. README.md, CHANGELOG.md, site/index.md, and
- * LICENSE are yours, so it never writes them, and it adds no new files.
+ * for settings the project needs and hasn't saved. README.md, CHANGELOG.md,
+ * site/index.md, and LICENSE are yours, so it never writes them, and it adds
+ * no new files.
  */
 export async function updateProject(options: WriteOptions, ctx: Context) {
 	const root = ctx.cwd;

@@ -26,7 +26,7 @@ describe("planSiteIgnore", () => {
 		const dir = await tempDir();
 		await writeFile(path.join(dir, ".gitignore"), text);
 		const plan = new Plan(dir);
-		expect(await planSiteIgnore(plan, dir)).toBe(adds);
+		await planSiteIgnore(plan, dir);
 		expect(plan.files.length).toBe(adds ? 1 : 0);
 	});
 });

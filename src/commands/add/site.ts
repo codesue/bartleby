@@ -54,9 +54,8 @@ export interface SiteValues {
  * Everything `build site` needs from bartleby.toml, asking for any value that
  * wasn't passed or saved: the README values, the author's website, the
  * repository, the page's address, the initial, and the accent. The questions
- * offer what `details` has.
- * Warns about an --accent that makes the icon's letter hard to read, when
- * Bartleby can't ask about it.
+ * offer what `details` has. Warns about an --accent that makes the icon's
+ * letter hard to read, when Bartleby can't ask about it.
  */
 export async function siteValues(
 	options: AddSiteOptions,
