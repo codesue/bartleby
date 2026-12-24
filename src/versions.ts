@@ -191,20 +191,37 @@ async function npmFiles(
 	return files;
 }
 
-/** The text with the version in its [project] table replaced. Comments and order stay. */
+/**
+ * The text with the version in its [project] table replaced. Comments and
+ * order stay. A version that can't be changed on its own line, such as one in
+ * triple quotes, is an error.
+ */
 function setPyprojectVersion(text: string, version: string): string {
 	let inProject = false;
-	return text
+	const edited = text
 		.split("\n")
 		.map((line) => {
 			if (/^\s*\[/.test(line)) {
-				inProject = /^\s*\[project\]\s*(?:#.*)?\r?$/.test(line);
+				inProject = /^\s*\[\s*project\s*\]\s*(?:#.*)?\r?$/.test(line);
 				return line;
 			}
 			if (!inProject || !/^\s*version\s*=/.test(line)) return line;
 			return line.replace(/(=\s*)(["'])[^"']*\2/, `$1$2${version}$2`);
 		})
 		.join("\n");
+	if (pyprojectVersion(edited) !== version)
+		throw errors.cannotSetVersion("pyproject.toml");
+	return edited;
+}
+
+/** The version in this pyproject.toml text, or undefined if it has none or isn't valid TOML. */
+function pyprojectVersion(text: string): string | undefined {
+	try {
+		const data = parse(text);
+		return versionText(projectTable({ text, data })?.version);
+	} catch {
+		return undefined;
+	}
 }
 
 /** pyproject.toml, if its [project] table has a version rather than getting it from a tag. */

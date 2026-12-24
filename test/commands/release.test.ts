@@ -311,6 +311,14 @@ describe("bartleby release", () => {
 		expect(await read(NOTES)).toBe(`${changes}\n`);
 	});
 
+	it("sets the version under [ project ], written with spaces", async () => {
+		const { cwd, read } = await project({
+			"pyproject.toml": '[ project ]\nname = "demo"\nversion = "0.1.0.dev0"\n',
+		});
+		await cli(["release", "0.1.0"], { cwd });
+		expect(await read("pyproject.toml")).toContain('version = "0.1.0"\n');
+	});
+
 	it("says the version comes from the tag when pyproject.toml has none", async () => {
 		const { cwd, read } = await project({
 			"pyproject.toml": '[project]\nname = "demo"\ndynamic = ["version"]\n',
@@ -419,6 +427,17 @@ describe("bartleby release", () => {
 			error:
 				'Could not use "0.1.0-beta.1" as the version: Bartleby writes versions such as 0.1.0, 0.1.0-rc.0, and 0.2.0-dev.0.',
 			code: 2,
+		},
+		{
+			name: "a pyproject.toml version it can't change on its own line",
+			files: {
+				"pyproject.toml":
+					'[project]\nname = "demo"\nversion = """0.1.0.dev0"""\n',
+			},
+			args: ["0.1.0"],
+			error:
+				"Could not set the version in pyproject.toml: Bartleby can't change it the way it's written.",
+			code: 1,
 		},
 		{
 			name: "a version that isn't newer",

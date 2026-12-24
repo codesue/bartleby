@@ -1080,6 +1080,12 @@ export const errors = {
 			`Bartleby reads versions such as 0.1.0, 0.1.0-rc.0, and 0.2.0-dev.0, and "${value}" isn't one`,
 			`Change it in ${file} to one of those forms, then run the command again.`,
 		),
+	cannotSetVersion: (file: string) =>
+		new BartlebyError(
+			`Could not set the version in ${file}`,
+			"Bartleby can't change it the way it's written",
+			`Under [project] in ${file}, write the version on a line such as version = "0.1.0", then run the command again.`,
+		),
 	noVersion: (file: string) =>
 		new BartlebyError(
 			`Could not find the project's version in package.json, pyproject.toml, or ${file}`,

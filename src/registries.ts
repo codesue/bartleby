@@ -82,7 +82,10 @@ export async function detectRegistries(folder: string): Promise<Registry[]> {
 		path.join(folder, "pyproject.toml"),
 		"pyproject.toml",
 	);
-	if (pyproject !== undefined && /^\s*\[project\]\s*(?:#.*)?$/m.test(pyproject))
+	if (
+		pyproject !== undefined &&
+		/^\s*\[\s*project\s*\]\s*(?:#.*)?$/m.test(pyproject)
+	)
 		found.push("pypi");
 
 	return found;
