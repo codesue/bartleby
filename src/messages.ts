@@ -421,7 +421,7 @@ export const report = {
 	/** After a release, how to bring its changelog section into main. */
 	bringIntoMain: (commands: string[]) =>
 		[
-			"Then bring the release into main:",
+			"Then bring the release into main. Before you commit, check CHANGELOG.md, even if it doesn't conflict, and keep main's new entries under Unreleased:",
 			...commands.map((c) => `  ${c}`),
 		].join("\n"),
 	/** A workflow publishes the release when the tag is pushed. `byHand` publishes without it. */
