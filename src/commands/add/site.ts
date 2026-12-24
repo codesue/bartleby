@@ -156,11 +156,19 @@ export function siteSettings({
 }
 
 /**
+ * The Pages workflow, as the running Bartleby writes it. It runs the newest
+ * Bartleby release in this version's range, such as ^0.2.0, so a dev build or
+ * candidate writes a range that works after its release is out.
+ */
+export async function pagesWorkflow(): Promise<string> {
+	return await render("site/.github/workflows/pages.yml.njk", {
+		bartlebyRange: currentRange(),
+	});
+}
+
+/**
  * Plans site/index.md, which starts with the name and summary and has a
- * Writing section if the author has a blog, and the Pages workflow. The
- * workflow runs the newest Bartleby release in this version's range, such as
- * ^0.2.0, so a dev build or candidate writes a range that works once its
- * release is out.
+ * Writing section if the author has a blog, and the Pages workflow.
  */
 export async function planSite(
 	plan: Plan,
@@ -174,12 +182,7 @@ export async function planSite(
 			path.join(root, PAGE_FILE),
 			await render("site/index.md.njk", { name, summary, blog }),
 		)
-		.write(
-			path.join(root, PAGES_WORKFLOW),
-			await render("site/.github/workflows/pages.yml.njk", {
-				bartlebyRange: currentRange(),
-			}),
-		);
+		.write(path.join(root, PAGES_WORKFLOW), await pagesWorkflow());
 }
 
 /**

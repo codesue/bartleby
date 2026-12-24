@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { packageVersion } from "../../src/paths.js";
 import { cli, FakePrompter, snapshotTree, tempDir } from "../helpers.js";
-import { project, read, WORKFLOW, write } from "../project.js";
+import { project, RANGE, read, WORKFLOW, write } from "../project.js";
 
 const VERSION = packageVersion();
 
@@ -95,10 +95,51 @@ describe("bartleby check", () => {
 		);
 	});
 
+	it("says how to compare a Pages workflow that isn't Bartleby's", async () => {
+		const cwd = await project("^0.1.0");
+		const workflow = await read(cwd, WORKFLOW);
+		await write(cwd, {
+			[WORKFLOW]: workflow.replace(
+				"  contents: read\n",
+				"  contents: read\n  pages: write\n",
+			),
+		});
+		await cli(["update"], { cwd });
+		const result = await cli(["check"], { cwd });
+		expect(result.code).toBe(0);
+		expect(result.stdout).toBe(
+			[
+				"No problems found.",
+				"",
+				...UNWRITTEN,
+				"",
+				`Differences from Bartleby ${VERSION}:`,
+				`  ${WORKFLOW} isn't the same as Bartleby's version.`,
+				"",
+				`To compare ${WORKFLOW} with Bartleby's version, run bartleby add site. When it asks about site/index.md, pick No to keep yours.`,
+				"",
+			].join("\n"),
+		);
+	});
+
+	it("compares the rest of a Pages workflow that stays on one version", async () => {
+		const cwd = await project();
+		const workflow = await read(cwd, WORKFLOW);
+		// Only the command, as docs/stability.md says, and not the comment at the top.
+		await write(cwd, {
+			[WORKFLOW]: workflow.replace(`bartleby@${RANGE}`, `bartleby@${VERSION}`),
+		});
+		const result = await cli(["check"], { cwd });
+		expect(result.stdout).toContain(`${WORKFLOW} runs Bartleby ${VERSION}.`);
+		expect(result.stdout).not.toContain("isn't the same");
+	});
+
 	it("ignores Windows line endings", async () => {
 		const cwd = await project();
-		const text = await read(cwd, "RELEASING.md");
-		await write(cwd, { "RELEASING.md": text.replaceAll("\n", "\r\n") });
+		for (const file of ["RELEASING.md", WORKFLOW]) {
+			const text = await read(cwd, file);
+			await write(cwd, { [file]: text.replaceAll("\n", "\r\n") });
+		}
 		const result = await cli(["check"], { cwd });
 		expect(result.stdout).toMatch(/^No problems found\. This project matches/);
 	});
