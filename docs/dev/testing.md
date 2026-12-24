@@ -31,6 +31,7 @@ A few tests cover every command at once, so a new command or template is held to
 - **`voice.test.ts`** checks the templates and `src/messages.ts` for the words the voice guide bans, and for emoji.
 - **`readme.test.ts`** checks that the README's Usage block lists every command, with the arguments its help shows.
 - **`demo-data.test.ts`** fails when the demo on Bartleby's page no longer matches what `new` and `add icon` print and write. Run `npm run demo` to rerecord it.
+- **`add-widgets.test.ts`** fails when Bartleby's page is missing an element that `site/demo.js` looks up.
 - **`packed-install.test.ts`** compares the package with an exact list of files, so a missing template or a stray file fails it.
 
 ## Write a test

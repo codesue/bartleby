@@ -16,7 +16,7 @@ import type { Prompter } from "../src/prompter.js";
 
 type Run = typeof runCli;
 
-/** The demo's sample values: the form's first values in site/index.md and site/demo.js. */
+/** The demo's sample values: the form's first values in scripts/widgets/demo.html and site/demo.js. */
 const SAMPLE = {
 	name: "lantern",
 	tagline: "A quiet reader for your RSS feeds.",

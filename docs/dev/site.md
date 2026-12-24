@@ -61,6 +61,18 @@ npm run site
 
 Then open `_site/index.html` in a browser.
 
+### The widgets
+
+The page's words are in `site/index.md`. The HTML for the demo, The look, and the voice checker is in `scripts/widgets/`, because Markdown can break HTML that's indented or has blank lines. A line in `site/index.md` marks where each one goes:
+
+```html
+<div class="wide" data-widget="demo"></div>
+```
+
+After `bartleby build site`, `npm run site` runs `scripts/add-widgets.ts`, which replaces that line with `scripts/widgets/demo.html`. It fails if a marker and the files don't match. Without this step, the page has gaps where the widgets go, so build it with `npm run site`, not `bartleby build site`.
+
+`site/demo.js` finds elements by their `id`, so keep the two in step. `test/add-widgets.test.ts` fails if one is missing.
+
 ### The Writing section
 
 The page lists every post about Bartleby on codesue.com, newest first. We update the list by hand:

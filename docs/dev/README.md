@@ -35,7 +35,7 @@ A few kinds of change need one more check:
   npm run test:packed
   ```
 
-- **The project page**, in `site/`, `templates/site/`, or `bartleby.css`. Build the page and validate its HTML:
+- **The project page**, in `site/`, `scripts/widgets/`, `templates/site/`, or `bartleby.css`. Build the page and validate its HTML:
 
   ```sh
   npm run site
@@ -64,7 +64,7 @@ Replace `REPO` with the path to your Bartleby checkout. Don't install a developm
 - `templates/` holds the files Bartleby writes, as Nunjucks templates.
 - `assets/` holds `bartleby.css` and the fonts.
 - `test/` holds the tests, with snapshots of every template in `test/snapshots/`.
-- `site/` is Bartleby's own project page, and `scripts/` records the page's demo.
+- `site/` is Bartleby's own project page, and `scripts/` holds the page's widgets and records its demo.
 - `docs/` holds the setup guides for GitHub Pages and publishing, the stability policy, the voice guide, the identity, and these guides.
 
 The npm package ships `dist/`, `assets/`, and `templates/`. It leaves out `docs/`, `site/`, and `test/`, so `add site` links to the GitHub Pages guide on GitHub.

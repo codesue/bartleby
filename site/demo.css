@@ -596,6 +596,8 @@
 }
 #look .mode {
 	display: flex;
+	margin: 0;
+	border: 0;
 	border-radius: var(--radius-md);
 	padding: 3px;
 	gap: 2px;
