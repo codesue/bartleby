@@ -738,24 +738,36 @@
 		{ name: "Ink", token: "--ink", use: "Everything meant to be read" },
 	];
 
-	/** Shows the base colors for `theme`, day or night. */
-	function showBaseColors(theme) {
+	/** Shows the panel, its switch, and the base colors in `theme`, day or night. */
+	function showTheme(theme) {
 		const isNight = theme === "night";
-		find("#look-panel").classList.toggle("night", isNight);
+		const panel = find("#look-panel");
+		panel.classList.toggle("day", !isNight);
+		panel.classList.toggle("night", isNight);
+		for (const button of findAll("#look-mode button"))
+			button.setAttribute("aria-pressed", button.dataset.m === theme);
 		find("#look-base").innerHTML = BASE_COLORS.map(({ name, token, use }) => {
 			const { light, dark } = lightAndDark(token);
 			const color = (isNight ? dark : light).toUpperCase();
 			return `<div class="it"><span class="sw2" style="background:${color}"></span><span class="n">${name}</span><span class="u">${use}</span><span class="x">${color}</span></div>`;
 		}).join("");
 	}
+
+	// The switch starts on the system's theme, and follows it until someone picks one.
+	const systemDark = matchMedia("(prefers-color-scheme: dark)");
+	let pickedTheme = false;
+	function showSystemTheme() {
+		if (pickedTheme) return;
+		showTheme(systemDark.matches ? "night" : "day");
+	}
 	find("#look-mode").addEventListener("click", (event) => {
 		const clicked = event.target.closest("[data-m]");
 		if (!clicked) return;
-		for (const button of findAll("#look-mode button"))
-			button.setAttribute("aria-pressed", button === clicked);
-		showBaseColors(clicked.dataset.m);
+		pickedTheme = true;
+		showTheme(clicked.dataset.m);
 	});
-	showBaseColors("day");
+	systemDark.addEventListener("change", showSystemTheme);
+	showSystemTheme();
 
 	/* ---------- The voice ---------- */
 
