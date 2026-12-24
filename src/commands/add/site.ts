@@ -8,6 +8,7 @@ import {
 } from "../../config.js";
 import type { Context } from "../../context.js";
 import type { ProjectDetails } from "../../details.js";
+import { PAGE_FILE } from "../../files.js";
 import { pageIgnoredBy, planSiteIgnore } from "../../gitignore.js";
 import {
 	authorBlogValue,
@@ -16,7 +17,6 @@ import {
 	repositoryValue,
 } from "../../inputs.js";
 import { contrastFixes, report, warnings } from "../../messages.js";
-import { packageVersion } from "../../paths.js";
 import {
 	type Outcome,
 	Plan,
@@ -24,9 +24,9 @@ import {
 	type WriteOptions,
 	wroteNewFile,
 } from "../../plan.js";
-import { caretRange, parseVersion } from "../../semver.js";
 import { shownAddress } from "../../social-preview.js";
 import { render } from "../../templates.js";
+import { currentRange, PAGES_WORKFLOW } from "../../workflows.js";
 import { type IconValues, iconValues, warnLowContrast } from "./icon.js";
 import {
 	type ReadmeOptions,
@@ -115,19 +115,6 @@ export function siteSettings({
 	};
 }
 
-/** The workflow that publishes the page, relative to the project's folder. */
-export const PAGES_WORKFLOW = ".github/workflows/pages.yml";
-
-/** The running Bartleby's version. */
-export function bartlebyVersion() {
-	const version = parseVersion(packageVersion());
-	if (!version)
-		throw new Error(
-			`Bartleby's own version, ${packageVersion()}, isn't one it can read.`,
-		);
-	return version;
-}
-
 /**
  * Plans site/index.md, which starts with the name and summary and has a
  * Writing section if the author has a blog, and the Pages workflow. The
@@ -144,13 +131,13 @@ export async function planSite(
 	const blog = authorBlog ? shownAddress(authorBlog) : null;
 	return plan
 		.write(
-			path.join(root, "site", "index.md"),
+			path.join(root, PAGE_FILE),
 			await render("site/index.md.njk", { name, summary, blog }),
 		)
 		.write(
 			path.join(root, PAGES_WORKFLOW),
 			await render("site/.github/workflows/pages.yml.njk", {
-				bartlebyRange: caretRange(bartlebyVersion()),
+				bartlebyRange: currentRange(),
 			}),
 		);
 }

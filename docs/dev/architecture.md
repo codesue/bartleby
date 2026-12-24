@@ -9,7 +9,7 @@ Take `bartleby add readme`, in `src/commands/add/readme.ts`:
 1. **`src/cli.ts` reads the flags.** It defines every command with commander and calls the command's function with the flags and a context. It also rewords commander's own errors, such as the one for an unknown flag, to match Bartleby's.
 2. **The command gathers values.** Each value comes from its flag first, then from `bartleby.toml`, then from a question. `src/inputs.ts` has the helpers.
 3. **The command builds a plan.** A `Plan`, from `src/plan.ts`, lists each file and the contents Bartleby would write there. Nothing has touched the disk yet.
-4. **`runPlan` carries it out.** It compares each planned file with what's on disk, asks before replacing a changed file, then writes the files. The `add` commands call `runAddPlan`, which also warns you when git couldn't restore a file. With `--dry-run`, it describes them instead.
+4. **`runPlan` carries it out.** It compares each planned file with what's on disk, asks before replacing a changed file, then writes the files. `add`, `init`, and `update` call `runAddPlan`, which also warns you when git couldn't restore a file. With `--dry-run`, it describes them instead.
 
 Because every write goes through a plan, the dry run can't drift from the real run, and every command is tested the same way.
 
@@ -68,7 +68,7 @@ A value a template uses but isn't given is an error, never an empty gap. HTML te
 
 ## Add a command
 
-1. Write the command in `src/commands/`. Gather its values, build a `Plan`, and end with `runPlan`, or `runAddPlan` for a command under `add`. `src/commands/add/styles.ts` is the shortest example.
+1. Write the command in `src/commands/`. Gather its values, build a `Plan`, and end with `runPlan`, or `runAddPlan` if it can replace a file in a project you already have. `src/commands/add/styles.ts` is the shortest example.
 2. Register it in `src/cli.ts`. Wrap it in `writes()` so it takes `--dry-run`, `--force`, and `--no-input`, or in `neverReplaces()` if it has no use for `--force`.
 3. Put its help text, report lines, and errors in `src/messages.ts`.
 4. Add a line for it to the Usage block in `README.md`. A test fails until you do.

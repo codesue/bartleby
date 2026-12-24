@@ -1,4 +1,5 @@
 import path from "node:path";
+import { CHANGELOG_FILE } from "../../changelog.js";
 import {
 	CONFIG_FILE,
 	type ProjectConfig,
@@ -36,7 +37,7 @@ export async function planChangelog(
 ): Promise<Plan> {
 	return plan
 		.write(
-			path.join(root, "CHANGELOG.md"),
+			path.join(root, CHANGELOG_FILE),
 			await render("repo/CHANGELOG.md.njk", { name }),
 		)
 		.write(

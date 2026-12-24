@@ -1,17 +1,37 @@
-// The GitHub Actions workflows that publish a project's releases. Bartleby
-// reads them so `release` can say that pushing the tag starts one, and so
+// A project's GitHub Actions workflows: the one that publishes its page, and
+// the ones that publish its releases. Bartleby reads the release workflows so `release` can say that pushing the tag starts one, and so
 // `add github`, `init`, `update`, and `check` can say when two of them
 // publish to the same registry.
 import { readdir } from "node:fs/promises";
 import path from "node:path";
 import { readIfExists } from "./files.js";
 import { describeFsError, errors } from "./messages.js";
+import { packageVersion } from "./paths.js";
 import type { Registry } from "./registries.js";
+import { caretRange, parseVersion, type Version } from "./semver.js";
 
 const WORKFLOWS = ".github/workflows";
 
+/** The workflow that publishes the project page, relative to the project's folder. */
+export const PAGES_WORKFLOW = `${WORKFLOWS}/pages.yml`;
+
 /** The workflow that `add github` writes, relative to the project's folder. */
 export const PUBLISH_WORKFLOW = `${WORKFLOWS}/publish.yml`;
+
+/** The running Bartleby's version, read into its parts. */
+export function bartlebyVersion(): Version {
+	const version = parseVersion(packageVersion());
+	if (!version)
+		throw new Error(
+			`Bartleby's own version, ${packageVersion()}, isn't one it can read.`,
+		);
+	return version;
+}
+
+/** The range of versions the Pages workflow runs, such as ^0.3.0, for the running Bartleby. */
+export function currentRange(): string {
+	return caretRange(bartlebyVersion());
+}
 
 /** A workflow that publishes to at least one registry. */
 export interface Publisher {

@@ -22,6 +22,7 @@ import { DRAFTS_FOLDER, planBartlebyIgnore } from "../../gitignore.js";
 import {
 	lineFlag,
 	localDate,
+	parseDate,
 	repositoryFlag,
 	repositoryValue,
 	textValue,
@@ -41,7 +42,6 @@ import { render } from "../../templates.js";
 import {
 	changelogSummary,
 	characterCount,
-	parseDate,
 	parseTags,
 	plainText,
 	type ReleaseHistory,

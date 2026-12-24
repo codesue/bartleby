@@ -2,7 +2,7 @@
 // author, and license. `init` offers these as answers. It only reads the
 // files.
 import path from "node:path";
-import { readIfExists } from "./files.js";
+import { README_FILE, readIfExists } from "./files.js";
 import { titleText } from "./site.js";
 import { readPackageJson, readPyproject } from "./versions.js";
 
@@ -73,7 +73,7 @@ function pypiLicense(project: unknown): NamedLicense | undefined {
  * is often different from the name people see.
  */
 export async function projectDetails(root: string): Promise<ProjectDetails> {
-	const readme = await readIfExists(path.join(root, "README.md"), "README.md");
+	const readme = await readIfExists(path.join(root, README_FILE), README_FILE);
 	const manifest = (await readPackageJson(root))?.data;
 	const project = (await readPyproject(root))?.data.project;
 	const authors = field(project, "authors");

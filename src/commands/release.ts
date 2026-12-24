@@ -28,9 +28,15 @@ import {
 } from "../gitignore.js";
 import { localDate } from "../inputs.js";
 import { errors, problems, questions, report } from "../messages.js";
-import { isInside, Plan, runPlan, type WriteOptions } from "../plan.js";
 import {
-	detectRegistries,
+	isInside,
+	type Outcome,
+	Plan,
+	runPlan,
+	type WriteOptions,
+} from "../plan.js";
+import {
+	projectRegistries,
 	REGISTRY_LABELS,
 	type Registry,
 	savedRegistries,
@@ -139,12 +145,21 @@ async function askVersion(
 	return versionArgument(typed, current, checkMain);
 }
 
-/** The registries saved in bartleby.toml, or else the ones the project's files show. */
-async function releaseRegistries(
-	root: string,
-	config: ProjectConfig,
-): Promise<Registry[]> {
-	return savedRegistries(config) ?? detectRegistries(root);
+/** The version from the argument, or else from a question. Outside a terminal, a missing one is an error. */
+async function chooseVersion(
+	argument: string | undefined,
+	current: Version,
+	checkMain: boolean,
+	ctx: Context,
+): Promise<Version> {
+	if (argument !== undefined)
+		return versionArgument(argument, current, checkMain);
+	if (ctx.prompter.interactive) return askVersion(current, checkMain, ctx);
+	throw errors.missingArgument(
+		"version",
+		"bartleby release 0.1.0",
+		ctx.prompter.noInput,
+	);
 }
 
 /**
@@ -371,10 +386,147 @@ function planSettings(
 	else if (settings.registries) plan.update(target, contents, changed);
 }
 
+/** The release that `version` is or leads to, such as 0.2.0 for 0.2.0-rc.1. */
+function finalVersion(version: Version): Version {
+	return { ...version, stage: "release", number: 0 };
+}
+
 /**
- * Sets `VERSION` in the version files. For a release candidate it also
+ * Plans release notes from what's under Unreleased, and for a release, moves
+ * that under the new version in CHANGELOG.md. Returns where the notes go.
+ */
+async function planNotes(
+	plan: Plan,
+	changelog: Changelog | undefined,
+	version: Version,
+	installs: string[],
+	ctx: Context,
+): Promise<string> {
+	if (!changelog) throw errors.noChangelogToRelease(CHANGELOG_FILE);
+	const formatted = formatVersion(version);
+	const isRelease = version.stage === "release";
+	if (isRelease)
+		plan.edit(
+			path.join(plan.cwd, CHANGELOG_FILE),
+			moveUnreleased(changelog, formatted, localDate(ctx.now)),
+			report.movesUnreleased(formatted),
+		);
+	const candidate = {
+		version: formatted,
+		release: formatVersion(finalVersion(version)),
+	};
+	const notes = path.join(
+		plan.cwd,
+		DRAFTS_FOLDER,
+		formatted,
+		"release-notes.md",
+	);
+	plan.write(
+		notes,
+		await render("release/release-notes.md.njk", {
+			changes: unreleased(changelog),
+			installs: isRelease ? installs : [],
+			candidate: isRelease ? null : candidate,
+		}),
+	);
+	await planBartlebyIgnore(plan, plan.cwd);
+	return notes;
+}
+
+/** The files to commit: everything Bartleby changed, except what's in .bartleby/, which git ignores. */
+function filesToCommit(outcomes: Outcome[], root: string): string[] {
+	const ignored = path.join(root, BARTLEBY_FOLDER);
+	return outcomes
+		.filter(({ status }) => status !== "unchanged")
+		.filter(({ status }) => !status.startsWith("skip"))
+		.filter(({ file }) => !isInside(ignored, file.path))
+		.map(({ display }) => display);
+}
+
+function commitMessage(version: Version, brought: string | undefined): string {
+	const formatted = formatVersion(version);
+	if (brought)
+		return `chore: add ${brought} to the changelog and set version to ${formatted}`;
+	if (version.stage === "dev") return `chore: set version to ${formatted}`;
+	return `chore: release ${formatted}`;
+}
+
+/** What the printed next steps depend on. */
+interface Released {
+	version: Version;
+	versionFiles: VersionFiles;
+	registries: Registry[];
+	steps: BranchSteps;
+	/** The files to commit, relative to the project's folder. */
+	files: string[];
+	/** The release notes, relative to the project's folder. A dev version has none. */
+	notes?: string;
+}
+
+/**
+ * The commands that commit the version and push it. A release is also
+ * tagged. A dev version is pushed only when it brings a release into main.
+ */
+function gitCommands({ version, steps, files }: Released): string[] {
+	const { startsBranch, setsUpstream, brought } = steps;
+	const branch = version.stage === "dev" ? "main" : releaseBranch(version);
+	const message = commitMessage(version, brought);
+	const added = files.map(shellQuote);
+	if (brought) added.push(CHANGELOG_FILE);
+
+	const commands: string[] = [];
+	if (startsBranch) commands.push(`git switch -c ${branch}`);
+	commands.push(`git add ${added.join(" ")}`, `git commit -m "${message}"`);
+	if (version.stage === "dev" && !brought) return commands;
+
+	let push = "git push";
+	if (setsUpstream) push += " -u";
+	if (version.stage === "release") {
+		commands.push(`git tag -a v${formatVersion(version)} -m "${message}"`);
+		push += " --follow-tags";
+	}
+	if (setsUpstream) push += ` origin ${branch}`;
+	commands.push(push);
+	return commands;
+}
+
+/**
+ * What to do after Bartleby writes the files. A release is also published:
+ * by its workflow, for a registry that has one in `workflows`, or by hand.
+ */
+function nextSteps(
+	released: Released,
+	workflows: Partial<Record<Registry, Publisher>>,
+): string[] {
+	const { version, versionFiles, registries, notes } = released;
+	const commands = gitCommands(released);
+	if (version.stage !== "release") return [report.releaseNext(notes, commands)];
+	if (!notes) throw new Error("A release always has release notes.");
+
+	const byHand = registries.filter((registry) => !workflows[registry]);
+	commands.push(...publishCommands(versionFiles, byHand));
+	// The GitHub release comes last, because its notes say how to install the
+	// version. When a workflow publishes, it waits for that.
+	const createRelease = `gh release create v${formatVersion(version)} --notes-file ${shellQuote(notes)}`;
+	const waits = byHand.length < registries.length;
+	if (!waits) commands.push(createRelease);
+
+	const lines = [report.releaseNext(notes, commands)];
+	for (const registry of registries) {
+		const workflow = workflows[registry];
+		if (workflow) lines.push(ciPublishLines(registry, workflow, versionFiles));
+	}
+	if (waits) lines.push(report.githubRelease(createRelease));
+	const restored = versionFiles.files.map(({ file }) => shellQuote(file));
+	lines.push(report.bringIntoMain(bringIntoMain(version, restored)));
+	return lines;
+}
+
+/**
+ * Sets the version in the version files. For a release candidate it also
  * drafts release notes from what's under Unreleased, and for a release it
- * moves that under the new version in CHANGELOG.md.
+ * moves that under the new version in CHANGELOG.md. Then it prints the
+ * commands that commit, push, and publish the version.
  */
 export async function release(
 	versionArg: string | undefined,
@@ -388,143 +540,48 @@ export async function release(
 	const versionFiles = await readVersionFiles(root, config);
 	const { files, current, versionFromTag } = versionFiles;
 	const git = await readGit(root);
+	const version = await chooseVersion(versionArg, current, !git, ctx);
+	const registries = await projectRegistries(config, root);
 
-	let version: Version;
-	if (versionArg !== undefined)
-		version = versionArgument(versionArg, current, !git);
-	else if (ctx.prompter.interactive)
-		version = await askVersion(current, !git, ctx);
-	else
-		throw errors.missingArgument(
-			"version",
-			"bartleby release 0.1.0",
-			ctx.prompter.noInput,
-		);
-	const formatted = formatVersion(version);
-
-	const registries = await releaseRegistries(root, config);
 	const plan = new Plan(root);
-	for (const file of files) {
-		// bartleby.toml can hold the version too, and is planned below.
-		if (file.file === CONFIG_FILE) continue;
+	for (const { file, contents } of files) {
+		// bartleby.toml can hold the version too, and planSettings plans it.
+		if (file === CONFIG_FILE) continue;
 		plan.edit(
-			path.join(root, file.file),
-			file.contents(version),
-			`sets version to ${writtenIn(file.file, version)}`,
+			path.join(root, file),
+			contents(version),
+			report.setsVersion(writtenIn(file, version)),
 		);
 	}
 	planSettings(plan, config, versionFiles, version, registries);
 
-	let notes: string | undefined;
 	const changelog = await readChangelog(root);
 	const steps = git
 		? await gitSteps(git, current, version, changelog)
 		: versionSteps(current, version);
+	let notes: string | undefined;
 	if (version.stage !== "dev") {
-		if (!changelog) throw errors.noChangelogToRelease(CHANGELOG_FILE);
-		const changes = unreleased(changelog);
-		if (version.stage === "release")
-			plan.edit(
-				path.join(root, CHANGELOG_FILE),
-				moveUnreleased(changelog, formatted, localDate(ctx.now)),
-				`moves Unreleased under ${formatted}`,
-			);
-		notes = path.join(root, DRAFTS_FOLDER, formatted, "release-notes.md");
-		const installs =
-			version.stage === "release"
-				? installCommands(versionFiles, registries, version)
-				: [];
-		plan.write(
-			notes,
-			await render("release/release-notes.md.njk", {
-				changes,
-				installs,
-				candidate:
-					version.stage === "rc"
-						? {
-								version: formatted,
-								release: formatVersion({
-									...version,
-									stage: "release",
-									number: 0,
-								}),
-							}
-						: null,
-			}),
-		);
-		await planBartlebyIgnore(plan, root);
+		const installs = installCommands(versionFiles, registries, version);
+		notes = await planNotes(plan, changelog, version, installs, ctx);
 	}
+	// Read before anything is written, so a workflow it can't read stops it.
+	const workflows = version.stage === "release" ? await ciPublishers(root) : {};
 
-	const publishers =
-		version.stage === "release" ? await ciPublishers(root) : {};
 	const outcomes = await runPlan(plan, options, ctx);
-	const shownNotes = notes && plan.display(notes);
-	const lines: string[] = [];
 	if (versionFromTag) {
 		const messages = options.dryRun ? report.dryRun : report.done;
-		lines.push(messages.versionFromTag(`v${formatted}`));
+		const tag = `v${formatVersion(version)}`;
+		ctx.stdout.write(`${messages.versionFromTag(tag)}\n`);
 	}
-	if (!options.dryRun) {
-		// The files to commit: everything it changed, except what's in .bartleby/,
-		// which git ignores.
-		const bartleby = path.join(root, BARTLEBY_FOLDER);
-		const changed = outcomes
-			.filter(
-				(outcome) =>
-					outcome.status !== "unchanged" &&
-					!outcome.status.startsWith("skip") &&
-					!isInside(bartleby, outcome.file.path),
-			)
-			.map((outcome) => shellQuote(outcome.display));
-		const { startsBranch, setsUpstream, brought } = steps;
-		const branch = version.stage === "dev" ? "main" : releaseBranch(version);
-		const push = (flags: string) =>
-			setsUpstream
-				? `git push -u${flags} origin ${branch}`
-				: `git push${flags}`;
-		let commit = `chore: release ${formatted}`;
-		if (version.stage === "dev") commit = `chore: set version to ${formatted}`;
-		if (brought) {
-			commit = `chore: add ${brought} to the changelog and set version to ${formatted}`;
-			changed.push(CHANGELOG_FILE);
-		}
-		const byWorkflow = registries.filter((registry) => publishers[registry]);
-		const commands: string[] = [];
-		let githubRelease: string | undefined;
-		if (startsBranch) commands.push(`git switch -c ${branch}`);
-		commands.push(`git add ${changed.join(" ")}`, `git commit -m "${commit}"`);
-		if (version.stage === "rc" || brought) commands.push(push(""));
-		if (version.stage === "release") {
-			// Every stage but dev gets release notes, planned above.
-			if (!shownNotes) throw new Error("A release always has release notes.");
-			const tag = `v${formatted}`;
-			commands.push(
-				`git tag -a ${tag} -m "${commit}"`,
-				push(" --follow-tags"),
-				...publishCommands(
-					versionFiles,
-					registries.filter((registry) => !publishers[registry]),
-				),
-			);
-			// The GitHub release comes last, because its notes say how to install
-			// the version. When a workflow publishes, it waits for that.
-			githubRelease = `gh release create ${tag} --notes-file ${shellQuote(shownNotes)}`;
-			if (byWorkflow.length === 0) commands.push(githubRelease);
-		}
-		lines.push(report.releaseNext(shownNotes, commands));
-		for (const registry of byWorkflow) {
-			const publisher = publishers[registry];
-			if (publisher)
-				lines.push(ciPublishLines(registry, publisher, versionFiles));
-		}
-		if (githubRelease && byWorkflow.length > 0)
-			lines.push(report.githubRelease(githubRelease));
-		if (version.stage === "release") {
-			const shownFiles = files.map((file) =>
-				shellQuote(plan.display(path.join(root, file.file))),
-			);
-			lines.push(report.bringIntoMain(bringIntoMain(version, shownFiles)));
-		}
-	}
-	for (const line of lines) ctx.stdout.write(`${line}\n`);
+	if (options.dryRun) return;
+	const released: Released = {
+		version,
+		versionFiles,
+		registries,
+		steps,
+		files: filesToCommit(outcomes, root),
+		notes: notes && plan.display(notes),
+	};
+	for (const line of nextSteps(released, workflows))
+		ctx.stdout.write(`${line}\n`);
 }

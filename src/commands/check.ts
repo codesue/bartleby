@@ -10,7 +10,7 @@ import {
 import type { Context } from "../context.js";
 import { measureChange } from "../diff.js";
 import { BartlebyError, ProblemsFoundError } from "../errors.js";
-import { readBytes, readIfExists } from "../files.js";
+import { PAGE_FILE, README_FILE, readBytes, readIfExists } from "../files.js";
 import { pageIgnoredBy } from "../gitignore.js";
 import { compareHeadings } from "../headings.js";
 import { projectLicense } from "../license.js";
@@ -18,28 +18,18 @@ import { checks, errors, type Problem } from "../messages.js";
 import { packageVersion } from "../paths.js";
 import type { Plan } from "../plan.js";
 import { SettingsOnlyPrompter } from "../prompter.js";
-import {
-	detectRegistries,
-	REGISTRY_LABELS,
-	savedRegistries,
-} from "../registries.js";
+import { projectRegistries, REGISTRY_LABELS } from "../registries.js";
 import { parsePage } from "../site.js";
 import { render } from "../templates.js";
 import {
+	currentRange,
 	otherPublishers,
+	PAGES_WORKFLOW,
 	PUBLISH_WORKFLOW,
 	publishWorkflowRegistries,
 } from "../workflows.js";
-import { PAGES_WORKFLOW } from "./add/site.js";
-import { PAGE_FILE, pageSettings } from "./build/site.js";
-import {
-	currentRange,
-	planExisting,
-	readWorkflow,
-	type Workflow,
-} from "./existing.js";
-
-const README_FILE = "README.md";
+import { pageSettings } from "./build/site.js";
+import { planExisting, readWorkflow, type Workflow } from "./existing.js";
 
 /** The settings the project page needs. */
 const PAGE_SETTINGS: TextSetting[] = [
@@ -165,7 +155,7 @@ export async function checkProject(ctx: Context) {
 	const root = ctx.cwd;
 	const config = await readProjectConfig(root);
 	const workflow = await readWorkflow(root, "check");
-	const registries = savedRegistries(config) ?? (await detectRegistries(root));
+	const registries = await projectRegistries(config, root);
 	const plan = await planExisting(root, config, registries);
 	const page = await readIfExists(path.join(root, PAGE_FILE), PAGE_FILE);
 	const isProject = config.text !== undefined || workflow || page !== undefined;

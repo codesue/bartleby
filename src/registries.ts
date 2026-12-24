@@ -87,3 +87,11 @@ export async function detectRegistries(folder: string): Promise<Registry[]> {
 
 	return found;
 }
+
+/** The registries saved in bartleby.toml, or else the ones the project's files show. */
+export async function projectRegistries(
+	config: ProjectConfig,
+	root: string,
+): Promise<Registry[]> {
+	return savedRegistries(config) ?? detectRegistries(root);
+}

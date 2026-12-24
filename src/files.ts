@@ -3,6 +3,20 @@ import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { describeFsError, errors } from "./messages.js";
 
+export const README_FILE = "README.md";
+
+/** The folder for the project page: index.md and the files beside it. */
+export const PAGE_FOLDER = "site";
+
+/** The page you edit, relative to the project's folder. */
+export const PAGE_FILE = `${PAGE_FOLDER}/index.md`;
+
+/** True if there's a file or folder at this path. */
+export async function exists(file: string): Promise<boolean> {
+	const info = await stat(file).catch(() => undefined);
+	return info !== undefined;
+}
+
 /**
  * A text file's contents, or undefined if it doesn't exist. Any other problem
  * reading it is an error that names `shown`, the path as the reader sees it.

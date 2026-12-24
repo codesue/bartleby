@@ -2,7 +2,8 @@ import { readdir, stat } from "node:fs/promises";
 import path from "node:path";
 import { CONFIG_FILE, type ProjectConfig, updateConfig } from "../config.js";
 import type { Context } from "../context.js";
-import { type KnownLicense, licenseFromFlag } from "../license.js";
+import { README_FILE } from "../files.js";
+import { licenseFromFlag, planLicense } from "../license.js";
 import { errors, problems, questions, report } from "../messages.js";
 import { Plan, runPlan } from "../plan.js";
 import { parseRegistries } from "../registries.js";
@@ -57,20 +58,6 @@ async function checkEmpty(root: string, shown: string): Promise<void> {
 	if ((await readdir(root)).length > 0) throw errors.folderNotEmpty(shown);
 }
 
-/** Plans LICENSE with the current year and the author. */
-export async function planLicense(
-	plan: Plan,
-	root: string,
-	license: KnownLicense,
-	author: string,
-	ctx: Context,
-): Promise<Plan> {
-	return plan.write(
-		path.join(root, "LICENSE"),
-		await render(license.template, { year: ctx.now.getFullYear(), author }),
-	);
-}
-
 /**
  * Makes a new project folder with a README, changelog, project page, Pages
  * workflow, and .github/, plus .gitignore and bartleby.toml, and LICENSE only
@@ -105,7 +92,7 @@ export async function newProject(
 	);
 
 	plan.write(
-		path.join(root, "README.md"),
+		path.join(root, README_FILE),
 		await renderReadme(readme, license, ctx),
 	);
 	await planChangelog(plan, root, readme.name, registries);

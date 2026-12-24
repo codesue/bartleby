@@ -4,8 +4,11 @@
 import { readdir } from "node:fs/promises";
 import path from "node:path";
 import { CONFIG_FILE, type ProjectConfig, textSetting } from "./config.js";
+import type { Context } from "./context.js";
 import { readIfExists } from "./files.js";
 import { errors, listWords } from "./messages.js";
+import type { Plan } from "./plan.js";
+import { render } from "./templates.js";
 
 export interface License {
 	/** What the README calls it, as in "released under the MIT License". */
@@ -124,4 +127,18 @@ export async function projectLicense(
 		return { title: license.title, file };
 	}
 	return licenseInFile(root);
+}
+
+/** Plans LICENSE with the current year and the author. */
+export async function planLicense(
+	plan: Plan,
+	root: string,
+	license: KnownLicense,
+	author: string,
+	ctx: Context,
+): Promise<Plan> {
+	return plan.write(
+		path.join(root, license.file),
+		await render(license.template, { year: ctx.now.getFullYear(), author }),
+	);
 }

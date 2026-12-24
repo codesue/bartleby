@@ -19,32 +19,30 @@ import {
 	updateConfig,
 } from "../config.js";
 import type { Context } from "../context.js";
-import { readIfExists } from "../files.js";
+import { PAGE_FILE, README_FILE, readIfExists } from "../files.js";
 import { type GitState, readGit } from "../git.js";
 import { releaseLink } from "../github.js";
 import {
-	isWebsite,
+	addressFlag,
 	lineFlag,
 	localDate,
+	optionalAddressProblem,
+	parseDate,
 	repositoryFlag,
 	repositoryValue,
+	savedAddress,
 	textValue,
-	websiteProblem,
 } from "../inputs.js";
 import { errors, problems, questions, report, warnings } from "../messages.js";
 import { packageVersion } from "../paths.js";
 import { Plan, runPlan } from "../plan.js";
-import { detectRegistries, savedRegistries } from "../registries.js";
+import { projectRegistries, savedRegistries } from "../registries.js";
 import { formatVersion, parseVersion, releaseBranch } from "../semver.js";
 import { shellQuote } from "../shell.js";
 import { render, renderHtml } from "../templates.js";
 import { readPackageJson, readPyproject } from "../versions.js";
-import { PAGES_WORKFLOW } from "./add/site.js";
-import { PAGE_FILE } from "./build/site.js";
-import { parseDate } from "./draft/inputs.js";
+import { PAGES_WORKFLOW } from "../workflows.js";
 import { readWorkflow } from "./existing.js";
-
-const README_FILE = "README.md";
 
 export interface RetireOptions {
 	dryRun?: boolean;
@@ -80,15 +78,6 @@ function finalReleaseFlag(value: string): string | null {
 	return formatVersion(version);
 }
 
-/** A web address from a flag, such as --alternative-url. */
-function addressFlag(flag: string, value: string): string {
-	const problem = websiteProblem(value);
-	if (problem === "notWebsite")
-		throw errors.invalidAlternativeUrl(flag, value.trim());
-	if (problem) throw errors.invalidValue(flag, problem);
-	return value.trim();
-}
-
 function checkFlags(options: RetireOptions, ctx: Context): Flags {
 	if (options.alternativeUrl !== undefined && options.alternative === undefined)
 		throw errors.alternativeUrlAlone();
@@ -101,7 +90,11 @@ function checkFlags(options: RetireOptions, ctx: Context): Flags {
 	if (options.alternative !== undefined) {
 		let url: string | null = null;
 		if (options.alternativeUrl !== undefined)
-			url = addressFlag("--alternative-url", options.alternativeUrl);
+			url = addressFlag(
+				"--alternative-url",
+				options.alternativeUrl,
+				errors.invalidAlternativeUrl,
+			);
 		flags.alternative = {
 			name: lineFlag("--alternative", options.alternative),
 			url,
@@ -141,14 +134,7 @@ async function alternativeValue(
 	if (flags.alternative) return flags.alternative;
 	const saved = textSetting(config, "alternative");
 	if (saved !== undefined) {
-		const url = textSetting(config, "alternative_url") ?? null;
-		if (url !== null && !isWebsite(url))
-			throw errors.badSavedValue(
-				CONFIG_FILE,
-				"alternative_url",
-				url,
-				"a full web address that starts with https:// or http://",
-			);
+		const url = savedAddress(config, "alternative_url") ?? null;
 		return { name: saved, url };
 	}
 	if (!ctx.prompter.interactive) return null;
@@ -164,11 +150,7 @@ async function alternativeValue(
 		message: questions.alternativeUrl,
 		flag: "--alternative-url",
 		placeholder: questions.alternativeUrlHint,
-		validate: (value) => {
-			if (value.trim() === "") return undefined;
-			const problem = websiteProblem(value);
-			return problem && problems[problem];
-		},
+		validate: optionalAddressProblem,
 	});
 	return { name: name.trim(), url: url.trim() || null };
 }
@@ -203,7 +185,7 @@ async function packageNames(
 
 /** Where the project is published, and under which names. */
 async function publishedAs(root: string, config: ProjectConfig) {
-	const registries = savedRegistries(config) ?? (await detectRegistries(root));
+	const registries = await projectRegistries(config, root);
 	const names = await packageNames(root);
 	return {
 		registries,

@@ -429,9 +429,13 @@ export const report = {
 	/** After a workflow publishes the release. `command` creates the GitHub release. */
 	githubRelease: (command: string) =>
 		`Once it's published, create the GitHub release:\n  ${command}`,
-	/** What release does to bartleby.toml when it holds the version. `registries` is set when it saves them too. */
-	setsVersion: (version: string, registries: string[] | undefined) =>
+	/** What release does to a version file. `registries` is set when it also saves them, in bartleby.toml. */
+	setsVersion: (version: string, registries?: string[]) =>
 		`sets version to ${version}${registries ? " and saves registries" : ""}`,
+	/** What release does to CHANGELOG.md. */
+	movesUnreleased: (version: string) => `moves Unreleased under ${version}`,
+	/** What update does to the Pages workflow. `range` is such as ^0.3.0. */
+	setsRange: (range: string) => `runs Bartleby ${range}`,
 	/** What retire does to README.md and site/index.md, and to CHANGELOG.md. */
 	addsNotice: "adds the retirement notice",
 	addsRetired: "adds a Retired section",
@@ -779,6 +783,10 @@ export const checks = {
 const quoteHex =
 	"In a shell, quote a color that starts with #, as in --accent '#8db872'.";
 
+/** What every setting for an address takes. */
+export const webAddress =
+	"a full web address that starts with https:// or http://";
+
 /** Why Bartleby didn't ask for a missing value. */
 const noQuestions = {
 	outsideTerminal: "Bartleby only asks questions when it runs in a terminal",
@@ -925,21 +933,21 @@ export const errors = {
 	invalidWebsite: (flag: string, value: string) =>
 		new BartlebyError(
 			`Could not use "${value}" as the author website`,
-			"it should be a full web address that starts with https:// or http://",
+			`it should be ${webAddress}`,
 			`Pass ${flag} with a full address, such as ${flag} https://example.com.`,
 			EXIT_USAGE,
 		),
 	invalidBlog: (flag: string, value: string) =>
 		new BartlebyError(
 			`Could not use "${value}" as the blog's address`,
-			"it should be a full web address that starts with https:// or http://",
+			`it should be ${webAddress}`,
 			`Pass ${flag} with a full address, such as ${flag} https://blog.example.com.`,
 			EXIT_USAGE,
 		),
 	invalidPageUrl: (flag: string, value: string) =>
 		new BartlebyError(
 			`Could not use "${value}" as the page's address`,
-			"it should be a full web address that starts with https:// or http://",
+			`it should be ${webAddress}`,
 			`Pass ${flag} with the page's full address, such as ${flag} https://you.github.io/project/.`,
 			EXIT_USAGE,
 		),
@@ -1039,7 +1047,7 @@ export const errors = {
 	invalidRepository: (flag: string, value: string) =>
 		new BartlebyError(
 			`Could not use "${value}" as the repository`,
-			"it should be a full web address that starts with https:// or http://",
+			`it should be ${webAddress}`,
 			`Pass ${flag} with the repository's address, such as ${flag} https://github.com/you/project.`,
 			EXIT_USAGE,
 		),
@@ -1244,7 +1252,7 @@ export const errors = {
 	invalidAlternativeUrl: (flag: string, value: string) =>
 		new BartlebyError(
 			`Could not use "${value}" as the alternative's address`,
-			"it should be a full web address that starts with https:// or http://",
+			`it should be ${webAddress}`,
 			`Pass ${flag} with a full address, such as ${flag} https://example.com.`,
 			EXIT_USAGE,
 		),

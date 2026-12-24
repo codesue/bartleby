@@ -8,6 +8,7 @@ import {
 } from "../../config.js";
 import type { Context } from "../../context.js";
 import type { ProjectDetails } from "../../details.js";
+import { README_FILE } from "../../files.js";
 import { textValue } from "../../inputs.js";
 import { type License, projectLicense } from "../../license.js";
 import { questions } from "../../messages.js";
@@ -127,7 +128,7 @@ export async function addReadme(options: AddReadmeOptions, ctx: Context) {
 	const values = await readmeValues(options, config, ctx.cwd, ctx);
 	const settings = updateConfig(config, { ...values });
 	const plan = new Plan(ctx.cwd)
-		.write("README.md", await renderReadme(values, license, ctx))
+		.write(README_FILE, await renderReadme(values, license, ctx))
 		.update(CONFIG_FILE, settings.contents, settings.changed);
 	return runAddPlan(plan, options, ctx);
 }

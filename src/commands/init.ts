@@ -1,4 +1,5 @@
 import path from "node:path";
+import { CHANGELOG_FILE } from "../changelog.js";
 import {
 	CONFIG_FILE,
 	type ProjectConfig,
@@ -8,17 +9,20 @@ import {
 } from "../config.js";
 import type { Context } from "../context.js";
 import { type NamedLicense, projectDetails } from "../details.js";
+import { exists, PAGE_FILE, PAGE_FOLDER, README_FILE } from "../files.js";
 import { pageIgnoredBy, planSiteIgnore } from "../gitignore.js";
 import {
 	type KnownLicense,
 	licenseByName,
 	licenseFromFlag,
 	licenseInFile,
+	planLicense,
 	projectLicense,
 } from "../license.js";
 import { errors, listWords, questions, report, warnings } from "../messages.js";
 import { type Outcome, Plan, runAddPlan, type WriteOptions } from "../plan.js";
 import { parseRegistries } from "../registries.js";
+import { PAGES_WORKFLOW } from "../workflows.js";
 import { planChangelog } from "./add/changelog.js";
 import {
 	GITHUB_FILES,
@@ -36,16 +40,12 @@ import {
 } from "./add/readme.js";
 import {
 	type AddSiteOptions,
-	PAGES_WORKFLOW,
 	planSite,
 	type SiteValues,
 	siteSettings,
 	siteValues,
 	wroteNewWorkflow,
 } from "./add/site.js";
-import { PAGE_FILE } from "./build/site.js";
-import { exists } from "./existing.js";
-import { planLicense } from "./new.js";
 
 /** What init can add, by the names --add takes. They match the add commands. */
 const CHOICES = ["readme", "changelog", "github", "site"] as const;
@@ -53,15 +53,15 @@ type Choice = (typeof CHOICES)[number];
 
 /** The files each choice writes. */
 const FILES: Record<Choice, string[]> = {
-	readme: ["README.md"],
-	changelog: ["CHANGELOG.md", "RELEASING.md"],
+	readme: [README_FILE],
+	changelog: [CHANGELOG_FILE, "RELEASING.md"],
 	github: GITHUB_FILES.map((file) => `.github/${file}`),
 	site: [PAGE_FILE, PAGES_WORKFLOW],
 };
 
 /** The file that says which license the project has, for each choice with one. */
 const MENTIONS_LICENSE = {
-	readme: "README.md",
+	readme: README_FILE,
 	github: ".github/PULL_REQUEST_TEMPLATE.md",
 } satisfies Partial<Record<Choice, string>>;
 
@@ -121,7 +121,7 @@ async function reasonNotTicked(
 	const reasons = questions.notTicked;
 	if (choice === "site") {
 		if ((await pageIgnoredBy(root)).length > 0) return reasons.siteIgnored;
-		if (await exists(path.join(root, "site"))) return reasons.siteExists;
+		if (await exists(path.join(root, PAGE_FOLDER))) return reasons.siteExists;
 		return undefined;
 	}
 	const count = await countExisting(root, choice);
@@ -324,7 +324,7 @@ export async function initProject(options: InitOptions, ctx: Context) {
 
 	const plan = new Plan(root);
 	if (has("readme") && readme)
-		plan.write("README.md", await renderReadme(readme, license, ctx));
+		plan.write(README_FILE, await renderReadme(readme, license, ctx));
 	if (has("changelog"))
 		await planChangelog(plan, root, settings.name ?? "", registries);
 	if (licenseToWrite)

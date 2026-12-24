@@ -8,9 +8,10 @@ import {
 	textSetting,
 } from "./config.js";
 import type { Context } from "./context.js";
+import type { BartlebyError } from "./errors.js";
 import { publicFolder } from "./files.js";
 import { pagesAddress } from "./github.js";
-import { errors, problems, questions } from "./messages.js";
+import { errors, problems, questions, webAddress } from "./messages.js";
 import { lineProblem, type TextQuestion } from "./prompter.js";
 
 /** A flag's value, trimmed. Empty or multi-line values are errors. */
@@ -66,20 +67,47 @@ export async function directoryValue(
 }
 
 /** Whether `value` is a full web address, such as https://example.com. */
-export function isWebsite(value: string): boolean {
+function isWebAddress(value: string): boolean {
 	if (!URL.canParse(value)) return false;
 	const url = new URL(value);
 	return (url.protocol === "https:" || url.protocol === "http:") && !!url.host;
 }
 
-/** The problem with a web address, such as the author website, if it has one. */
-export function websiteProblem(
+/**
+ * A web address from a flag, trimmed. `invalid` makes the error for one that
+ * isn't a full address.
+ */
+export function addressFlag(
+	flag: string,
 	value: string,
-): "empty" | "multiline" | "notWebsite" | undefined {
+	invalid: (flag: string, value: string) => BartlebyError,
+): string {
+	const address = lineFlag(flag, value);
+	if (!isWebAddress(address)) throw invalid(flag, address);
+	return address;
+}
+
+/** A web address saved in bartleby.toml, or undefined if it's missing. One that isn't a full address is an error. */
+export function savedAddress(
+	config: ProjectConfig,
+	key: TextSetting,
+): string | undefined {
+	const saved = textSetting(config, key);
+	if (saved === undefined || isWebAddress(saved)) return saved;
+	throw errors.badSavedValue(CONFIG_FILE, key, saved, webAddress);
+}
+
+/** Shown under a question about a web address while it's asked. */
+export function addressProblem(value: string): string | undefined {
 	const problem = lineProblem(value);
-	if (problem) return problem;
-	if (!isWebsite(value.trim())) return "notWebsite";
-	return undefined;
+	if (problem) return problems[problem];
+	return isWebAddress(value.trim()) ? undefined : problems.notWebsite;
+}
+
+/** The same, for a web address that can be left empty. */
+export function optionalAddressProblem(value: string): string | undefined {
+	if (value.trim() === "") return undefined;
+	return addressProblem(value);
 }
 
 /**
@@ -93,33 +121,16 @@ export async function authorWebsiteValue(
 	ctx: Context,
 ): Promise<string> {
 	const flag = "--author-website";
-	if (flagValue !== undefined) {
-		const problem = websiteProblem(flagValue);
-		if (problem === "notWebsite")
-			throw errors.invalidWebsite(flag, flagValue.trim());
-		if (problem) throw errors.invalidValue(flag, problem);
-		return flagValue.trim();
-	}
-	const saved = textSetting(config, "author_website");
-	if (saved !== undefined) {
-		if (!isWebsite(saved))
-			throw errors.badSavedValue(
-				CONFIG_FILE,
-				"author_website",
-				saved,
-				"a full web address that starts with https:// or http://",
-			);
-		return saved;
-	}
+	if (flagValue !== undefined)
+		return addressFlag(flag, flagValue, errors.invalidWebsite);
+	const saved = savedAddress(config, "author_website");
+	if (saved !== undefined) return saved;
 	const answer = await ctx.prompter.text({
 		message: questions.authorWebsite,
 		flag,
 		setting: "author_website",
 		placeholder: questions.authorWebsiteHint,
-		validate: (value) => {
-			const problem = websiteProblem(value);
-			return problem && problems[problem];
-		},
+		validate: addressProblem,
 	});
 	return answer.trim();
 }
@@ -135,37 +146,52 @@ export async function authorBlogValue(
 	ctx: Context,
 ): Promise<string | null> {
 	const flag = "--author-blog";
-	if (flagValue !== undefined) {
-		const problem = websiteProblem(flagValue);
-		if (problem === "notWebsite")
-			throw errors.invalidBlog(flag, flagValue.trim());
-		if (problem) throw errors.invalidValue(flag, problem);
-		return flagValue.trim();
-	}
-	const saved = textSetting(config, "author_blog");
-	if (saved !== undefined) {
-		if (!isWebsite(saved))
-			throw errors.badSavedValue(
-				CONFIG_FILE,
-				"author_blog",
-				saved,
-				"a full web address that starts with https:// or http://",
-			);
-		return saved;
-	}
+	if (flagValue !== undefined)
+		return addressFlag(flag, flagValue, errors.invalidBlog);
+	const saved = savedAddress(config, "author_blog");
+	if (saved !== undefined) return saved;
 	if (!ctx.prompter.interactive) return null;
 	const answer = await ctx.prompter.text({
 		message: questions.authorBlog,
 		flag,
 		setting: "author_blog",
 		placeholder: questions.authorBlogHint,
-		validate: (value) => {
-			if (value.trim() === "") return undefined;
-			const problem = websiteProblem(value);
-			return problem && problems[problem];
-		},
+		validate: optionalAddressProblem,
 	});
 	return answer.trim() || null;
+}
+
+/** The repository from --repository. */
+export function repositoryFlag(value: string): string {
+	return addressFlag("--repository", value, errors.invalidRepository);
+}
+
+/**
+ * The project's repository, which drafts, retirement notices, and the version
+ * on the project page link to: from --repository, then bartleby.toml, then a
+ * question.
+ */
+export async function repositoryValue(
+	flagValue: string | undefined,
+	config: ProjectConfig,
+	ctx: Context,
+): Promise<string> {
+	if (flagValue !== undefined) return repositoryFlag(flagValue);
+	const saved = savedAddress(config, "repository");
+	if (saved !== undefined) return saved;
+	const answer = await ctx.prompter.text({
+		message: questions.repository,
+		flag: "--repository",
+		setting: "repository",
+		placeholder: questions.repositoryHint,
+		validate: (value) => {
+			const problem = addressProblem(value);
+			// Show a repository as the example, not a website.
+			if (problem === problems.notWebsite) return problems.notRepository;
+			return problem;
+		},
+	});
+	return answer.trim();
 }
 
 /**
@@ -181,52 +207,6 @@ export function pageUrl(value: string): string {
 	return url.href;
 }
 
-/** The repository from --repository. */
-export function repositoryFlag(value: string): string {
-	const flag = "--repository";
-	const problem = websiteProblem(value);
-	if (problem === "notWebsite")
-		throw errors.invalidRepository(flag, value.trim());
-	if (problem) throw errors.invalidValue(flag, problem);
-	return value.trim();
-}
-
-/**
- * The project's repository, which drafts, retirement notices, and the version
- * on the project page link to: from --repository, then bartleby.toml, then a
- * question.
- */
-export async function repositoryValue(
-	flagValue: string | undefined,
-	config: ProjectConfig,
-	ctx: Context,
-): Promise<string> {
-	if (flagValue !== undefined) return repositoryFlag(flagValue);
-	const saved = textSetting(config, "repository");
-	if (saved !== undefined) {
-		if (!isWebsite(saved))
-			throw errors.badSavedValue(
-				CONFIG_FILE,
-				"repository",
-				saved,
-				"a full web address that starts with https:// or http://",
-			);
-		return saved;
-	}
-	const answer = await ctx.prompter.text({
-		message: questions.repository,
-		flag: "--repository",
-		setting: "repository",
-		placeholder: questions.repositoryHint,
-		validate: (value) => {
-			const problem = websiteProblem(value);
-			if (problem === "notWebsite") return problems.notRepository;
-			return problem && problems[problem];
-		},
-	});
-	return answer.trim();
-}
-
 /**
  * The project page's address, for its canonical link and social preview:
  * from --page-url, then bartleby.toml, then a question. The question offers the
@@ -239,36 +219,34 @@ export async function pageUrlValue(
 	repository: string,
 ): Promise<string> {
 	const flag = "--page-url";
-	if (flagValue !== undefined) {
-		const problem = websiteProblem(flagValue);
-		if (problem === "notWebsite")
-			throw errors.invalidPageUrl(flag, flagValue.trim());
-		if (problem) throw errors.invalidValue(flag, problem);
-		return pageUrl(flagValue);
-	}
-	const saved = textSetting(config, "page_url");
-	if (saved !== undefined) {
-		if (!isWebsite(saved))
-			throw errors.badSavedValue(
-				CONFIG_FILE,
-				"page_url",
-				saved,
-				"a full web address that starts with https:// or http://",
-			);
-		return pageUrl(saved);
-	}
+	if (flagValue !== undefined)
+		return pageUrl(addressFlag(flag, flagValue, errors.invalidPageUrl));
+	const saved = savedAddress(config, "page_url");
+	if (saved !== undefined) return pageUrl(saved);
 	const answer = await ctx.prompter.text({
 		message: questions.pageUrl,
 		flag,
 		setting: "page_url",
 		placeholder: questions.pageUrlHint,
 		initialValue: pagesAddress(repository),
-		validate: (value) => {
-			const problem = websiteProblem(value);
-			return problem && problems[problem];
-		},
+		validate: addressProblem,
 	});
 	return pageUrl(answer);
+}
+
+/** Checks a YYYY-MM-DD date, which must be a real day. */
+export function parseDate(value: string): string {
+	const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
+	if (!match) throw errors.invalidDate(value);
+	const [year, month, day] = match.slice(1).map(Number) as [
+		number,
+		number,
+		number,
+	];
+	const date = new Date(Date.UTC(year, month - 1, day));
+	if (date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day)
+		throw errors.invalidDate(value);
+	return match[0];
 }
 
 /** Today's date where you are, as YYYY-MM-DD. Never the UTC date. */

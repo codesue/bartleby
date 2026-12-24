@@ -6,21 +6,6 @@ import { lineProblem } from "../../prompter.js";
 import { formatVersion, parseVersion } from "../../semver.js";
 import { slugify } from "../../slug.js";
 
-/** Checks a YYYY-MM-DD date, which must be a real day. */
-export function parseDate(value: string): string {
-	const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
-	if (!match) throw errors.invalidDate(value);
-	const [year, month, day] = match.slice(1).map(Number) as [
-		number,
-		number,
-		number,
-	];
-	const date = new Date(Date.UTC(year, month - 1, day));
-	if (date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day)
-		throw errors.invalidDate(value);
-	return match[0];
-}
-
 /** Tags separated by commas, trimmed, without empty or repeated ones. */
 export function parseTags(value: string): string[] {
 	const tags = value

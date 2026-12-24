@@ -9,7 +9,7 @@ import {
 	textSetting,
 } from "../../config.js";
 import type { Context } from "../../context.js";
-import { readIfExists } from "../../files.js";
+import { PAGE_FILE, PAGE_FOLDER, readIfExists } from "../../files.js";
 import { releaseLink } from "../../github.js";
 import { SITE_FOLDER } from "../../gitignore.js";
 import {
@@ -37,13 +37,6 @@ import { projectVersion } from "../../versions.js";
 import { iconValues, planIcon, warnLowContrast } from "../add/icon.js";
 import { planStyles } from "../add/styles.js";
 
-/** The page you edit, and the folder its files sit in. */
-const SOURCE = "site";
-const PAGE = "index.md";
-
-/** The page you edit, relative to the project's folder. */
-export const PAGE_FILE = `${SOURCE}/${PAGE}`;
-
 /** site/index.md, or an error that says how to write it. */
 async function readPage(root: string): Promise<string> {
 	const page = await readIfExists(path.join(root, PAGE_FILE), PAGE_FILE);
@@ -53,7 +46,7 @@ async function readPage(root: string): Promise<string> {
 
 /** Every file in site/ apart from index.md, as paths relative to site/. */
 async function otherFiles(root: string): Promise<string[]> {
-	const folder = path.join(root, SOURCE);
+	const folder = path.join(root, PAGE_FOLDER);
 	const entries = await readdir(folder, {
 		recursive: true,
 		withFileTypes: true,
@@ -63,7 +56,7 @@ async function otherFiles(root: string): Promise<string[]> {
 		.map((entry) =>
 			path.relative(folder, path.join(entry.parentPath, entry.name)),
 		)
-		.filter((file) => file !== PAGE)
+		.filter((file) => file !== path.basename(PAGE_FILE))
 		.sort();
 }
 
@@ -213,8 +206,8 @@ export async function buildSite(options: WriteOptions, ctx: Context) {
 		const target = path.join(out, file);
 		const shown = file.split(path.sep).join("/");
 		if (written.has(target))
-			throw errors.siteFileClash(`${SOURCE}/${shown}`, shown, SITE_FOLDER);
-		plan.write(target, await readFile(path.join(root, SOURCE, file)));
+			throw errors.siteFileClash(`${PAGE_FOLDER}/${shown}`, shown, SITE_FOLDER);
+		plan.write(target, await readFile(path.join(root, PAGE_FOLDER, file)));
 	}
 
 	return runPlan(plan, { dryRun: options.dryRun, force: true }, ctx);

@@ -1,25 +1,22 @@
 // What a project already has from Bartleby, for the commands that compare it
 // with the running version: update, which changes it, and check, which reports.
-import { stat } from "node:fs/promises";
 import path from "node:path";
 import { CHANGELOG_FILE } from "../changelog.js";
 import { type ProjectConfig, textSetting } from "../config.js";
-import { readIfExists } from "../files.js";
+import { exists, readIfExists } from "../files.js";
 import { projectLicense } from "../license.js";
 import { errors } from "../messages.js";
 import { packageVersion } from "../paths.js";
 import { Plan } from "../plan.js";
 import type { Registry } from "../registries.js";
+import { areCompatible, parseVersion, type Version } from "../semver.js";
 import {
-	areCompatible,
-	caretRange,
-	parseVersion,
-	type Version,
-} from "../semver.js";
-import { PUBLISH_WORKFLOW } from "../workflows.js";
+	bartlebyVersion,
+	PAGES_WORKFLOW,
+	PUBLISH_WORKFLOW,
+} from "../workflows.js";
 import { changelogName, planChangelog } from "./add/changelog.js";
 import { planGithub } from "./add/github.js";
-import { bartlebyVersion, PAGES_WORKFLOW } from "./add/site.js";
 import { planStyles } from "./add/styles.js";
 
 /**
@@ -34,10 +31,6 @@ const REGISTRY_FILES = [
 	".github/dependabot.yml",
 	PUBLISH_WORKFLOW,
 ];
-
-/** True if there's a file or folder at this path. */
-export const exists = async (file: string) =>
-	(await stat(file).catch(() => undefined)) !== undefined;
 
 /** True if the project has a file whose text depends on its registries. */
 export async function usesRegistries(root: string): Promise<boolean> {
@@ -101,9 +94,6 @@ export interface Workflow {
 	/** True when that range is too old to include the running Bartleby. */
 	isOlder: boolean;
 }
-
-/** The range for the running Bartleby, such as ^0.3.0. */
-export const currentRange = () => caretRange(bartlebyVersion());
 
 /** Negative when `a` is of an earlier minor version than `b`, 0 when they share one. */
 const compareMinors = (a: Version, b: Version) =>

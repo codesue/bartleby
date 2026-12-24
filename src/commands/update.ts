@@ -7,19 +7,21 @@ import {
 	updateConfig,
 } from "../config.js";
 import type { Context } from "../context.js";
-import { readIfExists } from "../files.js";
+import { PAGE_FILE, readIfExists } from "../files.js";
 import { errors, report } from "../messages.js";
-import { runPlan, type WriteOptions } from "../plan.js";
+import { runAddPlan, type WriteOptions } from "../plan.js";
 import { SettingsOnlyPrompter } from "../prompter.js";
 import { detectRegistries, savedRegistries } from "../registries.js";
 import { parsePage } from "../site.js";
-import { publishWorkflowRegistries } from "../workflows.js";
-import { changelogName } from "./add/changelog.js";
-import { registriesValue, warnOtherPublishers } from "./add/github.js";
-import { PAGES_WORKFLOW } from "./add/site.js";
-import { PAGE_FILE, pageSettings } from "./build/site.js";
 import {
 	currentRange,
+	PAGES_WORKFLOW,
+	publishWorkflowRegistries,
+} from "../workflows.js";
+import { changelogName } from "./add/changelog.js";
+import { registriesValue, warnOtherPublishers } from "./add/github.js";
+import { pageSettings } from "./build/site.js";
+import {
 	planExisting,
 	readWorkflow,
 	usesRegistries,
@@ -96,7 +98,7 @@ export async function updateProject(options: WriteOptions, ctx: Context) {
 		plan.edit(
 			PAGES_WORKFLOW,
 			workflow.isOlder ? setRange(workflow, range) : workflow.text,
-			`runs Bartleby ${range}`,
+			report.setsRange(range),
 		);
 
 	const page = await readIfExists(path.join(root, PAGE_FILE), PAGE_FILE);
@@ -110,11 +112,7 @@ export async function updateProject(options: WriteOptions, ctx: Context) {
 	if (plan.files.length === 0 && !workflow) throw errors.nothingToUpdate();
 	await warnOtherPublishers(root, await publishWorkflowRegistries(root), ctx);
 
-	const outcomes = await runPlan(
-		plan,
-		{ ...options, warnBeforeReplacing: true },
-		ctx,
-	);
+	const outcomes = await runAddPlan(plan, options, ctx);
 	if (workflow && !workflow.hasRange) {
 		const lines = options.dryRun ? report.dryRun : report.done;
 		ctx.stdout.write(
