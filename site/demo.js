@@ -618,7 +618,7 @@
 		],
 		[
 			"bartleby draft",
-			"Writes a draft when you ask for one: a blog post for your site, or a microblog or newsletter post to send yourself.",
+			"Writes a draft when you ask for one: a blog post for your site, or a microblog post or newsletter for you to post or send.",
 		],
 		[
 			"bartleby release",

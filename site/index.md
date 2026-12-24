@@ -1,14 +1,14 @@
 # Bartleby
 
-I start a lot of projects, and every one begins the same way. I copy the README from the last one, fix the name in six places, dig up the stylesheet, export a favicon at three sizes, and paste in the same note about pull requests. Scaffold a project myself? I would prefer not to.
+I start a lot of projects, and every one begins the same way. I copy the README from the last one, fix the name in six places, and dig up the stylesheet. Then I export a favicon at three sizes and paste in the same note about pull requests. Scaffold a project myself? I would prefer not to.
 
-So Bartleby does it for me. One command gives a new project the same README, GitHub templates, and project page as the others, in its own accent color. From the first commit it looks and sounds like something I made, and it still looks like itself.
+So Bartleby does it for me. One command gives a new project the same README, GitHub templates, and project page as the others, in its own accent color. From the first commit, it looks and sounds like something I made, and it still looks like itself.
 
 <p class="aside muted">The demo below is a simulation.</p>
 
 ## Try it
 
-Give a project a name and an accent, then run the command. The terminal shows what Bartleby would say, and the files it writes show up underneath. Run `add icon` with a new accent to see how it asks before replacing anything.
+Give a project a name and an accent, then run the command. The terminal shows what Bartleby would say, and the files it writes show up underneath. Run `add icon` twice, with a different accent the second time, to see how it asks before replacing anything.
 
 <link rel="stylesheet" href="demo.css">
 <script src="demo-data.js" defer></script>
@@ -33,7 +33,7 @@ Give a project a name and an accent, then run the command. The terminal shows wh
 <input type="text" id="f-hex" value="#e0b84c" spellcheck="false" aria-label="Custom hex color" hidden>
 </div>
 <div class="opts">
-<label class="ck"><input type="checkbox" id="f-dry">Dry run (<code>--dry-run</code>)</label>
+<label class="ck"><input type="checkbox" id="f-dry"><span>Dry run (<code>--dry-run</code>)</span></label>
 <label class="ck"><input type="checkbox" id="f-license">Add an MIT license</label>
 </div>
 <div class="go"><button type="submit" class="button-primary" id="run">Run it</button><button type="button" class="quiet" id="copycmd" aria-label="Copy command">Copy</button><button type="button" class="quiet" id="clear">Start over</button></div>
@@ -49,7 +49,7 @@ Give a project a name and an accent, then run the command. The terminal shows wh
 
 ## The look
 
-Every project gets the same paper-and-ink base, the same three typefaces, and a byline at the bottom of the site. The accent is the only thing that changes.
+Every project gets the same paper-and-ink base, the same three typefaces, and a byline at the bottom of the site. Only the accent and the icon's letter change.
 
 <figure class="wide" id="look">
 <div class="panel" id="look-panel">
@@ -86,7 +86,7 @@ Install it from npm. It needs Node 24 or later.
 
 <div class="cl"><pre><code id="npmline">npm install -g @codesue/bartleby</code></pre><button type="button" id="copynpm">Copy</button></div>
 <ul class="cmds" id="cmds"></ul>
-<p class="small muted install-note">Every command that writes can do a dry run with <code>--dry-run</code>. Running one again is safe: it leaves identical files alone, asks before replacing a file you edit, and never deletes a file.</p>
+<p class="small muted install-note">Every command that writes can do a dry run with <code>--dry-run</code>. The commands that add files leave identical ones alone and ask before replacing one you've edited. No command deletes a file.</p>
 
 <!-- When the first post about Bartleby is live, remove the comment marks around this section. List every post, newest first. -->
 
