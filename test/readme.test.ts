@@ -32,8 +32,6 @@ describe("README.md", () => {
 			const result = await cli([...commandWords(line), "--help"], {
 				cwd: await tempDir(),
 			});
-			// An unknown command shows the help of the command above it, so the
-			// usage line is what tells them apart.
 			const usage = result.stdout.split("\n")[0]?.replace(" [options]", "");
 			expect(usage, line).toBe(`Usage: ${synopsis(line)}`);
 		}

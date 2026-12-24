@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { packageVersion } from "../src/paths.js";
 import { FIRST_VERSION } from "../src/versions.js";
-import { cli, FakePrompter, tempDir } from "./helpers.js";
+import { cli, FakePrompter, snapshotTree, tempDir } from "./helpers.js";
 
 describe("bartleby", () => {
 	it("prints its version", async () => {
@@ -40,6 +40,32 @@ describe("bartleby", () => {
 			"update",
 		]);
 	});
+
+	it.each([
+		["help", ["--help"]],
+		["help add", ["add", "--help"]],
+		["help draft post note", ["draft", "post", "note", "--help"]],
+		["help new demo", ["new", "--help"]],
+	])("shows the same help for bartleby %s as for %j", async (words, flag) => {
+		const cwd = await tempDir();
+		const result = await cli(words.split(" "), { cwd });
+		expect(result).toEqual(await cli(flag, { cwd }));
+		expect(result.code).toBe(0);
+		expect(await snapshotTree(cwd)).toEqual(new Map());
+	});
+
+	it.each(["help add scrivener", "add scrivener --help", "add scrivener -h"])(
+		"uses exit code 2 for bartleby %s, a command it doesn't have",
+		async (words) => {
+			const cwd = await tempDir();
+			expect(await cli(words.split(" "), { cwd })).toEqual({
+				code: 2,
+				stdout: "",
+				stderr:
+					"Could not run bartleby add scrivener: scrivener isn't one of styles, readme, icon, changelog, github, or site.\nPick one of those.\n",
+			});
+		},
+	);
 
 	it("says in new's help which version a project starts at", async () => {
 		const result = await cli(["new", "--help"], { cwd: await tempDir() });

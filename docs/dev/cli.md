@@ -100,6 +100,10 @@ Errors about the command line itself, such as a flag the command doesn't take, f
 
 Help follows [clig.dev](https://clig.dev/). `bartleby --help` describes each command in one line, and the command's own help says more. Where examples help, a command's help ends with them, one per line with a `#` comment, as in the README's Usage section.
 
+`bartleby help release` does the same as `bartleby release --help`, for people who try that first. `bartleby --help` doesn't list `help` as a command.
+
+Asking for help with a command Bartleby doesn't have, such as `bartleby add logo --help`, is an error that lists the commands it does have.
+
 ## Problems and differences
 
 `check` sorts what it finds into two groups:

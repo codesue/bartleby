@@ -359,10 +359,39 @@ export function buildProgram(outerCtx: Context): Command {
 	return program;
 }
 
+/** The command that `words` name, such as draft post. Fails on one Bartleby doesn't have. */
+function findCommand(program: Command, words: string[]): Command {
+	let command = program;
+	for (const word of words) {
+		const known = command.commands;
+		// The rest are flags or values, such as the path in new demo.
+		if (known.length === 0 || word.startsWith("-")) break;
+		const next = known.find((sub) => sub.name() === word);
+		if (!next)
+			throw errors.unknownCommand(
+				word,
+				fullName(command),
+				listWords(
+					known.map((sub) => sub.name()),
+					"or",
+				),
+			);
+		command = next;
+	}
+	return command;
+}
+
 /** Runs Bartleby with the given arguments (without `node` and the script) and returns the exit code. */
 export async function run(argv: string[], ctx: Context): Promise<number> {
 	try {
-		await buildProgram(ctx).parseAsync(argv, { from: "user" });
+		const program = buildProgram(ctx);
+		// bartleby help draft post does what bartleby draft post --help does. The
+		// list of commands leaves it out, because it says how to get help already.
+		if (argv[0] === "help") findCommand(program, argv.slice(1)).help();
+		// For a command it doesn't have, commander would show the program's help.
+		if (argv.includes("--help") || argv.includes("-h"))
+			findCommand(program, argv);
+		await program.parseAsync(argv, { from: "user" });
 		return EXIT_OK;
 	} catch (error) {
 		if (error instanceof CommanderError) {
