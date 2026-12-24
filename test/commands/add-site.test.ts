@@ -119,6 +119,54 @@ describe("bartleby add site", () => {
 		expect((await snapshotTree(dir)).size).toBe(0);
 	});
 
+	it("names the blog in the Writing section, and saves it as it was given", async () => {
+		const dir = await tempDir();
+		const blog = "https://example.com/blog/";
+		await cli(["add", "site", ...flags, "--author-blog", blog], { cwd: dir });
+		expect(await read(dir, "site/index.md")).toContain(
+			"I write about building Demo on my blog, example.com/blog.\n",
+		);
+		expect(parse(await read(dir, "bartleby.toml")).author_blog).toBe(blog);
+		// The saved blog is used without the flag, so the page comes out the same.
+		const again = await cli(["add", "site"], { cwd: dir });
+		expect(again.stdout).toContain(
+			"Left site/index.md as it is (no changes)\n",
+		);
+	});
+
+	it("leaves out the Writing section when there's no blog, and saves none", async () => {
+		const dir = await tempDir();
+		const prompter = new FakePrompter({ "--author-blog": "" });
+		const result = await cli(["add", "site", ...flags], { cwd: dir, prompter });
+		expect(result.code).toBe(0);
+		expect(prompter.asked).toEqual(["--author-blog"]);
+		const page = await read(dir, "site/index.md");
+		expect(page).not.toContain("Writing");
+		expect(page).not.toContain("blog");
+		expect(await read(dir, "bartleby.toml")).not.toContain("author_blog");
+	});
+
+	it("rejects a blog that isn't a full address, from the flag or bartleby.toml", async () => {
+		const dir = await tempDir();
+		const flagged = await cli(
+			["add", "site", ...flags, "--author-blog", "codesue.com"],
+			{ cwd: dir },
+		);
+		expect(flagged.code).toBe(2);
+		expect(flagged.stderr).toBe(
+			'Could not use "codesue.com" as the blog\'s address: it should be a full web address that starts with https:// or http://.\nPass --author-blog with a full address, such as --author-blog https://blog.example.com.\n',
+		);
+		expect((await snapshotTree(dir)).size).toBe(0);
+		await writeFile(
+			path.join(dir, "bartleby.toml"),
+			'author_blog = "codesue.com"\n',
+		);
+		const saved = await cli(["add", "site", ...flags], { cwd: dir });
+		expect(saved.stderr).toMatch(
+			/^Could not use author_blog = "codesue\.com" from bartleby\.toml: /,
+		);
+	});
+
 	it("leaves .gitignore alone when it already ignores _site/", async () => {
 		const dir = await tempDir();
 		await writeFile(path.join(dir, ".gitignore"), "node_modules/\n/_site\n");
@@ -147,6 +195,7 @@ describe("bartleby add site", () => {
 		);
 		const prompter = new FakePrompter({
 			"--author-website": "https://suzenfylke.com",
+			"--author-blog": "",
 			"--repository": "https://github.com/codesue/demo",
 			"--page-url": "https://suzenfylke.com/demo/",
 			"--initial": "D",
@@ -156,6 +205,7 @@ describe("bartleby add site", () => {
 		expect(result.code).toBe(0);
 		expect(prompter.asked).toEqual([
 			"--author-website",
+			"--author-blog",
 			"--repository",
 			"--page-url",
 			"--initial",

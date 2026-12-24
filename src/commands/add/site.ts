@@ -10,6 +10,7 @@ import type { Context } from "../../context.js";
 import type { ProjectDetails } from "../../details.js";
 import { pageIgnoredBy, planSiteIgnore } from "../../gitignore.js";
 import {
+	authorBlogValue,
 	authorWebsiteValue,
 	pageUrlValue,
 	repositoryValue,
@@ -24,6 +25,7 @@ import {
 	wroteNewFile,
 } from "../../plan.js";
 import { caretRange, parseVersion } from "../../semver.js";
+import { shownAddress } from "../../social-preview.js";
 import { render } from "../../templates.js";
 import { type IconValues, iconValues, warnLowContrast } from "./icon.js";
 import {
@@ -34,6 +36,7 @@ import {
 
 export interface AddSiteOptions extends ReadmeOptions, WriteOptions {
 	authorWebsite?: string;
+	authorBlog?: string;
 	repository?: string;
 	pageUrl?: string;
 	initial?: string;
@@ -43,6 +46,8 @@ export interface AddSiteOptions extends ReadmeOptions, WriteOptions {
 export interface SiteValues {
 	readme: ReadmeValues;
 	authorWebsite: string;
+	/** The address of the author's blog, or null if there's none. */
+	authorBlog: string | null;
 	/** The repository's address, such as https://github.com/you/project. */
 	repository: string;
 	/** The page's address, such as https://you.github.io/project/. */
@@ -51,11 +56,12 @@ export interface SiteValues {
 }
 
 /**
- * Everything `build site` needs from bartleby.toml, asking for any value that
- * wasn't passed or saved: the README values, the author's website, the
- * repository, the page's address, the initial, and the accent. The questions
- * offer what `details` has. Warns about an --accent that makes the icon's
- * letter hard to read, when Bartleby can't ask about it.
+ * Everything `build site` needs from bartleby.toml, and the author's blog,
+ * which only a new page uses. Asks for any value that wasn't passed or saved:
+ * the README values, the author's website and blog, the repository, the
+ * page's address, the initial, and the accent. The questions offer what
+ * `details` has. Warns about an --accent that makes the icon's letter hard to
+ * read, when Bartleby can't ask about it.
  */
 export async function siteValues(
 	options: AddSiteOptions,
@@ -70,6 +76,7 @@ export async function siteValues(
 		config,
 		ctx,
 	);
+	const authorBlog = await authorBlogValue(options.authorBlog, config, ctx);
 	const repository = await repositoryValue(options.repository, config, ctx);
 	const pageUrl = await pageUrlValue(options.pageUrl, config, ctx, repository);
 	const icon = await iconValues(
@@ -85,13 +92,14 @@ export async function siteValues(
 			: contrastFixes.setting(CONFIG_FILE);
 		warnLowContrast(icon.accent, fix, ctx);
 	}
-	return { readme, authorWebsite, repository, pageUrl, icon };
+	return { readme, authorWebsite, authorBlog, repository, pageUrl, icon };
 }
 
-/** The settings `build site` reads, as bartleby.toml saves them. */
+/** The page's settings, as bartleby.toml saves them. */
 export function siteSettings({
 	readme,
 	authorWebsite,
+	authorBlog,
 	repository,
 	pageUrl,
 	icon,
@@ -99,6 +107,7 @@ export function siteSettings({
 	return {
 		...readme,
 		author_website: authorWebsite,
+		author_blog: authorBlog ?? undefined,
 		repository,
 		page_url: pageUrl,
 		initial: icon.initial,
@@ -120,20 +129,23 @@ export function bartlebyVersion() {
 }
 
 /**
- * Plans site/index.md, which starts with the name and summary, and the Pages
- * workflow. The workflow runs the newest Bartleby release in this version's
- * range, such as ^0.2.0, so a dev build or candidate writes a range that works
- * once its release is out.
+ * Plans site/index.md, which starts with the name and summary and has a
+ * Writing section if the author has a blog, and the Pages workflow. The
+ * workflow runs the newest Bartleby release in this version's range, such as
+ * ^0.2.0, so a dev build or candidate writes a range that works once its
+ * release is out.
  */
 export async function planSite(
 	plan: Plan,
 	root: string,
-	{ name, summary }: { name: string; summary: string },
+	{ readme, authorBlog }: SiteValues,
 ): Promise<Plan> {
+	const { name, summary } = readme;
+	const blog = authorBlog ? shownAddress(authorBlog) : null;
 	return plan
 		.write(
 			path.join(root, "site", "index.md"),
-			await render("site/index.md.njk", { name, summary }),
+			await render("site/index.md.njk", { name, summary, blog }),
 		)
 		.write(
 			path.join(root, PAGES_WORKFLOW),
@@ -160,7 +172,7 @@ export async function addSite(options: AddSiteOptions, ctx: Context) {
 	const config = await readProjectConfig(ctx.cwd);
 	const values = await siteValues(options, config, ctx.cwd, ctx);
 	const settings = updateConfig(config, siteSettings(values));
-	const plan = await planSite(new Plan(ctx.cwd), ctx.cwd, values.readme);
+	const plan = await planSite(new Plan(ctx.cwd), ctx.cwd, values);
 	await planSiteIgnore(plan, ctx.cwd);
 	plan.update(CONFIG_FILE, settings.contents, settings.changed);
 	const ignoredBy = await pageIgnoredBy(ctx.cwd);

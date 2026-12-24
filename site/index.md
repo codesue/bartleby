@@ -87,3 +87,15 @@ Install it from npm. It needs Node 24 or later.
 <div class="cl"><pre><code id="npmline">npm install -g @codesue/bartleby</code></pre><button type="button" id="copynpm">Copy</button></div>
 <ul class="cmds" id="cmds"></ul>
 <p class="small muted install-note">Every command that writes can do a dry run with <code>--dry-run</code>. Running one again is safe: it leaves identical files alone, asks before replacing a file you edit, and never deletes a file.</p>
+
+<!-- When the first post about Bartleby is live, remove the comment marks around this section. List every post, newest first. -->
+
+<!--
+## Writing
+
+I write about building Bartleby on my blog, codesue.com.
+
+<ul class="writing">
+<li><a href="POST_URL">POST_TITLE</a></li>
+</ul>
+-->

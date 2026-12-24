@@ -14,6 +14,7 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 - `bartleby retire` marks a project as retired. It adds a notice below the tagline in `README.md` and on the project page, and a Retired section to `CHANGELOG.md`. Then it prints the steps that publish the page, deprecate the package, and archive the repository, and never runs them. It saves the date, the final release, and any project you recommend instead in `bartleby.toml`. To announce it, `bartleby draft post farewell` and its microblog and newsletter versions write a draft. `bartleby.css` has a `retired` class for the notice.
 - `bartleby add site` warns when `.gitignore` ignores `site/`, as GitHub's `.gitignore` for Python does, because git would leave the page out.
 - When Bartleby asks before replacing a file, you can look at the changes first. `bartleby add` also warns you if git couldn't restore the file.
+- With the new `author_blog` setting, a new `site/index.md` ends with a Writing section for blog posts about the project, commented out until you have a post to list. `bartleby new`, `init`, and `add site` ask for the blog, or take `--author-blog`. Without a blog, the page has no Writing section. `bartleby update` never changes `site/index.md`, so for a page you already have, copy the section from a new project. `bartleby.css` has a `writing` class for the list.
 - A stability policy says what stays the same from 1.0, and what can still change.
 
 ### Changed

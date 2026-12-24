@@ -150,6 +150,8 @@ export const help = {
 				"Add a project page: site/index.md to edit, a GitHub Pages workflow that publishes it, and _site/ in .gitignore.",
 			authorWebsite:
 				"The author's website, which the byline on the project page links to. A full address, such as https://example.com.",
+			authorBlog:
+				"The author's blog, such as https://blog.example.com. With one, a new page has a Writing section for posts about the project.",
 			repository:
 				"The project's repository, such as https://github.com/you/project. The version on the page links to its release there.",
 			pageUrl:
@@ -551,6 +553,8 @@ export const questions = {
 	author: "What name goes in the copyright notice?",
 	authorWebsite: "Which website should the byline link to?",
 	authorWebsiteHint: "https://example.com",
+	authorBlog: "What's your blog's address?",
+	authorBlogHint: "https://blog.example.com, or leave it empty for none",
 	pageUrl: "What's the project page's address?",
 	pageUrlHint: "https://you.github.io/project/",
 	version: "Which version is this?",
@@ -923,6 +927,13 @@ export const errors = {
 			`Could not use "${value}" as the author website`,
 			"it should be a full web address that starts with https:// or http://",
 			`Pass ${flag} with a full address, such as ${flag} https://example.com.`,
+			EXIT_USAGE,
+		),
+	invalidBlog: (flag: string, value: string) =>
+		new BartlebyError(
+			`Could not use "${value}" as the blog's address`,
+			"it should be a full web address that starts with https:// or http://",
+			`Pass ${flag} with a full address, such as ${flag} https://blog.example.com.`,
 			EXIT_USAGE,
 		),
 	invalidPageUrl: (flag: string, value: string) =>

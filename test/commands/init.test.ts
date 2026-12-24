@@ -15,6 +15,7 @@ const answers = {
 	"--summary": "It does the thing for you.",
 	"--author": "Suzen Fylke",
 	"--author-website": "https://suzenfylke.com",
+	"--author-blog": "https://codesue.com",
 	"--repository": "https://github.com/codesue/demo",
 	"--page-url": "https://suzenfylke.com/demo/",
 	"--initial": "D",
@@ -107,12 +108,16 @@ describe("bartleby init", () => {
 		expect(result.stdout).toContain(report.publishNext);
 		expect(result.stdout).not.toContain(report.checkNext);
 		expect(await read(cwd, "README.md")).toContain("[MIT License](LICENSE)");
+		expect(await read(cwd, "site/index.md")).toContain(
+			"on my blog, codesue.com.",
+		);
 		expect(parse(await read(cwd, "bartleby.toml"))).toEqual({
 			name: "Demo",
 			tagline: "Does a thing.",
 			summary: "It does the thing for you.",
 			author: "Suzen Fylke",
 			author_website: "https://suzenfylke.com",
+			author_blog: "https://codesue.com",
 			repository: "https://github.com/codesue/demo",
 			page_url: "https://suzenfylke.com/demo/",
 			initial: "D",

@@ -9,4 +9,17 @@ describe("parsePage", () => {
 			"notes-2",
 		]);
 	});
+
+	it("leaves out a section inside a comment", () => {
+		const page = parsePage(
+			"# Demo\n\n## Usage\n\nRun it.\n\n<!--\n## Writing\n\nPosts.\n\n<ul>\n<li>One</li>\n</ul>\n-->\n",
+		);
+		expect(page?.sections).toEqual([
+			{
+				id: "usage",
+				label: "Usage",
+				parts: [{ html: "<p>Run it.</p>", wide: false }],
+			},
+		]);
+	});
 });

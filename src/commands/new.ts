@@ -109,7 +109,7 @@ export async function newProject(
 	);
 	await planChangelog(plan, root, readme.name, registries);
 	if (license) await planLicense(plan, root, license, readme.author, ctx);
-	await planSite(plan, root, readme);
+	await planSite(plan, root, site);
 	await planGithub(plan, root, registries, license);
 	plan.write(
 		path.join(root, ".gitignore"),

@@ -124,6 +124,50 @@ export async function authorWebsiteValue(
 }
 
 /**
+ * The author's blog, for a new project page's Writing section: from
+ * --author-blog, then bartleby.toml, or else, in a terminal, from a question
+ * that can be left empty. Null if there's none.
+ */
+export async function authorBlogValue(
+	flagValue: string | undefined,
+	config: ProjectConfig,
+	ctx: Context,
+): Promise<string | null> {
+	const flag = "--author-blog";
+	if (flagValue !== undefined) {
+		const problem = websiteProblem(flagValue);
+		if (problem === "notWebsite")
+			throw errors.invalidBlog(flag, flagValue.trim());
+		if (problem) throw errors.invalidValue(flag, problem);
+		return flagValue.trim();
+	}
+	const saved = textSetting(config, "author_blog");
+	if (saved !== undefined) {
+		if (!isWebsite(saved))
+			throw errors.badSavedValue(
+				CONFIG_FILE,
+				"author_blog",
+				saved,
+				"a full web address that starts with https:// or http://",
+			);
+		return saved;
+	}
+	if (!ctx.prompter.interactive) return null;
+	const answer = await ctx.prompter.text({
+		message: questions.authorBlog,
+		flag,
+		setting: "author_blog",
+		placeholder: questions.authorBlogHint,
+		validate: (value) => {
+			if (value.trim() === "") return undefined;
+			const problem = websiteProblem(value);
+			return problem && problems[problem];
+		},
+	});
+	return answer.trim() || null;
+}
+
+/**
  * The page's address with a slash at the end of its path, so files beside
  * the page resolve next to it: https://you.github.io/project becomes
  * https://you.github.io/project/. An address that names a file, such as

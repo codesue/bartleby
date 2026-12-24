@@ -486,6 +486,14 @@ label {
 	font-weight: 600;
 }
 
+/* The list of posts in a page's Writing section, with no bullets. */
+.writing {
+	display: grid;
+	gap: var(--space-3);
+	padding: 0;
+	list-style: none;
+}
+
 /* ---------- Page layout ---------- */
 
 /* One centered column. 128px of space above it on wide screens, down to 64px on phones. */

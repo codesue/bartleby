@@ -13,3 +13,15 @@ Bartleby sets up new projects with the same README, styles, and favicon, so each
 ## Usage
 
 <!-- Start with the smallest real example in a sh code block, then say what it did. -->
+
+<!-- When the first post about Bartleby is live, remove the comment marks around this section. List every post, newest first. -->
+
+<!--
+## Writing
+
+I write about building Bartleby on my blog, codesue.com.
+
+<ul class="writing">
+<li><a href="POST_URL">POST_TITLE</a></li>
+</ul>
+-->

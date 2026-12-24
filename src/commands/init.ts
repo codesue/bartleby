@@ -38,6 +38,7 @@ import {
 	type AddSiteOptions,
 	PAGES_WORKFLOW,
 	planSite,
+	type SiteValues,
 	siteSettings,
 	siteValues,
 	wroteNewWorkflow,
@@ -77,6 +78,7 @@ const USED_BY = {
 	summary: ["readme", "site"],
 	author: ["readme", "site"],
 	authorWebsite: ["site"],
+	authorBlog: ["site"],
 	repository: ["site"],
 	pageUrl: ["site"],
 	initial: ["site"],
@@ -298,8 +300,9 @@ export async function initProject(options: InitOptions, ctx: Context) {
 
 	const settings: Settings = {};
 	let readme: ReadmeValues | undefined;
+	let site: SiteValues | undefined;
 	if (has("site")) {
-		const site = await siteValues(options, config, root, ctx, details);
+		site = await siteValues(options, config, root, ctx, details);
 		readme = site.readme;
 		Object.assign(settings, siteSettings(site));
 	} else if (has("readme")) {
@@ -326,7 +329,7 @@ export async function initProject(options: InitOptions, ctx: Context) {
 		await planChangelog(plan, root, settings.name ?? "", registries);
 	if (licenseToWrite)
 		await planLicense(plan, root, licenseToWrite, settings.author ?? "", ctx);
-	if (has("site") && readme) await planSite(plan, root, readme);
+	if (site) await planSite(plan, root, site);
 	if (has("github")) await planGithub(plan, root, registries, license);
 	if (has("site")) await planSiteIgnore(plan, root);
 	const saved = updateConfig(config, settings);

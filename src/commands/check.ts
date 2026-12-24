@@ -137,7 +137,14 @@ async function headingDifferences(
 			);
 	};
 	// Only the headings matter here, so the text can be anything.
-	const text = { name: "", tagline: "", summary: "", author: "", year: 0 };
+	const text = {
+		name: "",
+		tagline: "",
+		summary: "",
+		author: "",
+		blog: null,
+		year: 0,
+	};
 	const readme = await readIfExists(path.join(root, README_FILE), README_FILE);
 	if (readme !== undefined) {
 		const license = (await projectLicense(config, root)) ?? null;

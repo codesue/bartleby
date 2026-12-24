@@ -58,6 +58,7 @@ function readmeOptions(command: Command): Command {
 function siteOptions(command: Command): Command {
 	return readmeOptions(command)
 		.option("--author-website <url>", help.add.site.authorWebsite)
+		.option("--author-blog <url>", help.add.site.authorBlog)
 		.option("--repository <url>", help.add.site.repository)
 		.option("--page-url <url>", help.add.site.pageUrl)
 		.option("--initial <letter>", help.add.icon.initial)

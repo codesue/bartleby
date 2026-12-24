@@ -180,7 +180,7 @@ For a blog post, such as a launch post:
 bartleby draft post release --release-version 0.1.0
 ```
 
-Finish the drafts, then post and send them yourself.
+Finish the drafts, then post and send them yourself. When a blog post is live, [add it to the project page](docs/dev/site.md#the-writing-section).
 
 ### Bring the release into main
 

@@ -27,6 +27,7 @@ The page follows one simple shape:
 - An HTML block with the class `wide`, such as `<figure class="wide">`, spans the whole page. That's where demos go.
 - The footer shows the project's name, its version, and the byline. The version links to its release in `repository`, from `bartleby.toml`. A dev version or release candidate has no GitHub release, so it isn't a link, and neither is the version of a project that isn't on GitHub.
 - A retired project's page shows a notice under the tagline, in an `aside` with the class `retired`. `bartleby retire` writes it into `site/index.md`, right after the title.
+- With `author_blog` in `bartleby.toml`, a new page ends with a Writing section for blog posts about the project. It's in a comment, so it stays off the page until there's a post to list. Without `author_blog`, the page has no Writing section. The list has the class `writing`, which removes the bullets.
 
 HTML is allowed anywhere, so a page can hold a live demo. An HTML comment on its own, such as the guidance in a new page, is left out.
 
@@ -59,6 +60,24 @@ npm run site
 ```
 
 Then open `_site/index.html` in a browser.
+
+### The Writing section
+
+The page lists every post about Bartleby on codesue.com, newest first. We update the list by hand:
+
+1. Check that the post opens in a private browser window, so a draft never gets listed.
+
+2. On main, add the post to the top of the list in `site/index.md`:
+
+   ```html
+   <li><a href="POST_URL">POST_TITLE</a></li>
+   ```
+
+   Replace `POST_URL` with the post's address and `POST_TITLE` with its title. For the first post, replace the sample line, and remove the comment marks around the section. Then commit and push the change.
+
+3. To show the post before the next release, [pick the commit onto the release branch](../../RELEASING.md#pick-the-fix-onto-the-release-branch) and push it. Then [republish the page](../../RELEASING.md#republish-the-page).
+
+If a post is renamed or moved, change its line. If a post is removed, delete its line. Then republish the page the same way.
 
 ### The Try it demo
 

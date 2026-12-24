@@ -33,7 +33,7 @@ A flag that doesn't apply to a command is an error. Bartleby never quietly ignor
 
 In a terminal, Bartleby asks for any value you didn't pass as a flag and haven't saved. It saves project settings, such as the name and accent, in `bartleby.toml`, so you aren't asked for them twice in the same project.
 
-Outside a terminal, or with `--no-input`, Bartleby never asks. A missing value is an error that names the flag to pass.
+Outside a terminal, or with `--no-input`, Bartleby never asks. A missing value is an error that names the flag to pass, unless it's one you can leave empty, such as `author_blog`.
 
 A dry run still asks its questions. It only skips the writing.
 
