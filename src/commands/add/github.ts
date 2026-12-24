@@ -27,10 +27,11 @@ import {
 	savedRegistries,
 	sortRegistries,
 } from "../../registries.js";
+import { printSteps, type Step } from "../../steps.js";
 import { render } from "../../templates.js";
 import { parseTopics, topicsValue } from "../../topics.js";
 import { otherPublishers, PUBLISH_WORKFLOW } from "../../workflows.js";
-import { printRepositorySteps, repositoryDetails } from "../repository.js";
+import { repositoryDetails, repositoryStep } from "../repository.js";
 
 export interface AddGithubOptions extends WriteOptions {
 	repository?: string;
@@ -167,8 +168,10 @@ export async function addGithub(options: AddGithubOptions, ctx: Context) {
 	await warnOtherPublishers(ctx.cwd, registries, ctx);
 	const outcomes = await runAddPlan(plan, options, ctx);
 	if (options.dryRun) return;
+	const steps: (Step | undefined)[] = [];
 	if (github)
-		await printRepositorySteps(github, settings.changed, ctx.cwd, ctx);
+		steps.push(await repositoryStep(github, settings.changed, ctx.cwd));
 	if (wroteNewPublishWorkflow(outcomes, ctx.cwd))
-		ctx.stdout.write(`${report.publishNext}\n`);
+		steps.push(report.publishNext);
+	printSteps(steps, ctx);
 }

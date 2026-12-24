@@ -13,8 +13,9 @@ import { lineFlag, textValue } from "../../inputs.js";
 import { type License, projectLicense } from "../../license.js";
 import { questions } from "../../messages.js";
 import { Plan, runAddPlan, type WriteOptions } from "../../plan.js";
+import { printSteps } from "../../steps.js";
 import { render } from "../../templates.js";
-import { printDescriptionStep } from "../repository.js";
+import { descriptionStep } from "../repository.js";
 
 export interface ReadmeOptions {
 	name?: string;
@@ -145,5 +146,6 @@ export async function addReadme(options: AddReadmeOptions, ctx: Context) {
 	await runAddPlan(plan, options, ctx);
 	if (options.dryRun) return;
 	const { changed } = settings;
-	await printDescriptionStep(config, values.tagline, changed, ctx.cwd, ctx);
+	const step = await descriptionStep(config, values.tagline, changed, ctx.cwd);
+	printSteps([step], ctx);
 }

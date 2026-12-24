@@ -244,6 +244,13 @@ const commands: Record<string, Case> = {
 			".bartleby/drafts/0.1.0-rc.0/release-notes.md": "Mine.\n",
 		},
 	},
+	"release over the steps from an earlier run": {
+		args: ["release", "0.1.0"],
+		existing: {
+			...releasable,
+			".bartleby/drafts/0.1.0/next-steps.md": "Old.\n",
+		},
+	},
 	"release of a dev version": {
 		args: ["release", "0.2.0-dev.0"],
 		existing: released,

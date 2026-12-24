@@ -70,12 +70,14 @@ describe("bartleby init", () => {
 				"Wrote .github/PULL_REQUEST_TEMPLATE.md",
 				"Wrote .github/dependabot.yml",
 				"Wrote bartleby.toml (saves name, repository, registries, and topics)",
+				"",
 				"Next, run git init -b main and commit your work. Then create the repository on GitHub with the gh CLI, and push to it. To make it public, use --public instead of --private:",
 				"  gh repo create codesue/demo --private --source . --push",
 				"If the repository is on GitHub already, run these instead of gh repo create:",
 				"  git remote add origin https://github.com/codesue/demo.git",
 				"  git push -u origin main",
-				"Next, to see how this project differs from Bartleby, run bartleby check.",
+				"",
+				"To see how this project differs from Bartleby, run bartleby check.",
 				"",
 			].join("\n"),
 		);
@@ -123,9 +125,9 @@ describe("bartleby init", () => {
 		expect(result.stdout).toContain(
 			"\n  gh repo edit codesue/demo --description 'Does a thing.' --homepage https://suzenfylke.com/demo/ --add-topic css\n",
 		);
-		expect(result.stdout).toContain(report.pagesNext);
-		expect(result.stdout).toContain(report.publishNext);
-		expect(result.stdout).not.toContain(report.checkNext);
+		expect(result.stdout).toContain(report.pagesNext.text);
+		expect(result.stdout).toContain(report.publishNext.text);
+		expect(result.stdout).not.toContain(report.checkNext.text);
 		expect(await read(cwd, "README.md")).toContain("[MIT License](LICENSE)");
 		expect(await read(cwd, "site/index.md")).toContain(
 			"on my blog, codesue.com.",

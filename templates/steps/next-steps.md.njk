@@ -1,0 +1,19 @@
+# {{ title }}
+
+`{{ printedBy }}` printed these steps. Bartleby doesn't run them, or keep track of the ones you've done.
+{% for step in steps %}
+
+{{ step.text }}
+{% if step.commands %}
+
+```sh
+{% for command in step.commands %}
+{{ command }}
+{% endfor %}
+```
+{% endif %}
+{% if step.link %}
+
+<{{ step.link }}>
+{% endif %}
+{% endfor %}

@@ -18,7 +18,7 @@ A plan knows four kinds of file:
 - `write`: an ordinary file. Bartleby asks before replacing one that differs.
 - `update`: `bartleby.toml`. It records the answers you gave, so it changes without asking.
 - `addLine`: a file that gains one line, such as `_site/` in `.gitignore`.
-- `edit`: a targeted change that `bartleby release` or `bartleby retire` makes, such as the version in `package.json` or the notice in `README.md`.
+- `edit`: a targeted change that `bartleby release` or `bartleby retire` makes, such as the version in `package.json` or the notice in `README.md`. It's also for `next-steps.md`, which only Bartleby writes.
 
 The last three change without asking, and the report says what changed.
 
@@ -31,6 +31,10 @@ A command never reaches for `process.cwd()`, the terminal, or the clock. It gets
 Every string people see lives in `src/messages.ts`: help text, report lines, questions, warnings, and errors. Keeping them together lets you review the voice in one place, and lets `test/voice.test.ts` check them all.
 
 An error Bartleby expects is a `BartlebyError` with three parts: what happened, why, and what to do next. Create one through `errors` in `src/messages.ts`. Bartleby exits with 0 on success, 1 for an error or a problem that `check` finds, and 2 for wrong usage, such as an unknown flag or a bad flag value.
+
+## Next steps
+
+A command ends with a list of steps, such as the commands that create a repository. Each one is a `Step` from `src/steps.ts`: a sentence, then the commands to run or a page to open. `printSteps` prints them. `release` and `retire` also call `planSteps`, which adds `next-steps.md` to the plan, so they work out their steps before anything is written.
 
 ## Templates
 

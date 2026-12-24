@@ -103,7 +103,8 @@ interface Output {
 	asked: string[];
 }
 
-const lines = (text: string) => text.split("\n").filter(Boolean);
+/** The lines of `text`, with the blank ones between them. */
+const lines = (text: string) => (text === "" ? [] : text.trimEnd().split("\n"));
 
 /** What the demo shows for one command, dry and for real. */
 interface Report {

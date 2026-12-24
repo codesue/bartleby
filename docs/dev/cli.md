@@ -21,7 +21,7 @@ Most commands that write take these three:
 
 `build site` takes only `--dry-run`. It replaces its own output in `_site/` without asking, and it runs in CI, so it never asks a question.
 
-`new` and `retire` take `--dry-run` and `--no-input`, but not `--force`, because they never replace a file. `new` writes only into an empty folder, and `retire` only adds a notice to files.
+`new` and `retire` take `--dry-run` and `--no-input`, but not `--force`, because they never replace a file. `new` writes only into an empty folder. `retire` only adds a notice to files, and saves its next steps.
 
 `add styles` and `add icon` also take `--out`, which names the folder to write to. They save it as `styles_directory` and `icons_directory`, and use it the next time. With no saved folder, both write to `public/` if the project has one. If it doesn't, styles go in `styles/` and icons go in `icons/`.
 
@@ -59,7 +59,7 @@ A warning never stops a command. What Bartleby does depends on whether it can as
 
 `add`, `init`, and `update` warn you when git couldn't restore a file they're about to replace, because it has uncommitted changes or isn't in a git repository. With `--force`, they warn you and replace it anyway. That warning doesn't tell you to commit first, because by then it's too late.
 
-Bartleby asks every question before it writes anything, so canceling leaves the project as it was. `bartleby.toml`, a line added to `.gitignore`, and the version files that `release` sets change without asking, because changing them is what you asked for.
+Bartleby asks every question before it writes anything, so canceling leaves the project as it was. `bartleby.toml`, a line added to `.gitignore`, and the version files that `release` sets change without asking, because changing them is what you asked for. So does `next-steps.md`, because the steps from an earlier run would be wrong.
 
 `update` follows the same table, with a few limits:
 
@@ -97,6 +97,14 @@ Pass an accent name, or a hex color such as 8db872. In a shell, quote a color th
 ```
 
 Errors about the command line itself, such as a flag the command doesn't take, follow the same pattern.
+
+### Next steps
+
+After a command writes files, it prints what to do next, with a blank line before each step. Only the first step starts with "Next". The others say when to do them, as in "Before the first release, set up trusted publishing and approval".
+
+`release` and `retire` also save their steps in `next-steps.md`, next to the release notes or the farewell drafts. Those steps are for one release, and neither command can run again to print them. The steps after `new`, `init`, and `add` aren't saved, because the guides for [GitHub Pages](../github-pages.md) and [publishing](../publishing.md) have them.
+
+### Help
 
 Help follows [clig.dev](https://clig.dev/). `bartleby --help` describes each command in one line, and the command's own help says more. Where examples help, a command's help ends with them, one per line with a `#` comment, as in the README's Usage section.
 

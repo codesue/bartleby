@@ -97,7 +97,8 @@ export class Plan {
 
 	/**
 	 * Plans a targeted edit to an existing file, such as a new version in
-	 * package.json. Like update(), the file is changed without asking.
+	 * package.json, or a file that's only Bartleby's to write, such as
+	 * next-steps.md. Like update(), the file is changed without asking.
 	 */
 	edit(filePath: string, contents: string, description: string): this {
 		return this.add({
@@ -163,6 +164,22 @@ function toBuffer(contents: Contents): Buffer {
 	return typeof contents === "string"
 		? Buffer.from(contents, "utf8")
 		: Buffer.from(contents);
+}
+
+/**
+ * The files that the plan so far changes without asking, such as the version
+ * files, as shown to the reader. Leaves out a file that's already as planned,
+ * and a plain file, which someone might choose to keep.
+ */
+export async function editedFiles(plan: Plan): Promise<string[]> {
+	const edited: string[] = [];
+	for (const file of plan.files) {
+		if (file.kind === "file") continue;
+		const existing = await readExisting(plan, file);
+		if (existing?.equals(toBuffer(file.contents))) continue;
+		edited.push(plan.display(file.path));
+	}
+	return edited;
 }
 
 /** A plain file that differs from what Bartleby would write. */

@@ -256,6 +256,31 @@ const samples: Record<string, Sample> = {
 		values: { bartlebyRange: "^0.1.0" },
 		snapshot: "site/.github/workflows/pages.yml",
 	},
+	"next steps": {
+		template: "steps/next-steps.md.njk",
+		values: {
+			title: "Next steps for 0.1.0",
+			printedBy: "bartleby release",
+			steps: [
+				{
+					text: "Next, run:",
+					commands: ["git add package.json", "git push"],
+					link: null,
+				},
+				{
+					text: "Archive the project on PyPI, in its settings:",
+					commands: null,
+					link: "https://pypi.org/manage/project/bartleby/settings/",
+				},
+				{
+					text: "To see what's left, run bartleby check.",
+					commands: null,
+					link: null,
+				},
+			],
+		},
+		snapshot: "steps/next-steps.md",
+	},
 	"MIT license": {
 		template: mit?.template ?? "",
 		values: { year: 2026, author: "Suzen Fylke" },

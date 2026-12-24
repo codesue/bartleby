@@ -1,6 +1,7 @@
 // Every message people see. Plain and specific, no jokes; see the voice guide.
 import type { DiffLine } from "./diff.js";
 import { BartlebyError, EXIT_USAGE } from "./errors.js";
+import type { Step } from "./steps.js";
 
 export const tagline = "A copy clerk for your projects.";
 
@@ -247,7 +248,7 @@ export const help = {
 	},
 	release: {
 		description:
-			"Set a new version in the version files. A release also moves what's under Unreleased in CHANGELOG.md under it, and a release or release candidate gets release notes in .bartleby/drafts/. Prints the git, GitHub, and publish commands to run, and never runs them.",
+			"Set a new version in the version files. A release also gets its own section in CHANGELOG.md, with everything that was under Unreleased. Releases and release candidates get release notes in .bartleby/drafts/. Prints the git, GitHub, and publish commands to run, and never runs them.",
 		version: "The new version, such as 0.1.0, 0.1.0-rc.0, or 0.2.0-dev.0.",
 	},
 	retire: {
@@ -326,9 +327,6 @@ const diffLine = ({ kind, text }: DiffLine) =>
 const contrastProblem = (color: string, ratio: number, minimum: number) =>
 	`the letter's contrast with ${color} is ${(Math.floor(ratio * 10) / 10).toFixed(1)}:1, below ${minimum}:1, so it may be hard to read`;
 
-const previewPage =
-	"To preview the page, run bartleby build site and open _site/index.html.";
-
 /** One line per planned file. `file` is the path as shown to the reader. */
 export const report = {
 	dryRun: {
@@ -389,22 +387,29 @@ export const report = {
 		"Next, write the post, then move it into your site and set draft to false to publish it.",
 	/** After a post is written to the folder named by --out. */
 	draftNextOut: "Next, write the post, then set draft to false to publish it.",
-	/** After add site writes the workflow. */
-	pagesNext: [
-		"Next, before the page is first published, change two settings in the repo's Settings:",
-		"  Under Pages, set Source to GitHub Actions.",
-		"  Under Environments, open github-pages and add a deployment tag rule for v*, so a version tag can publish the page, and a branch rule for release/*, so you can republish it from a release branch.",
-		`  To change them with the gh CLI instead: ${REPOSITORY}/blob/main/docs/github-pages.md`,
-		previewPage,
-	].join("\n"),
+	/** After add site, init, or new writes the Pages workflow. */
+	pagesNext: {
+		text: [
+			"Before you publish the page, change two things in the repo's Settings:",
+			"  Under Pages, set Source to GitHub Actions.",
+			"  Under Environments, open github-pages and add a deployment tag rule for v*, so a version tag can publish the page, and a branch rule for release/*, so you can republish it from a release branch.",
+			`  To change them with the gh CLI instead: ${REPOSITORY}/blob/main/docs/github-pages.md`,
+		].join("\n"),
+	},
 	/** After add github, init, or new writes the publish workflow. */
-	publishNext: `Next, before the first release, set up trusted publishing on each registry, and approval in GitHub:\n  ${REPOSITORY}/blob/main/docs/publishing.md`,
-	/** After update changes a project that has a page. */
-	previewPage,
-	freshCopy,
+	publishNext: {
+		text: "Before the first release, set up trusted publishing and approval:",
+		link: `${REPOSITORY}/blob/main/docs/publishing.md`,
+	},
+	/** After a command writes the page, or update changes a project that has one. */
+	previewPage: {
+		text: "To preview the page, run bartleby build site and open _site/index.html.",
+	},
+	freshCopy: { text: freshCopy },
 	/** After init, in a project that keeps files of its own. */
-	checkNext:
-		"Next, to see how this project differs from Bartleby, run bartleby check.",
+	checkNext: {
+		text: "To see how this project differs from Bartleby, run bartleby check.",
+	},
 	/** When nothing is ticked in init. */
 	nothingChosen: "You didn't choose anything to add, so nothing was written.",
 	/** When you choose to add a license file before running init. */
@@ -414,37 +419,52 @@ export const report = {
 	releaseFirst:
 		"Nothing was written. Run bartleby release, then run bartleby retire again.",
 	/** After update. `since` is the version the project was on, if its Pages workflow says. */
-	updateNext: (since: string | undefined) =>
-		`Next, check what changed in Bartleby${since ? ` since ${since}` : ""}, in case something needs your input:\n  ${REPOSITORY}/blob/main/CHANGELOG.md`,
+	updateNext: (since: string | undefined): Step => ({
+		text: `Next, check what changed in Bartleby${since ? ` since ${since}` : ""}, in case something needs your input:`,
+		link: `${REPOSITORY}/blob/main/CHANGELOG.md`,
+	}),
 	/** After release. `notes` is the release notes file, if it wrote one. */
-	releaseNext: (notes: string | undefined, commands: string[]) =>
-		[
-			notes ? `Next, check ${notes}, then run:` : "Next, run:",
-			...commands.map((c) => `  ${c}`),
-		].join("\n"),
+	releaseNext: (notes: string | undefined, commands: string[]): Step => ({
+		text: notes ? `Next, check ${notes}, then run:` : "Next, run:",
+		commands,
+	}),
 	/** After a release, how to bring its changelog section into main. */
-	bringIntoMain: (commands: string[]) =>
-		[
-			"Then bring the release into main. Before you commit, check CHANGELOG.md, even if it doesn't conflict, and keep main's new entries under Unreleased:",
-			...commands.map((c) => `  ${c}`),
-		].join("\n"),
+	bringIntoMain: (commands: string[]): Step => ({
+		text: "Then bring the release into main. Before you commit, check CHANGELOG.md, even if it doesn't conflict, and keep main's new entries under Unreleased:",
+		commands,
+	}),
 	/** A workflow publishes the release when the tag is pushed. `byHand` publishes without it. */
-	ciPublishes: (workflow: string, registry: string, byHand: string[]) =>
-		[
-			`Pushing the tag starts ${workflow}, which publishes the release to ${registry}. If the run waits for approval, approve it in the repo's Actions tab. To publish it by hand instead, run:`,
-			...byHand.map((c) => `  ${c}`),
-		].join("\n"),
+	ciPublishes: (
+		workflow: string,
+		registry: string,
+		byHand: string[],
+	): Step => ({
+		text: `Pushing the tag starts ${workflow}, which publishes the release to ${registry}. If the run waits for approval, approve it in the repo's Actions tab.`,
+		instead: {
+			text: "To publish it by hand instead, run:",
+			commands: byHand,
+		},
+	}),
 	/** A workflow stages the release on npm, where it waits for approval. */
-	ciStages: (workflow: string, approve: string[], byHand: string[]) =>
-		[
-			`Pushing the tag starts ${workflow}, which stages the release on npm. Then approve it:`,
-			...approve.map((c) => `  ${c}`),
-			"To publish it by hand instead, stage it, then approve it the same way:",
-			...byHand.map((c) => `  ${c}`),
-		].join("\n"),
+	ciStages: (workflow: string, approve: string[], byHand: string[]): Step => ({
+		text: `Pushing the tag starts ${workflow}, which stages the release on npm. Then approve it:`,
+		commands: approve,
+		instead: {
+			text: "To publish it by hand instead, stage it, then approve it the same way:",
+			commands: byHand,
+		},
+	}),
 	/** After a workflow publishes the release. `command` creates the GitHub release. */
-	githubRelease: (command: string) =>
-		`Once it's published, create the GitHub release:\n  ${command}`,
+	githubRelease: (command: string): Step => ({
+		text: "Once it's published, create the GitHub release:",
+		commands: [command],
+	}),
+	/** After release or retire saves its steps in `file`. */
+	stepsSaved: (file: string): Step => ({
+		text: `These steps are also in ${file}, in case you want to finish later.`,
+	}),
+	/** What release and retire do to the steps left from an earlier run. */
+	replacesSteps: "replaces the steps from an earlier run",
 	/** What release does to a version file. `registries` is set when it also saves them, in bartleby.toml. */
 	setsVersion: (version: string, registries?: string[]) =>
 		`sets version to ${version}${registries ? " and saves registries" : ""}`,
@@ -462,45 +482,52 @@ export const report = {
 	 * After retire. `page` publishes the page, from `branch` when there's a
 	 * release branch for `release`. `pypi` is the project's settings page.
 	 */
-	retireNext: (steps: {
+	retireNext: (retired: {
 		commit: string[];
-		page?: { commands: string[]; branch?: string; release?: string };
+		page?: {
+			commands: string[];
+			from?: { branch: string; release: string };
+		};
 		npm?: string;
 		pypi?: string;
 		archive: string;
 		drafts: string[];
-	}) => {
-		const indent = (commands: string[]) => commands.map((c) => `  ${c}`);
-		const lines = [
-			"Next, commit the notice on main and push it:",
-			...indent(steps.commit),
+	}): Step[] => {
+		const { commit, page, npm, pypi, archive, drafts } = retired;
+		const steps: Step[] = [
+			{
+				text: "Next, commit the notice on main and push it:",
+				commands: commit,
+			},
 		];
-		const { page } = steps;
-		if (page?.branch)
-			lines.push(
-				`Then publish the page from ${page.branch}, so its footer keeps ${page.release}:`,
-			);
-		else if (page) lines.push("Then publish the page:");
-		if (page) lines.push(...indent(page.commands));
-		if (steps.npm)
-			lines.push(
-				"Deprecate every version on npm, so npm warns anyone who installs it:",
-				...indent([steps.npm]),
-			);
-		if (steps.pypi)
-			lines.push(
-				"Archive the project on PyPI, in its settings:",
-				...indent([steps.pypi]),
-			);
-		lines.push(
-			page
-				? "When the page shows the notice, archive the repository so that it becomes read-only:"
-				: "Then archive the repository so that it becomes read-only:",
-			...indent([steps.archive]),
-			"To announce it, run:",
-			...indent(steps.drafts),
+		if (page) {
+			let text = "Then publish the page:";
+			if (page.from) {
+				const { branch, release } = page.from;
+				text = `Then publish the page from ${branch}, so its footer keeps ${release}:`;
+			}
+			steps.push({ text, commands: page.commands });
+		}
+		if (npm)
+			steps.push({
+				text: "Deprecate every version on npm, so npm warns anyone who installs it:",
+				commands: [npm],
+			});
+		if (pypi)
+			steps.push({
+				text: "Archive the project on PyPI, in its settings:",
+				link: pypi,
+			});
+		steps.push(
+			{
+				text: page
+					? "When the page shows the notice, archive the repository so that it becomes read-only:"
+					: "Then archive the repository so that it becomes read-only:",
+				commands: [archive],
+			},
+			{ text: "To announce it, run:", commands: drafts },
 		);
-		return lines.join("\n");
+		return steps;
 	},
 	microblogNext: "Next, finish the post, then post it yourself.",
 	newsletterNext: "Next, finish the newsletter, then send it yourself.",
@@ -511,11 +538,11 @@ export const report = {
 	firstCommit: (
 		{ starts, pushes }: { starts: boolean; pushes: boolean },
 		commands: string[],
-	) => {
-		let lead = "Next, commit the new files:";
-		if (starts) lead = "Next, start a git repository and commit the new files:";
-		if (pushes) lead = "Next, commit the new files and push them:";
-		return [lead, ...commands.map((c) => `  ${c}`)].join("\n");
+	): Step => {
+		let text = "Next, commit the new files:";
+		if (starts) text = "Next, start a git repository and commit the new files:";
+		if (pushes) text = "Next, commit the new files and push them:";
+		return { text, commands };
 	},
 	/**
 	 * For a project with no origin remote. `before` is what's left to do in
@@ -526,25 +553,29 @@ export const report = {
 		before: "nothing" | "commit" | "init and commit",
 		commands: string[],
 		connect: string[],
-	) => {
+	): Step => {
 		let lead = "Then create";
 		if (before === "commit") lead = "Next, commit your work. Then create";
 		if (before === "init and commit")
 			lead = "Next, run git init -b main and commit your work. Then create";
-		return [
-			`${lead} the repository on GitHub with the gh CLI, and push to it. To make it public, use --public instead of --private:`,
-			...commands.map((c) => `  ${c}`),
-			"If the repository is on GitHub already, run these instead of gh repo create:",
-			...connect.map((c) => `  ${c}`),
-		].join("\n");
+		return {
+			text: `${lead} the repository on GitHub with the gh CLI, and push to it. To make it public, use --public instead of --private:`,
+			commands,
+			instead: {
+				text: "If the repository is on GitHub already, run these instead of gh repo create:",
+				commands: connect,
+			},
+		};
 	},
 	/** For a project with an origin remote. `sets` is what the command sets, such as description and topics. */
 	describeRepository: (
 		lead: "Next" | "Then",
 		sets: string[],
 		command: string,
-	) =>
-		`${lead === "Next" ? "Next," : "Then"} set the repository's ${listWords(sets)} on GitHub with the gh CLI:\n  ${command}`,
+	): Step => ({
+		text: `${lead === "Next" ? "Next," : "Then"} set the repository's ${listWords(sets)} on GitHub with the gh CLI:`,
+		commands: [command],
+	}),
 } as const;
 
 export const questions = {

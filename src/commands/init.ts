@@ -23,6 +23,7 @@ import {
 import { errors, listWords, questions, report, warnings } from "../messages.js";
 import { type Outcome, Plan, runAddPlan, type WriteOptions } from "../plan.js";
 import { parseRegistries } from "../registries.js";
+import { printSteps, type Step } from "../steps.js";
 import { parseTopics, topicsValue } from "../topics.js";
 import { PAGES_WORKFLOW } from "../workflows.js";
 import { planChangelog } from "./add/changelog.js";
@@ -50,9 +51,9 @@ import {
 	wroteNewWorkflow,
 } from "./add/site.js";
 import {
-	printDescriptionStep,
-	printRepositorySteps,
+	descriptionStep,
 	repositoryDetails,
+	repositoryStep,
 } from "./repository.js";
 
 /** What init can add, by the names --add takes. They match the add commands. */
@@ -371,13 +372,15 @@ export async function initProject(options: InitOptions, ctx: Context) {
 	if (options.dryRun) return;
 	const skipped = outcomes.some(({ status }) => status.startsWith("skip"));
 	const { changed } = saved;
-	if (github) await printRepositorySteps(github, changed, root, ctx);
+	const steps: (Step | undefined)[] = [];
+	if (github) steps.push(await repositoryStep(github, changed, root));
 	else if (readme)
-		await printDescriptionStep(config, readme.tagline, changed, root, ctx);
-	if (has("site") && wroteNewWorkflow(outcomes, root))
-		ctx.stdout.write(`${report.pagesNext}\n`);
+		steps.push(await descriptionStep(config, readme.tagline, changed, root));
+	const newPage = has("site") && wroteNewWorkflow(outcomes, root);
+	if (newPage) steps.push(report.pagesNext);
 	if (has("github") && wroteNewPublishWorkflow(outcomes, root))
-		ctx.stdout.write(`${report.publishNext}\n`);
-	if (await keepsOwnFiles(root, chosen, skipped))
-		ctx.stdout.write(`${report.checkNext}\n`);
+		steps.push(report.publishNext);
+	if (newPage) steps.push(report.previewPage);
+	if (await keepsOwnFiles(root, chosen, skipped)) steps.push(report.checkNext);
+	printSteps(steps, ctx);
 }

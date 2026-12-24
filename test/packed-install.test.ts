@@ -87,6 +87,7 @@ describe("the packed package", () => {
 			"site/index.md.njk",
 			"site/.github/workflows/pages.yml.njk",
 			"site/index.html.njk",
+			"steps/next-steps.md.njk",
 		];
 		// Anything else, such as a file left in dist/ from a removed source, fails.
 		const expected = [

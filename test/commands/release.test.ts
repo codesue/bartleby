@@ -3,6 +3,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { cli, FakePrompter, tempDir } from "../helpers.js";
+import { markdownProblems } from "../markdown.js";
 
 const CHANGELOG = [
 	"# Changelog",
@@ -20,6 +21,7 @@ const CHANGELOG = [
 ].join("\n");
 
 const NOTES = ".bartleby/drafts/0.1.0/release-notes.md";
+const STEPS = ".bartleby/drafts/0.1.0/next-steps.md";
 
 /** A project with these files, a changelog with something under Unreleased, and .bartleby/.gitignore. */
 async function project(files: Record<string, string>) {
@@ -94,7 +96,7 @@ const next = (files: string, last: string[]) =>
 		"",
 	].join("\n");
 
-/** What release prints last, for bringing the release tagged `tag` into main. */
+/** What release prints for bringing the release tagged `tag` into main. */
 const bring = (tag: string, versionFiles: string, last: string[]) =>
 	[
 		"Then bring the release into main. Before you commit, check CHANGELOG.md, even if it doesn't conflict, and keep main's new entries under Unreleased:",
@@ -104,6 +106,10 @@ const bring = (tag: string, versionFiles: string, last: string[]) =>
 		...last.map((command) => `  ${command}`),
 		"",
 	].join("\n");
+
+/** What release prints last, once it has saved the steps in `file`. */
+const saved = (file: string) =>
+	`These steps are also in ${file}, in case you want to finish later.\n`;
 
 describe("bartleby release", () => {
 	it("for npm, sets the version in package.json and package-lock.json, keeping their style", async () => {
@@ -130,13 +136,16 @@ describe("bartleby release", () => {
 				"Wrote bartleby.toml (saves registries)",
 				"Updated CHANGELOG.md (moves Unreleased under 0.1.0)",
 				`Wrote ${NOTES}`,
+				`Wrote ${STEPS}`,
+				"",
 				next("package.json package-lock.json bartleby.toml CHANGELOG.md", [
 					"npm publish --access public",
 					GITHUB_RELEASE,
-				]).trimEnd(),
+				]),
 				bring("v0.1.0", "package.json package-lock.json", [
 					"bartleby release 0.2.0-dev.0",
 				]),
+				saved(STEPS),
 			].join("\n"),
 			stderr: "",
 		});
@@ -151,13 +160,38 @@ describe("bartleby release", () => {
 		);
 	});
 
+	it("saves the steps it prints in next-steps.md, replacing those from an earlier run", async () => {
+		const { cwd, read } = await project({
+			"package.json": packageJson({}),
+			".github/workflows/publish.yml": "      - run: npm stage publish\n",
+			[STEPS]: "Old.\n",
+		});
+		const result = await cli(["release", "0.1.0"], { cwd });
+		expect(result.stdout).toContain(
+			`Updated ${STEPS} (replaces the steps from an earlier run)\n`,
+		);
+		const steps = await read(STEPS);
+		expect(steps).toMatch(
+			/^# Next steps for 0\.1\.0\n\n`bartleby release` printed these steps\./,
+		);
+		// Every command and paragraph that was printed, apart from where they're saved.
+		const printed = result.stdout
+			.slice(result.stdout.indexOf("Next, check"))
+			.split("\n")
+			.map((line) => line.trim())
+			.filter((line) => line && !line.startsWith("These steps are also in"));
+		expect(printed.length).toBeGreaterThan(15);
+		for (const line of printed) expect(steps).toContain(`${line}\n`);
+		expect(await markdownProblems(STEPS, steps)).toEqual([]);
+	});
+
 	it("writes .bartleby/.gitignore in a project without one, and leaves it out of git add", async () => {
 		const cwd = await tempDir();
 		await writeFile(path.join(cwd, "CHANGELOG.md"), CHANGELOG);
 		await writeFile(path.join(cwd, "package.json"), packageJson({}));
 		const result = await cli(["release", "0.1.0"], { cwd });
 		expect(result.stdout).toContain(
-			`Wrote ${NOTES}\nWrote .bartleby/.gitignore\n`,
+			`Wrote ${NOTES}\nWrote ${STEPS}\nWrote .bartleby/.gitignore\n`,
 		);
 		expect(result.stdout).toContain(
 			"  git add package.json bartleby.toml CHANGELOG.md\n",
@@ -219,12 +253,13 @@ describe("bartleby release", () => {
 		const result = await cli(["release", "0.1.0"], { cwd });
 		expect(result.stdout).toContain(
 			[
-				next("package.json bartleby.toml CHANGELOG.md", []).trimEnd(),
+				next("package.json bartleby.toml CHANGELOG.md", []),
 				"Pushing the tag starts .github/workflows/publish.yml, which stages the release on npm. Then approve it:",
 				"  npm stage list @me/demo",
 				"  npm stage approve STAGE_ID",
 				"To publish it by hand instead, stage it, then approve it the same way:",
 				"  npm stage publish",
+				"",
 				"Once it's published, create the GitHub release:",
 				`  ${GITHUB_RELEASE}`,
 				"",
@@ -258,9 +293,11 @@ describe("bartleby release", () => {
 			[
 				next("package.json pyproject.toml bartleby.toml CHANGELOG.md", [
 					"npm publish --access public",
-				]).trimEnd(),
-				"Pushing the tag starts .github/workflows/release.yml, which publishes the release to PyPI. If the run waits for approval, approve it in the repo's Actions tab. To publish it by hand instead, run:",
+				]),
+				"Pushing the tag starts .github/workflows/release.yml, which publishes the release to PyPI. If the run waits for approval, approve it in the repo's Actions tab.",
+				"To publish it by hand instead, run:",
 				"  python -m build && python -m twine upload dist/*",
+				"",
 				"Once it's published, create the GitHub release:",
 				`  ${GITHUB_RELEASE}`,
 				"",
@@ -339,17 +376,21 @@ describe("bartleby release", () => {
 		const { cwd, read } = await project({ "package.json": packageJson({}) });
 		const result = await cli(["release", "0.1.0-rc.0"], { cwd });
 		const notes = ".bartleby/drafts/0.1.0-rc.0/release-notes.md";
+		const steps = ".bartleby/drafts/0.1.0-rc.0/next-steps.md";
 		expect(result.stdout).toBe(
 			[
 				"Updated package.json (sets version to 0.1.0-rc.0)",
 				"Wrote bartleby.toml (saves registries)",
 				`Wrote ${notes}`,
+				`Wrote ${steps}`,
+				"",
 				`Next, check ${notes}, then run:`,
 				"  git switch -c release/0.1",
 				"  git add package.json bartleby.toml",
 				'  git commit -m "chore: release 0.1.0-rc.0"',
 				"  git push -u origin release/0.1",
 				"",
+				saved(steps),
 			].join("\n"),
 		);
 		expect(await read("CHANGELOG.md")).toBe(CHANGELOG);
@@ -368,6 +409,7 @@ describe("bartleby release", () => {
 		expect(result.stdout).toBe(
 			[
 				"Updated package.json (sets version to 0.2.0-dev.0)",
+				"",
 				"Next, run:",
 				"  git add package.json",
 				'  git commit -m "chore: set version to 0.2.0-dev.0"',

@@ -41,12 +41,14 @@ describe("bartleby add github", () => {
 				"Wrote .github/dependabot.yml",
 				"Wrote .github/workflows/publish.yml",
 				"Wrote bartleby.toml (saves repository and registries)",
+				"",
 				"Next, run git init -b main and commit your work. Then create the repository on GitHub with the gh CLI, and push to it. To make it public, use --public instead of --private:",
 				"  gh repo create codesue/demo --private --source . --push",
 				"If the repository is on GitHub already, run these instead of gh repo create:",
 				"  git remote add origin https://github.com/codesue/demo.git",
 				"  git push -u origin main",
-				"Next, before the first release, set up trusted publishing on each registry, and approval in GitHub:",
+				"",
+				"Before the first release, set up trusted publishing and approval:",
 				"  https://github.com/codesue/bartleby/blob/main/docs/publishing.md",
 				"",
 			].join("\n"),
@@ -80,7 +82,7 @@ describe("bartleby add github", () => {
 		expect(again.stdout).toContain(
 			"Left .github/workflows/publish.yml as it is (no changes)\n",
 		);
-		expect(again.stdout).not.toContain(report.publishNext);
+		expect(again.stdout).not.toContain(report.publishNext.text);
 	});
 
 	it("warns about another workflow that publishes to the same registry", async () => {

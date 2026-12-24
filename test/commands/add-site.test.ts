@@ -40,16 +40,19 @@ describe("bartleby add site", () => {
 				"Wrote .github/workflows/pages.yml",
 				"Wrote .gitignore (adds _site/)",
 				"Wrote bartleby.toml (saves name, tagline, summary, author, author_website, repository, page_url, initial, and accent)",
+				"",
 				"Next, run git init -b main and commit your work. Then create the repository on GitHub with the gh CLI, and push to it. To make it public, use --public instead of --private:",
 				"  gh repo create codesue/demo --private --source . --push",
 				"  gh repo edit codesue/demo --description 'Does a thing.' --homepage https://suzenfylke.com/demo/",
 				"If the repository is on GitHub already, run these instead of gh repo create:",
 				"  git remote add origin https://github.com/codesue/demo.git",
 				"  git push -u origin main",
-				"Next, before the page is first published, change two settings in the repo's Settings:",
+				"",
+				"Before you publish the page, change two things in the repo's Settings:",
 				"  Under Pages, set Source to GitHub Actions.",
 				"  Under Environments, open github-pages and add a deployment tag rule for v*, so a version tag can publish the page, and a branch rule for release/*, so you can republish it from a release branch.",
 				"  To change them with the gh CLI instead: https://github.com/codesue/bartleby/blob/main/docs/github-pages.md",
+				"",
 				"To preview the page, run bartleby build site and open _site/index.html.",
 				"",
 			].join("\n"),
@@ -82,7 +85,7 @@ describe("bartleby add site", () => {
 		expect(again.stdout).toContain(
 			"Left .github/workflows/pages.yml as it is (no changes)\n",
 		);
-		expect(again.stdout).not.toContain(report.pagesNext);
+		expect(again.stdout).not.toContain(report.pagesNext.text);
 	});
 
 	it("warns about an accent with low contrast when it saves it, and so does build site", async () => {

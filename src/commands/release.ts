@@ -21,20 +21,10 @@ import {
 } from "../config.js";
 import type { Context } from "../context.js";
 import { type GitState, readGit } from "../git.js";
-import {
-	BARTLEBY_FOLDER,
-	DRAFTS_FOLDER,
-	planBartlebyIgnore,
-} from "../gitignore.js";
+import { DRAFTS_FOLDER } from "../gitignore.js";
 import { localDate } from "../inputs.js";
 import { errors, problems, questions, report } from "../messages.js";
-import {
-	isInside,
-	type Outcome,
-	Plan,
-	runPlan,
-	type WriteOptions,
-} from "../plan.js";
+import { editedFiles, Plan, runPlan, type WriteOptions } from "../plan.js";
 import {
 	projectRegistries,
 	REGISTRY_LABELS,
@@ -51,6 +41,7 @@ import {
 	type Version,
 } from "../semver.js";
 import { shellQuote } from "../shell.js";
+import { planSteps, printSteps, type Step } from "../steps.js";
 import { render } from "../templates.js";
 import { readVersionFiles, type VersionFiles, writtenIn } from "../versions.js";
 import { type Publisher, publishers } from "../workflows.js";
@@ -229,11 +220,11 @@ async function ciPublishers(
  * with the commands that publish by hand in case a release is ever cut
  * without it.
  */
-function ciPublishLines(
+function ciPublishStep(
 	registry: Registry,
 	{ workflow, stagesNpm }: Publisher,
 	versionFiles: VersionFiles,
-): string {
+): Step {
 	const label = REGISTRY_LABELS[registry].label;
 	if (registry === "npm" && stagesNpm) {
 		const name = versionFiles.packageJson?.name;
@@ -429,18 +420,7 @@ async function planNotes(
 			candidate: isRelease ? null : candidate,
 		}),
 	);
-	await planBartlebyIgnore(plan, plan.cwd);
 	return notes;
-}
-
-/** The files to commit: everything Bartleby changed, except what's in .bartleby/, which git ignores. */
-function filesToCommit(outcomes: Outcome[], root: string): string[] {
-	const ignored = path.join(root, BARTLEBY_FOLDER);
-	return outcomes
-		.filter(({ status }) => status !== "unchanged")
-		.filter(({ status }) => !status.startsWith("skip"))
-		.filter(({ file }) => !isInside(ignored, file.path))
-		.map(({ display }) => display);
 }
 
 function commitMessage(version: Version, brought: string | undefined): string {
@@ -451,7 +431,7 @@ function commitMessage(version: Version, brought: string | undefined): string {
 	return `chore: release ${formatted}`;
 }
 
-/** What the printed next steps depend on. */
+/** What the next steps depend on. */
 interface Released {
 	version: Version;
 	versionFiles: VersionFiles;
@@ -497,7 +477,7 @@ function gitCommands({ version, steps, files }: Released): string[] {
 function nextSteps(
 	released: Released,
 	workflows: Partial<Record<Registry, Publisher>>,
-): string[] {
+): Step[] {
 	const { version, versionFiles, registries, notes } = released;
 	const commands = gitCommands(released);
 	if (version.stage !== "release") return [report.releaseNext(notes, commands)];
@@ -511,22 +491,23 @@ function nextSteps(
 	const waits = byHand.length < registries.length;
 	if (!waits) commands.push(createRelease);
 
-	const lines = [report.releaseNext(notes, commands)];
+	const steps = [report.releaseNext(notes, commands)];
 	for (const registry of registries) {
 		const workflow = workflows[registry];
-		if (workflow) lines.push(ciPublishLines(registry, workflow, versionFiles));
+		if (workflow) steps.push(ciPublishStep(registry, workflow, versionFiles));
 	}
-	if (waits) lines.push(report.githubRelease(createRelease));
+	if (waits) steps.push(report.githubRelease(createRelease));
 	const restored = versionFiles.files.map(({ file }) => shellQuote(file));
-	lines.push(report.bringIntoMain(bringIntoMain(version, restored)));
-	return lines;
+	steps.push(report.bringIntoMain(bringIntoMain(version, restored)));
+	return steps;
 }
 
 /**
  * Sets the version in the version files. For a release candidate it also
  * drafts release notes from what's under Unreleased, and for a release it
  * moves that under the new version in CHANGELOG.md. Then it prints the
- * commands that commit, push, and publish the version.
+ * steps that commit, push, and publish the version, and saves them beside the
+ * release notes. A dev version has no notes, and its steps are only printed.
  */
 export async function release(
 	versionArg: string | undefined,
@@ -564,24 +545,30 @@ export async function release(
 		const installs = installCommands(versionFiles, registries, version);
 		notes = await planNotes(plan, changelog, version, installs, ctx);
 	}
-	// Read before anything is written, so a workflow it can't read stops it.
 	const workflows = version.stage === "release" ? await ciPublishers(root) : {};
-
-	const outcomes = await runPlan(plan, options, ctx);
-	if (versionFromTag) {
-		const messages = options.dryRun ? report.dryRun : report.done;
-		const tag = `v${formatVersion(version)}`;
-		ctx.stdout.write(`${messages.versionFromTag(tag)}\n`);
-	}
-	if (options.dryRun) return;
 	const released: Released = {
 		version,
 		versionFiles,
 		registries,
 		steps,
-		files: filesToCommit(outcomes, root),
+		files: await editedFiles(plan),
 		notes: notes && plan.display(notes),
 	};
-	for (const line of nextSteps(released, workflows))
-		ctx.stdout.write(`${line}\n`);
+	const next = nextSteps(released, workflows);
+	if (notes) {
+		const saved = await planSteps(plan, path.dirname(notes), {
+			title: `Next steps for ${formatVersion(version)}`,
+			command: "bartleby release",
+			steps: next,
+		});
+		next.push(report.stepsSaved(saved));
+	}
+
+	await runPlan(plan, options, ctx);
+	if (versionFromTag) {
+		const messages = options.dryRun ? report.dryRun : report.done;
+		const tag = `v${formatVersion(version)}`;
+		ctx.stdout.write(`${messages.versionFromTag(tag)}\n`);
+	}
+	if (!options.dryRun) printSteps(next, ctx);
 }

@@ -19,6 +19,7 @@ You can now add Bartleby to a project you already have, and check, update, or re
 - `bartleby add site` warns when `.gitignore` ignores `site/`, as GitHub's `.gitignore` for Python does, because git would leave the page out.
 - When Bartleby asks before replacing a file, you can look at the changes first. `bartleby add` also warns you if git couldn't restore the file.
 - A new project page can end with a Writing section for your blog posts about the project. Bartleby asks for your blog when it makes the page, or takes `--author-blog`, and saves it as `author_blog`. The section stays commented out until you have a post to list. For a page you already have, copy the section from a new project.
+- `bartleby release` and `bartleby retire` save the steps they print in `next-steps.md`, in `.bartleby/drafts/`, in case you want to finish later. In every command, a blank line now separates the steps.
 - `bartleby help` shows the same help as `--help`. Add a command to see its own, as in `bartleby help release`.
 - A stability policy says what stays the same from 1.0, and what can still change.
 

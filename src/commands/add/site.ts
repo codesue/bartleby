@@ -29,9 +29,10 @@ import {
 	wroteNewFile,
 } from "../../plan.js";
 import { shownAddress } from "../../social-preview.js";
+import { printSteps, type Step } from "../../steps.js";
 import { render } from "../../templates.js";
 import { currentRange, PAGES_WORKFLOW } from "../../workflows.js";
-import { printRepositorySteps, repositoryDetails } from "../repository.js";
+import { repositoryDetails, repositoryStep } from "../repository.js";
 import {
 	checkIconFlags,
 	type IconValues,
@@ -189,8 +190,10 @@ export async function addSite(options: AddSiteOptions, ctx: Context) {
 		ctx.stderr.write(`${warnings.pageIgnored(ignoredBy)}\n`);
 	const outcomes = await runAddPlan(plan, options, ctx);
 	if (options.dryRun) return;
+	const steps: (Step | undefined)[] = [];
 	if (github)
-		await printRepositorySteps(github, settings.changed, ctx.cwd, ctx);
+		steps.push(await repositoryStep(github, settings.changed, ctx.cwd));
 	if (wroteNewWorkflow(outcomes, ctx.cwd))
-		ctx.stdout.write(`${report.pagesNext}\n`);
+		steps.push(report.pagesNext, report.previewPage);
+	printSteps(steps, ctx);
 }

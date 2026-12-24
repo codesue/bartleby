@@ -71,7 +71,7 @@ Replace `COMMIT` with the fix's commit on main. Then run the commands `bartleby 
 bartleby release
 ```
 
-Run it on the release branch, or on main if you didn't test a candidate. `bartleby release` asks for the version, sets the version in the version files, moves what's under Unreleased under the new version, and writes the release notes to `.bartleby/drafts/`.
+Run it on the release branch, or on main if you didn't test a candidate. `bartleby release` asks which version to release and sets it in the project's files. In `CHANGELOG.md`, it moves what's under Unreleased into a section for the release. It writes the release notes to `.bartleby/drafts/`, and saves the steps it prints next to them, in `next-steps.md`.
 
 ## Commit, tag, and publish
 

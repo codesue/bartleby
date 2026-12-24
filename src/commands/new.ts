@@ -14,6 +14,7 @@ import { errors, problems, questions, report } from "../messages.js";
 import { Plan, runPlan } from "../plan.js";
 import { parseRegistries } from "../registries.js";
 import { shellQuote } from "../shell.js";
+import { printSteps, type Step } from "../steps.js";
 import { render } from "../templates.js";
 import { parseTopics, topicsValue } from "../topics.js";
 import { FIRST_VERSION } from "../versions.js";
@@ -92,7 +93,7 @@ async function repositorySteps(
 	shown: string,
 	github: RepositoryDetails | undefined,
 	ctx: Context,
-): Promise<string[]> {
+): Promise<(Step | undefined)[]> {
 	// Without .git here, git would answer for a repository this folder is in.
 	const starts = !(await exists(path.join(root, ".git")));
 	const git = starts ? undefined : await readGit(root);
@@ -104,13 +105,10 @@ async function repositorySteps(
 	commands.push("git add .", 'git commit -m "chore: start the project"');
 	if (pushes) commands.push("git push -u origin main");
 
-	const steps = [report.firstCommit({ starts, pushes }, commands)];
-	if (!github) return steps;
-	const next = pushes
-		? describeStep(github, "Then")
-		: createStep(github, "nothing");
-	if (next) steps.push(next);
-	return steps;
+	const commit = report.firstCommit({ starts, pushes }, commands);
+	if (!github) return [commit];
+	if (pushes) return [commit, describeStep(github, "Then")];
+	return [commit, createStep(github, "nothing")];
 }
 
 /**
@@ -178,8 +176,9 @@ export async function newProject(
 	await runPlan(plan, { dryRun: options.dryRun }, ctx);
 	if (options.dryRun) return;
 	const github = repositoryDetails(config, values);
-	for (const step of await repositorySteps(root, shown, github, ctx))
-		ctx.stdout.write(`${step}\n`);
-	ctx.stdout.write(`${report.pagesNext}\n`);
-	if (registries.length > 0) ctx.stdout.write(`${report.publishNext}\n`);
+	const steps = await repositorySteps(root, shown, github, ctx);
+	steps.push(report.pagesNext);
+	if (registries.length > 0) steps.push(report.publishNext);
+	steps.push(report.previewPage);
+	printSteps(steps, ctx);
 }

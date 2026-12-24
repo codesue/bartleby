@@ -12,6 +12,9 @@ export const BARTLEBY_FOLDER = ".bartleby/";
 /** Where Bartleby writes drafts, such as posts and release notes. */
 export const DRAFTS_FOLDER = ".bartleby/drafts/";
 
+/** Where the files about retiring a project go. */
+export const FAREWELL_FOLDER = `${DRAFTS_FOLDER}farewell/`;
+
 /** Where `bartleby build site` writes the page. It's build output, so git ignores it. */
 export const SITE_FOLDER = "_site/";
 

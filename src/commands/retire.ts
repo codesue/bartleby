@@ -22,6 +22,7 @@ import type { Context } from "../context.js";
 import { PAGE_FILE, README_FILE, readIfExists } from "../files.js";
 import { type GitState, readGit } from "../git.js";
 import { releaseLink } from "../github.js";
+import { FAREWELL_FOLDER } from "../gitignore.js";
 import {
 	addressFlag,
 	lineFlag,
@@ -35,11 +36,12 @@ import {
 } from "../inputs.js";
 import { errors, problems, questions, report, warnings } from "../messages.js";
 import { packageVersion } from "../paths.js";
-import { Plan, runPlan } from "../plan.js";
+import { editedFiles, Plan, runPlan } from "../plan.js";
 import { projectRegistries, savedRegistries } from "../registries.js";
 import { formatVersion, parseVersion, releaseBranch } from "../semver.js";
 import { shellQuote } from "../shell.js";
 import { headings } from "../site.js";
+import { planSteps, printSteps } from "../steps.js";
 import { render, renderHtml } from "../templates.js";
 import { readPackageJson, readPyproject } from "../versions.js";
 import { PAGES_WORKFLOW } from "../workflows.js";
@@ -258,7 +260,7 @@ function addNotice(text: string, notice: string, tagline?: string): string {
  * Adds the retirement notice to README.md and site/index.md, adds a Retired
  * section to CHANGELOG.md, and saves the date, the final release, and the
  * alternative in bartleby.toml. Then prints the steps that publish the page
- * and archive the repository.
+ * and archive the repository, and saves them beside the farewell drafts.
  */
 export async function retire(options: RetireOptions, ctx: Context) {
 	const root = ctx.cwd;
@@ -359,22 +361,10 @@ export async function retire(options: RetireOptions, ctx: Context) {
 		settings.changed,
 	);
 
-	const outcomes = await runPlan(plan, { dryRun: options.dryRun }, ctx);
-	if (keepsUnreleased && !ctx.prompter.interactive)
-		ctx.stderr.write(
-			`${warnings.unreleasedKept(CHANGELOG_FILE, !options.dryRun)}\n`,
-		);
-	if (options.dryRun) return;
-
-	const changed = outcomes
-		.filter((outcome) => outcome.status !== "unchanged")
-		.map((outcome) => shellQuote(outcome.display));
-	const steps: Parameters<typeof report.retireNext>[0] = {
-		commit: [
-			`git add ${changed.join(" ")}`,
-			`git commit -m ${shellQuote(`docs: retire ${name}`)}`,
-			"git push",
-		],
+	const changed = (await editedFiles(plan)).map(shellQuote);
+	const commit = `git commit -m ${shellQuote(`docs: retire ${name}`)}`;
+	const next: Parameters<typeof report.retireNext>[0] = {
+		commit: [`git add ${changed.join(" ")}`, commit, "git push"],
 		archive: "gh repo archive",
 		drafts: [
 			"bartleby draft post farewell",
@@ -387,9 +377,8 @@ export async function retire(options: RetireOptions, ctx: Context) {
 		const version = release ? parseVersion(release) : undefined;
 		const branch = version && releaseBranch(version);
 		if (git && branch && release && (await git.hasBranch(branch)))
-			steps.page = {
-				branch,
-				release,
+			next.page = {
+				from: { branch, release },
 				commands: [
 					`git switch ${branch}`,
 					"git cherry-pick main",
@@ -398,14 +387,27 @@ export async function retire(options: RetireOptions, ctx: Context) {
 				],
 			};
 		else
-			steps.page = { commands: [`gh workflow run ${workflowFile} --ref main`] };
+			next.page = { commands: [`gh workflow run ${workflowFile} --ref main`] };
 	}
 	// Only a release was ever published.
 	if (release && published.npm) {
 		const message = report.npmDeprecation(name, release);
-		steps.npm = `npm deprecate ${shellQuote(published.npm)} ${shellQuote(message)}`;
+		next.npm = `npm deprecate ${shellQuote(published.npm)} ${shellQuote(message)}`;
 	}
 	if (release && published.pypi)
-		steps.pypi = `https://pypi.org/manage/project/${published.pypi}/settings/`;
-	ctx.stdout.write(`${report.retireNext(steps)}\n`);
+		next.pypi = `https://pypi.org/manage/project/${published.pypi}/settings/`;
+	const steps = report.retireNext(next);
+	const saved = await planSteps(plan, FAREWELL_FOLDER, {
+		title: `Next steps to retire ${name}`,
+		command: "bartleby retire",
+		steps,
+	});
+
+	await runPlan(plan, { dryRun: options.dryRun }, ctx);
+	if (keepsUnreleased && !ctx.prompter.interactive)
+		ctx.stderr.write(
+			`${warnings.unreleasedKept(CHANGELOG_FILE, !options.dryRun)}\n`,
+		);
+	if (options.dryRun) return;
+	printSteps([...steps, report.stepsSaved(saved)], ctx);
 }

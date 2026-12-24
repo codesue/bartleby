@@ -10,12 +10,12 @@ import {
 	type TextSetting,
 	textSetting,
 } from "../config.js";
-import type { Context } from "../context.js";
 import { readGit } from "../git.js";
 import { repositoryName } from "../github.js";
 import { savedAddress } from "../inputs.js";
 import { report } from "../messages.js";
 import { shellQuote } from "../shell.js";
+import type { Step } from "../steps.js";
 import { isTopic, savedTopics } from "../topics.js";
 
 /** What a project's GitHub repository should say. */
@@ -104,7 +104,7 @@ function editCommand(
 export function createStep(
 	details: RepositoryDetails,
 	before: "nothing" | "commit" | "init and commit",
-): string {
+): Step {
 	const { name } = details;
 	const commands = [`gh repo create ${name} --private --source . --push`];
 	// A new repository has no old topics to remove.
@@ -120,52 +120,45 @@ export function createStep(
 export function describeStep(
 	details: RepositoryDetails,
 	lead: "Next" | "Then",
-): string | undefined {
+): Step | undefined {
 	const edit = editCommand(details);
 	if (!edit) return undefined;
 	return report.describeRepository(lead, edit.sets, edit.command);
 }
 
 /**
- * Prints what's left to do on GitHub for a project that already had files,
- * whose work you commit yourself. With no origin remote, that's creating the
+ * What's left to do on GitHub for a project that already had files, whose
+ * work you commit yourself. With no origin remote, that's creating the
  * repository. With one, it's setting the details, if any of the settings that
  * hold them are in `changed`, the ones the command saved.
  */
-export async function printRepositorySteps(
+export async function repositoryStep(
 	details: RepositoryDetails,
 	changed: string[],
 	root: string,
-	ctx: Context,
-): Promise<void> {
+): Promise<Step | undefined> {
 	const git = await readGit(root);
-	if (!git?.hasOrigin) {
-		const step = createStep(details, git ? "commit" : "init and commit");
-		ctx.stdout.write(`${step}\n`);
-		return;
-	}
-	if (!DETAILS.some((key) => changed.includes(key))) return;
-	const step = describeStep(details, "Next");
-	if (step) ctx.stdout.write(`${step}\n`);
+	if (!git?.hasOrigin)
+		return createStep(details, git ? "commit" : "init and commit");
+	if (!DETAILS.some((key) => changed.includes(key))) return undefined;
+	return describeStep(details, "Next");
 }
 
 /**
- * Prints how to set the repository's description, for a command that saves
- * the tagline and nothing else that's on GitHub. Prints nothing if the
- * tagline didn't change, or if the project has no origin remote.
+ * How to set the repository's description, for a command that saves the
+ * tagline and nothing else that's on GitHub. Undefined if the tagline didn't
+ * change, or if the project has no origin remote.
  */
-export async function printDescriptionStep(
+export async function descriptionStep(
 	config: ProjectConfig,
 	tagline: string,
 	changed: string[],
 	root: string,
-	ctx: Context,
-): Promise<void> {
-	if (!changed.includes("tagline")) return;
+): Promise<Step | undefined> {
+	if (!changed.includes("tagline")) return undefined;
 	const name = savedName(config, {});
-	if (!name) return;
+	if (!name) return undefined;
 	const git = await readGit(root);
-	if (!git?.hasOrigin) return;
-	const step = describeStep({ name, description: tagline }, "Next");
-	if (step) ctx.stdout.write(`${step}\n`);
+	if (!git?.hasOrigin) return undefined;
+	return describeStep({ name, description: tagline }, "Next");
 }

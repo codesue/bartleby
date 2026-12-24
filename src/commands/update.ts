@@ -13,6 +13,7 @@ import { runAddPlan, type WriteOptions } from "../plan.js";
 import { SettingsOnlyPrompter } from "../prompter.js";
 import { detectRegistries, savedRegistries } from "../registries.js";
 import { parsePage } from "../site.js";
+import { printSteps, type Step } from "../steps.js";
 import {
 	currentRange,
 	PAGES_WORKFLOW,
@@ -124,7 +125,8 @@ export async function updateProject(options: WriteOptions, ctx: Context) {
 	);
 	if (options.dryRun || !changed) return;
 	const movedFrom = workflow?.isOlder ? workflow.runs.slice(1) : undefined;
-	ctx.stdout.write(`${report.updateNext(movedFrom)}\n`);
-	if (page !== undefined) ctx.stdout.write(`${report.previewPage}\n`);
-	ctx.stdout.write(`${report.freshCopy}\n`);
+	const steps: Step[] = [report.updateNext(movedFrom)];
+	if (page !== undefined) steps.push(report.previewPage);
+	steps.push(report.freshCopy);
+	printSteps(steps, ctx);
 }

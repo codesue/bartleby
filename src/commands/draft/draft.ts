@@ -18,7 +18,11 @@ import {
 } from "../../config.js";
 import type { Context } from "../../context.js";
 import { releaseLink } from "../../github.js";
-import { DRAFTS_FOLDER, planBartlebyIgnore } from "../../gitignore.js";
+import {
+	DRAFTS_FOLDER,
+	FAREWELL_FOLDER,
+	planBartlebyIgnore,
+} from "../../gitignore.js";
 import {
 	folderFlag,
 	lineFlag,
@@ -39,6 +43,7 @@ import {
 import { isInside, Plan, runPlan, type WriteOptions } from "../../plan.js";
 import { lineProblem } from "../../prompter.js";
 import { slugify } from "../../slug.js";
+import { printSteps } from "../../steps.js";
 import { render } from "../../templates.js";
 import {
 	changelogSummary,
@@ -110,9 +115,6 @@ const POST: DraftFlag[] = ["title", "description", "tags", "date", "out"];
 const RELEASE: DraftFlag[] = ["releaseVersion", "name", "repository"];
 const FAREWELL: DraftFlag[] = ["name", "repository"];
 const SUBJECT: DraftFlag[] = ["subject"];
-
-/** Where drafts about retiring a project go, in .bartleby/drafts/. */
-const FAREWELL_FOLDER = "farewell";
 
 export type TemplateName = "note" | "build" | "essay" | "release" | "farewell";
 
@@ -374,7 +376,7 @@ export async function draft(
 	const drafts = path.resolve(ctx.cwd, DRAFTS_FOLDER);
 	let folder = drafts;
 	if (release) folder = path.join(drafts, release.version);
-	if (farewell) folder = path.join(drafts, FAREWELL_FOLDER);
+	if (farewell) folder = path.resolve(ctx.cwd, FAREWELL_FOLDER);
 	const extension = EXTENSIONS[format];
 	let file = path.join(folder, `${format}.${extension}`);
 	if (subject)
@@ -432,7 +434,7 @@ export async function draft(
 			(outcome.status === "new" || outcome.status === "replace"),
 	);
 	if (written && !options.dryRun)
-		ctx.stdout.write(`${nextStep(format, inDrafts)}\n`);
+		printSteps([{ text: nextStep(format, inDrafts) }], ctx);
 }
 
 function nextStep(format: Format, inDrafts: boolean): string {

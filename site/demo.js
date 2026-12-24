@@ -202,6 +202,11 @@
 		await printHtml(`<span class="l ${style}">${html}</span>`);
 	}
 
+	/** Leaves some space, in place of a blank line. */
+	async function printGap() {
+		await printHtml('<span class="gap"></span>', 0);
+	}
+
 	// The recorded text has markers such as %name% where the sample values were.
 	function fillIn(text, values) {
 		return text.replace(/%(\w+)%/g, (marker, key) =>
@@ -289,7 +294,7 @@
 		running = true;
 		find("#run").disabled = true;
 		find("#now").textContent = "";
-		if (find("#out .l")) await printHtml('<span class="gap"></span>', 0);
+		if (find("#out .l")) await printGap();
 		await printHtml(
 			`<span class="l"><span class="p">$</span> ${escapeHtml(commandLine(form))}</span>`,
 			0,
@@ -365,8 +370,10 @@
 			description: shellQuote(tagline),
 		};
 		await printReport(linesFor(form, recorded.files), values);
-		for (const note of linesFor(form, recorded.notes))
-			await printLine(fillIn(note, values), "m");
+		for (const note of linesFor(form, recorded.notes)) {
+			if (note === "") await printGap();
+			else await printLine(fillIn(note, values), "m");
+		}
 		if (form.dryRun) return;
 
 		const files = recorded.contents.map(({ path }) => ({ path, state: "new" }));
