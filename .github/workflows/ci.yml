@@ -121,7 +121,9 @@ jobs:
 
   release-candidate:
     # On a release branch, checks that npm would publish exactly the package that
-    # packed-install tested. RELEASING.md has the steps to try it by hand.
+    # packed-install tested. RELEASING.md has the steps to try it by hand. After
+    # the release, such as for a page fix, the version is on npm and there's
+    # nothing to check.
     name: Release candidate
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/release/')
     needs: packed-install
@@ -139,6 +141,15 @@ jobs:
           path: ${{ runner.temp }}/package
       - name: Check that npm would publish the tested package
         run: |
+          name=$(jq -r .name package.json)
+          version=$(jq -r .version package.json)
+          # npm view fails for a version that isn't on npm.
+          published=$(npm view "$name@$version" version 2> /dev/null || true)
+          if [ "$published" = "$version" ]; then
+            echo "::notice::$version is already on npm, so there's no candidate to check."
+            exit 0
+          fi
+
           npm publish --dry-run --tag next --access public --json > "$RUNNER_TEMP/dry-run.json"
           cat "$RUNNER_TEMP/dry-run.json"
 
