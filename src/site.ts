@@ -27,7 +27,7 @@ export interface Section {
 }
 
 export interface Page {
-	/** The # heading's text, for <title>. */
+	/** The # heading's text without markup, for <title>. */
 	title: string;
 	/** The # heading's text, as HTML. */
 	titleHtml: string;
@@ -109,6 +109,27 @@ export function sectionHeadings(source: string): string[] {
 	return headings(source, "h2").map((heading) => heading.text);
 }
 
+/** A heading's words, without images, links, or other markup. */
+function plainText(tokens: Token[]): string {
+	return tokens
+		.map((token) => {
+			if (token.type === "text" || token.type === "code_inline")
+				return token.content;
+			if (token.type === "softbreak" || token.type === "hardbreak") return " ";
+			return "";
+		})
+		.join("")
+		.trim();
+}
+
+/** The alt text of a heading's images, for a heading that's only a logo. */
+function altText(tokens: Token[]): string {
+	return tokens
+		.filter((token) => token.type === "image")
+		.map((token) => token.content)
+		.join(" ");
+}
+
 /**
  * The first # heading as plain text, without images, links, or other markup.
  * Undefined if there is none, or it has no text.
@@ -117,11 +138,7 @@ export function titleText(source: string): string | undefined {
 	const tokens = markdown.parse(source, {});
 	const at = tokens.findIndex((token) => isHeading(token, "h1"));
 	if (at === -1) return undefined;
-	const text = (tokens[at + 1]?.children ?? [])
-		.filter((token) => token.type === "text" || token.type === "code_inline")
-		.map((token) => token.content)
-		.join("");
-	return text.trim() || undefined;
+	return plainText(tokens[at + 1]?.children ?? []) || undefined;
 }
 
 /**
@@ -131,14 +148,13 @@ export function titleText(source: string): string | undefined {
 export function parsePage(source: string): Page | undefined {
 	const env: Record<string, unknown> = {};
 	const tokens = markdown.parse(source, env);
-	const inline = (token: Token | undefined) => ({
-		text: token?.content ?? "",
-		html: markdown.renderer.renderInline(
-			token?.children ?? [],
-			markdown.options,
-			env,
-		),
-	});
+	const inline = (token: Token | undefined) => {
+		const children = token?.children ?? [];
+		return {
+			text: plainText(children) || altText(children),
+			html: markdown.renderer.renderInline(children, markdown.options, env),
+		};
+	};
 
 	let title: { text: string; html: string } | undefined;
 	const intro: Token[] = [];

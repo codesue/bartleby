@@ -10,6 +10,13 @@ describe("parsePage", () => {
 		]);
 	});
 
+	it.each([
+		["# `demo` by [Ada](https://ada.example) \\*new\\*", "demo by Ada *new*"],
+		["# ![Demo](logo.svg)", "Demo"],
+	])("reads the title of %j as %j", (heading, title) => {
+		expect(parsePage(`${heading}\n`)?.title).toBe(title);
+	});
+
 	it("leaves out a section inside a comment", () => {
 		const page = parsePage(
 			"# Demo\n\n## Usage\n\nRun it.\n\n<!--\n## Writing\n\nPosts.\n\n<ul>\n<li>One</li>\n</ul>\n-->\n",

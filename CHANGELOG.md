@@ -45,6 +45,7 @@ You can now add Bartleby to a project you already have, and check, update, or re
 - The `RELEASING.md` that Bartleby writes says to check `CHANGELOG.md` when you bring a release into main, even without a conflict. Git can put main's newer entries under the release.
 - Release notes and drafts keep everything in a changelog section. Before, a line that starts with `##` in a code block cut them short. Bartleby also reads headings with a v, such as `## v0.1.0`.
 - `bartleby release` recognizes workflows that publish with uv, Poetry, Hatch, Flit, PDM, pnpm, Yarn, or Bun, and no longer tells you to publish by hand as well.
+- A project page's browser title, link previews, and footer show its title without Markdown, such as the backticks around a name.
 
 ## 0.2.0 - 2026-12-23
 
