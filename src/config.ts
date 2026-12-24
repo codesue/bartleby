@@ -128,7 +128,9 @@ function editInPlace(
 		let after = -1;
 		for (let i = 0; i < tableAt; i++)
 			if (/^\s*[A-Za-z0-9_"'-]+\s*=/.test(lines[i] ?? "")) after = i;
-		const insertAt = after === -1 ? firstGap(lines, tableAt) : after + 1;
+		let insertAt = after === -1 ? firstGap(lines, tableAt) : after + 1;
+		// The last setting's value can span lines, so go on to where it ends.
+		while (insertAt < tableAt && !isToml(lines.slice(0, insertAt))) insertAt++;
 		lines.splice(insertAt, 0, written);
 		tableAt++;
 	}
@@ -143,6 +145,16 @@ function editInPlace(
 		return undefined;
 	}
 	return edited;
+}
+
+/** True if these lines are valid TOML on their own, so no value is left open. */
+function isToml(lines: string[]): boolean {
+	try {
+		parse(lines.join("\n"));
+		return true;
+	} catch {
+		return false;
+	}
 }
 
 /** Where a first setting goes before line `end`: after any comments at the top, before blank lines. */

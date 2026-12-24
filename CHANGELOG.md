@@ -49,6 +49,7 @@ You can now add Bartleby to a project you already have, and check, update, or re
 - A project page's browser title, link previews, and footer show its title without Markdown, such as the backticks around a name.
 - `bartleby build site` keeps HTML that has a comment on each side, and copies files that links in `site/` lead to.
 - A `page_url` with a dot in the project's name, such as `https://you.github.io/sketch.js`, gets the right address for the social preview.
+- Saving a setting keeps the comments in `bartleby.toml` when the last setting spans lines.
 
 ## 0.2.0 - 2026-12-23
 

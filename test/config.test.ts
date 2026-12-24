@@ -39,6 +39,11 @@ describe("updateConfig", () => {
 		);
 	});
 
+	it("adds a new setting after a last one that spans lines", () => {
+		const text = '# Mine\nregistries = [\n\t"npm", # main\n]\n';
+		expect(save(text, { name: "Demo" })).toBe(`${text}name = "Demo"\n`);
+	});
+
 	it("adds a first setting after the comments at the top", () => {
 		expect(save("# Mine\n", { name: "Demo" })).toBe('# Mine\nname = "Demo"\n');
 	});
