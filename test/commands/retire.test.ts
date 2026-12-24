@@ -299,6 +299,19 @@ describe("bartleby retire", () => {
 		);
 	});
 
+	it("links to the package instead of a release when the repository isn't on GitHub", async () => {
+		const cwd = await released();
+		commitAll(cwd);
+		git(cwd, "tag", "v0.4.1");
+		const gitlab = "https://gitlab.com/me/demo";
+		await cli(["retire", "--repository", gitlab], { cwd });
+		const readme = await read(cwd, "README.md");
+		expect(readme).toContain(
+			"[0.4.1](https://www.npmjs.com/package/@me/demo/v/0.4.1)",
+		);
+		expect(readme).toContain(`The [repository](${gitlab}) is read-only.`);
+	});
+
 	it("stops a release, and check doesn't ask for an Unreleased section, once the project is retired", async () => {
 		const cwd = await released();
 		await cli(RETIRE, { cwd });

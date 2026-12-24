@@ -115,6 +115,28 @@ describe("bartleby draft <format> release", () => {
 		);
 	});
 
+	it("links to the repository instead when it isn't on GitHub", async () => {
+		const gitlab = "https://gitlab.com/me/demo";
+		const { cwd, read } = await project(
+			`name = "Demo"\nrepository = "${gitlab}"\n`,
+		);
+		const release = ["release", "--release-version", "0.2.0"];
+		await cli(["draft", "microblog", ...release], { cwd });
+		await cli(["draft", "newsletter", ...release], { cwd });
+		await cli(["draft", "post", ...release, "--description", "D."], { cwd });
+
+		expect(await read(".bartleby/drafts/0.2.0/microblog.txt")).toMatch(
+			/\n\nhttps:\/\/gitlab\.com\/me\/demo\n$/,
+		);
+		for (const file of ["newsletter.md", "demo-0-2-0.md"]) {
+			const text = await read(`.bartleby/drafts/0.2.0/${file}`);
+			expect(text).toContain(
+				`\nThe full list is in \`CHANGELOG.md\` in the [repository](${gitlab}).\n`,
+			);
+			expect(text).not.toContain("releases/tag");
+		}
+	});
+
 	it("warns when a microblog post is over 300 characters, and still writes it", async () => {
 		const { cwd, read } = await project();
 		const long = "word ".repeat(60).trim();

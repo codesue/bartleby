@@ -17,6 +17,7 @@ import {
 	updateConfig,
 } from "../../config.js";
 import type { Context } from "../../context.js";
+import { releaseLink } from "../../github.js";
 import { DRAFTS_FOLDER, planBartlebyIgnore } from "../../gitignore.js";
 import {
 	lineFlag,
@@ -46,7 +47,6 @@ import {
 	type ReleaseHistory,
 	releaseFlag,
 	releaseHistory,
-	releaseLink,
 	releaseProblem,
 	slugFlag,
 	slugProblem,
@@ -190,7 +190,8 @@ interface Release extends Project {
 	version: string;
 	/** The version's section in the changelog, as Markdown. */
 	changes: string;
-	link: string;
+	/** The release's page, or undefined for a repository that isn't on GitHub. */
+	link: string | undefined;
 }
 
 /** The project's name and repository, from flags, bartleby.toml, or questions. */

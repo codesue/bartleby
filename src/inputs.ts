@@ -9,6 +9,7 @@ import {
 } from "./config.js";
 import type { Context } from "./context.js";
 import { publicFolder } from "./files.js";
+import { pagesAddress } from "./github.js";
 import { errors, problems, questions } from "./messages.js";
 import { lineProblem, type TextQuestion } from "./prompter.js";
 
@@ -224,37 +225,6 @@ export async function repositoryValue(
 		},
 	});
 	return answer.trim();
-}
-
-/**
- * The owner and name in a GitHub repository's address, such as you and
- * project in https://github.com/you/project. Undefined for a repository
- * anywhere else.
- */
-export function githubRepository(
-	repository: string,
-): { owner: string; repo: string } | undefined {
-	if (!URL.canParse(repository)) return undefined;
-	const url = new URL(repository);
-	if (url.hostname !== "github.com") return undefined;
-	const [owner, name] = url.pathname.split("/").filter(Boolean);
-	const repo = name?.replace(/\.git$/, "");
-	if (!owner || !repo) return undefined;
-	return { owner, repo };
-}
-
-/**
- * The GitHub Pages address for a GitHub repository, such as
- * https://you.github.io/project/ for https://github.com/you/project.
- * Undefined for a repository anywhere else.
- */
-export function pagesAddress(repository: string): string | undefined {
-	const github = githubRepository(repository);
-	if (!github) return undefined;
-	const host = `${github.owner.toLowerCase()}.github.io`;
-	// A repository named you.github.io publishes at the root.
-	if (github.repo.toLowerCase() === host) return `https://${host}/`;
-	return `https://${host}/${github.repo}/`;
 }
 
 /**

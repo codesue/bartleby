@@ -25,6 +25,10 @@ Start with the change people will notice most, and show it: a command and its ou
 
 <!-- The changes that matter to readers, in plain words. -->
 
+{% if link %}
 The full list is in the [release notes]({{ link }}).
+{% else %}
+The full list is in `CHANGELOG.md` in the [repository]({{ repository }}).
+{% endif %}
 {% endif %}
 {% endif %}

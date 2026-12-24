@@ -1,0 +1,46 @@
+// Addresses on GitHub, worked out from a project's repository.
+
+/**
+ * The owner and name in a GitHub repository's address, such as you and
+ * project in https://github.com/you/project. Undefined for a repository
+ * anywhere else.
+ */
+function githubRepository(
+	repository: string,
+): { owner: string; repo: string } | undefined {
+	if (!URL.canParse(repository)) return undefined;
+	const url = new URL(repository);
+	if (url.hostname !== "github.com") return undefined;
+	const [owner, name] = url.pathname.split("/").filter(Boolean);
+	const repo = name?.replace(/\.git$/, "");
+	if (!owner || !repo) return undefined;
+	return { owner, repo };
+}
+
+/**
+ * The GitHub Pages address for a GitHub repository, such as
+ * https://you.github.io/project/ for https://github.com/you/project.
+ * Undefined for a repository anywhere else.
+ */
+export function pagesAddress(repository: string): string | undefined {
+	const github = githubRepository(repository);
+	if (!github) return undefined;
+	const host = `${github.owner.toLowerCase()}.github.io`;
+	// A repository named you.github.io publishes at the root.
+	if (github.repo.toLowerCase() === host) return `https://${host}/`;
+	return `https://${host}/${github.repo}/`;
+}
+
+/**
+ * The page for a release on GitHub, such as
+ * https://github.com/you/project/releases/tag/v0.1.0. Undefined for a
+ * repository anywhere else, where a release's address could take any form.
+ */
+export function releaseLink(
+	repository: string,
+	version: string,
+): string | undefined {
+	const github = githubRepository(repository);
+	if (!github) return undefined;
+	return `https://github.com/${github.owner}/${github.repo}/releases/tag/v${version}`;
+}

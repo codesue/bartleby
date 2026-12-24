@@ -1,0 +1,49 @@
+import { describe, expect, it } from "vitest";
+import { pagesAddress, releaseLink } from "../src/github.js";
+
+describe("pagesAddress", () => {
+	it.each([
+		[
+			"https://github.com/codesue/bartleby",
+			"https://codesue.github.io/bartleby/",
+		],
+		[
+			"https://github.com/CodeSue/Bartleby.git",
+			"https://codesue.github.io/Bartleby/",
+		],
+		[
+			"https://github.com/codesue/codesue.github.io",
+			"https://codesue.github.io/",
+		],
+	])("gives %j the address %j", (repository, address) => {
+		expect(pagesAddress(repository)).toBe(address);
+	});
+
+	it.each([
+		"https://gitlab.com/codesue/bartleby",
+		"https://github.com/codesue",
+		"not an address",
+	])("gives %j no address", (repository) => {
+		expect(pagesAddress(repository)).toBeUndefined();
+	});
+});
+
+describe("releaseLink", () => {
+	it.each([
+		"https://github.com/codesue/bartleby",
+		"https://github.com/codesue/bartleby/",
+		"https://github.com/codesue/bartleby.git",
+	])("links %j to the release for its tag", (repository) => {
+		expect(releaseLink(repository, "0.1.0")).toBe(
+			"https://github.com/codesue/bartleby/releases/tag/v0.1.0",
+		);
+	});
+
+	it.each([
+		"https://gitlab.com/codesue/bartleby",
+		"https://codeberg.org/codesue/bartleby",
+		"https://github.com/codesue",
+	])("gives %j no link", (repository) => {
+		expect(releaseLink(repository, "0.1.0")).toBeUndefined();
+	});
+});

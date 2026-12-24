@@ -10,10 +10,10 @@ import {
 } from "../../config.js";
 import type { Context } from "../../context.js";
 import { readIfExists } from "../../files.js";
+import { releaseLink } from "../../github.js";
 import { SITE_FOLDER } from "../../gitignore.js";
 import {
 	authorWebsiteValue,
-	githubRepository,
 	pageUrlValue,
 	repositoryValue,
 	textValue,
@@ -36,7 +36,6 @@ import { darkColors } from "../../tokens.js";
 import { projectVersion } from "../../versions.js";
 import { iconValues, planIcon, warnLowContrast } from "../add/icon.js";
 import { planStyles } from "../add/styles.js";
-import { releaseLink } from "../draft/inputs.js";
 
 /** The page you edit, and the folder its files sit in. */
 const SOURCE = "site";
@@ -110,12 +109,7 @@ export async function pageSettings(
 function releasePage(repository: string, version: string): string | null {
 	const parsed = parseVersion(version);
 	if (parsed?.stage !== "release") return null;
-	const github = githubRepository(repository);
-	if (!github) return null;
-	return releaseLink(
-		`https://github.com/${github.owner}/${github.repo}`,
-		formatVersion(parsed),
-	);
+	return releaseLink(repository, formatVersion(parsed)) ?? null;
 }
 
 /** The page's intro, split so its first text joins the title and tagline. */

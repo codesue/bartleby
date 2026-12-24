@@ -50,6 +50,8 @@ A value a template uses but isn't given is an error, never an empty gap. HTML te
 
 `src/git.ts` reads the current branch and whether a release branch exists, so `bartleby release` prints the right steps. It only reads. Outside a git repository, Bartleby works out the steps from the versions alone. For `bartleby add`, `bartleby init`, and `bartleby update`, it checks whether git could restore a file. For `bartleby retire`, it reads the branch, and whether the final release has a tag and a release branch.
 
+`src/github.ts` works out a project's addresses on GitHub from its repository: the page for a release, and the GitHub Pages address. For a repository that isn't on GitHub, it returns nothing, and the command uses another link or leaves it out.
+
 ## Adding Bartleby to a project
 
 `bartleby init`, in `src/commands/init.ts`, puts the plans of several `add` commands into one, so one dry run covers them all. `src/details.ts` reads the project's README, `package.json`, and `pyproject.toml`, and the questions offer what it finds.

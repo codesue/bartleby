@@ -21,6 +21,7 @@ import {
 import type { Context } from "../context.js";
 import { readIfExists } from "../files.js";
 import { type GitState, readGit } from "../git.js";
+import { releaseLink } from "../github.js";
 import {
 	isWebsite,
 	lineFlag,
@@ -40,7 +41,7 @@ import { render, renderHtml } from "../templates.js";
 import { readPackageJson, readPyproject } from "../versions.js";
 import { PAGES_WORKFLOW } from "./add/site.js";
 import { PAGE_FILE } from "./build/site.js";
-import { parseDate, releaseLink } from "./draft/inputs.js";
+import { parseDate } from "./draft/inputs.js";
 import { readWorkflow } from "./existing.js";
 
 const README_FILE = "README.md";
@@ -212,8 +213,9 @@ async function publishedAs(root: string, config: ProjectConfig) {
 }
 
 /**
- * The page for the final release: its GitHub release when git has its tag,
- * or else its page on npm or PyPI. Null when there's neither.
+ * The page for the final release: its GitHub release when the repository is on
+ * GitHub and git has the tag, or else its page on npm or PyPI. Null when
+ * there's none of these.
  */
 async function releaseAddress(
 	release: string,
@@ -221,8 +223,8 @@ async function releaseAddress(
 	git: GitState | undefined,
 	published: { npm?: string; pypi?: string },
 ): Promise<string | null> {
-	if (git && (await git.hasTag(`v${release}`)))
-		return releaseLink(repository, release);
+	const link = releaseLink(repository, release);
+	if (link && git && (await git.hasTag(`v${release}`))) return link;
 	if (published.npm)
 		return `https://www.npmjs.com/package/${published.npm}/v/${release}`;
 	if (published.pypi)

@@ -64,12 +64,6 @@ export function releaseProblem(value: string): string | undefined {
 	return parsed.stage === "release" ? undefined : problems.notRelease;
 }
 
-/** The page for a release's notes, such as https://github.com/you/project/releases/tag/v0.1.0. */
-export function releaseLink(repository: string, version: string): string {
-	const base = repository.replace(/\/+$/, "").replace(/\.git$/, "");
-	return `${base}/releases/tag/v${version}`;
-}
-
 /** Numbers up to nine are spelled out, as the Google style guide asks. */
 const SMALL_NUMBERS = [
 	"zero",
