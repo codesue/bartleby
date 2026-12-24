@@ -301,6 +301,9 @@ describe("bartleby retire", () => {
 		const missing = await cli([...RETIRE, "--name", "Demo"], { cwd });
 		expect(missing.code).toBe(2);
 		expect(missing.stderr).toContain("Missing a value for --final-release");
+		expect((await cli(["retire"], { cwd })).stderr).toContain(
+			"Missing values for --name, --repository, and --final-release",
+		);
 
 		const none = [...RETIRE, "--name", "Demo", "--final-release", "none"];
 		expect((await cli(none, { cwd })).code).toBe(0);

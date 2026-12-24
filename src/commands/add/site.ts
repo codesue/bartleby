@@ -4,6 +4,7 @@ import {
 	type ProjectConfig,
 	readProjectConfig,
 	type Settings,
+	textSetting,
 	updateConfig,
 } from "../../config.js";
 import type { Context } from "../../context.js";
@@ -15,6 +16,8 @@ import {
 	authorBlogValue,
 	authorWebsiteFlag,
 	authorWebsiteValue,
+	checkMissing,
+	type Needs,
 	pageUrlFlag,
 	pageUrlValue,
 	repositoryFlag,
@@ -36,6 +39,7 @@ import { repositoryDetails, repositoryStep } from "../repository.js";
 import {
 	checkIconFlags,
 	type IconValues,
+	iconNeeds,
 	iconValues,
 	warnLowContrast,
 } from "./icon.js";
@@ -43,6 +47,7 @@ import {
 	checkReadmeFlags,
 	type ReadmeOptions,
 	type ReadmeValues,
+	readmeNeeds,
 	readmeValues,
 } from "./readme.js";
 
@@ -79,6 +84,21 @@ export async function checkSiteFlags(options: AddSiteOptions): Promise<void> {
 	if (options.repository !== undefined) repositoryFlag(options.repository);
 	if (options.pageUrl !== undefined) pageUrlFlag(options.pageUrl);
 	await checkIconFlags(options);
+}
+
+/** The values siteValues needs. The author's blog isn't one, because it can be left out. */
+export function siteNeeds(
+	options: AddSiteOptions,
+	config: ProjectConfig,
+): Needs {
+	return {
+		...readmeNeeds(options, config),
+		"--author-website":
+			options.authorWebsite ?? textSetting(config, "author_website"),
+		"--repository": options.repository ?? textSetting(config, "repository"),
+		"--page-url": options.pageUrl ?? textSetting(config, "page_url"),
+		...iconNeeds(options, config),
+	};
 }
 
 /**
@@ -179,6 +199,7 @@ export function wroteNewWorkflow(outcomes: Outcome[], root: string): boolean {
 export async function addSite(options: AddSiteOptions, ctx: Context) {
 	const config = await readProjectConfig(ctx.cwd);
 	await checkSiteFlags(options);
+	checkMissing(siteNeeds(options, config), ctx);
 	const values = await siteValues(options, config, ctx.cwd, ctx);
 	const github = repositoryDetails(config, siteSettings(values));
 	const settings = updateConfig(config, siteSettings(values));

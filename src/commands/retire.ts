@@ -25,8 +25,10 @@ import { releaseLink } from "../github.js";
 import { FAREWELL_FOLDER } from "../gitignore.js";
 import {
 	addressFlag,
+	checkMissing,
 	lineFlag,
 	localDate,
+	type Needs,
 	optionalAddressProblem,
 	parseDate,
 	repositoryFlag,
@@ -294,6 +296,13 @@ export async function retire(options: RetireOptions, ctx: Context) {
 		}
 	}
 
+	const needs: Needs = {
+		"--name": options.name ?? textSetting(config, "name"),
+		"--repository": flags.repository ?? textSetting(config, "repository"),
+	};
+	// The changelog says which release was the last.
+	if (!changelog) needs["--final-release"] = flags.finalRelease;
+	checkMissing(needs, ctx);
 	const name = await textValue(
 		"name",
 		options.name,

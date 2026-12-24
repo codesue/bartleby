@@ -60,7 +60,6 @@ export async function registriesValue(
 	const answer = await ctx.prompter.multiselect<Registry>({
 		message: questions.registries,
 		flag: "--registries",
-		setting: "registries",
 		options: REGISTRIES.map((value) => ({
 			value,
 			...REGISTRY_LABELS[value],

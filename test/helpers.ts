@@ -46,7 +46,7 @@ export class FakePrompter implements Prompter {
 
 	private answer(key: string, flag?: string): string {
 		this.asked.push(key);
-		if (!this.interactive) throw errors.missingValue(flag ?? key);
+		if (!this.interactive) throw errors.missingValues([flag ?? key]);
 		const answer = this.answers[key];
 		if (answer === undefined)
 			throw new Error(`FakePrompter has no answer for "${key}".`);

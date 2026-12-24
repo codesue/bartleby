@@ -2,6 +2,13 @@ import { describe, expect, it } from "vitest";
 import { BartlebyError } from "../src/errors.js";
 import { errors } from "../src/messages.js";
 
+/** What to pass the errors that take a list. The others take only text. */
+const LISTS: Record<string, unknown[]> = {
+	missingValues: [["VALUE"]],
+	missingSettings: ["VALUE", ["VALUE"]],
+	missingPageSettings: ["VALUE", ["VALUE"]],
+};
+
 describe("BartlebyError", () => {
 	it("needs what happened, why, and the next step", () => {
 		expect(() => new BartlebyError("", "why", "next")).toThrow(TypeError);
@@ -15,9 +22,9 @@ describe("BartlebyError", () => {
 		).toBe("Could not do it: the reason.\nDo this.");
 	});
 
-	describe.each(Object.entries(errors))("errors.%s", (_name, make) => {
-		const error = (make as (...args: string[]) => BartlebyError)(
-			...Array(make.length).fill("VALUE"),
+	describe.each(Object.entries(errors))("errors.%s", (name, make) => {
+		const error = (make as (...args: unknown[]) => BartlebyError)(
+			...(LISTS[name] ?? Array(make.length).fill("VALUE")),
 		);
 
 		it("says what happened, why, and what to do next", () => {

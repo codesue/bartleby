@@ -986,15 +986,29 @@ export const errors = {
 			"it should be text in quotes",
 			`Change it to ${key} = "...", or delete that line to be asked for it, then run the command again.`,
 		),
-	missingArgument: (argument: string, example: string, noInput = false) =>
-		new BartlebyError(
-			`Missing the ${argument}`,
+	/** `flags` are the ones that are missing a value as well. */
+	missingArgument: (
+		argument: string,
+		example: string,
+		noInput = false,
+		flags: string[] = [],
+	) => {
+		let what = `Missing the ${argument}`;
+		let pass = `Pass it after the command, as in ${example}`;
+		if (flags.length > 0) {
+			const one = flags.length === 1;
+			what += `, and ${one ? "a value" : "values"} for ${listWords(flags)}`;
+			pass = `Pass the ${argument} after the command, as in ${example}, and ${one ? flags[0] : "each flag"} with a value`;
+		}
+		return new BartlebyError(
+			what,
 			noInput ? noQuestions.withNoInput : noQuestions.outsideTerminal,
 			noInput
-				? `Pass it after the command, as in ${example}, or leave out --no-input to be asked for it.`
-				: `Pass it after the command, as in ${example}, or run the command in a terminal.`,
+				? `${pass}, or leave out --no-input to be asked for ${flags.length > 0 ? "them" : "it"}.`
+				: `${pass}, or run the command in a terminal.`,
 			EXIT_USAGE,
-		),
+		);
+	},
 	invalidPath: (value: string) =>
 		new BartlebyError(
 			`Could not use "${value}" as the path`,
@@ -1100,15 +1114,22 @@ export const errors = {
 			`Fix that line of ${file}, or delete it to be asked again, then run the command again.`,
 		),
 	/** `noInput` is true when --no-input, not the lack of a terminal, kept Bartleby from asking. */
-	missingValue: (flag: string, noInput = false) =>
-		new BartlebyError(
-			`Missing a value for ${flag}`,
+	missingValues: (flags: string[], noInput = false) => {
+		const one = flags.length === 1;
+		const pass = one
+			? `Pass ${flags[0]} with a value`
+			: "Pass each one with a value";
+		return new BartlebyError(
+			one
+				? `Missing a value for ${flags[0]}`
+				: `Missing values for ${listWords(flags)}`,
 			noInput ? noQuestions.withNoInput : noQuestions.outsideTerminal,
 			noInput
-				? `Pass ${flag} with a value, or leave out --no-input to be asked for it.`
-				: `Pass ${flag} with a value, or run the command in a terminal.`,
+				? `${pass}, or leave out --no-input to be asked for ${one ? "it" : "them"}.`
+				: `${pass}, or run the command in a terminal.`,
 			EXIT_USAGE,
-		),
+		);
+	},
 	invalidWebsite: (flag: string, value: string) =>
 		new BartlebyError(
 			`Could not use "${value}" as the author website`,
@@ -1169,22 +1190,26 @@ export const errors = {
 			`Fix ${file}, then run the command again.`,
 		),
 	/** `key` is the setting, such as author_website. */
-	missingSetting: (file: string, key: string) =>
-		new BartlebyError(
-			`Could not find ${key} in ${file}`,
-			"bartleby build site needs it for the project page, and never asks for settings",
-			`Run bartleby update in a terminal to be asked for it, or add ${key} to ${file}, then run bartleby build site again.`,
-		),
+	missingSettings: (file: string, keys: string[]) => {
+		const it = keys.length === 1 ? "it" : "them";
+		return new BartlebyError(
+			`Could not find ${listWords(keys, "or")} in ${file}`,
+			`bartleby build site needs ${it} for the project page, and never asks for settings`,
+			`Run bartleby update in a terminal to be asked for ${it}, or add ${it} to ${file}, then run bartleby build site again.`,
+		);
+	},
 	/** `noInput` is true when --no-input, not the lack of a terminal, kept Bartleby from asking. */
-	missingPageSetting: (file: string, key: string, noInput = false) =>
-		new BartlebyError(
-			`Could not find ${key} in ${file}`,
-			`the project page needs it, and ${noInput ? noQuestions.withNoInput : noQuestions.outsideTerminal}`,
+	missingPageSettings: (file: string, keys: string[], noInput = false) => {
+		const it = keys.length === 1 ? "it" : "them";
+		return new BartlebyError(
+			`Could not find ${listWords(keys, "or")} in ${file}`,
+			`the project page needs ${it}, and ${noInput ? noQuestions.withNoInput : noQuestions.outsideTerminal}`,
 			noInput
-				? `Leave out --no-input to be asked for it, or add ${key} to ${file}, then run bartleby update again.`
-				: `Run bartleby update in a terminal to be asked for it, or add ${key} to ${file}, then run bartleby update again.`,
+				? `Leave out --no-input to be asked for ${it}, or add ${it} to ${file}, then run bartleby update again.`
+				: `Run bartleby update in a terminal to be asked for ${it}, or add ${it} to ${file}, then run bartleby update again.`,
 			EXIT_USAGE,
-		),
+		);
+	},
 	/** `range` is what the project's Pages workflow runs, such as ^0.4.0. */
 	projectIsNewer: (command: string, range: string, version: string) =>
 		new BartlebyError(

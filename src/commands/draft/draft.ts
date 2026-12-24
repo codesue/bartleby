@@ -4,6 +4,7 @@
 import path from "node:path";
 import {
 	CHANGELOG_FILE,
+	type Changelog,
 	latestRelease,
 	readChangelog,
 	released,
@@ -24,9 +25,11 @@ import {
 	planBartlebyIgnore,
 } from "../../gitignore.js";
 import {
+	checkMissing,
 	folderFlag,
 	lineFlag,
 	localDate,
+	type Needs,
 	parseDate,
 	repositoryFlag,
 	repositoryValue,
@@ -185,6 +188,28 @@ function checkFlags(options: DraftOptions, ctx: Context): Flags {
 	};
 }
 
+/** The values a draft needs. A post about a project has a title of its own. */
+function draftNeeds(
+	format: Format,
+	template: TemplateName,
+	flags: Flags,
+	config: ProjectConfig,
+): Needs {
+	const needs: Needs = {};
+	const isAboutProject = template === "release" || template === "farewell";
+	if (template === "release") needs["--release-version"] = flags.releaseVersion;
+	if (isAboutProject) {
+		needs["--name"] = flags.name ?? textSetting(config, "name");
+		needs["--repository"] =
+			flags.repository ?? textSetting(config, "repository");
+	}
+	if (format === "post") {
+		if (!isAboutProject) needs["--title"] = flags.title;
+		needs["--description"] = flags.description;
+	} else if (!isAboutProject) needs["--subject"] = flags.subject;
+	return needs;
+}
+
 /** The project a release or farewell is about. */
 interface Project {
 	name: string;
@@ -223,15 +248,24 @@ function draftSummary(changes: string, format: Format): string {
 	return summary;
 }
 
+/** The changelog that a draft about a release takes its changes from. Fails if there isn't one. */
+async function changelogToDraft(
+	flags: Flags,
+	ctx: Context,
+): Promise<Changelog> {
+	const changelog = await readChangelog(ctx.cwd);
+	if (!changelog)
+		throw errors.noChangelogToDraft(CHANGELOG_FILE, flags.releaseVersion);
+	return changelog;
+}
+
 /** What a draft about a release needs: the project's name, the changes, and the link to the notes. */
 async function releaseValues(
+	changelog: Changelog,
 	flags: Flags,
 	config: ProjectConfig,
 	ctx: Context,
 ): Promise<Release> {
-	const changelog = await readChangelog(ctx.cwd);
-	if (!changelog)
-		throw errors.noChangelogToDraft(CHANGELOG_FILE, flags.releaseVersion);
 	const version =
 		flags.releaseVersion ??
 		(
@@ -345,10 +379,13 @@ export async function draft(
 ) {
 	const flags = checkFlags(options, ctx);
 	const config = await readProjectConfig(ctx.cwd);
-	const release =
-		template === "release"
-			? await releaseValues(flags, config, ctx)
-			: undefined;
+	// No flag makes up for a missing changelog, so this comes before the flags.
+	let changelog: Changelog | undefined;
+	if (template === "release") changelog = await changelogToDraft(flags, ctx);
+	checkMissing(draftNeeds(format, template, flags, config), ctx);
+	const release = changelog
+		? await releaseValues(changelog, flags, config, ctx)
+		: undefined;
 	const farewell =
 		template === "farewell"
 			? await farewellValues(flags, config, ctx)

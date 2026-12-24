@@ -346,8 +346,17 @@ describe("bartleby new", () => {
 		const dir = await tempDir();
 		const result = await cli(["new", ...flags], { cwd: dir });
 		expect(result.code).toBe(2);
-		expect(result.stderr).toMatch(/^Missing the path/);
+		expect(result.stderr).toMatch(/^Missing the path:/);
 		expect(result.stderr).toContain("bartleby new demo");
+	});
+
+	it("names the missing flags along with a missing path", async () => {
+		const cwd = await tempDir();
+		const result = await cli(["new"], { cwd });
+		expect(result.code).toBe(2);
+		expect(result.stderr).toBe(
+			"Missing the path, and values for --name, --tagline, --summary, --author, --author-website, --repository, --page-url, --initial, and --accent: Bartleby only asks questions when it runs in a terminal.\nPass the path after the command, as in bartleby new demo, and each flag with a value, or run the command in a terminal.\n",
+		);
 	});
 
 	it("refuses an empty path, instead of writing into the current folder", async () => {

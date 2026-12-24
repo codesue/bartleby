@@ -1,5 +1,4 @@
 import * as clack from "@clack/prompts";
-import type { ListSetting, TextSetting } from "./config.js";
 import { CanceledError } from "./errors.js";
 import { errors } from "./messages.js";
 
@@ -7,8 +6,6 @@ export interface TextQuestion {
 	message: string;
 	/** The flag that supplies this value, such as `--name`. Named in the error outside a terminal. */
 	flag: string;
-	/** The bartleby.toml setting that can hold this value, if one can. */
-	setting?: TextSetting | ListSetting;
 	placeholder?: string;
 	initialValue?: string;
 	/** Returns a problem to show, or undefined if the value is fine. */
@@ -18,7 +15,6 @@ export interface TextQuestion {
 export interface SelectQuestion<T extends string> {
 	message: string;
 	flag: string;
-	setting?: TextSetting;
 	options: { value: T; label?: string; hint?: string }[];
 	initialValue?: T;
 }
@@ -26,7 +22,6 @@ export interface SelectQuestion<T extends string> {
 export interface MultiselectQuestion<T extends string> {
 	message: string;
 	flag: string;
-	setting?: ListSetting;
 	options: { value: T; label?: string; hint?: string }[];
 	/** The options ticked to begin with. */
 	initialValues?: T[];
@@ -110,7 +105,8 @@ export class ClackPrompter implements Prompter {
 
 /**
  * Used outside a terminal, or with --no-input: a missing value is an error
- * that names its flag.
+ * that names its flag. Commands call checkMissing first, so the error names
+ * every missing value and not only the first.
  */
 export class NonInteractivePrompter implements Prompter {
 	readonly interactive = false;
@@ -118,58 +114,23 @@ export class NonInteractivePrompter implements Prompter {
 	constructor(readonly noInput = false) {}
 
 	async text(question: TextQuestion): Promise<string> {
-		throw errors.missingValue(question.flag, this.noInput);
+		throw errors.missingValues([question.flag], this.noInput);
 	}
 
 	async select<T extends string>(question: SelectQuestion<T>): Promise<T> {
-		throw errors.missingValue(question.flag, this.noInput);
+		throw errors.missingValues([question.flag], this.noInput);
 	}
 
 	async multiselect<T extends string>(
 		question: MultiselectQuestion<T>,
 	): Promise<T[]> {
-		throw errors.missingValue(question.flag, this.noInput);
+		throw errors.missingValues([question.flag], this.noInput);
 	}
 
 	async choose(): Promise<string> {
 		// Commands check `interactive` before choosing, so this is a bug if reached.
 		throw new Error(
 			"NonInteractivePrompter.choose was called; check prompter.interactive first.",
-		);
-	}
-}
-
-/** Never asks: a value that isn't saved in bartleby.toml is an error naming its setting. */
-export class SettingsOnlyPrompter implements Prompter {
-	readonly interactive = false;
-
-	/** `missing` makes the error for a setting. */
-	constructor(private readonly missing: (setting: string) => Error) {}
-
-	private fail(question: { flag: string; setting?: string }): never {
-		// Only for values a setting can hold, so this is a bug if reached.
-		if (question.setting === undefined)
-			throw new Error(`No setting holds the value of ${question.flag}.`);
-		throw this.missing(question.setting);
-	}
-
-	async text(question: TextQuestion): Promise<string> {
-		return this.fail(question);
-	}
-
-	async select<T extends string>(question: SelectQuestion<T>): Promise<T> {
-		return this.fail(question);
-	}
-
-	async multiselect<T extends string>(
-		question: MultiselectQuestion<T>,
-	): Promise<T[]> {
-		return this.fail(question);
-	}
-
-	async choose(): Promise<string> {
-		throw new Error(
-			"SettingsOnlyPrompter.choose was called; check prompter.interactive first.",
 		);
 	}
 }

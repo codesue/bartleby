@@ -10,7 +10,6 @@ import type { Context } from "../context.js";
 import { PAGE_FILE, readIfExists } from "../files.js";
 import { errors, report } from "../messages.js";
 import { runAddPlan, type WriteOptions } from "../plan.js";
-import { SettingsOnlyPrompter } from "../prompter.js";
 import { detectRegistries, savedRegistries } from "../registries.js";
 import { parsePage } from "../site.js";
 import { printSteps, type Step } from "../steps.js";
@@ -21,7 +20,7 @@ import {
 } from "../workflows.js";
 import { changelogName } from "./add/changelog.js";
 import { registriesValue, warnOtherPublishers } from "./add/github.js";
-import { pageSettings } from "./build/site.js";
+import { missingPageSettings, pageSettings } from "./build/site.js";
 import {
 	planExisting,
 	readWorkflow,
@@ -48,15 +47,12 @@ async function missingSettings(
 	config: ProjectConfig,
 	ctx: Context,
 ): Promise<Settings> {
-	let { prompter } = ctx;
-	if (!prompter.interactive) {
-		const { noInput } = prompter;
-		prompter = new SettingsOnlyPrompter((setting) =>
-			errors.missingPageSetting(CONFIG_FILE, setting, noInput),
-		);
-	}
+	const { interactive, noInput } = ctx.prompter;
+	const missing = missingPageSettings(config);
+	if (!interactive && missing.length > 0)
+		throw errors.missingPageSettings(CONFIG_FILE, missing, noInput);
 	const title = parsePage(page)?.title ?? changelogName(config);
-	const values = await pageSettings(config, title, { ...ctx, prompter });
+	const values = await pageSettings(config, title, ctx);
 	const settings: Settings = {
 		tagline: values.tagline,
 		author: values.author,

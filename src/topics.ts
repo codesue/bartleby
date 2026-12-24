@@ -84,7 +84,6 @@ export async function topicsValue(
 	const answer = await ctx.prompter.text({
 		message: questions.topics,
 		flag: "--topics",
-		setting: "topics",
 		placeholder: questions.topicsHint,
 		initialValue: topicsFromKeywords(keywords).join(", ") || undefined,
 		validate: topicsProblem,

@@ -32,7 +32,7 @@ import {
 } from "../../messages.js";
 import { packageVersion } from "../../paths.js";
 import { Plan, runPlan, type WriteOptions } from "../../plan.js";
-import { SettingsOnlyPrompter } from "../../prompter.js";
+import { NonInteractivePrompter } from "../../prompter.js";
 import { formatVersion, parseVersion } from "../../semver.js";
 import { type Page, parsePage } from "../../site.js";
 import {
@@ -91,6 +91,22 @@ async function otherFiles(root: string, ctx: Context): Promise<string[]> {
 /** A path relative to site/ as the reader sees it, such as site/images/shot.png. */
 function shownInSite(file: string): string {
 	return `${PAGE_FOLDER}/${file.split(path.sep).join("/")}`;
+}
+
+/** The settings the page needs. */
+const PAGE_SETTINGS: TextSetting[] = [
+	"tagline",
+	"author",
+	"author_website",
+	"repository",
+	"page_url",
+	"initial",
+	"accent",
+];
+
+/** The settings the page needs that bartleby.toml doesn't have. */
+export function missingPageSettings(config: ProjectConfig): TextSetting[] {
+	return PAGE_SETTINGS.filter((key) => textSetting(config, key) === undefined);
 }
 
 /**
@@ -187,10 +203,10 @@ export async function buildSite(options: WriteOptions, ctx: Context) {
 	const source = await readPage(root);
 	const page = parsePage(source);
 	if (!page) throw errors.noSiteTitle(PAGE_FILE);
+	const missing = missingPageSettings(config);
+	if (missing.length > 0) throw errors.missingSettings(CONFIG_FILE, missing);
 	// Never ask, so the Pages workflow can't stall on a question.
-	const prompter = new SettingsOnlyPrompter((setting) =>
-		errors.missingSetting(CONFIG_FILE, setting),
-	);
+	const prompter = new NonInteractivePrompter();
 	const values = await pageSettings(config, page.title, { ...ctx, prompter });
 
 	const version = await projectVersion(root, config);

@@ -9,6 +9,7 @@ import {
 import type { Context } from "../context.js";
 import { exists, README_FILE } from "../files.js";
 import { readGit } from "../git.js";
+import { checkMissing, missingFlags, type Needs } from "../inputs.js";
 import { licenseFromFlag, planLicense } from "../license.js";
 import { errors, problems, questions, report } from "../messages.js";
 import { Plan, runPlan } from "../plan.js";
@@ -25,6 +26,7 @@ import {
 	type AddSiteOptions,
 	checkSiteFlags,
 	planSite,
+	siteNeeds,
 	siteSettings,
 	siteValues,
 } from "./add/site.js";
@@ -42,9 +44,13 @@ export interface NewOptions extends Omit<AddSiteOptions, "force"> {
 	license?: string;
 }
 
-/** The folder from the argument, or from a question in a terminal. */
+/**
+ * The folder from the argument, or from a question in a terminal. Outside
+ * one, the error for a missing path also names what's missing from `needs`.
+ */
 async function chooseFolder(
 	argument: string | undefined,
+	needs: Needs,
 	ctx: Context,
 ): Promise<string> {
 	if (argument !== undefined) {
@@ -57,6 +63,7 @@ async function chooseFolder(
 			"path",
 			"bartleby new demo",
 			ctx.prompter.noInput,
+			missingFlags(needs),
 		);
 	return ctx.prompter.text({
 		message: questions.path,
@@ -130,13 +137,15 @@ export async function newProject(
 	if (options.topics !== undefined) parseTopics(options.topics);
 	await checkSiteFlags(options);
 
-	const folder = await chooseFolder(folderArgument, ctx);
+	const config: ProjectConfig = { raw: {} };
+	const needs = siteNeeds(options, config);
+	const folder = await chooseFolder(folderArgument, needs, ctx);
 	const root = path.resolve(ctx.cwd, folder);
 	const plan = new Plan(ctx.cwd);
 	const shown = plan.display(root);
 	await checkEmpty(root, shown);
 
-	const config: ProjectConfig = { raw: {} };
+	checkMissing(needs, ctx);
 	const site = await siteValues(options, config, root, ctx);
 	const { readme } = site;
 	const registries = await registriesValue(

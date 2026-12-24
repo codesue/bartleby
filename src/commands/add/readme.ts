@@ -9,7 +9,7 @@ import {
 import type { Context } from "../../context.js";
 import type { ProjectDetails } from "../../details.js";
 import { README_FILE } from "../../files.js";
-import { lineFlag, textValue } from "../../inputs.js";
+import { checkMissing, lineFlag, type Needs, textValue } from "../../inputs.js";
 import { type License, projectLicense } from "../../license.js";
 import { questions } from "../../messages.js";
 import { Plan, runAddPlan, type WriteOptions } from "../../plan.js";
@@ -40,6 +40,19 @@ export function checkReadmeFlags(options: ReadmeOptions): void {
 		const value = options[key];
 		if (value !== undefined) lineFlag(`--${key}`, value);
 	}
+}
+
+/** The values a README needs. */
+export function readmeNeeds(
+	options: ReadmeOptions,
+	config: ProjectConfig,
+): Needs {
+	return {
+		"--name": options.name ?? textSetting(config, "name"),
+		"--tagline": options.tagline ?? textSetting(config, "tagline"),
+		"--summary": options.summary ?? textSetting(config, "summary"),
+		"--author": options.author ?? textSetting(config, "author"),
+	};
 }
 
 /**
@@ -137,6 +150,7 @@ export async function addReadme(options: AddReadmeOptions, ctx: Context) {
 	const config = await readProjectConfig(ctx.cwd);
 	// Check the flags before asking anything.
 	checkReadmeFlags(options);
+	checkMissing(readmeNeeds(options, config), ctx);
 	const license = await projectLicense(config, ctx.cwd);
 	const values = await readmeValues(options, config, ctx.cwd, ctx);
 	const settings = updateConfig(config, { ...values });

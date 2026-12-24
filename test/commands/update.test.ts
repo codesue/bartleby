@@ -110,20 +110,29 @@ describe("bartleby update", () => {
 		expect(result.stdout).toContain("Replaced look/bartleby.css ");
 	});
 
-	it("outside a terminal, explains a missing setting and changes nothing", async () => {
-		const cwd = await project("^0.1.0");
-		const toml = await read(cwd, "bartleby.toml");
-		await write(cwd, {
-			"bartleby.toml": toml.replace(/^page_url = .*\n/m, ""),
-		});
-		const before = await snapshotTree(cwd);
-		const result = await cli(["update"], { cwd });
-		expect(result.code).toBe(2);
-		expect(result.stderr).toMatch(
-			/^Could not find page_url in bartleby\.toml: the project page needs it, and Bartleby only asks/,
-		);
-		expect(await snapshotTree(cwd)).toEqual(before);
-	});
+	it.each([
+		["page_url", "page_url", "it"],
+		["tagline|author|page_url", "tagline, author, or page_url", "them"],
+	])(
+		"outside a terminal, explains that %s is missing and changes nothing",
+		async (keys, listed, it) => {
+			const cwd = await project("^0.1.0");
+			const toml = await read(cwd, "bartleby.toml");
+			await write(cwd, {
+				"bartleby.toml": toml.replace(
+					new RegExp(`^(${keys}) = .*\n`, "gm"),
+					"",
+				),
+			});
+			const before = await snapshotTree(cwd);
+			const result = await cli(["update"], { cwd });
+			expect(result.code).toBe(2);
+			expect(result.stderr).toBe(
+				`Could not find ${listed} in bartleby.toml: the project page needs ${it}, and Bartleby only asks questions when it runs in a terminal.\nRun bartleby update in a terminal to be asked for ${it}, or add ${it} to bartleby.toml, then run bartleby update again.\n`,
+			);
+			expect(await snapshotTree(cwd)).toEqual(before);
+		},
+	);
 
 	it("stops when the project runs a later Bartleby", async () => {
 		const cwd = await project("^99.0.0");

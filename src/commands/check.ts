@@ -4,7 +4,6 @@ import {
 	CONFIG_FILE,
 	type ProjectConfig,
 	readProjectConfig,
-	type TextSetting,
 	textSetting,
 } from "../config.js";
 import type { Context } from "../context.js";
@@ -17,7 +16,7 @@ import { projectLicense } from "../license.js";
 import { checks, errors, type Problem } from "../messages.js";
 import { packageVersion } from "../paths.js";
 import type { Plan } from "../plan.js";
-import { SettingsOnlyPrompter } from "../prompter.js";
+import { NonInteractivePrompter } from "../prompter.js";
 import { projectRegistries, REGISTRY_LABELS } from "../registries.js";
 import { parsePage } from "../site.js";
 import { render } from "../templates.js";
@@ -28,20 +27,9 @@ import {
 	PUBLISH_WORKFLOW,
 	publishWorkflowRegistries,
 } from "../workflows.js";
-import { pageSettings } from "./build/site.js";
+import { missingPageSettings, pageSettings } from "./build/site.js";
 import { fileDifferences, releaseProblems } from "./drift.js";
 import { planExisting, readWorkflow, type Workflow } from "./existing.js";
-
-/** The settings the project page needs. */
-const PAGE_SETTINGS: TextSetting[] = [
-	"tagline",
-	"author",
-	"author_website",
-	"repository",
-	"page_url",
-	"initial",
-	"accent",
-];
 
 /** The settings the page needs that are missing, or the first one it can't use. */
 async function settingProblems(
@@ -49,14 +37,10 @@ async function settingProblems(
 	ctx: Context,
 ): Promise<Problem[]> {
 	try {
-		const missing = PAGE_SETTINGS.filter(
-			(key) => textSetting(config, key) === undefined,
-		);
+		const missing = missingPageSettings(config);
 		if (missing.length > 0)
 			return [checks.missingSettings(CONFIG_FILE, missing)];
-		const prompter = new SettingsOnlyPrompter((key) =>
-			errors.missingSetting(CONFIG_FILE, key),
-		);
+		const prompter = new NonInteractivePrompter();
 		await pageSettings(config, "", { ...ctx, prompter });
 		return [];
 	} catch (error) {

@@ -11,7 +11,7 @@ import type { Context } from "../context.js";
 import { type NamedLicense, projectDetails } from "../details.js";
 import { exists, PAGE_FILE, PAGE_FOLDER, README_FILE } from "../files.js";
 import { pageIgnoredBy, planSiteIgnore } from "../gitignore.js";
-import { repositoryValue } from "../inputs.js";
+import { checkMissing, type Needs, repositoryValue } from "../inputs.js";
 import {
 	type KnownLicense,
 	licenseByName,
@@ -46,6 +46,7 @@ import {
 	checkSiteFlags,
 	planSite,
 	type SiteValues,
+	siteNeeds,
 	siteSettings,
 	siteValues,
 	wroteNewWorkflow,
@@ -168,6 +169,10 @@ async function chooseWhat(
 	return CHOICES.filter((choice) => answer.includes(choice));
 }
 
+/** The flag for an option: --page-url for pageUrl. */
+const flagFor = (key: string) =>
+	`--${key.replace(/[A-Z]/g, "-$&").toLowerCase()}`;
+
 /** Fails on a flag that nothing being added uses, rather than ignoring it. */
 function checkFlags(options: InitOptions, chosen: Choice[]): void {
 	for (const [key, choices] of Object.entries(USED_BY)) {
@@ -175,10 +180,27 @@ function checkFlags(options: InitOptions, chosen: Choice[]): void {
 		if (choices.some((choice) => chosen.includes(choice))) continue;
 		// A new LICENSE names the author.
 		if (key === "author" && options.license !== undefined) continue;
-		// The flag for pageUrl is --page-url.
-		const flag = `--${key.replace(/[A-Z]/g, "-$&").toLowerCase()}`;
-		throw errors.unusedFlag(flag, listWords(choices, "or"));
+		throw errors.unusedFlag(flagFor(key), listWords(choices, "or"));
 	}
+}
+
+/** The values that what's being added needs. A new LICENSE needs the author. */
+function initNeeds(
+	options: InitOptions,
+	config: ProjectConfig,
+	chosen: Choice[],
+	addsLicense: boolean,
+): Needs {
+	const all = siteNeeds(options, config);
+	const needs: Needs = {};
+	for (const [key, choices] of Object.entries(USED_BY)) {
+		const flag = flagFor(key);
+		// Bartleby can go on without the others, such as --topics.
+		if (!(flag in all)) continue;
+		const isUsed = choices.some((choice) => chosen.includes(choice));
+		if (isUsed || (key === "author" && addsLicense)) needs[flag] = all[flag];
+	}
+	return needs;
 }
 
 /** Fails if --license names another license than the project's license file has. */
@@ -310,6 +332,10 @@ export async function initProject(options: InitOptions, ctx: Context) {
 		}
 	}
 	const license = newLicense ?? existingLicense;
+	let licenseToWrite: KnownLicense | undefined;
+	if (!(await licenseInFile(root))) licenseToWrite = newLicense;
+	const addsLicense = licenseToWrite !== undefined;
+	checkMissing(initNeeds(options, config, chosen, addsLicense), ctx);
 
 	const settings: Settings = {};
 	let readme: ReadmeValues | undefined;
@@ -324,8 +350,6 @@ export async function initProject(options: InitOptions, ctx: Context) {
 	} else if (has("changelog")) {
 		settings.name = await nameValue(options.name, config, root, ctx, details);
 	}
-	let licenseToWrite: KnownLicense | undefined;
-	if (!(await licenseInFile(root))) licenseToWrite = newLicense;
 	if (licenseToWrite && !readme)
 		settings.author = await authorValue(options.author, config, ctx, details);
 	if (has("github") && !site)

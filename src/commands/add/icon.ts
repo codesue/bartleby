@@ -9,7 +9,7 @@ import {
 } from "../../config.js";
 import type { Context } from "../../context.js";
 import { drawIcon, loadCharter, toInitial } from "../../icon.js";
-import { directoryValue } from "../../inputs.js";
+import { checkMissing, directoryValue, type Needs } from "../../inputs.js";
 import {
 	contrastFixes,
 	errors,
@@ -76,6 +76,17 @@ export async function checkIconFlags(options: {
 		accentFlag(await accentTones(), options.accent);
 }
 
+/** The values an icon needs. */
+export function iconNeeds(
+	options: { initial?: string; accent?: string },
+	config: ProjectConfig,
+): Needs {
+	return {
+		"--initial": options.initial ?? textSetting(config, "initial"),
+		"--accent": options.accent ?? textSetting(config, "accent"),
+	};
+}
+
 /**
  * The initial from --initial, then from bartleby.toml, then from a
  * question. A lowercase letter becomes its capital: "b" becomes "B".
@@ -105,7 +116,6 @@ async function resolveInitial(
 	const answer = await ctx.prompter.text({
 		message: questions.initial,
 		flag: "--initial",
-		setting: "initial",
 		initialValue: name.match(/\p{L}/u)?.[0]?.toUpperCase(),
 		validate: (value) => {
 			const checked = checkInitial(font, value);
@@ -196,7 +206,6 @@ async function askAccent(
 	const choice = await ctx.prompter.select({
 		message: questions.accent,
 		flag: "--accent",
-		setting: "accent",
 		options: [
 			...names.map((name) => ({ value: name, hint: tones.get(name) })),
 			{
@@ -214,7 +223,6 @@ async function askAccent(
 	const hex = await ctx.prompter.text({
 		message: questions.hex,
 		flag: "--accent",
-		setting: "accent",
 		placeholder: questions.hexHint,
 		validate: (value) => (normalizeHex(value) ? undefined : problems.notHex),
 	});
@@ -268,6 +276,7 @@ export async function addIcon(options: AddIconOptions, ctx: Context) {
 	const config = await readProjectConfig(ctx.cwd);
 	// Check the flags before asking anything.
 	await checkIconFlags(options);
+	checkMissing(iconNeeds(options, config), ctx);
 	const directory = await directoryValue(
 		"icons_directory",
 		options.out,

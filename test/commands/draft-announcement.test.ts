@@ -205,8 +205,21 @@ describe("bartleby draft <format> release", () => {
 		});
 		expect(result.code).toBe(1);
 		expect(prompter.asked).toEqual([]);
+		const message =
+			"Could not find CHANGELOG.md: the draft lists what changed from the release's section in it.\nRun bartleby add changelog and bartleby release, then run this command again.";
+		expect(result.stderr).toContain(message);
+
+		// Outside a terminal, it comes before the missing flags.
+		const piped = await cli(["draft", "post", "release"], { cwd });
+		expect(piped.stderr).toContain(message);
+	});
+
+	it("names every missing value at once outside a terminal", async () => {
+		const { cwd } = await project("");
+		const result = await cli(["draft", "post", "release"], { cwd });
+		expect(result.code).toBe(2);
 		expect(result.stderr).toContain(
-			"Could not find CHANGELOG.md: the draft lists what changed from the release's section in it.\nRun bartleby add changelog and bartleby release, then run this command again.",
+			"Missing values for --release-version, --name, --repository, and --description:",
 		);
 	});
 

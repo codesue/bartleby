@@ -14,6 +14,28 @@ import { pagesAddress } from "./github.js";
 import { errors, problems, questions, webAddress } from "./messages.js";
 import { lineProblem, type TextQuestion } from "./prompter.js";
 
+/**
+ * The values a command can't go on without: the flag for each one, and what
+ * the flag or bartleby.toml gives it, or undefined if neither does.
+ */
+export type Needs = Record<string, unknown>;
+
+/** The flags in `needs` with no value. */
+export function missingFlags(needs: Needs): string[] {
+	return Object.keys(needs).filter((flag) => needs[flag] === undefined);
+}
+
+/**
+ * Outside a terminal, fails on every missing value in `needs` at once, so
+ * nobody has to run the command again to find the next one.
+ */
+export function checkMissing(needs: Needs, ctx: Context): void {
+	if (ctx.prompter.interactive) return;
+	const missing = missingFlags(needs);
+	if (missing.length > 0)
+		throw errors.missingValues(missing, ctx.prompter.noInput);
+}
+
 /** A flag's value, trimmed. Empty or multi-line values are errors. */
 export function lineFlag(flag: string, value: string): string {
 	const problem = lineProblem(value);
@@ -29,7 +51,7 @@ export async function textValue(
 	key: TextSetting,
 	flagValue: string | undefined,
 	saved: string | undefined,
-	question: Omit<TextQuestion, "flag" | "setting" | "validate">,
+	question: Omit<TextQuestion, "flag" | "validate">,
 	ctx: Context,
 ): Promise<string> {
 	const flag = `--${key}`;
@@ -38,7 +60,6 @@ export async function textValue(
 	const answer = await ctx.prompter.text({
 		...question,
 		flag,
-		setting: key,
 		validate: (value) => {
 			const problem = lineProblem(value);
 			return problem && problems[problem];
@@ -138,7 +159,6 @@ export async function authorWebsiteValue(
 	const answer = await ctx.prompter.text({
 		message: questions.authorWebsite,
 		flag: "--author-website",
-		setting: "author_website",
 		placeholder: questions.authorWebsiteHint,
 		validate: addressProblem,
 	});
@@ -167,7 +187,6 @@ export async function authorBlogValue(
 	const answer = await ctx.prompter.text({
 		message: questions.authorBlog,
 		flag: "--author-blog",
-		setting: "author_blog",
 		placeholder: questions.authorBlogHint,
 		validate: optionalAddressProblem,
 	});
@@ -195,7 +214,6 @@ export async function repositoryValue(
 	const answer = await ctx.prompter.text({
 		message: questions.repository,
 		flag: "--repository",
-		setting: "repository",
 		placeholder: questions.repositoryHint,
 		validate: (value) => {
 			const problem = addressProblem(value);
@@ -243,7 +261,6 @@ export async function pageUrlValue(
 	const answer = await ctx.prompter.text({
 		message: questions.pageUrl,
 		flag: "--page-url",
-		setting: "page_url",
 		placeholder: questions.pageUrlHint,
 		initialValue: pagesAddress(repository),
 		validate: addressProblem,
