@@ -913,18 +913,23 @@ export const checks = {
 		`${file} has no ${heading} section.`,
 	renamedSection: (file: string, called: string, heading: string) =>
 		`${file} has a section called ${called}. Bartleby calls it ${heading}.`,
+	/** How to see the differences in files that update can replace. */
+	compareFiles: (files: string[]) =>
+		`To compare ${listWords(files)} with Bartleby's ${files.length === 1 ? "version" : "versions"}, run bartleby update.`,
+	/** update changes only the version in the Pages workflow, so add site compares it. */
+	compareWorkflow: (workflow: string, page: string) =>
+		`To compare ${workflow} with Bartleby's version, run bartleby add site. When it asks about ${page}, pick No to keep yours.`,
 	/**
 	 * Everything check found. `unwritten` are the sections with nothing in them
 	 * yet, `mismatches` are differences between the project's own files,
-	 * `differences` are from Bartleby, and `files` are the ones update can
-	 * compare.
+	 * `differences` are from Bartleby, and `comparisons` say how to see them.
 	 */
 	report: (
 		problems: Problem[],
 		unwritten: string[],
 		mismatches: string[],
 		differences: string[],
-		files: string[],
+		comparisons: string[],
 		version: string,
 	) => {
 		const lines = [];
@@ -957,11 +962,7 @@ export const checks = {
 				`Differences from Bartleby ${version}:`,
 				...differences.map((line) => `  ${line}`),
 			);
-		if (files.length > 0)
-			lines.push(
-				"",
-				`To compare ${listWords(files)} with Bartleby's ${files.length === 1 ? "version" : "versions"}, run bartleby update.`,
-			);
+		for (const line of comparisons) lines.push("", line);
 		return lines.join("\n");
 	},
 } as const;

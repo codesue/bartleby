@@ -39,7 +39,7 @@ You can now add Bartleby to a project you already have, and check, update, or re
 - `bartleby --help` describes each command in one line, and the command's own help says more. It now covers which version a new project starts at, and how Bartleby detects registries.
 - Errors about the command line, such as an unknown flag or a value that needs quotes, say what to do next, like Bartleby's other errors.
 - The guidance in the `note`, `build`, and `essay` drafts that `bartleby draft post` writes is plainer and suits more kinds of posts. A new `site/index.md` says how to make a demo span the whole page.
-- In the Pages workflow that Bartleby writes, the job that builds the page no longer has permission to publish it. To get this in a project you already have, run `bartleby add site`, then replace `pages.yml` and keep your `site/index.md`.
+- In the Pages workflow that Bartleby writes, the job that builds the page no longer has permission to publish it. To get this in a project you already have, run `bartleby add site`, then replace `pages.yml` and keep your `site/index.md`. `bartleby check` tells you if your workflow isn't the same as Bartleby's.
 
 ### Fixed
 

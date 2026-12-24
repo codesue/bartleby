@@ -27,6 +27,7 @@ import {
 	PUBLISH_WORKFLOW,
 	publishWorkflowRegistries,
 } from "../workflows.js";
+import { pagesWorkflow } from "./add/site.js";
 import { missingPageSettings, pageSettings } from "./build/site.js";
 import { fileDifferences, releaseProblems } from "./drift.js";
 import { planExisting, readWorkflow, type Workflow } from "./existing.js";
@@ -81,19 +82,47 @@ async function publisherProblems(root: string): Promise<Problem[]> {
 	);
 }
 
-/** The planned files whose text isn't what's on disk, apart from line endings. */
+/** True if two files differ in more than their line endings. */
+function differs(existing: Buffer, next: Buffer): boolean {
+	if (existing.equals(next)) return false;
+	const change = measureChange(existing, next);
+	return change === "binary" || change.added > 0 || change.removed > 0;
+}
+
+/** The planned files whose text isn't what's on disk. */
 async function differingFiles(plan: Plan): Promise<string[]> {
 	const files: string[] = [];
 	for (const { path: file, contents } of plan.files) {
 		const shown = plan.display(file);
 		const existing = await readBytes(file, shown);
-		const next = Buffer.from(contents);
-		if (existing.equals(next)) continue;
-		const change = measureChange(existing, next);
-		if (change === "binary" || change.added > 0 || change.removed > 0)
-			files.push(shown);
+		if (differs(existing, Buffer.from(contents))) files.push(shown);
 	}
 	return files;
+}
+
+/**
+ * A Pages workflow without the version of Bartleby it runs, there and in the
+ * comment at the top. `runs` can be a name, such as latest.
+ */
+function withoutVersion(workflow: string, runs: string): string {
+	return workflow
+		.split("\n")
+		.map((line) => {
+			if (!/bartleby/i.test(line)) return line;
+			return line.replace(/\^?\d+\.\d+\.\d+[\w.+-]*/g, "").replaceAll(runs, "");
+		})
+		.join("\n");
+}
+
+/**
+ * True if the Pages workflow differs from Bartleby's in more than the version
+ * it runs, which check reports separately.
+ */
+async function workflowDiffers({ text, runs }: Workflow): Promise<boolean> {
+	return differs(
+		Buffer.from(withoutVersion(text, runs)),
+		Buffer.from(withoutVersion(await pagesWorkflow(), runs)),
+	);
 }
 
 /** The README's and page's sections with nothing in them yet, a line for each file. */
@@ -175,6 +204,13 @@ export async function checkProject(ctx: Context) {
 
 	const files = await differingFiles(plan);
 	const differences = files.map((file) => checks.differentFile(file));
+	const comparisons: string[] = [];
+	if (files.length > 0) comparisons.push(checks.compareFiles(files));
+	// With no page, there's already a problem that says to run add site.
+	if (workflow && page !== undefined && (await workflowDiffers(workflow))) {
+		differences.push(checks.differentFile(PAGES_WORKFLOW));
+		comparisons.push(checks.compareWorkflow(PAGES_WORKFLOW, PAGE_FILE));
+	}
 	if (workflow && !workflow.hasRange)
 		differences.push(
 			checks.noRange(PAGES_WORKFLOW, workflow.runs, currentRange()),
@@ -187,7 +223,7 @@ export async function checkProject(ctx: Context) {
 	});
 
 	ctx.stdout.write(
-		`${checks.report(problems, unwritten, mismatches, differences, files, version)}\n`,
+		`${checks.report(problems, unwritten, mismatches, differences, comparisons, version)}\n`,
 	);
 	if (problems.length > 0) throw new ProblemsFoundError();
 }
