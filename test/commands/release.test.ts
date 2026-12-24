@@ -291,6 +291,10 @@ describe("bartleby release", () => {
 			"pyproject.toml": '[project]\nname = "demo"\ndynamic = ["version"]\n',
 			"bartleby.toml": 'version = "0.1.0-dev.0"\n',
 		});
+		const dryRun = await cli(["release", "0.1.0", "--dry-run"], { cwd });
+		expect(dryRun.stdout).toContain(
+			"Would leave pyproject.toml as it is (its version comes from the git tag v0.1.0)\n",
+		);
 		const result = await cli(["release", "0.1.0"], { cwd });
 		expect(result.stdout).toContain(
 			"Left pyproject.toml as it is (its version comes from the git tag v0.1.0)\n",

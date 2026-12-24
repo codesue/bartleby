@@ -234,7 +234,7 @@ export const help = {
 	},
 	retire: {
 		description:
-			"Mark a project as retired: add a notice to README.md and site/index.md, and a last section to CHANGELOG.md. Prints the commands that publish the page and archive the repository, and never runs them.",
+			"Mark a project as retired: add a notice to README.md and site/index.md, and a Retired section to CHANGELOG.md. Prints the commands that publish the page and archive the repository, and never runs them.",
 		name: "The project's name as people see it, such as Bartleby. The notice uses it.",
 		date: "The day you stopped working on it, as YYYY-MM-DD. Defaults to today.",
 		finalRelease:
@@ -335,6 +335,9 @@ export const report = {
 		/** A workflow that runs a version such as 0.2.0, or a tag such as latest. */
 		noRange: (file: string, runs: string, range: string) =>
 			`Would leave ${file} as it is (it runs Bartleby ${runs}, not a range such as ${range})`,
+		/** pyproject.toml declares dynamic = ["version"]. */
+		versionFromTag: (tag: string) =>
+			`Would leave pyproject.toml as it is (its version comes from the git tag ${tag})`,
 	},
 	done: {
 		new: (file: string, saves?: string[]) =>
@@ -353,6 +356,8 @@ export const report = {
 		skipDeclined: (file: string) => `Skipped ${file} (you chose to keep it)`,
 		noRange: (file: string, runs: string, range: string) =>
 			`Left ${file} as it is (it runs Bartleby ${runs}, not a range such as ${range})`,
+		versionFromTag: (tag: string) =>
+			`Left pyproject.toml as it is (its version comes from the git tag ${tag})`,
 	},
 	/** After you ask to see the changes, before the question comes again. */
 	changedLines: (file: string, groups: DiffLine[][]) =>
@@ -393,9 +398,6 @@ export const report = {
 	/** After update. `since` is the version the project was on, if its Pages workflow says. */
 	updateNext: (since: string | undefined) =>
 		`Next, check what changed in Bartleby${since ? ` since ${since}` : ""}, in case something needs your input:\n  ${REPOSITORY}/blob/main/CHANGELOG.md`,
-	/** pyproject.toml declares dynamic = ["version"]. */
-	versionFromTag: (tag: string) =>
-		`Left pyproject.toml as it is (its version comes from the git tag ${tag})`,
 	/** After release. `notes` is the release notes file, if it wrote one. */
 	releaseNext: (notes: string | undefined, commands: string[]) =>
 		[
@@ -882,12 +884,6 @@ export const errors = {
 			"Pass --registries npm, --registries pypi, --registries npm,pypi, or --registries none.",
 			EXIT_USAGE,
 		),
-	badPackageJson: (file: string, reason: string) =>
-		new BartlebyError(
-			`Could not read ${file}`,
-			`it isn't valid JSON (${reason})`,
-			`Fix ${file}, or pass --registries to say where the project is published.`,
-		),
 	cannotReadFile: (file: string, reason: string) =>
 		new BartlebyError(
 			`Could not read ${file}`,
@@ -979,7 +975,7 @@ export const errors = {
 		new BartlebyError(
 			`Could not find ${key} in ${file}`,
 			"bartleby build site needs it for the project page, and never asks for settings",
-			"Run bartleby add site in a terminal to save the settings, or pass them to it as flags, then run bartleby build site again.",
+			`Run bartleby update in a terminal to be asked for it, or add ${key} to ${file}, then run bartleby build site again.`,
 		),
 	/** `noInput` is true when --no-input, not the lack of a terminal, kept Bartleby from asking. */
 	missingPageSetting: (file: string, key: string, noInput = false) =>

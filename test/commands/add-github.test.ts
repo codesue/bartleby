@@ -166,7 +166,9 @@ describe("bartleby add github", () => {
 		expect(result.stderr).toMatch(
 			/^Could not read package\.json: it isn't valid JSON/,
 		);
-		expect(result.stderr).toContain("pass --registries");
+		expect(result.stderr).toContain(
+			"Fix package.json, then run the command again.",
+		);
 	});
 
 	it("writes an ordinary pull request template when the project has a license", async () => {

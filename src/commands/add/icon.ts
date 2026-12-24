@@ -19,7 +19,6 @@ import {
 	warnings,
 } from "../../messages.js";
 import { Plan, runAddPlan, type WriteOptions } from "../../plan.js";
-import { shellQuote } from "../../shell.js";
 import {
 	type Accent,
 	accentTones,
@@ -267,13 +266,10 @@ export async function addIcon(options: AddIconOptions, ctx: Context) {
 		icons_directory: directory,
 	});
 	if (!values.keptLowContrast) {
-		let fix: string = contrastFixes.flag;
-		if (!options.dryRun) {
-			const to = options.out ? ` --out ${shellQuote(options.out)}` : "";
-			fix = contrastFixes.replaceIcons(
-				`bartleby add icon --accent moss${to} --force`,
-			);
-		}
+		// The rerun needs no --out, because bartleby.toml has the folder by then.
+		const fix = options.dryRun
+			? contrastFixes.flag
+			: contrastFixes.replaceIcons("bartleby add icon --accent moss --force");
 		warnLowContrast(values.accent, fix, ctx);
 	}
 	const plan = planIcon(new Plan(ctx.cwd), directory, values).update(

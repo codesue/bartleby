@@ -5,6 +5,7 @@ import { CONFIG_FILE, listSetting, type ProjectConfig } from "./config.js";
 import { readIfExists } from "./files.js";
 import { errors } from "./messages.js";
 
+import { readPackageJson } from "./versions.js";
 export const REGISTRIES = ["npm", "pypi"] as const;
 export type Registry = (typeof REGISTRIES)[number];
 
@@ -73,26 +74,8 @@ export function parseRegistries(value: string): Registry[] {
 export async function detectRegistries(folder: string): Promise<Registry[]> {
 	const found: Registry[] = [];
 
-	const manifest = await readIfExists(
-		path.join(folder, "package.json"),
-		"package.json",
-	);
-	if (manifest !== undefined) {
-		let parsed: unknown;
-		try {
-			parsed = JSON.parse(manifest);
-		} catch (error) {
-			throw errors.badPackageJson(
-				"package.json",
-				error instanceof Error ? error.message : String(error),
-			);
-		}
-		const isPrivate =
-			typeof parsed === "object" &&
-			parsed !== null &&
-			(parsed as { private?: unknown }).private === true;
-		if (!isPrivate) found.push("npm");
-	}
+	const manifest = await readPackageJson(folder);
+	if (manifest && manifest.data.private !== true) found.push("npm");
 
 	const pyproject = await readIfExists(
 		path.join(folder, "pyproject.toml"),

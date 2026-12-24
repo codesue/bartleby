@@ -463,7 +463,10 @@ export async function release(
 	const outcomes = await runPlan(plan, options, ctx);
 	const shownNotes = notes && plan.display(notes);
 	const lines: string[] = [];
-	if (versionFromTag) lines.push(report.versionFromTag(`v${formatted}`));
+	if (versionFromTag) {
+		const messages = options.dryRun ? report.dryRun : report.done;
+		lines.push(messages.versionFromTag(`v${formatted}`));
+	}
 	if (!options.dryRun) {
 		// The files to commit: everything it changed, except what's in .bartleby/,
 		// which git ignores.

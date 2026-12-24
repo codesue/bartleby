@@ -223,7 +223,7 @@ describe("bartleby build site", () => {
 			"a setting is missing",
 			{},
 			{ ...settings, author_website: "" },
-			"Could not find author_website in bartleby.toml: bartleby build site needs it for the project page, and never asks for settings.",
+			"Could not find author_website in bartleby.toml: bartleby build site needs it for the project page, and never asks for settings.\nRun bartleby update in a terminal to be asked for it, or add author_website to bartleby.toml, then run bartleby build site again.\n",
 		],
 		[
 			"the page's address is missing",

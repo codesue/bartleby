@@ -237,11 +237,12 @@ describe("bartleby add icon", () => {
 		);
 		expect(result.code).toBe(0);
 		expect(result.stderr).toBe(
-			"Warning: the letter's contrast with #333333 is 1.3:1, below 4.5:1, so it may be hard to read. For a clearer icon, pick a lighter accent and replace these icons, as in bartleby add icon --accent moss --out 'my icons' --force.\n",
+			"Warning: the letter's contrast with #333333 is 1.3:1, below 4.5:1, so it may be hard to read. For a clearer icon, pick a lighter accent and replace these icons, as in bartleby add icon --accent moss --force.\n",
 		);
 		expect(result.stdout).toMatch(/^Wrote my icons\/favicon\.svg\n/);
 
-		const fix = ["--accent", "moss", "--out", "my icons", "--force"];
+		// The folder is saved, so the command finds the icons again.
+		const fix = ["--accent", "moss", "--force"];
 		await cli(["add", "icon", ...fix], { cwd: dir });
 		expect(await read(dir, "my icons/favicon.svg")).toContain('fill="#8db872"');
 	});
