@@ -12,8 +12,8 @@ Before 1.0, any minor version can change how Bartleby works. The [changelog](../
 - **CSS names.** The classes, custom properties, and data attributes in `bartleby.css` keep their names.
 - **Imports.** Paths such as `@codesue/bartleby/bartleby.css` keep working.
 - **Publishing.** The workflow stays `publish.yml`, and its environments stay `npm` and `pypi`. npm and PyPI trust them by name.
-- **Your page.** If it builds with 1.0, it builds with every later 1.x. It needs no new settings, and Bartleby adds no file that clashes with one in your `site/` folder.
-- **Node.** Every 1.x runs on Node 24.
+- **Your page.** If it builds with 1.0, it builds with every later 1.x that supports your version of Node. It needs no new settings, and Bartleby adds no file that clashes with one in your `site/` folder.
+- **Node.** Every 1.x runs on Node 24 until Node ends support for it in April 2028. After that, a later 1.x might require a newer version.
 
 ## What can change in any release
 
