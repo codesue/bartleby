@@ -708,6 +708,9 @@ export const warnings = {
 	/** Characters in the name, tagline, or address that the bundled Charter font doesn't have. */
 	charactersLeftOut: (file: string, characters: string[]) =>
 		`Warning: Charter doesn't have ${listWords(characters)}, so ${file} leaves ${characters.length === 1 ? "it" : "them"} out.`,
+	/** A link in site/ to a folder, or to something that isn't there. */
+	linkLeftOut: (link: string) =>
+		`Warning: the page leaves out ${link}, because it's a link that doesn't lead to a file. To include what it links to, copy that into site/ instead.`,
 } as const;
 
 /** Something for the reader to fix, and how. */

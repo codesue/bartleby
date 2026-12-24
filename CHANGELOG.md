@@ -46,6 +46,7 @@ You can now add Bartleby to a project you already have, and check, update, or re
 - Release notes and drafts keep everything in a changelog section. Before, a line that starts with `##` in a code block cut them short. Bartleby also reads headings with a v, such as `## v0.1.0`.
 - `bartleby release` recognizes workflows that publish with uv, Poetry, Hatch, Flit, PDM, pnpm, Yarn, or Bun, and no longer tells you to publish by hand as well.
 - A project page's browser title, link previews, and footer show its title without Markdown, such as the backticks around a name.
+- `bartleby build site` keeps HTML that has a comment on each side, and copies files that links in `site/` lead to.
 
 ## 0.2.0 - 2026-12-23
 

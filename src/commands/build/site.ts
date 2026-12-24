@@ -1,4 +1,4 @@
-import { readdir, readFile } from "node:fs/promises";
+import { readdir, stat } from "node:fs/promises";
 import path from "node:path";
 import type { Font } from "opentype.js";
 import {
@@ -9,7 +9,12 @@ import {
 	textSetting,
 } from "../../config.js";
 import type { Context } from "../../context.js";
-import { PAGE_FILE, PAGE_FOLDER, readIfExists } from "../../files.js";
+import {
+	PAGE_FILE,
+	PAGE_FOLDER,
+	readBytes,
+	readIfExists,
+} from "../../files.js";
 import { releaseLink } from "../../github.js";
 import { SITE_FOLDER } from "../../gitignore.js";
 import {
@@ -18,7 +23,13 @@ import {
 	repositoryValue,
 	textValue,
 } from "../../inputs.js";
-import { contrastFixes, errors, questions, warnings } from "../../messages.js";
+import {
+	contrastFixes,
+	describeFsError,
+	errors,
+	questions,
+	warnings,
+} from "../../messages.js";
 import { packageVersion } from "../../paths.js";
 import { Plan, runPlan, type WriteOptions } from "../../plan.js";
 import { SettingsOnlyPrompter } from "../../prompter.js";
@@ -44,20 +55,42 @@ async function readPage(root: string): Promise<string> {
 	return page;
 }
 
-/** Every file in site/ apart from index.md, as paths relative to site/. */
-async function otherFiles(root: string): Promise<string[]> {
+/** Everything in site/ and its folders. */
+async function siteEntries(folder: string) {
+	try {
+		return await readdir(folder, { recursive: true, withFileTypes: true });
+	} catch (error) {
+		throw errors.cannotReadFile(
+			`${PAGE_FOLDER}/`,
+			describeFsError(error, "read"),
+		);
+	}
+}
+
+/**
+ * Every file in site/ apart from index.md, as paths relative to site/. A link
+ * to a file counts as that file. Warns about any other link, such as one to a
+ * folder, and leaves it out.
+ */
+async function otherFiles(root: string, ctx: Context): Promise<string[]> {
 	const folder = path.join(root, PAGE_FOLDER);
-	const entries = await readdir(folder, {
-		recursive: true,
-		withFileTypes: true,
-	});
-	return entries
-		.filter((entry) => entry.isFile())
-		.map((entry) =>
-			path.relative(folder, path.join(entry.parentPath, entry.name)),
-		)
-		.filter((file) => file !== path.basename(PAGE_FILE))
-		.sort();
+	const files: string[] = [];
+	for (const entry of await siteEntries(folder)) {
+		const full = path.join(entry.parentPath, entry.name);
+		const file = path.relative(folder, full);
+		if (file === path.basename(PAGE_FILE)) continue;
+		if (entry.isFile()) files.push(file);
+		if (!entry.isSymbolicLink()) continue;
+		const target = await stat(full).catch(() => undefined);
+		if (target?.isFile()) files.push(file);
+		else ctx.stderr.write(`${warnings.linkLeftOut(shownInSite(file))}\n`);
+	}
+	return files.sort();
+}
+
+/** A path relative to site/ as the reader sees it, such as site/images/shot.png. */
+function shownInSite(file: string): string {
+	return `${PAGE_FOLDER}/${file.split(path.sep).join("/")}`;
 }
 
 /**
@@ -202,12 +235,17 @@ export async function buildSite(options: WriteOptions, ctx: Context) {
 	);
 
 	const written = new Set(plan.files.map((file) => file.path));
-	for (const file of await otherFiles(root)) {
+	for (const file of await otherFiles(root, ctx)) {
 		const target = path.join(out, file);
-		const shown = file.split(path.sep).join("/");
+		const shown = shownInSite(file);
 		if (written.has(target))
-			throw errors.siteFileClash(`${PAGE_FOLDER}/${shown}`, shown, SITE_FOLDER);
-		plan.write(target, await readFile(path.join(root, PAGE_FOLDER, file)));
+			throw errors.siteFileClash(
+				shown,
+				file.split(path.sep).join("/"),
+				SITE_FOLDER,
+			);
+		const source = path.join(root, PAGE_FOLDER, file);
+		plan.write(target, await readBytes(source, shown));
 	}
 
 	return runPlan(plan, { dryRun: options.dryRun, force: true }, ctx);

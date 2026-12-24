@@ -36,8 +36,10 @@ export interface Page {
 	sections: Section[];
 }
 
-/** A comment on its own, such as the guidance in a new page. It's left out of the HTML. */
-const COMMENT = /^<!--[\s\S]*?-->\s*$/;
+/** True for an HTML block with nothing but comments, such as the guidance in a new page. It's left out of the HTML. */
+function isOnlyComments(html: string): boolean {
+	return html.replace(/<!--[\s\S]*?-->/g, "").trim() === "";
+}
 
 /** An HTML block whose first element has the class "wide". */
 const WIDE = /^<[a-z][\w-]*\b[^>]*\bclass\s*=\s*["'][^"']*\bwide\b/i;
@@ -58,8 +60,7 @@ function toParts(tokens: Token[], env: Record<string, unknown>): Part[] {
 		run = [];
 	};
 	for (const token of tokens) {
-		if (token.type === "html_block" && COMMENT.test(token.content.trim()))
-			continue;
+		if (token.type === "html_block" && isOnlyComments(token.content)) continue;
 		if (token.type === "html_block" && WIDE.test(token.content.trim())) {
 			flush();
 			parts.push({ html: token.content.trimEnd(), wide: true });

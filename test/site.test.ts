@@ -17,6 +17,12 @@ describe("parsePage", () => {
 		expect(parsePage(`${heading}\n`)?.title).toBe(title);
 	});
 
+	it("keeps HTML between two comments, and leaves out comments on their own", () => {
+		const kept = "<!-- a --><b>Demo</b><!-- b -->";
+		const page = parsePage(`# Demo\n\n${kept}\n\n<!-- c --><!-- d -->\n`);
+		expect(page?.intro).toEqual([{ html: kept, wide: false }]);
+	});
+
 	it("leaves out a section inside a comment", () => {
 		const page = parsePage(
 			"# Demo\n\n## Usage\n\nRun it.\n\n<!--\n## Writing\n\nPosts.\n\n<ul>\n<li>One</li>\n</ul>\n-->\n",

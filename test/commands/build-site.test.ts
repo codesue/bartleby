@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, symlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { packageVersion } from "../../src/paths.js";
@@ -208,6 +208,18 @@ describe("bartleby build site", () => {
 		);
 		expect(result.stdout).toContain("Wrote _site/images/shot.png\n");
 		expect(await read(dir, "_site/images/shot.png")).toBe("png");
+	});
+
+	it("copies the file a link in site/ leads to, and warns about any other link", async () => {
+		const dir = await project({ "assets/logo.svg": "<svg/>" });
+		await symlink("../assets/logo.svg", path.join(dir, "site/logo.svg"));
+		await symlink("../assets", path.join(dir, "site/assets"));
+		const result = await cli(["build", "site"], { cwd: dir });
+		expect(result.code).toBe(0);
+		expect(await read(dir, "_site/logo.svg")).toBe("<svg/>");
+		expect(result.stderr).toBe(
+			"Warning: the page leaves out site/assets, because it's a link that doesn't lead to a file. To include what it links to, copy that into site/ instead.\n",
+		);
 	});
 
 	it("needs only the settings the page uses", async () => {
