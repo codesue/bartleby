@@ -1,10 +1,8 @@
 # Bartleby
 
-I start a lot of projects, and every one begins the same way. I copy the README from the last one, fix the name in six places, and dig up the stylesheet. Then I export a favicon at three sizes and paste in the same note about pull requests. Scaffold a project myself? I would prefer not to.
+All my projects need the same few files: a README, a changelog, issue templates, and a favicon. I used to copy them from the last project and fix each one by hand. Given the choice, I would prefer not to.
 
-So Bartleby does it for me. One command gives a new project the same README, GitHub templates, and project page as the others, in its own accent color. From the first commit, it looks and sounds like something I made, and it still looks like itself.
-
-<p class="aside muted">The demo below is a simulation.</p>
+Bartleby does the copying now. One command gives each project the same files, type, and voice, plus its own accent color. The projects look related, but each one still looks like itself.
 
 ## Try it
 

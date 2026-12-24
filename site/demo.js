@@ -771,7 +771,7 @@
 			surface: "A blog intro",
 			before: "In today's fast-paced world, developers need better tools.",
 			after:
-				"I start a lot of projects, and I got tired of copying the same five files into each one.",
+				"Every new project needed the same five files, so I wrote a command that makes them.",
 		},
 	];
 	find("#pairs").innerHTML = REWRITES.map(
@@ -845,7 +845,7 @@
 	// The texts that the buttons load, by the number in each one's data-ex.
 	const VOICE_EXAMPLES = [
 		"🚀 Bartleby is a blazingly fast, powerful toolkit that supercharges your workflow! Simply run the following command to get started.",
-		"I start a lot of projects, and every one begins the same way. Bartleby gives a new project the same README, styles, and favicon as the others, so it looks like mine from the first commit.",
+		"All my projects need the same few files. Bartleby gives each one the same README, styles, and favicon as the others, so it looks like mine from the first commit.",
 	];
 	function loadExample(number) {
 		find("#vc-in").value = VOICE_EXAMPLES[number];
@@ -877,11 +877,11 @@
 		},
 		{
 			command: "bartleby draft",
-			does: "Writes a draft when you ask for one: a blog post for your site, or a microblog post or newsletter for you to post or send.",
+			does: "Writes a draft for you to finish: a blog post, microblog post, or newsletter.",
 		},
 		{
 			command: "bartleby release",
-			does: "Bumps the version, updates the changelog, and writes release notes. It prints the git commands and leaves tagging and publishing to you.",
+			does: "Sets a new version, updates the changelog, and writes release notes. It prints the git commands and leaves tagging and publishing to you.",
 		},
 		{
 			command: "bartleby retire",

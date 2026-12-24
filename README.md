@@ -2,40 +2,48 @@
 
 A copy clerk for your projects.
 
-Bartleby gives each of my projects the same styles, README, favicon, and release routine, so it looks and sounds like mine from the first commit. I made it because I start a lot of projects and got tired of copying the same five files into each one.
+Bartleby gives each of my projects the same styles, README, favicon, and release routine, so it looks and sounds like mine from the first commit. I made it because I was copying the same files from project to project and fixing each one by hand.
+
+You can try a demo on the [project page](https://codesue.github.io/bartleby/).
 
 ## Install
 
-It needs Node 24 or later.
+Bartleby needs Node 24 or later, and it assumes your project's code is hosted on GitHub. Install it from npm:
 
 ```sh
 npm install -g @codesue/bartleby
 ```
 
-The [stability policy](docs/stability.md) says what stays the same from 1.0.
+Until 1.0, a new version can change how commands, settings, and files work. Before you update, check the [changelog](CHANGELOG.md) for what changed and what to do about it. The [stability policy](docs/stability.md) says what won't change after 1.0.
 
 ## Usage
 
 ```sh
-bartleby new [path]                   # a new project folder: readme, changelog, github, and site
-bartleby init                         # Bartleby, added to a project you already have
-bartleby add styles                   # bartleby.css, fonts.css, and fonts/
-bartleby add readme                   # README.md
-bartleby add icon                     # favicon.svg, favicon.png, apple-touch-icon.png
-bartleby add changelog                # CHANGELOG.md and RELEASING.md
-bartleby add github                   # issue and pull request templates, dependabot.yml, publish.yml
-bartleby add site                     # site/index.md and a GitHub Pages workflow
-bartleby build site                   # the project page, from site/index.md into _site/
-bartleby draft post <template>        # a blog post: note, build, essay, release, or farewell
-bartleby draft microblog <template>   # a Mastodon and Bluesky post: note, release, or farewell
-bartleby draft newsletter <template>  # a newsletter post: note, release, or farewell
-bartleby release [version]            # a new version, a changelog entry, and release notes
-bartleby retire                       # a retirement notice in the README, changelog, and page
-bartleby check                        # problems to fix, and differences from Bartleby
-bartleby update                       # the project, updated to the Bartleby you have
+bartleby new [path]                   # start a project with a README, changelog, GitHub files, and page
+bartleby init                         # add Bartleby to a project you already have
+bartleby add styles                   # add bartleby.css, fonts.css, and fonts/
+bartleby add readme                   # add README.md
+bartleby add icon                     # add favicon.svg, favicon.png, and apple-touch-icon.png
+bartleby add changelog                # add CHANGELOG.md and RELEASING.md
+bartleby add github                   # add issue and pull request templates, dependabot.yml, and publish.yml
+bartleby add site                     # add site/index.md and a GitHub Pages workflow
+bartleby build site                   # build the project page from site/index.md into _site/
+bartleby draft post <template>        # draft a blog post: note, build, essay, release, or farewell
+bartleby draft microblog <template>   # draft a Mastodon and Bluesky post: note, release, or farewell
+bartleby draft newsletter <template>  # draft a newsletter post: note, release, or farewell
+bartleby release [version]            # set a version, update the changelog, and write release notes
+bartleby retire                       # add a retirement notice to the README, changelog, and page
+bartleby check                        # find problems to fix, and differences from Bartleby
+bartleby update                       # update the project to the Bartleby you have
 ```
 
 Each command asks for what you leave out and remembers your answers in `bartleby.toml`. Add `--help` to any command to see its options, or `--dry-run` to see what it would write.
+
+These guides go further:
+
+- [Set up GitHub Pages with the gh CLI](docs/github-pages.md), to publish your project page.
+- [Set up publishing to npm and PyPI](docs/publishing.md), to publish a release when you push its tag.
+- [How Bartleby works](docs/dev/architecture.md), if you'd like to read the code.
 
 ## Contributing
 

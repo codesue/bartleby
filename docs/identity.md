@@ -4,7 +4,7 @@ Bartleby makes every project look and sound like mine: minimal and clean, but co
 
 ## The name
 
-Bartleby is named after the copy clerk in Herman Melville's "Bartleby, the Scrivener," who answers every request with "I would prefer not to." This Bartleby does the copying, so you don't have to. The joke rewards a second look, and it lives in the name alone. Commands, flags, folders, and messages stay plain.
+Bartleby is named after the copy clerk in Herman Melville's "Bartleby, the Scrivener," who answers every request with "I would prefer not to." This Bartleby does the copying, so you don't have to. The joke is only in the name. Commands, flags, folders, and messages stay plain.
 
 The npm package is `@codesue/bartleby`, and the command is `bartleby`, with no short alias.
 
