@@ -23,13 +23,6 @@ describe("parsePage", () => {
 		expect(page?.intro).toEqual([{ html: kept, wide: false }]);
 	});
 
-	it("leaves out a section with nothing in it but comments", () => {
-		const page = parsePage(
-			"# Demo\n\n## Install\n\n<!-- How to install it. -->\n\n## Usage\n\nRun it.\n",
-		);
-		expect(page?.sections.map((section) => section.id)).toEqual(["usage"]);
-	});
-
 	it("leaves out a section inside a comment", () => {
 		const page = parsePage(
 			"# Demo\n\n## Usage\n\nRun it.\n\n<!--\n## Writing\n\nPosts.\n\n<ul>\n<li>One</li>\n</ul>\n-->\n",

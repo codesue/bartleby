@@ -67,13 +67,11 @@ describe("Plan", () => {
 		await writeFile(path.join(dir, "old.txt"), "old");
 		const { ctx, lines } = context(dir);
 		await runPlan(
-			new Plan(dir).write("old.txt", "changed"),
+			new Plan(dir).write("old.txt", "old\nnew"),
 			{ dryRun: true, force: true },
 			ctx,
 		);
-		expect(lines).toEqual([
-			"Would replace old.txt (adds 1 line and removes 1 line)",
-		]);
+		expect(lines).toEqual(["Would replace old.txt (adds 1 line)"]);
 		expect(await readFile(path.join(dir, "old.txt"), "utf8")).toBe("old");
 	});
 

@@ -218,16 +218,22 @@ describe("bartleby draft post", () => {
 			});
 		});
 
-		it.each(["2026-02-30", "12/16/2026"])("when --date is %s", async (date) => {
-			const result = await cli([...note, ...flags, "--date", date], {
-				cwd: await tempDir(),
-			});
-			expect(result).toEqual({
-				code: 2,
-				stdout: "",
-				stderr: `Could not use "${date}" as the date: it should be a real day, written as YYYY-MM-DD.\nPass a date such as 2026-12-16, or leave out --date to use today's.\n`,
-			});
-		});
+		it.each(["2026-02-30", "12/16/2026"])(
+			"when --date is %s, before asking anything",
+			async (date) => {
+				const prompter = new FakePrompter();
+				const result = await cli(["draft", "post", "note", "--date", date], {
+					cwd: await tempDir(),
+					prompter,
+				});
+				expect(result).toEqual({
+					code: 2,
+					stdout: "",
+					stderr: `Could not use "${date}" as the date: it should be a real day, written as YYYY-MM-DD.\nPass a date such as 2026-12-16, or leave out --date to use today's.\n`,
+				});
+				expect(prompter.asked).toEqual([]);
+			},
+		);
 
 		it.each([
 			["is missing", []],
@@ -241,50 +247,18 @@ describe("bartleby draft post", () => {
 				/note .*\n.*build .*\n.*essay .*\n.*release /,
 			);
 		});
-
-		it("checks the arguments before asking anything", async () => {
-			const prompter = new FakePrompter({});
-			const result = await cli(
-				["draft", "post", "note", "--date", "2026-02-30"],
-				{
-					cwd: await tempDir(),
-					prompter,
-				},
-			);
-			expect(result.code).toBe(2);
-			expect(prompter.asked).toEqual([]);
-		});
 	});
 
-	describe("when the post already exists", () => {
-		async function existing(contents: string) {
-			const site = await project();
-			await cli([...note, ...flags], site);
-			await writeFile(site.post, contents);
-			return site;
-		}
-
-		it.each([
-			["yes", `Replaced ${SHOWN} (adds 13 lines and removes 1 line)\n${NEXT}`],
-			["no", `Skipped ${SHOWN} (you chose to keep it)\n`],
-		])(
-			"asks in a terminal before replacing it (answer: %s)",
-			async (answer, stdout) => {
-				const site = await existing("My words.\n");
-				const message = questions.replace(SHOWN, { added: 13, removed: 1 });
-				const prompter = new FakePrompter({ [message]: answer });
-				const result = await cli([...note, ...flags, "--tags", ""], {
-					...site,
-					prompter,
-				});
-				expect(prompter.asked).toEqual([message]);
-				expect(result.stdout).toBe(stdout);
-				expect(await readFile(site.post, "utf8")).toEqual(
-					answer === "yes"
-						? expect.stringContaining("draft: true")
-						: "My words.\n",
-				);
-			},
-		);
+	it("prints no next step when you keep the post you have", async () => {
+		const { cwd, post } = await project();
+		await cli([...note, ...flags], { cwd });
+		await writeFile(post, "My words.\n");
+		const message = questions.replace(SHOWN, { added: 13, removed: 1 });
+		const prompter = new FakePrompter({ [message]: "no" });
+		const result = await cli([...note, ...flags, "--tags", ""], {
+			cwd,
+			prompter,
+		});
+		expect(result.stdout).toBe(`Skipped ${SHOWN} (you chose to keep it)\n`);
 	});
 });

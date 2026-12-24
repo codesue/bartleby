@@ -225,11 +225,6 @@ describe("bartleby draft <format> release", () => {
 
 	it.each([
 		{
-			name: "no version outside a terminal",
-			args: [],
-			error: "Missing a value for --release-version",
-		},
-		{
 			name: "a release candidate",
 			args: ["--release-version", "0.3.0-rc.0"],
 			error:

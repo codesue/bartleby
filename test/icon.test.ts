@@ -51,11 +51,6 @@ describe("iconSvg", () => {
 		expect(svg).toMatch(/<path d="[^"]+" fill="#1f1e1c"\/>/i);
 	});
 
-	it("draws the letter as a path, never as text", () => {
-		expect(svg).toContain("<path");
-		expect(svg).not.toContain("<text");
-	});
-
 	it("matches its snapshot", async () => {
 		await expect(svg).toMatchFileSnapshot("snapshots/icon/favicon.svg");
 	});

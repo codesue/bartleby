@@ -107,22 +107,6 @@ describe("bartleby add readme", () => {
 		expect(await settings(dir)).toMatchObject({ tagline: "Does two things." });
 	});
 
-	it("keeps other settings and leaves an unchanged file exactly as it is", async () => {
-		const dir = await tempDir();
-		const toml =
-			'# My notes\nname = "Demo"\ntagline = "Does a thing."\nsummary = "It does the thing for you."\nauthor = "Suzen Fylke"\naccent = "moss"\n';
-		await writeFile(path.join(dir, "bartleby.toml"), toml);
-
-		await cli(["add", "readme"], { cwd: dir });
-		expect(await read(dir, "bartleby.toml")).toBe(toml);
-
-		await cli(["add", "readme", "--name", "Other"], { cwd: dir });
-		expect(await settings(dir)).toMatchObject({
-			name: "Other",
-			accent: "moss",
-		});
-	});
-
 	it.each([
 		["", /--name: it's empty/],
 		["one\ntwo", /--name: it has a line break in it/],

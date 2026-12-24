@@ -44,17 +44,4 @@ describe("bartleby add changelog", () => {
 		);
 		expect(await read(dir, "bartleby.toml")).toBe(toml);
 	});
-
-	it("outside a terminal, needs the name, and saves the registries it detects", async () => {
-		const dir = await tempDir();
-		await writeFile(path.join(dir, "package.json"), "{}\n");
-		const missing = await cli(["add", "changelog"], { cwd: dir });
-		expect(missing.code).toBe(2);
-		expect(missing.stderr).toContain("Missing a value for --name");
-
-		await cli(["add", "changelog", "--name", "Demo"], { cwd: dir });
-		expect(await read(dir, "bartleby.toml")).toContain(
-			'name = "Demo"\nregistries = [ "npm" ]\n',
-		);
-	});
 });

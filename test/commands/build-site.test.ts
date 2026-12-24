@@ -166,20 +166,12 @@ describe("bartleby build site", () => {
 		expect(await htmlProblems("index.html", html)).toEqual([]);
 	});
 
-	it("shows the version from package.json before the one in bartleby.toml", async () => {
+	it("shows the version from package.json before the one in bartleby.toml, linked to its release", async () => {
 		const dir = await project({ "package.json": '{ "version": "2.3.4" }' });
-		await cli(["build", "site"], { cwd: dir });
-		expect(await read(dir, "_site/index.html")).toContain(
-			'<span>Lantern <span aria-hidden="true">·</span> <a href="https://github.com/codesue/lantern/releases/tag/v2.3.4">2.3.4</a></span>',
-		);
-	});
-
-	it("links the version to its release on GitHub", async () => {
-		const dir = await project({}, { ...settings, version: "1.2.0" });
 		await cli(["build", "site"], { cwd: dir });
 		const html = await read(dir, "_site/index.html");
 		expect(html).toContain(
-			'<span>Lantern <span aria-hidden="true">·</span> <a href="https://github.com/codesue/lantern/releases/tag/v1.2.0">1.2.0</a></span>',
+			'<span>Lantern <span aria-hidden="true">·</span> <a href="https://github.com/codesue/lantern/releases/tag/v2.3.4">2.3.4</a></span>',
 		);
 		expect(await htmlProblems("index.html", html)).toEqual([]);
 	});
@@ -256,20 +248,8 @@ describe("bartleby build site", () => {
 		[
 			"several settings are missing",
 			{},
-			{ ...settings, author: "", page_url: "", accent: "" },
-			"Could not find author, page_url, or accent in bartleby.toml: bartleby build site needs them for the project page, and never asks for settings.\nRun bartleby update in a terminal to be asked for them, or add them to bartleby.toml, then run bartleby build site again.\n",
-		],
-		[
-			"the page's address is missing",
-			{},
-			{ ...settings, page_url: "" },
-			"Could not find page_url in bartleby.toml: bartleby build site needs it for the project page, and never asks for settings.",
-		],
-		[
-			"the repository is missing",
-			{},
-			{ ...settings, repository: "" },
-			"Could not find repository in bartleby.toml: bartleby build site needs it for the project page, and never asks for settings.",
+			{ ...settings, author: "", repository: "", page_url: "", accent: "" },
+			"Could not find author, repository, page_url, or accent in bartleby.toml: bartleby build site needs them for the project page, and never asks for settings.\nRun bartleby update in a terminal to be asked for them, or add them to bartleby.toml, then run bartleby build site again.\n",
 		],
 		[
 			"there's no page",

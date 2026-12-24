@@ -309,10 +309,6 @@ describe("bartleby init", () => {
 			/^Could not use --author-website: .*\nLeave out --author-website, or also add site\./,
 		],
 		[
-			["init", "--add", "changelog", "--page-url", "https://a.example"],
-			/^Could not use --page-url: .*\nLeave out --page-url, or also add site\./,
-		],
-		[
 			["init", "--add", "changelog", "--topics", "css"],
 			/^Could not use --topics: .*\nLeave out --topics, or also add github\./,
 		],

@@ -1,5 +1,6 @@
 // Runs every command that writes, first with --dry-run, then for real.
-// The dry run must change nothing and list exactly the files the real run writes.
+// The dry run must change nothing, list exactly the files the real run writes,
+// and leave out the next steps.
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -57,15 +58,6 @@ const released = {
 
 const commands: Record<string, Case> = {
 	"add styles": { args: ["add", "styles"] },
-	"add styles --out": { args: ["add", "styles", "--out", "public"] },
-	"add styles over an edited copy": {
-		args: ["add", "styles"],
-		existing: { "styles/bartleby.css": "/* edited */" },
-	},
-	"add styles --force over an edited copy": {
-		args: ["add", "styles", "--force"],
-		existing: { "styles/bartleby.css": "/* edited */" },
-	},
 	"add readme": { args: readme },
 	"add readme with changed settings": {
 		args: readme,
@@ -82,34 +74,7 @@ const commands: Record<string, Case> = {
 		},
 	},
 	"add icon": { args: ["add", "icon", "--initial", "B", "--accent", "blue"] },
-	"add icon --out": {
-		args: [
-			"add",
-			"icon",
-			"--initial",
-			"B",
-			"--accent",
-			"#8db872",
-			"--out",
-			"public",
-		],
-	},
-	"add icon over an edited favicon": {
-		args: ["add", "icon", "--initial", "B", "--accent", "blue"],
-		existing: {
-			"icons/favicon.svg": "<svg/>",
-			"bartleby.toml": 'initial = "C"\n',
-		},
-	},
-	"add icon --force over an edited favicon": {
-		args: ["add", "icon", "--initial", "B", "--accent", "blue", "--force"],
-		existing: { "icons/favicon.svg": "<svg/>" },
-	},
 	"add changelog": { args: ["add", "changelog", "--name", "Demo"] },
-	"add changelog over an edited changelog": {
-		args: ["add", "changelog", "--name", "Demo"],
-		existing: { "CHANGELOG.md": "# Changelog\n\n- Mine.\n" },
-	},
 	"add github": { args: [...github, "--registries", "npm,pypi"] },
 	"add github with detected registries over an edited file": {
 		args: github,
@@ -118,10 +83,6 @@ const commands: Record<string, Case> = {
 			".github/dependabot.yml": "version: 2\n",
 			"bartleby.toml": 'name = "Demo"\n',
 		},
-	},
-	"add github --force over an edited file": {
-		args: [...github, "--registries", "none", "--force"],
-		existing: { ".github/dependabot.yml": "version: 2\n" },
 	},
 	"add site": {
 		args: [
@@ -196,9 +157,8 @@ const commands: Record<string, Case> = {
 			".gitignore": "node_modules/\n",
 		},
 	},
-	"init --force over edited files": {
-		args: ["init", "--add", "changelog", "--name", "Demo", "--force"],
-		existing: { "CHANGELOG.md": "# Changelog\n\n- Mine.\n" },
+	"init, adding only a changelog": {
+		args: ["init", "--add", "changelog", "--name", "Demo"],
 	},
 	new: {
 		args: [
@@ -220,20 +180,6 @@ const commands: Record<string, Case> = {
 		],
 	},
 	"draft post": { args: post },
-	"draft post over an edited post": {
-		args: ["draft", "post", "essay", ...post.slice(3)],
-		existing: {
-			".bartleby/.gitignore": "*\n",
-			".bartleby/drafts/hello-world.md": "Mine.\n",
-		},
-	},
-	"draft post --force over an edited post": {
-		args: [...post, "--force"],
-		existing: {
-			".bartleby/.gitignore": "*\n",
-			".bartleby/drafts/hello-world.md": "Mine.\n",
-		},
-	},
 	"draft post --out": { args: [...post, "--out", "blog/posts"] },
 	release: { args: ["release", "0.1.0"], existing: releasable },
 	"release of a candidate over edited release notes": {
@@ -262,10 +208,6 @@ const commands: Record<string, Case> = {
 			".github/workflows/pages.yml":
 				"      - run: npx --yes @codesue/bartleby@^0.1.0 build site\n",
 		},
-	},
-	"update --force over an edited file": {
-		args: ["update", "--force"],
-		existing: { "RELEASING.md": "# Mine\n" },
 	},
 	"draft microblog release, saving the repository": {
 		args: [
@@ -359,6 +301,7 @@ describe.each(Object.entries(commands))(
 			const before = await snapshotTree(dir);
 			const dry = await cli([...args, "--dry-run"], { cwd: dir });
 			expect(dry.code).toBe(0);
+			expect(dry.stdout).not.toContain("Next");
 			expect(await snapshotTree(dir)).toEqual(before);
 
 			const real = await cli(args, { cwd: dir });

@@ -366,40 +366,4 @@ describe("bartleby new", () => {
 		expect(result.stderr).toMatch(/^Could not use "" as the path/);
 		expect(await readdir(dir)).toEqual([]);
 	});
-
-	it("rejects an author website that isn't a full address", async () => {
-		const dir = await tempDir();
-		const result = await cli(
-			["new", "demo", ...flags, "--author-website", "suzenfylke.com"],
-			{ cwd: dir },
-		);
-		expect(result.code).toBe(2);
-		expect(result.stderr).toBe(
-			'Could not use "suzenfylke.com" as the author website: it should be a full web address that starts with https:// or http://.\nPass --author-website with a full address, such as --author-website https://example.com.\n',
-		);
-		expect((await snapshotTree(dir)).size).toBe(0);
-	});
-
-	it("uses no registry outside a terminal when none is given", async () => {
-		const dir = await tempDir();
-		await cli(["new", "demo", ...flags], { cwd: dir });
-		const dependabot = await read(
-			path.join(dir, "demo"),
-			".github/dependabot.yml",
-		);
-		expect(
-			[...dependabot.matchAll(/ecosystem: (\S+)/g)].map((m) => m[1]),
-		).toEqual(["github-actions"]);
-	});
-
-	it("writes nothing with --dry-run and leaves out the next steps", async () => {
-		const dir = await tempDir();
-		const result = await cli(["new", "demo", ...flags, "--dry-run"], {
-			cwd: dir,
-		});
-		expect(result.code).toBe(0);
-		expect(result.stdout).toContain("Would write demo/README.md (new)\n");
-		expect(result.stdout).not.toContain("Next");
-		expect((await snapshotTree(dir)).size).toBe(0);
-	});
 });

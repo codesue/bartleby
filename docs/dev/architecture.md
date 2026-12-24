@@ -78,7 +78,7 @@ A value a template uses but isn't given is an error, never an empty gap. HTML te
 2. Register it in `src/cli.ts`. Wrap it in `writes()` so it takes `--dry-run`, `--force`, and `--no-input`, or in `neverReplaces()` if it has no use for `--force`.
 3. Put its help text, report lines, and errors in `src/messages.ts`. Its line in `bartleby --help` goes in `help.summaries`.
 4. Add a line for it to the Usage block in `README.md`. A test fails until you do.
-5. Add tests in `test/commands/` and a case in `test/dry-run.test.ts`. See [Testing](testing.md).
+5. Add tests in `test/commands/` and a case in `test/dry-run.test.ts`. If the command can't go on without a value, add a case in `test/inputs.test.ts` too. See [Testing](testing.md).
 6. Add a line under Unreleased in `CHANGELOG.md`.
 
 Read [Command rules](cli.md) first, so the new command behaves like the others.

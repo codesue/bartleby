@@ -15,15 +15,10 @@ describe("bartleby", () => {
 		});
 	});
 
-	it("prints help with exit code 0", async () => {
-		const result = await cli(["--help"], { cwd: await tempDir() });
-		expect(result.code).toBe(0);
-		expect(result.stdout).toContain("A copy clerk for your projects.");
-		expect(result.stdout).toContain("add");
-	});
-
 	it("lists each command on one line in its help", async () => {
-		const { stdout } = await cli(["--help"], { cwd: await tempDir() });
+		const { code, stdout } = await cli(["--help"], { cwd: await tempDir() });
+		expect(code).toBe(0);
+		expect(stdout).toContain("A copy clerk for your projects.");
 		const list = /\nCommands:\n(.+?)\n\n/s.exec(stdout)?.[1] ?? "";
 		const commands = list
 			.split("\n")
@@ -71,16 +66,6 @@ describe("bartleby", () => {
 		const result = await cli(["new", "--help"], { cwd: await tempDir() });
 		const help = result.stdout.replace(/\s+/g, " ");
 		expect(help).toContain(`The project starts at version ${FIRST_VERSION}.`);
-	});
-
-	it("uses exit code 2 for an unknown option", async () => {
-		const result = await cli(["add", "styles", "--nope"], {
-			cwd: await tempDir(),
-		});
-		expect(result.code).toBe(2);
-		expect(result.stderr).toContain(
-			"Could not use --nope: bartleby add styles doesn't take it.\nLeave out --nope.\n",
-		);
 	});
 
 	it.each([

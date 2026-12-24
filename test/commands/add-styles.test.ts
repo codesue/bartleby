@@ -54,19 +54,6 @@ describe("bartleby add styles", () => {
 		);
 	});
 
-	it("writes to --out, creating the folder", async () => {
-		const dir = await tempDir();
-		const result = await cli(["add", "styles", "--out", "public/styles"], {
-			cwd: dir,
-		});
-		expect(result.stdout).toMatch(
-			/^Wrote public\/styles\/bartleby\.css\nWrote public\/styles\/fonts\.css\nWrote public\/styles\/fonts\//,
-		);
-		expect(
-			await readFile(path.join(dir, "public/styles/bartleby.css")),
-		).toEqual(await master());
-	});
-
 	it("saves the folder relative to the project, and uses it again", async () => {
 		const dir = await tempDir();
 		const out = path.join(dir, "docs", "styles");

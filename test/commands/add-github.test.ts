@@ -126,7 +126,6 @@ describe("bartleby add github", () => {
 	});
 
 	it.each([
-		["npm,pypi", ["npm", "pypi"], ["github-actions", "npm", "pip"]],
 		["PyPI, npm", ["npm", "pypi"], ["github-actions", "npm", "pip"]],
 		["none", [], ["github-actions"]],
 	])("reads --registries %j", async (flag, saved, listed) => {
@@ -168,14 +167,8 @@ describe("bartleby add github", () => {
 			"--registries": "pypi",
 			"--topics": "",
 		});
-		let ticked: string[] | undefined;
-		const multiselect = prompter.multiselect.bind(prompter);
-		prompter.multiselect = async (question) => {
-			ticked = question.initialValues;
-			return multiselect(question);
-		};
 		await cli(ADD, { cwd: dir, prompter });
-		expect(ticked).toEqual(["npm"]);
+		expect(prompter.offered["--registries"]).toEqual(["npm"]);
 		expect(await settings(dir)).toMatchObject({ registries: ["pypi"] });
 	});
 
@@ -192,19 +185,6 @@ describe("bartleby add github", () => {
 		expect(await ecosystems(dir)).toEqual(["github-actions"]);
 	});
 
-	it("explains a bad saved registry", async () => {
-		const dir = await tempDir();
-		await writeFile(
-			path.join(dir, "bartleby.toml"),
-			'registries = ["cargo"]\n',
-		);
-		const result = await cli(ADD, { cwd: dir });
-		expect(result.code).toBe(1);
-		expect(result.stderr).toMatch(
-			/^Could not use registries = "cargo" from bartleby\.toml/,
-		);
-	});
-
 	it("explains a package.json it can't read", async () => {
 		const dir = await tempDir();
 		await writeFile(path.join(dir, "package.json"), "{ nope");
@@ -216,13 +196,6 @@ describe("bartleby add github", () => {
 		expect(result.stderr).toContain(
 			"Fix package.json, then run the command again.",
 		);
-	});
-
-	it("needs the repository outside a terminal", async () => {
-		const dir = await tempDir();
-		const result = await cli(["add", "github"], { cwd: dir });
-		expect(result.code).toBe(2);
-		expect(result.stderr).toMatch(/^Missing a value for --repository/);
 	});
 
 	it("offers the package's keywords as topics, and saves the answer", async () => {
@@ -337,21 +310,15 @@ describe("bartleby add github", () => {
 		expect(result.stdout).not.toContain("gh repo");
 	});
 
-	it("writes an ordinary pull request template when the project has a license", async () => {
+	it.each([
+		["bartleby.toml", 'license = "MIT"\n'],
+		["LICENSE", "MIT License\n"],
+	])("welcomes pull requests when %s has a license", async (file, text) => {
 		const dir = await tempDir();
-		await writeFile(path.join(dir, "bartleby.toml"), 'license = "MIT"\n');
+		await writeFile(path.join(dir, file), text);
 		await cli([...ADD, "--registries", "none"], { cwd: dir });
-		const template = await read(dir, ".github/PULL_REQUEST_TEMPLATE.md");
-		expect(template).toContain("What does this change, and why?");
-		expect(template).not.toContain("not accepting");
-	});
-
-	it("writes an ordinary pull request template when there's a license file", async () => {
-		const dir = await tempDir();
-		await writeFile(path.join(dir, "LICENSE"), "MIT License\n");
-		await cli([...ADD, "--registries", "none"], { cwd: dir });
-		expect(await read(dir, ".github/PULL_REQUEST_TEMPLATE.md")).not.toContain(
-			"not accepting",
+		expect(await read(dir, ".github/PULL_REQUEST_TEMPLATE.md")).toContain(
+			"What does this change, and why?",
 		);
 	});
 });

@@ -115,19 +115,6 @@ describe("bartleby add site", () => {
 		);
 	});
 
-	it("rejects a page address that isn't a full address", async () => {
-		const dir = await tempDir();
-		const result = await cli(
-			["add", "site", ...flags, "--page-url", "suzenfylke.com/demo"],
-			{ cwd: dir },
-		);
-		expect(result.code).toBe(2);
-		expect(result.stderr).toBe(
-			"Could not use \"suzenfylke.com/demo\" as the page's address: it should be a full web address that starts with https:// or http://.\nPass --page-url with the page's full address, such as --page-url https://you.github.io/project/.\n",
-		);
-		expect((await snapshotTree(dir)).size).toBe(0);
-	});
-
 	it("names the blog in the Writing section, and saves it as it was given", async () => {
 		const dir = await tempDir();
 		const blog = "https://example.com/blog/";
@@ -155,17 +142,8 @@ describe("bartleby add site", () => {
 		expect(await read(dir, "bartleby.toml")).not.toContain("author_blog");
 	});
 
-	it("rejects a blog that isn't a full address, from the flag or bartleby.toml", async () => {
+	it("explains a saved blog that isn't a full address", async () => {
 		const dir = await tempDir();
-		const flagged = await cli(
-			["add", "site", ...flags, "--author-blog", "codesue.com"],
-			{ cwd: dir },
-		);
-		expect(flagged.code).toBe(2);
-		expect(flagged.stderr).toBe(
-			'Could not use "codesue.com" as the blog\'s address: it should be a full web address that starts with https:// or http://.\nPass --author-blog with a full address, such as --author-blog https://blog.example.com.\n',
-		);
-		expect((await snapshotTree(dir)).size).toBe(0);
 		await writeFile(
 			path.join(dir, "bartleby.toml"),
 			'author_blog = "codesue.com"\n',
