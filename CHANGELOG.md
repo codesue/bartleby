@@ -6,7 +6,7 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 
 ### Added
 
-- `bartleby init` adds Bartleby to a project you already have. You pick what to add: a README, a changelog, GitHub templates, or a project page. It offers answers from your README, `package.json`, `pyproject.toml`, and git remote, and asks before replacing a file.
+- `bartleby init` adds Bartleby to a project you already have. You pick what to add: a README, a changelog, GitHub templates, or a project page. It offers answers from your README, `package.json`, and `pyproject.toml`, and asks before replacing a file.
 - `bartleby update` updates a project to the version of Bartleby you're running. It asks before replacing a file, sets the version range in the Pages workflow, and asks for any new settings the page needs. It never changes `README.md`, `CHANGELOG.md`, `site/index.md`, or `LICENSE`.
 - `bartleby check` reports what would stop a project from releasing or publishing its page, and says how to fix it. It also lists differences from Bartleby, such as a README with no Usage section. It exits with 1 only when it finds a problem, so you can run it in CI.
 - A guide to setting up GitHub Pages with the gh CLI. `bartleby add site` and `bartleby new` link to it after the Settings steps, and so do the Pages workflow and `RELEASING.md` that Bartleby writes.
@@ -22,6 +22,7 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 - In a terminal, Bartleby asks before it uses an accent that makes the icon's letter hard to read, and lets you pick another. Outside a terminal, every command that takes `--accent` warns you, and says how to change the accent afterward.
 - Errors about the command line, such as a flag the command doesn't take or a value with spaces and no quotes, say what to do next, like Bartleby's other errors.
 - Help says which version a new project starts at, and that `bartleby add github` detects the registries. A new `site/index.md` says how to make a demo span the whole page.
+- The version in a project page's footer links to its release on GitHub. The link uses `repository` in `bartleby.toml`, which the page now needs. `bartleby new` and `bartleby add site` ask for it, or take `--repository`. For a page you already have, `bartleby update` asks for it.
 - The guidance in the `note`, `build`, and `essay` drafts that `bartleby draft post` writes is plainer and suits more kinds of posts.
 
 ### Fixed

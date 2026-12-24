@@ -70,7 +70,7 @@
 </main>
 
 <footer class="site-footer">
-<span>{{ page.title }}{% if version %} <span aria-hidden="true">·</span> {{ version }}{% endif %}</span>
+<span>{{ page.title }}{% if version %} <span aria-hidden="true">·</span> {% if releaseLink %}<a href="{{ releaseLink }}">{{ version }}</a>{% else %}{{ version }}{% endif %}{% endif %}</span>
 <span class="byline">By <a href="{{ authorWebsite }}">{{ author }}</a>.</span>
 </footer>
 </div>

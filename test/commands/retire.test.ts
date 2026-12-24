@@ -110,9 +110,9 @@ describe("bartleby retire", () => {
 				"## Retired - 2026-12-23\n\nDemo is retired, and its repository is read-only. The last release is 0.4.1.\n",
 			),
 		);
-		expect(await read(cwd, "bartleby.toml")).toMatch(
-			/\nrepository = "https:\/\/github\.com\/me\/demo"\nretired = "2026-12-23"\n$/,
-		);
+		const toml = await read(cwd, "bartleby.toml");
+		expect(toml).toContain('\nrepository = "https://github.com/me/demo"\n');
+		expect(toml).toMatch(/\nretired = "2026-12-23"\n$/);
 	});
 
 	it("builds a page with the notice that passes the HTML checks", async () => {

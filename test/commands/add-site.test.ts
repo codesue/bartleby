@@ -16,6 +16,8 @@ const flags = [
 	"Suzen Fylke",
 	"--author-website",
 	"https://suzenfylke.com",
+	"--repository",
+	"https://github.com/codesue/demo",
 	"--url",
 	"https://suzenfylke.com/demo/",
 	"--initial",
@@ -37,7 +39,7 @@ describe("bartleby add site", () => {
 				"Wrote site/index.md",
 				"Wrote .github/workflows/pages.yml",
 				"Wrote .gitignore (adds _site/)",
-				"Wrote bartleby.toml (saves name, tagline, summary, author, author_website, url, initial, and accent)",
+				"Wrote bartleby.toml (saves name, tagline, summary, author, author_website, repository, url, initial, and accent)",
 				"Next, before the page is first published, change two settings in the repo's Settings:",
 				"  Under Pages, set Source to GitHub Actions.",
 				"  Under Environments, open github-pages and add a deployment tag rule for v*, so a version tag can publish the page, and a branch rule for release/*, so you can republish it from a release branch.",
@@ -59,6 +61,7 @@ describe("bartleby add site", () => {
 			summary: "It does the thing for you.",
 			author: "Suzen Fylke",
 			author_website: "https://suzenfylke.com",
+			repository: "https://github.com/codesue/demo",
 			url: "https://suzenfylke.com/demo/",
 			initial: "D",
 			accent: "teal",
@@ -144,6 +147,7 @@ describe("bartleby add site", () => {
 		);
 		const prompter = new FakePrompter({
 			"--author-website": "https://suzenfylke.com",
+			"--repository": "https://github.com/codesue/demo",
 			"--url": "https://suzenfylke.com/demo/",
 			"--initial": "D",
 			"--accent": "plum",
@@ -152,10 +156,13 @@ describe("bartleby add site", () => {
 		expect(result.code).toBe(0);
 		expect(prompter.asked).toEqual([
 			"--author-website",
+			"--repository",
 			"--url",
 			"--initial",
 			"--accent",
 		]);
+		// The page's address comes from the repository just given.
+		expect(prompter.offered["--url"]).toBe("https://codesue.github.io/demo/");
 		expect([...(await snapshotTree(dir)).keys()].sort()).toEqual([
 			".github/workflows/pages.yml",
 			".gitignore",

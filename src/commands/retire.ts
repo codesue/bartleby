@@ -21,7 +21,14 @@ import {
 import type { Context } from "../context.js";
 import { readIfExists } from "../files.js";
 import { type GitState, readGit } from "../git.js";
-import { lineFlag, localDate, textValue, websiteProblem } from "../inputs.js";
+import {
+	lineFlag,
+	localDate,
+	repositoryFlag,
+	repositoryValue,
+	textValue,
+	websiteProblem,
+} from "../inputs.js";
 import { errors, problems, questions, report, warnings } from "../messages.js";
 import { packageVersion } from "../paths.js";
 import { Plan, runPlan } from "../plan.js";
@@ -32,12 +39,7 @@ import { render, renderHtml } from "../templates.js";
 import { readPackageJson, readPyproject } from "../versions.js";
 import { PAGES_WORKFLOW } from "./add/site.js";
 import { PAGE_FILE } from "./build/site.js";
-import {
-	parseDate,
-	releaseLink,
-	repositoryFlag,
-	repositoryValue,
-} from "./draft/inputs.js";
+import { parseDate, releaseLink } from "./draft/inputs.js";
 import { readWorkflow } from "./existing.js";
 
 const README_FILE = "README.md";
@@ -304,7 +306,7 @@ export async function retire(options: RetireOptions, ctx: Context) {
 		{ message: questions.name, initialValue: path.basename(root) },
 		ctx,
 	);
-	const repository = flags.repository ?? (await repositoryValue(config, ctx));
+	const repository = await repositoryValue(flags.repository, config, ctx);
 	let release = flags.lastRelease;
 	if (release === undefined && changelog)
 		release = latestRelease(changelog) ?? null;

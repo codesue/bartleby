@@ -72,7 +72,7 @@ Bartleby asks every question before it writes anything, so canceling leaves the 
 `init` asks what to add, then asks only for what those choices need. It takes the same names in `--add`, as in `--add readme,changelog`. A flag that none of them uses is an error.
 
 - **What starts ticked:** anything with a missing file. The project page starts unticked if there's a `site/` folder or `.gitignore` ignores `site/`, because a tool such as MkDocs may build there.
-- **What it offers as answers:** the README's title, the description and author in `package.json` or `pyproject.toml`, and the GitHub Pages address for the repository in `package.json` or the git remote. It never changes the files it reads.
+- **What it offers as answers:** the README's title, and the description and author in `package.json` or `pyproject.toml`. It asks for the repository, then offers its GitHub Pages address. It never changes the files it reads.
 - **Licenses:** `init` never replaces a license file with a different license, even with `--force`. If there's no license file, but `package.json` or `pyproject.toml` names MIT or Apache-2.0, it offers to add one. For any other license, it asks whether to go on without a license file.
 - **Versions:** it doesn't save a version for a project that has none, because that project may already have releases.
 

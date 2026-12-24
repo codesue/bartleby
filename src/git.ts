@@ -2,8 +2,7 @@
 // whether that branch has an upstream, whether a branch exists, and whether a
 // file is staged. For bartleby retire: the branch, whether a release branch
 // exists, and whether the last release has a tag. For bartleby add, init, and update: whether git could bring
-// back a file that Bartleby is about to replace. For bartleby init: the origin
-// remote's address. Bartleby only reads git. It never
+// back a file that Bartleby is about to replace. Bartleby only reads git. It never
 // runs a command that changes anything, and prints those for you instead.
 import { execFile } from "node:child_process";
 import path from "node:path";
@@ -67,12 +66,6 @@ export async function readGit(root: string): Promise<GitState | undefined> {
 			(await git(root, ["diff", "--cached", "--quiet", "--", file])).code === 1,
 		hasTag: (name) => refExists(`refs/tags/${name}`),
 	};
-}
-
-/** The address of the origin remote, or undefined if there is none. */
-export async function originUrl(root: string): Promise<string | undefined> {
-	const url = await git(root, ["remote", "get-url", "origin"]);
-	return url.ok && url.stdout ? url.stdout : undefined;
 }
 
 /**

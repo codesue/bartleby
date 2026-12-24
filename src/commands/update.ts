@@ -56,6 +56,7 @@ async function missingSettings(
 		tagline: values.tagline,
 		author: values.author,
 		author_website: values.authorWebsite,
+		repository: values.repository,
 		url: values.url,
 		initial: values.icon.initial,
 		accent: values.icon.accent.setting,

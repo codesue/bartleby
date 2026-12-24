@@ -115,35 +115,93 @@ export function pageUrl(value: string): string {
 	return url.href;
 }
 
+/** The repository from --repository. */
+export function repositoryFlag(value: string): string {
+	const flag = "--repository";
+	const problem = websiteProblem(value);
+	if (problem === "notWebsite")
+		throw errors.invalidRepository(flag, value.trim());
+	if (problem) throw errors.invalidValue(flag, problem);
+	return value.trim();
+}
+
+/**
+ * The project's repository, which drafts, retirement notices, and the version
+ * on the project page link to: from --repository, then bartleby.toml, then a
+ * question.
+ */
+export async function repositoryValue(
+	flagValue: string | undefined,
+	config: ProjectConfig,
+	ctx: Context,
+): Promise<string> {
+	if (flagValue !== undefined) return repositoryFlag(flagValue);
+	const saved = textSetting(config, "repository");
+	if (saved !== undefined) {
+		if (!isWebsite(saved))
+			throw errors.badSavedValue(
+				CONFIG_FILE,
+				"repository",
+				saved,
+				"a full web address that starts with https:// or http://",
+			);
+		return saved;
+	}
+	const answer = await ctx.prompter.text({
+		message: questions.repository,
+		flag: "--repository",
+		setting: "repository",
+		placeholder: questions.repositoryHint,
+		validate: (value) => {
+			const problem = websiteProblem(value);
+			if (problem === "notWebsite") return problems.notRepository;
+			return problem && problems[problem];
+		},
+	});
+	return answer.trim();
+}
+
+/**
+ * The owner and name in a GitHub repository's address, such as you and
+ * project in https://github.com/you/project. Undefined for a repository
+ * anywhere else.
+ */
+export function githubRepository(
+	repository: string,
+): { owner: string; repo: string } | undefined {
+	if (!URL.canParse(repository)) return undefined;
+	const url = new URL(repository);
+	if (url.hostname !== "github.com") return undefined;
+	const [owner, name] = url.pathname.split("/").filter(Boolean);
+	const repo = name?.replace(/\.git$/, "");
+	if (!owner || !repo) return undefined;
+	return { owner, repo };
+}
+
 /**
  * The GitHub Pages address for a GitHub repository, such as
  * https://you.github.io/project/ for https://github.com/you/project.
  * Undefined for a repository anywhere else.
  */
 export function pagesAddress(repository: string): string | undefined {
-	if (!URL.canParse(repository)) return undefined;
-	const url = new URL(repository);
-	if (url.hostname !== "github.com") return undefined;
-	const [owner, repo] = url.pathname.split("/").filter(Boolean);
-	if (!owner || !repo) return undefined;
-	const host = `${owner.toLowerCase()}.github.io`;
-	const name = repo.replace(/\.git$/, "");
+	const github = githubRepository(repository);
+	if (!github) return undefined;
+	const host = `${github.owner.toLowerCase()}.github.io`;
 	// A repository named you.github.io publishes at the root.
-	if (name.toLowerCase() === host) return `https://${host}/`;
-	return `https://${host}/${name}/`;
+	if (github.repo.toLowerCase() === host) return `https://${host}/`;
+	return `https://${host}/${github.repo}/`;
 }
 
 /**
  * The project page's address, for its canonical link and social preview:
  * from --url, then bartleby.toml, then a question. The question offers the
- * GitHub Pages address when bartleby.toml has a GitHub repository, or else
- * when `detected`, the repository from the project's files, is one.
+ * GitHub Pages address when `repository` is on GitHub.
  */
 export async function urlValue(
 	flagValue: string | undefined,
 	config: ProjectConfig,
 	ctx: Context,
-	detected?: string,
+	repository: string,
 ): Promise<string> {
 	const flag = "--url";
 	if (flagValue !== undefined) {
@@ -164,15 +222,12 @@ export async function urlValue(
 			);
 		return pageUrl(saved);
 	}
-	let suggested: string | undefined;
-	const repository = textSetting(config, "repository") ?? detected;
-	if (repository !== undefined) suggested = pagesAddress(repository);
 	const answer = await ctx.prompter.text({
 		message: questions.url,
 		flag,
 		setting: "url",
 		placeholder: questions.urlHint,
-		initialValue: suggested,
+		initialValue: pagesAddress(repository),
 		validate: (value) => {
 			const problem = websiteProblem(value);
 			return problem && problems[problem];

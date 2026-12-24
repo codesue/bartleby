@@ -1,9 +1,7 @@
 // What drafts are made from: flags checked before anything is asked, and the
 // questions asked for flags that weren't passed.
-import { CONFIG_FILE, type ProjectConfig, textSetting } from "../../config.js";
-import type { Context } from "../../context.js";
-import { isWebsite, lineFlag, websiteProblem } from "../../inputs.js";
-import { errors, problems, questions } from "../../messages.js";
+import { lineFlag } from "../../inputs.js";
+import { errors, problems } from "../../messages.js";
 import { lineProblem } from "../../prompter.js";
 import { formatVersion, parseVersion } from "../../semver.js";
 import { slugify } from "../../slug.js";
@@ -64,46 +62,6 @@ export function releaseProblem(value: string): string | undefined {
 	const parsed = parseVersion(value);
 	if (!parsed) return problems.notVersion;
 	return parsed.stage === "release" ? undefined : problems.notRelease;
-}
-
-/** The repository from --repository. */
-export function repositoryFlag(value: string): string {
-	const flag = "--repository";
-	const problem = websiteProblem(value);
-	if (problem === "notWebsite")
-		throw errors.invalidRepository(flag, value.trim());
-	if (problem) throw errors.invalidValue(flag, problem);
-	return value.trim();
-}
-
-/** The repository from bartleby.toml, or a question if it isn't saved. */
-export async function repositoryValue(
-	config: ProjectConfig,
-	ctx: Context,
-): Promise<string> {
-	const saved = textSetting(config, "repository");
-	if (saved !== undefined) {
-		if (!isWebsite(saved))
-			throw errors.badSavedValue(
-				CONFIG_FILE,
-				"repository",
-				saved,
-				"a full web address that starts with https:// or http://",
-			);
-		return saved;
-	}
-	const answer = await ctx.prompter.text({
-		message: questions.repository,
-		flag: "--repository",
-		setting: "repository",
-		placeholder: questions.repositoryHint,
-		validate: (value) => {
-			const problem = websiteProblem(value);
-			if (problem === "notWebsite") return problems.notRepository;
-			return problem && problems[problem];
-		},
-	});
-	return answer.trim();
 }
 
 /** The page for a release's notes, such as https://github.com/you/project/releases/tag/v0.1.0. */

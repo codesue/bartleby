@@ -11,6 +11,7 @@ const settings = {
 	summary: "Lantern shows the feeds you follow as one calm list.",
 	author: "Suzen Fylke",
 	author_website: "https://suzenfylke.com",
+	repository: "https://github.com/codesue/lantern",
 	url: "https://suzenfylke.com/lantern/",
 	initial: "L",
 	accent: "teal",
@@ -169,7 +170,29 @@ describe("bartleby build site", () => {
 		const dir = await project({ "package.json": '{ "version": "2.3.4" }' });
 		await cli(["build", "site"], { cwd: dir });
 		expect(await read(dir, "_site/index.html")).toContain(
-			'<span>Lantern <span aria-hidden="true">·</span> 2.3.4</span>',
+			'<span>Lantern <span aria-hidden="true">·</span> <a href="https://github.com/codesue/lantern/releases/tag/v2.3.4">2.3.4</a></span>',
+		);
+	});
+
+	it("links the version to its release on GitHub", async () => {
+		const dir = await project({}, { ...settings, version: "1.2.0" });
+		await cli(["build", "site"], { cwd: dir });
+		const html = await read(dir, "_site/index.html");
+		expect(html).toContain(
+			'<span>Lantern <span aria-hidden="true">·</span> <a href="https://github.com/codesue/lantern/releases/tag/v1.2.0">1.2.0</a></span>',
+		);
+		expect(await htmlProblems("index.html", html)).toEqual([]);
+	});
+
+	it.each([
+		["a dev version", "1.2.0-dev.0", settings.repository],
+		["a candidate", "1.2.0-rc.0", settings.repository],
+		["a project not on GitHub", "1.2.0", "https://example.com/lantern"],
+	])("doesn't link the version of %s", async (_name, version, repository) => {
+		const dir = await project({}, { ...settings, version, repository });
+		await cli(["build", "site"], { cwd: dir });
+		expect(await read(dir, "_site/index.html")).toContain(
+			`<span>Lantern <span aria-hidden="true">·</span> ${version}</span>`,
 		);
 	});
 
@@ -207,6 +230,12 @@ describe("bartleby build site", () => {
 			{},
 			{ ...settings, url: "" },
 			"Could not find url in bartleby.toml: bartleby build site needs it for the project page, and never asks for settings.",
+		],
+		[
+			"the repository is missing",
+			{},
+			{ ...settings, repository: "" },
+			"Could not find repository in bartleby.toml: bartleby build site needs it for the project page, and never asks for settings.",
 		],
 		[
 			"there's no page",

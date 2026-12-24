@@ -1,9 +1,8 @@
 // What an existing project's files say about it: its name, description,
-// author, repository, and license. `init` offers these as answers. It only
-// reads the files.
+// author, and license. `init` offers these as answers. It only reads the
+// files.
 import path from "node:path";
 import { readIfExists } from "./files.js";
-import { originUrl } from "./git.js";
 import { titleText } from "./site.js";
 import { readPackageJson, readPyproject } from "./versions.js";
 
@@ -20,8 +19,6 @@ export interface ProjectDetails {
 	description?: string;
 	/** The author's name, without the email address. */
 	author?: string;
-	/** The repository's web address, such as https://github.com/you/project. */
-	repository?: string;
 	license?: NamedLicense;
 }
 
@@ -46,18 +43,6 @@ function unscoped(name: string | undefined): string | undefined {
 function npmAuthor(author: unknown): string | undefined {
 	const text = line(author) ?? line(field(author, "name"));
 	return line(text?.replace(/[<(].*$/, ""));
-}
-
-/**
- * A repository's web address, from any form that package.json or git writes,
- * such as github:you/project or git@github.com:you/project.git.
- */
-export function repositoryAddress(repository: string): string {
-	const short = /^(?:github:)?([\w.-]+\/[\w.-]+)$/.exec(repository);
-	if (short) return `https://github.com/${short[1]}`;
-	const ssh = /^(?:git\+)?(?:ssh:\/\/)?git@([^:/]+)[:/](.+)$/.exec(repository);
-	if (ssh) return `https://${ssh[1]}/${ssh[2]}`;
-	return repository.replace(/^git(\+https?)?:\/\//, "https://");
 }
 
 /** The license package.json names. UNLICENSED is npm's word for having none. */
@@ -93,10 +78,6 @@ export async function projectDetails(root: string): Promise<ProjectDetails> {
 	const project = (await readPyproject(root))?.data.project;
 	const authors = field(project, "authors");
 	const firstAuthor = Array.isArray(authors) ? authors[0] : undefined;
-	const repository =
-		line(manifest?.repository) ??
-		line(field(manifest?.repository, "url")) ??
-		(await originUrl(root));
 	return {
 		name:
 			(readme === undefined ? undefined : titleText(readme)) ??
@@ -105,7 +86,6 @@ export async function projectDetails(root: string): Promise<ProjectDetails> {
 		description:
 			line(manifest?.description) ?? line(field(project, "description")),
 		author: npmAuthor(manifest?.author) ?? line(field(firstAuthor, "name")),
-		repository: repository && repositoryAddress(repository),
 		license: npmLicense(manifest) ?? pypiLicense(project),
 	};
 }

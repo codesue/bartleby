@@ -149,6 +149,8 @@ export const help = {
 				"Add a project page: site/index.md to edit, a GitHub Pages workflow that publishes it, and _site/ in .gitignore.",
 			authorWebsite:
 				"The author's website, which the byline on the project page links to. A full address, such as https://example.com.",
+			repository:
+				"The project's repository, such as https://github.com/you/project. The version on the page links to its release there.",
 			url: "The project page's address, such as https://you.github.io/project/. Shared links to the page and its social preview use it.",
 		},
 		github: {

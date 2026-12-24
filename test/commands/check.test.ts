@@ -92,7 +92,7 @@ describe("bartleby check", () => {
 			"a setting the page can't use",
 			{
 				"bartleby.toml":
-					'tagline = "T"\nauthor = "A"\nauthor_website = "example"\nurl = "https://example.com/"\ninitial = "D"\naccent = "teal"\nregistries = ["npm"]\nname = "Demo"\n',
+					'tagline = "T"\nauthor = "A"\nauthor_website = "example"\nrepository = "https://github.com/codesue/demo"\nurl = "https://example.com/"\ninitial = "D"\naccent = "teal"\nregistries = ["npm"]\nname = "Demo"\n',
 			},
 			'Could not use author_website = "example" from bartleby.toml: it should be',
 		],

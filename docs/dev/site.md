@@ -25,7 +25,7 @@ The page follows one simple shape:
 - The `#` heading becomes the title, with the tagline from `bartleby.toml` under it.
 - Each `##` heading starts a section, with its heading as a small label beside the text.
 - An HTML block with the class `wide`, such as `<figure class="wide">`, spans the whole page. That's where demos go.
-- The footer shows the project's name, its version, and the byline.
+- The footer shows the project's name, its version, and the byline. The version links to its release in `repository`, from `bartleby.toml`. A dev version or release candidate has no GitHub release, so it isn't a link, and neither is the version of a project that isn't on GitHub.
 - A retired project's page shows a notice under the tagline, in an `aside` with the class `retired`. `bartleby retire` writes it into `site/index.md`, right after the title.
 
 HTML is allowed anywhere, so a page can hold a live demo. An HTML comment on its own, such as the guidance in a new page, is left out.
@@ -34,7 +34,7 @@ Every page is marked as English, with `lang="en"`. The templates and the byline 
 
 ## Shared links
 
-The page's address comes from `url` in `bartleby.toml`, such as `https://you.github.io/project/`. `bartleby add site` asks for it, and offers the GitHub Pages address when `bartleby.toml` names a GitHub repository. `bartleby init` also looks for one in `package.json` and the git remote. Like every setting `build site` reads, a missing `url` is an error.
+The page's address comes from `url` in `bartleby.toml`, such as `https://you.github.io/project/`. `bartleby new`, `add site`, and `init` ask for the project's repository first. When it's on GitHub, they offer its GitHub Pages address. Like every setting `build site` reads, a missing `url` is an error.
 
 The address goes in the page's canonical link and its Open Graph tags, which point to `social-preview.png`. Social sites and chat apps need a full address for that picture, which is why the setting is required.
 

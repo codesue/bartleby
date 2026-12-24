@@ -15,6 +15,7 @@ const answers = {
 	"--summary": "It does the thing for you.",
 	"--author": "Suzen Fylke",
 	"--author-website": "https://suzenfylke.com",
+	"--repository": "https://github.com/codesue/demo",
 	"--url": "https://suzenfylke.com/demo/",
 	"--initial": "D",
 	"--accent": "teal",
@@ -76,7 +77,6 @@ describe("bartleby init", () => {
 				description: "A reading light for your terminal",
 				author: "Suzen Fylke <suzen@example.com>",
 				license: "MIT",
-				repository: "github:you/lantern",
 			}),
 		});
 		const before = await read(cwd, "package.json");
@@ -98,7 +98,7 @@ describe("bartleby init", () => {
 			"--name": "lantern",
 			"--tagline": "A reading light for your terminal",
 			"--author": "Suzen Fylke",
-			"--url": "https://you.github.io/lantern/",
+			"--url": "https://codesue.github.io/demo/",
 			"--registries": ["npm"],
 		});
 		expect(result.stdout).toContain("Wrote LICENSE\n");
@@ -113,6 +113,7 @@ describe("bartleby init", () => {
 			summary: "It does the thing for you.",
 			author: "Suzen Fylke",
 			author_website: "https://suzenfylke.com",
+			repository: "https://github.com/codesue/demo",
 			url: "https://suzenfylke.com/demo/",
 			initial: "D",
 			accent: "teal",

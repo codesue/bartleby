@@ -52,7 +52,7 @@ A value a template uses but isn't given is an error, never an empty gap. HTML te
 
 ## Adding Bartleby to a project
 
-`bartleby init`, in `src/commands/init.ts`, puts the plans of several `add` commands into one, so one dry run covers them all. `src/details.ts` reads the project's README, `package.json`, `pyproject.toml`, and git remote, and the questions offer what it finds.
+`bartleby init`, in `src/commands/init.ts`, puts the plans of several `add` commands into one, so one dry run covers them all. `src/details.ts` reads the project's README, `package.json`, and `pyproject.toml`, and the questions offer what it finds.
 
 ## Checking and updating a project
 

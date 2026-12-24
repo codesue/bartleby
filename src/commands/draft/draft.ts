@@ -18,7 +18,13 @@ import {
 } from "../../config.js";
 import type { Context } from "../../context.js";
 import { DRAFTS_FOLDER, planBartlebyIgnore } from "../../gitignore.js";
-import { lineFlag, localDate, textValue } from "../../inputs.js";
+import {
+	lineFlag,
+	localDate,
+	repositoryFlag,
+	repositoryValue,
+	textValue,
+} from "../../inputs.js";
 import {
 	errors,
 	help,
@@ -42,8 +48,6 @@ import {
 	releaseHistory,
 	releaseLink,
 	releaseProblem,
-	repositoryFlag,
-	repositoryValue,
 	slugFlag,
 	slugProblem,
 } from "./inputs.js";
@@ -202,7 +206,7 @@ async function projectValues(
 		{ message: questions.name, initialValue: path.basename(ctx.cwd) },
 		ctx,
 	);
-	const repository = flags.repository ?? (await repositoryValue(config, ctx));
+	const repository = await repositoryValue(flags.repository, config, ctx);
 	return { name, repository };
 }
 

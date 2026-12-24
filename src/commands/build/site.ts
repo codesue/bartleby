@@ -11,11 +11,18 @@ import {
 import type { Context } from "../../context.js";
 import { readIfExists } from "../../files.js";
 import { SITE_FOLDER } from "../../gitignore.js";
-import { authorWebsiteValue, textValue, urlValue } from "../../inputs.js";
+import {
+	authorWebsiteValue,
+	githubRepository,
+	repositoryValue,
+	textValue,
+	urlValue,
+} from "../../inputs.js";
 import { contrastFixes, errors, questions, warnings } from "../../messages.js";
 import { packageVersion } from "../../paths.js";
 import { Plan, runPlan, type WriteOptions } from "../../plan.js";
 import { SettingsOnlyPrompter } from "../../prompter.js";
+import { formatVersion, parseVersion } from "../../semver.js";
 import { type Page, parsePage } from "../../site.js";
 import {
 	drawSocialPreview,
@@ -29,6 +36,7 @@ import { darkColors } from "../../tokens.js";
 import { projectVersion } from "../../versions.js";
 import { iconValues, planIcon, warnLowContrast } from "../add/icon.js";
 import { planStyles } from "../add/styles.js";
+import { releaseLink } from "../draft/inputs.js";
 
 /** The page you edit, and the folder its files sit in. */
 const SOURCE = "site";
@@ -62,8 +70,8 @@ async function otherFiles(root: string): Promise<string[]> {
 
 /**
  * The settings the page uses: the tagline, the author and their website for
- * the byline, the page's address, and the icon's initial and accent. Each
- * comes from bartleby.toml, or else from a question to the context's prompter.
+ * the byline, the repository, the page's address, and the icon's initial and
+ * accent. Each comes from bartleby.toml, or else from a question to the context's prompter.
  * `title` is the page's # heading, which an initial question would offer from.
  */
 export async function pageSettings(
@@ -87,9 +95,26 @@ export async function pageSettings(
 		ctx,
 	);
 	const authorWebsite = await authorWebsiteValue(undefined, config, ctx);
-	const url = await urlValue(undefined, config, ctx);
+	const repository = await repositoryValue(undefined, config, ctx);
+	const url = await urlValue(undefined, config, ctx, repository);
 	const icon = await iconValues(undefined, undefined, config, title, ctx);
-	return { tagline, author, authorWebsite, url, icon };
+	return { tagline, author, authorWebsite, repository, url, icon };
+}
+
+/**
+ * The version's release on GitHub, which the footer links to. Null for a dev
+ * version or candidate, which has no GitHub release, and for a repository
+ * that isn't on GitHub.
+ */
+function releasePage(repository: string, version: string): string | null {
+	const parsed = parseVersion(version);
+	if (parsed?.stage !== "release") return null;
+	const github = githubRepository(repository);
+	if (!github) return null;
+	return releaseLink(
+		`https://github.com/${github.owner}/${github.repo}`,
+		formatVersion(parsed),
+	);
 }
 
 /** The page's intro, split so its first text joins the title and tagline. */
@@ -147,6 +172,7 @@ export async function buildSite(options: WriteOptions, ctx: Context) {
 	);
 	const values = await pageSettings(config, page.title, { ...ctx, prompter });
 
+	const version = await projectVersion(root, config);
 	const { accent } = values.icon;
 	const named = !accent.setting.startsWith("#");
 	const html = await renderHtml("site/index.html.njk", {
@@ -164,7 +190,8 @@ export async function buildSite(options: WriteOptions, ctx: Context) {
 		authorWebsite: values.authorWebsite,
 		accentName: named ? accent.setting : null,
 		accentFill: named ? null : accent.fill,
-		version: (await projectVersion(root, config)) ?? null,
+		version: version ?? null,
+		releaseLink: version ? releasePage(values.repository, version) : null,
 		bartlebyVersion: packageVersion(),
 	});
 

@@ -42,6 +42,7 @@ const PAGE_SETTINGS: TextSetting[] = [
 	"tagline",
 	"author",
 	"author_website",
+	"repository",
 	"url",
 	"initial",
 	"accent",

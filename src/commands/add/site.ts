@@ -9,7 +9,7 @@ import {
 import type { Context } from "../../context.js";
 import type { ProjectDetails } from "../../details.js";
 import { pageIgnoredBy, planSiteIgnore } from "../../gitignore.js";
-import { authorWebsiteValue, urlValue } from "../../inputs.js";
+import { authorWebsiteValue, repositoryValue, urlValue } from "../../inputs.js";
 import { contrastFixes, report, warnings } from "../../messages.js";
 import { packageVersion } from "../../paths.js";
 import {
@@ -30,6 +30,7 @@ import {
 
 export interface AddSiteOptions extends ReadmeOptions, WriteOptions {
 	authorWebsite?: string;
+	repository?: string;
 	url?: string;
 	initial?: string;
 	accent?: string;
@@ -38,6 +39,8 @@ export interface AddSiteOptions extends ReadmeOptions, WriteOptions {
 export interface SiteValues {
 	readme: ReadmeValues;
 	authorWebsite: string;
+	/** The repository's address, such as https://github.com/you/project. */
+	repository: string;
 	/** The page's address, such as https://you.github.io/project/. */
 	url: string;
 	icon: IconValues;
@@ -45,8 +48,9 @@ export interface SiteValues {
 
 /**
  * Everything `build site` needs from bartleby.toml, asking for any value that
- * wasn't passed or saved: the README values, the author's website, the page's
- * address, the initial, and the accent. The questions offer what `details` has.
+ * wasn't passed or saved: the README values, the author's website, the
+ * repository, the page's address, the initial, and the accent. The questions
+ * offer what `details` has.
  * Warns about an --accent that makes the icon's letter hard to read, when
  * Bartleby can't ask about it.
  */
@@ -63,7 +67,8 @@ export async function siteValues(
 		config,
 		ctx,
 	);
-	const url = await urlValue(options.url, config, ctx, details.repository);
+	const repository = await repositoryValue(options.repository, config, ctx);
+	const url = await urlValue(options.url, config, ctx, repository);
 	const icon = await iconValues(
 		options.initial,
 		options.accent,
@@ -77,19 +82,21 @@ export async function siteValues(
 			: contrastFixes.setting(CONFIG_FILE);
 		warnLowContrast(icon.accent, fix, ctx);
 	}
-	return { readme, authorWebsite, url, icon };
+	return { readme, authorWebsite, repository, url, icon };
 }
 
 /** The settings `build site` reads, as bartleby.toml saves them. */
 export function siteSettings({
 	readme,
 	authorWebsite,
+	repository,
 	url,
 	icon,
 }: SiteValues): Settings {
 	return {
 		...readme,
 		author_website: authorWebsite,
+		repository,
 		url,
 		initial: icon.initial,
 		accent: icon.accent.setting,

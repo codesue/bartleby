@@ -77,6 +77,7 @@ const USED_BY = {
 	summary: ["readme", "site"],
 	author: ["readme", "site"],
 	authorWebsite: ["site"],
+	repository: ["site"],
 	url: ["site"],
 	initial: ["site"],
 	accent: ["site"],

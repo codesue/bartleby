@@ -28,6 +28,7 @@ export async function project(runs = RANGE) {
 		summary: "It does the thing for you.",
 		author: "Suzen Fylke",
 		"author-website": "https://suzenfylke.com",
+		repository: "https://github.com/codesue/demo",
 		url: "https://suzenfylke.com/demo/",
 		initial: "D",
 		accent: "teal",
