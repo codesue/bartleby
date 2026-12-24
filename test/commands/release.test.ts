@@ -694,9 +694,27 @@ describe("bartleby release", () => {
 				name: "a patch with no release branch",
 				version: "1.2.3",
 				branch: "main",
+				setup: ["tag", "v1.2.3"],
 				args: "1.2.4",
 				error:
-					"Could not release 1.2.4 on main: it goes on release/1.2.\nStart release/1.2 from v1.2.3 with git switch -c release/1.2 v1.2.3, cherry-pick the fix onto it, then run bartleby release again.",
+					"Could not release 1.2.4 on main: it goes on release/1.2, which doesn't exist yet.\nStart release/1.2 from v1.2.3 with git switch -c release/1.2 v1.2.3, cherry-pick the fix onto it, then run bartleby release again.",
+			},
+			{
+				name: "a patch that skips a number",
+				version: "1.2.3",
+				branch: "main",
+				setup: ["tag", "v1.2.3"],
+				args: "1.2.5",
+				error: "Start release/1.2 from v1.2.3 with git switch -c",
+			},
+			{
+				name: "a patch with no release branch, when only an older release has a tag",
+				version: "1.2.3",
+				branch: "main",
+				setup: ["tag", "v1.2.2"],
+				args: "1.2.4",
+				error:
+					"Could not release 1.2.4 on main: it goes on release/1.2, which doesn't exist yet.\nFind the commit of the last 1.2 release. Start release/1.2 from it with git switch -c release/1.2 COMMIT, cherry-pick the fix onto it, then run bartleby release again.",
 			},
 		])(
 			"stops on $name, writing nothing",

@@ -1356,25 +1356,39 @@ export const errors = {
 			`If you're on main, set a dev version first with bartleby release ${dev}, then release ${value}.`,
 			EXIT_USAGE,
 		),
-	/** The version goes on another branch, or on a release branch that doesn't exist yet. */
+	/** The version goes on another branch, `expected`. */
 	wrongBranch: (
 		version: string,
 		branch: string | undefined,
 		expected: string,
-		from: string | undefined,
 	) =>
 		new BartlebyError(
 			`Could not release ${version} on ${branch ?? "a detached HEAD"}`,
 			`it goes on ${expected}`,
-			from
-				? `Start ${expected} from ${from} with git switch -c ${expected} ${from}, cherry-pick the fix onto it, then run bartleby release again.`
-				: `Switch to it with git switch ${expected}, then run bartleby release again.`,
+			`Switch to it with git switch ${expected}, then run bartleby release again.`,
 		),
 	noChangelogToRelease: (file: string) =>
 		new BartlebyError(
 			`Could not find ${file}`,
 			"the release notes come from what it lists under Unreleased",
 			"Run bartleby add changelog, list what changed under Unreleased, then run bartleby release again.",
+		),
+	/**
+	 * A patch whose release branch, `expected`, doesn't exist. `minor` is its
+	 * minor version, such as 0.3, and `tag` is that version's last release, if
+	 * it has a tag.
+	 */
+	noReleaseBranch: (
+		version: string,
+		branch: string | undefined,
+		expected: string,
+		minor: string,
+		tag: string | undefined,
+	) =>
+		new BartlebyError(
+			`Could not release ${version} on ${branch ?? "a detached HEAD"}`,
+			`it goes on ${expected}, which doesn't exist yet`,
+			`${tag ? "" : `Find the commit of the last ${minor} release. `}Start ${expected} from ${tag ?? "it"} with git switch -c ${expected} ${tag ?? "COMMIT"}, cherry-pick the fix onto it, then run bartleby release again.`,
 		),
 	/** `version` is the release from --release-version, if it was passed. */
 	noChangelogToDraft: (file: string, version?: string) =>

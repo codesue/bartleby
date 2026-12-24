@@ -262,24 +262,37 @@ interface BranchSteps {
 
 /**
  * Where `version` goes: main for a dev version or a minor version's first
- * candidate or release, and its release branch once that exists. A patch
- * with no release branch goes on one started from the last patch's tag.
+ * candidate or release, and its release branch after that, which might not
+ * exist yet for a patch.
  */
 async function branchFor(
 	git: GitState,
 	version: Version,
-): Promise<{ branch: string; from?: string }> {
-	if (version.stage === "dev") return { branch: "main" };
+): Promise<{ branch: string; exists: boolean }> {
+	if (version.stage === "dev") return { branch: "main", exists: true };
 	const branch = releaseBranch(version);
-	if (await git.hasBranch(branch)) return { branch };
-	if (version.patch === 0) return { branch: "main" };
-	const last: Version = {
-		...version,
-		patch: version.patch - 1,
-		stage: "release",
-		number: 0,
-	};
-	return { branch, from: `v${formatVersion(last)}` };
+	if (await git.hasBranch(branch)) return { branch, exists: true };
+	if (version.patch === 0) return { branch: "main", exists: true };
+	return { branch, exists: false };
+}
+
+/**
+ * The tag of the last release before the patch `version`, such as v0.3.0
+ * before 0.3.1, if there is one. When `current` is that release and has no
+ * tag, an older tag won't do, because it would leave out fixes.
+ */
+async function lastTag(
+	git: GitState,
+	current: Version,
+	version: Version,
+): Promise<string | undefined> {
+	const isSameMinor = releaseBranch(current) === releaseBranch(version);
+	const oldest = isSameMinor && current.stage === "release" ? current.patch : 0;
+	for (let patch = version.patch - 1; patch >= oldest; patch--) {
+		const tag = `v${formatVersion(finalVersion({ ...version, patch }))}`;
+		if (await git.hasTag(tag)) return tag;
+	}
+	return undefined;
 }
 
 /**
@@ -292,9 +305,18 @@ async function gitSteps(
 	version: Version,
 	changelog: Changelog | undefined,
 ): Promise<BranchSteps> {
-	const { branch, from } = await branchFor(git, version);
-	if (from || git.branch !== branch)
-		throw errors.wrongBranch(formatVersion(version), git.branch, branch, from);
+	const { branch, exists } = await branchFor(git, version);
+	const formatted = formatVersion(version);
+	if (!exists)
+		throw errors.noReleaseBranch(
+			formatted,
+			git.branch,
+			branch,
+			`${version.major}.${version.minor}`,
+			await lastTag(git, current, version),
+		);
+	if (git.branch !== branch)
+		throw errors.wrongBranch(formatted, git.branch, branch);
 	const startsBranch = branch === "main" && version.stage !== "dev";
 	const steps: BranchSteps = {
 		startsBranch,
