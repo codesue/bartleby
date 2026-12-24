@@ -2,6 +2,14 @@
 
 A project that Bartleby sets up for npm or PyPI has a workflow, `.github/workflows/publish.yml`, that publishes a release when you push a version tag such as `v0.1.0`. It signs in with trusted publishing, so no token is stored in the repo or in GitHub. Each release waits for your approval before anyone can install it.
 
+If your project doesn't have the workflow, add it, along with issue and pull request templates:
+
+```sh
+bartleby add github --registries REGISTRIES
+```
+
+Replace `REGISTRIES` with `npm`, `pypi`, or `npm,pypi`.
+
 This guide covers the setup the workflow can't do itself. Do it once, before the first release that the workflow publishes.
 
 You need:

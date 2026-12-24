@@ -9,7 +9,13 @@ We cut releases from a release branch, one for each minor version, such as `rele
 
 ## Before the first release
 
-If `.github/workflows/publish.yml` publishes the release, set up trusted publishing and approval first. [Set up publishing to npm and PyPI](https://github.com/codesue/bartleby/blob/main/docs/publishing.md) has the steps.
+To publish when you push a version tag, the project needs `.github/workflows/publish.yml`. If it doesn't have the file, add it, along with issue and pull request templates:
+
+```sh
+bartleby add github
+```
+
+Then set up trusted publishing and approval. [Set up publishing to npm and PyPI](https://github.com/codesue/bartleby/blob/main/docs/publishing.md) has the steps.
 {% endif %}
 
 ## List what changed
