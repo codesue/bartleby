@@ -31,9 +31,9 @@ const UNRELEASED = CHANGELOG.replace(
 );
 
 const NOTICE =
-	"I stopped working on Demo on December 23, 2026. You can still use [0.4.1](https://www.npmjs.com/package/@me/demo/v/0.4.1), the last release, but I won't fix bugs or publish updates. The [repository](https://github.com/me/demo) is read-only.";
+	"I stopped working on Demo on December 23, 2026. You can still use [0.4.1](https://www.npmjs.com/package/@me/demo/v/0.4.1), the final release, but I won't fix bugs or publish updates. The [repository](https://github.com/me/demo) is read-only.";
 
-/** A project made with new, published to npm as @me/demo, whose last release is 0.4.1. */
+/** A project made with new, published to npm as @me/demo, whose final release is 0.4.1. */
 async function released() {
 	const cwd = await project();
 	await write(cwd, {
@@ -77,7 +77,7 @@ describe("bartleby retire", () => {
 				"Updated README.md (adds the retirement notice)",
 				"Updated site/index.md (adds the retirement notice)",
 				"Updated CHANGELOG.md (adds a Retired section)",
-				"Updated bartleby.toml (saves repository and retired)",
+				"Updated bartleby.toml (saves repository, retired_on, and final_release)",
 				"Next, commit the notice on main and push it:",
 				"  git add README.md site/index.md CHANGELOG.md bartleby.toml",
 				'  git commit -m "docs: retire Demo"',
@@ -85,7 +85,7 @@ describe("bartleby retire", () => {
 				"Then publish the page:",
 				"  gh workflow run pages.yml --ref main",
 				"Deprecate every version on npm, so npm warns anyone who installs it:",
-				"  npm deprecate @me/demo 'Demo is retired. Its last release is 0.4.1.'",
+				"  npm deprecate @me/demo 'Demo is retired. Its final release is 0.4.1.'",
 				"When the page shows the notice, archive the repository so that it becomes read-only:",
 				"  gh repo archive",
 				"To announce it, run:",
@@ -107,12 +107,14 @@ describe("bartleby retire", () => {
 		expect(await read(cwd, "CHANGELOG.md")).toBe(
 			CHANGELOG.replace(
 				"## Unreleased\n",
-				"## Retired - 2026-12-23\n\nDemo is retired, and its repository is read-only. The last release is 0.4.1.\n",
+				"## Retired - 2026-12-23\n\nDemo is retired, and its repository is read-only. The final release is 0.4.1.\n",
 			),
 		);
 		const toml = await read(cwd, "bartleby.toml");
 		expect(toml).toContain('\nrepository = "https://github.com/me/demo"\n');
-		expect(toml).toMatch(/\nretired = "2026-12-23"\n$/);
+		expect(toml).toMatch(
+			/\nretired_on = "2026-12-23"\nfinal_release = "0\.4\.1"\n$/,
+		);
 	});
 
 	it("builds a page with the notice that passes the HTML checks", async () => {
@@ -140,7 +142,7 @@ describe("bartleby retire", () => {
 			`${warning}undo what bartleby retire changed, then run bartleby release and bartleby retire again.\n`,
 		);
 		expect(await read(cwd, "CHANGELOG.md")).toContain(
-			"read-only. The last release is 0.4.1.\n\n## Unreleased\n\n- Never released.\n\n## 0.4.1",
+			"read-only. The final release is 0.4.1.\n\n## Unreleased\n\n- Never released.\n\n## 0.4.1",
 		);
 	});
 
@@ -161,7 +163,7 @@ describe("bartleby retire", () => {
 		expect(no.offered[question]).toBe("no");
 		expect(await snapshotTree(cwd)).toEqual(before);
 
-		const yes = new FakePrompter({ [question]: "yes", "--replacement": "" });
+		const yes = new FakePrompter({ [question]: "yes", "--alternative": "" });
 		const result = await cli(RETIRE, { cwd, prompter: yes });
 		expect(result.stderr).toBe("");
 		expect(result.stdout).toContain("Updated CHANGELOG.md");
@@ -179,15 +181,15 @@ describe("bartleby retire", () => {
 		);
 	});
 
-	it("puts the notice under the title when there's no tagline under it, and ends it with a replacement", async () => {
+	it("puts the notice under the title when there's no tagline under it, and ends it with an alternative", async () => {
 		const cwd = await released();
 		await write(cwd, { "README.md": "# Demo\n\nSomething else.\n" });
 		await cli(
 			[
 				...RETIRE,
-				"--replacement",
+				"--alternative",
 				"Tangerine",
-				"--replacement-url",
+				"--alternative-url",
 				"https://example.com/tangerine",
 			],
 			{ cwd },
@@ -200,7 +202,7 @@ describe("bartleby retire", () => {
 		);
 	});
 
-	it("asks in a terminal for the repository, the last release, and a replacement", async () => {
+	it("asks in a terminal for the repository, the final release, and an alternative", async () => {
 		const cwd = await tempDir();
 		await write(cwd, {
 			"README.md": "# Demo\n",
@@ -208,9 +210,9 @@ describe("bartleby retire", () => {
 		});
 		const prompter = new FakePrompter({
 			"--repository": REPOSITORY,
-			"--last-release": "v0.4.1",
-			"--replacement": "Tangerine",
-			"--replacement-url": "",
+			"--final-release": "v0.4.1",
+			"--alternative": "Tangerine",
+			"--alternative-url": "",
 		});
 		const result = await cli(["retire", "--date", "2026-12-23"], {
 			cwd,
@@ -219,12 +221,15 @@ describe("bartleby retire", () => {
 		expect(result.code).toBe(0);
 		expect(prompter.asked).toEqual([
 			"--repository",
-			"--last-release",
-			"--replacement",
-			"--replacement-url",
+			"--final-release",
+			"--alternative",
+			"--alternative-url",
 		]);
 		expect(await read(cwd, "README.md")).toContain(
-			"You can still use 0.4.1, the last release, but I won't fix bugs or publish updates. The [repository](https://github.com/me/demo) is read-only. For something similar, try Tangerine.\n",
+			"You can still use 0.4.1, the final release, but I won't fix bugs or publish updates. The [repository](https://github.com/me/demo) is read-only. For something similar, try Tangerine.\n",
+		);
+		expect(await read(cwd, "bartleby.toml")).toMatch(
+			/\nregistries = \[\]\nretired_on = "2026-12-23"\nfinal_release = "0\.4\.1"\nalternative = "Tangerine"\n$/,
 		);
 		expect(result.stdout).not.toContain("gh workflow run");
 		expect(result.stdout).toContain(
@@ -232,16 +237,31 @@ describe("bartleby retire", () => {
 		);
 	});
 
-	it("needs --last-release outside a terminal when there's no changelog, and takes none", async () => {
+	it("needs --final-release outside a terminal when there's no changelog, and takes none", async () => {
 		const cwd = await tempDir();
 		await write(cwd, { "README.md": "# Demo\n" });
 		const missing = await cli([...RETIRE, "--name", "Demo"], { cwd });
 		expect(missing.code).toBe(2);
-		expect(missing.stderr).toContain("Missing a value for --last-release");
+		expect(missing.stderr).toContain("Missing a value for --final-release");
 
-		const none = [...RETIRE, "--name", "Demo", "--last-release", "none"];
+		const none = [...RETIRE, "--name", "Demo", "--final-release", "none"];
 		expect((await cli(none, { cwd })).code).toBe(0);
 		expect(await read(cwd, "README.md")).toContain("before its first release");
+		expect(await read(cwd, "bartleby.toml")).not.toContain("final_release");
+	});
+
+	it("recommends the alternative saved in bartleby.toml, without asking", async () => {
+		const cwd = await released();
+		const toml = await read(cwd, "bartleby.toml");
+		await write(cwd, {
+			"bartleby.toml": `${toml}alternative = "Tangerine"\nalternative_url = "https://example.com/tangerine"\n`,
+		});
+		const prompter = new FakePrompter();
+		await cli(RETIRE, { cwd, prompter });
+		expect(prompter.asked).toEqual([]);
+		expect(await read(cwd, "README.md")).toContain(
+			"For something similar, try [Tangerine](https://example.com/tangerine).\n",
+		);
 	});
 
 	it("in a git repository, links to the GitHub release and publishes the page from the release branch", async () => {
@@ -317,12 +337,12 @@ describe("bartleby retire", () => {
 
 		it.each([
 			[
-				["--replacement-url", "https://example.com"],
-				"Could not use --replacement-url",
+				["--alternative-url", "https://example.com"],
+				"Could not use --alternative-url",
 			],
 			[
-				["--last-release", "0.5.0-rc.0"],
-				'Could not use "0.5.0-rc.0" as the last release',
+				["--final-release", "0.5.0-rc.0"],
+				'Could not use "0.5.0-rc.0" as the final release',
 			],
 		])("with %j", async (flags, error) => {
 			const result = await cli([...RETIRE, ...flags], {

@@ -18,7 +18,11 @@ import { checks, errors, type Problem } from "../messages.js";
 import { packageVersion } from "../paths.js";
 import type { Plan } from "../plan.js";
 import { SettingsOnlyPrompter } from "../prompter.js";
-import { REGISTRY_LABELS } from "../registries.js";
+import {
+	detectRegistries,
+	REGISTRY_LABELS,
+	savedRegistries,
+} from "../registries.js";
 import { parsePage } from "../site.js";
 import { render } from "../templates.js";
 import {
@@ -154,7 +158,8 @@ export async function checkProject(ctx: Context) {
 	const root = ctx.cwd;
 	const config = await readProjectConfig(root);
 	const workflow = await readWorkflow(root, "check");
-	const plan = await planExisting(root, config);
+	const registries = savedRegistries(config) ?? (await detectRegistries(root));
+	const plan = await planExisting(root, config, registries);
 	const page = await readIfExists(path.join(root, PAGE_FILE), PAGE_FILE);
 	const isProject = config.text !== undefined || workflow || page !== undefined;
 	if (!isProject && plan.files.length === 0) throw errors.nothingToCheck();
@@ -166,7 +171,7 @@ export async function checkProject(ctx: Context) {
 	problems.push(...(await pageProblems(root, page, workflow, config, ctx)));
 	problems.push(...(await publisherProblems(root)));
 	// A retired project's changelog ends with its Retired section.
-	const retired = textSetting(config, "retired") !== undefined;
+	const retired = textSetting(config, "retired_on") !== undefined;
 	const changelog = await readChangelog(root);
 	if (changelog && !retired && !hasUnreleased(changelog))
 		problems.push(checks.noUnreleased(CHANGELOG_FILE));

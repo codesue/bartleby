@@ -1,7 +1,7 @@
 // bartleby retire: marks a project as retired. It adds a notice to README.md,
 // below the tagline, and to site/index.md, below the title, where the page
 // shows it under the tagline. It adds a Retired section to CHANGELOG.md, and
-// saves the date in bartleby.toml. Bartleby prints the commands that publish
+// saves what the notice says in bartleby.toml. Bartleby prints the commands that publish
 // the page and archive the repository, and never runs them.
 import path from "node:path";
 import {
@@ -22,6 +22,7 @@ import type { Context } from "../context.js";
 import { readIfExists } from "../files.js";
 import { type GitState, readGit } from "../git.js";
 import {
+	isWebsite,
 	lineFlag,
 	localDate,
 	repositoryFlag,
@@ -48,14 +49,14 @@ export interface RetireOptions {
 	dryRun?: boolean;
 	name?: string;
 	date?: string;
-	lastRelease?: string;
+	finalRelease?: string;
 	repository?: string;
-	replacement?: string;
-	replacementUrl?: string;
+	alternative?: string;
+	alternativeUrl?: string;
 }
 
 /** A project to recommend instead, with its address if there is one. */
-interface Replacement {
+interface Alternative {
 	name: string;
 	url: string | null;
 }
@@ -63,62 +64,62 @@ interface Replacement {
 /** The flags' values, checked before anything is asked. */
 interface Flags {
 	date: string;
-	/** null for --last-release none. */
-	lastRelease?: string | null;
+	/** null for --final-release none. */
+	finalRelease?: string | null;
 	repository?: string;
-	replacement?: Replacement;
+	alternative?: Alternative;
 }
 
-/** A release such as 0.4.1, from --last-release. "none" means there's no release. */
-function lastReleaseFlag(value: string): string | null {
-	const text = lineFlag("--last-release", value);
+/** A release such as 0.4.1, from --final-release. "none" means there's no release. */
+function finalReleaseFlag(value: string): string | null {
+	const text = lineFlag("--final-release", value);
 	if (text.toLowerCase() === "none") return null;
 	const version = parseVersion(text);
-	if (version?.stage !== "release") throw errors.invalidLastRelease(text);
+	if (version?.stage !== "release") throw errors.invalidFinalRelease(text);
 	return formatVersion(version);
 }
 
-/** A web address from a flag, such as --replacement-url. */
+/** A web address from a flag, such as --alternative-url. */
 function addressFlag(flag: string, value: string): string {
 	const problem = websiteProblem(value);
 	if (problem === "notWebsite")
-		throw errors.invalidReplacementUrl(flag, value.trim());
+		throw errors.invalidAlternativeUrl(flag, value.trim());
 	if (problem) throw errors.invalidValue(flag, problem);
 	return value.trim();
 }
 
 function checkFlags(options: RetireOptions, ctx: Context): Flags {
-	if (options.replacementUrl !== undefined && options.replacement === undefined)
-		throw errors.replacementUrlAlone();
+	if (options.alternativeUrl !== undefined && options.alternative === undefined)
+		throw errors.alternativeUrlAlone();
 	const flags: Flags = { date: localDate(ctx.now) };
 	if (options.date !== undefined) flags.date = parseDate(options.date);
-	if (options.lastRelease !== undefined)
-		flags.lastRelease = lastReleaseFlag(options.lastRelease);
+	if (options.finalRelease !== undefined)
+		flags.finalRelease = finalReleaseFlag(options.finalRelease);
 	if (options.repository !== undefined)
 		flags.repository = repositoryFlag(options.repository);
-	if (options.replacement !== undefined) {
+	if (options.alternative !== undefined) {
 		let url: string | null = null;
-		if (options.replacementUrl !== undefined)
-			url = addressFlag("--replacement-url", options.replacementUrl);
-		flags.replacement = {
-			name: lineFlag("--replacement", options.replacement),
+		if (options.alternativeUrl !== undefined)
+			url = addressFlag("--alternative-url", options.alternativeUrl);
+		flags.alternative = {
+			name: lineFlag("--alternative", options.alternative),
 			url,
 		};
 	}
 	return flags;
 }
 
-/** The last release, asked for when there's no changelog to read it from. Empty means none. */
-async function askLastRelease(ctx: Context): Promise<string | null> {
+/** The final release, asked for when there's no changelog to read it from. Empty means none. */
+async function askFinalRelease(ctx: Context): Promise<string | null> {
 	const answer = await ctx.prompter.text({
-		message: questions.lastRelease,
-		flag: "--last-release",
-		placeholder: questions.lastReleaseHint,
+		message: questions.finalRelease,
+		flag: "--final-release",
+		placeholder: questions.finalReleaseHint,
 		validate: (value) => {
 			if (value.trim() === "") return undefined;
 			const version = parseVersion(value);
 			if (version?.stage === "release") return undefined;
-			return problems.notLastRelease;
+			return problems.notFinalRelease;
 		},
 	});
 	const version = parseVersion(answer);
@@ -127,27 +128,41 @@ async function askLastRelease(ctx: Context): Promise<string | null> {
 }
 
 /**
- * A project to recommend instead: from --replacement and --replacement-url,
- * or else, in a terminal, from two questions that can be left empty.
+ * A project to recommend instead: from --alternative and --alternative-url,
+ * then bartleby.toml, or else, in a terminal, from two questions that can be
+ * left empty.
  */
-async function replacementValue(
+async function alternativeValue(
 	flags: Flags,
+	config: ProjectConfig,
 	ctx: Context,
-): Promise<Replacement | null> {
-	if (flags.replacement) return flags.replacement;
+): Promise<Alternative | null> {
+	if (flags.alternative) return flags.alternative;
+	const saved = textSetting(config, "alternative");
+	if (saved !== undefined) {
+		const url = textSetting(config, "alternative_url") ?? null;
+		if (url !== null && !isWebsite(url))
+			throw errors.badSavedValue(
+				CONFIG_FILE,
+				"alternative_url",
+				url,
+				"a full web address that starts with https:// or http://",
+			);
+		return { name: saved, url };
+	}
 	if (!ctx.prompter.interactive) return null;
 	const name = await ctx.prompter.text({
-		message: questions.replacement,
-		flag: "--replacement",
-		placeholder: questions.replacementHint,
+		message: questions.alternative,
+		flag: "--alternative",
+		placeholder: questions.alternativeHint,
 		validate: (value) =>
 			/[\r\n]/.test(value) ? problems.multiline : undefined,
 	});
 	if (name.trim() === "") return null;
 	const url = await ctx.prompter.text({
-		message: questions.replacementUrl,
-		flag: "--replacement-url",
-		placeholder: questions.replacementUrlHint,
+		message: questions.alternativeUrl,
+		flag: "--alternative-url",
+		placeholder: questions.alternativeUrlHint,
 		validate: (value) => {
 			if (value.trim() === "") return undefined;
 			const problem = websiteProblem(value);
@@ -190,13 +205,14 @@ async function publishedAs(root: string, config: ProjectConfig) {
 	const registries = savedRegistries(config) ?? (await detectRegistries(root));
 	const names = await packageNames(root);
 	return {
+		registries,
 		npm: registries.includes("npm") ? names.npm : undefined,
 		pypi: registries.includes("pypi") ? names.pypi : undefined,
 	};
 }
 
 /**
- * The page for the last release: its GitHub release when git has its tag,
+ * The page for the final release: its GitHub release when git has its tag,
  * or else its page on npm or PyPI. Null when there's neither.
  */
 async function releaseAddress(
@@ -264,14 +280,14 @@ function releaseBranch(release: string): string | undefined {
 
 /**
  * Adds the retirement notice to README.md and site/index.md, adds a Retired
- * section to CHANGELOG.md, and saves the date in bartleby.toml. Then prints
- * the steps that publish the page and archive the repository.
+ * section to CHANGELOG.md, and saves the date, the final release, and the
+ * alternative in bartleby.toml. Then prints the steps that publish the page and archive the repository.
  */
 export async function retire(options: RetireOptions, ctx: Context) {
 	const root = ctx.cwd;
 	const flags = checkFlags(options, ctx);
 	const config = await readProjectConfig(root);
-	const retired = textSetting(config, "retired");
+	const retired = textSetting(config, "retired_on");
 	if (retired !== undefined) throw errors.alreadyRetired(CONFIG_FILE, retired);
 
 	const git = await readGit(root);
@@ -307,11 +323,11 @@ export async function retire(options: RetireOptions, ctx: Context) {
 		ctx,
 	);
 	const repository = await repositoryValue(flags.repository, config, ctx);
-	let release = flags.lastRelease;
+	let release = flags.finalRelease;
 	if (release === undefined && changelog)
 		release = latestRelease(changelog) ?? null;
-	if (release === undefined) release = await askLastRelease(ctx);
-	const replacement = await replacementValue(flags, ctx);
+	if (release === undefined) release = await askFinalRelease(ctx);
+	const alternative = await alternativeValue(flags, config, ctx);
 
 	const published = await publishedAs(root, config);
 	const values = {
@@ -322,7 +338,7 @@ export async function retire(options: RetireOptions, ctx: Context) {
 		releaseLink:
 			release && (await releaseAddress(release, repository, git, published)),
 		repository,
-		replacement,
+		alternative,
 	};
 
 	const plan = new Plan(root);
@@ -354,7 +370,11 @@ export async function retire(options: RetireOptions, ctx: Context) {
 	const settings = updateConfig(config, {
 		name,
 		repository,
-		retired: flags.date,
+		registries: savedRegistries(config) ? undefined : published.registries,
+		retired_on: flags.date,
+		final_release: release ?? undefined,
+		alternative: alternative?.name,
+		alternative_url: alternative?.url ?? undefined,
 	});
 	plan.update(
 		path.join(root, CONFIG_FILE),

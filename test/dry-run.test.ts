@@ -98,9 +98,9 @@ const commands: Record<string, Case> = {
 		args: ["add", "icon", "--initial", "B", "--accent", "blue", "--force"],
 		existing: { "icons/favicon.svg": "<svg/>" },
 	},
-	"add changelog": { args: ["add", "changelog"] },
+	"add changelog": { args: ["add", "changelog", "--name", "Demo"] },
 	"add changelog over an edited changelog": {
-		args: ["add", "changelog"],
+		args: ["add", "changelog", "--name", "Demo"],
 		existing: { "CHANGELOG.md": "# Changelog\n\n- Mine.\n" },
 	},
 	"add github": { args: ["add", "github", "--registries", "npm,pypi"] },

@@ -104,7 +104,7 @@ export const help = {
 		]),
 		retire: examples([
 			["bartleby retire", "asks for anything it can't find"],
-			["bartleby retire --replacement Tangerine", "recommend another project"],
+			["bartleby retire --alternative Tangerine", "recommend another project"],
 			["bartleby retire --dry-run", "show what it would change"],
 		]),
 		release: examples([
@@ -119,7 +119,7 @@ export const help = {
 		styles: {
 			description:
 				"Add bartleby.css, the shared design tokens and base styles, and fonts.css with the web fonts it loads.",
-			out: "Folder to write to. Defaults to public/ if there is one, else styles/.",
+			out: "Folder to write to, saved as styles_directory in bartleby.toml. Defaults to the saved one, or else public/ if there is one, or styles/.",
 		},
 		readme: {
 			description:
@@ -138,11 +138,12 @@ export const help = {
 				"The letter on the icon, such as B. Lowercase letters become capitals.",
 			accent:
 				"An accent name (blue, coral, moss, teal, or plum) or a hex color such as 8db872.",
-			out: "Folder to write to. Defaults to public/ if there is one, else icons/.",
+			out: "Folder to write to, saved as icons_directory in bartleby.toml. Defaults to the saved one, or else public/ if there is one, or icons/.",
 		},
 		changelog: {
 			description:
 				"Add CHANGELOG.md, in Keep a Changelog format with an Unreleased section, and RELEASING.md, a release checklist.",
+			name: "The project's name as people see it, such as Bartleby. Both files use it.",
 		},
 		site: {
 			description:
@@ -236,14 +237,14 @@ export const help = {
 			"Mark a project as retired: add a notice to README.md and site/index.md, and a last section to CHANGELOG.md. Prints the commands that publish the page and archive the repository, and never runs them.",
 		name: "The project's name as people see it, such as Bartleby. The notice uses it.",
 		date: "The day you stopped working on it, as YYYY-MM-DD. Defaults to today.",
-		lastRelease:
-			"The last release, such as 0.4.1, or none. Defaults to the newest release in CHANGELOG.md.",
+		finalRelease:
+			"The final release, such as 0.4.1, or none. Defaults to the newest release in CHANGELOG.md.",
 		repository:
 			"The project's repository, such as https://github.com/you/project. The notice links to it.",
-		replacement:
+		alternative:
 			"A project to recommend instead. The notice ends with a sentence that names it.",
-		replacementUrl:
-			"The address of the --replacement project, which the notice links to.",
+		alternativeUrl:
+			"The address of the --alternative project, which the notice links to.",
 	},
 	check: {
 		description:
@@ -424,12 +425,15 @@ export const report = {
 	/** After a workflow publishes the release. `command` creates the GitHub release. */
 	githubRelease: (command: string) =>
 		`Once it's published, create the GitHub release:\n  ${command}`,
+	/** What release does to bartleby.toml when it holds the version. `registries` is set when it saves them too. */
+	setsVersion: (version: string, registries: string[] | undefined) =>
+		`sets version to ${version}${registries ? " and saves registries" : ""}`,
 	/** What retire does to README.md and site/index.md, and to CHANGELOG.md. */
 	addsNotice: "adds the retirement notice",
 	addsRetired: "adds a Retired section",
 	/** The message npm shows when someone installs a retired package. */
 	npmDeprecation: (name: string, release: string) =>
-		`${name} is retired. Its last release is ${release}.`,
+		`${name} is retired. Its final release is ${release}.`,
 	/**
 	 * After retire. `page` publishes the page, from `branch` when there's a
 	 * release branch for `release`. `pypi` is the project's settings page.
@@ -572,12 +576,12 @@ export const questions = {
 	},
 	/** The title a farewell post starts with. */
 	farewellTitle: (name: string) => `Retiring ${name}`,
-	lastRelease: "What's the last release?",
-	lastReleaseHint: "Such as 0.4.1, or leave it empty if there's none",
-	replacement: "Is there a project to recommend instead?",
-	replacementHint: "Its name, or leave it empty for none",
-	replacementUrl: "What's its address?",
-	replacementUrlHint: "https://example.com, or leave it empty for no link",
+	finalRelease: "What's the final release?",
+	finalReleaseHint: "Such as 0.4.1, or leave it empty if there's none",
+	alternative: "Is there a project to recommend instead?",
+	alternativeHint: "Its name, or leave it empty for none",
+	alternativeUrl: "What's its address?",
+	alternativeUrlHint: "https://example.com, or leave it empty for no link",
 	repositoryHint: "https://github.com/you/project",
 	replace: (file: string, change: Change) =>
 		`${file} already exists. Replacing it ${describeChange(change)}. Replace it?`,
@@ -605,7 +609,7 @@ export const problems = {
 		`Type a patch, or on main, set a dev version first, such as ${dev}.`,
 	notRelease:
 		"Type a release, such as 0.1.0, not a release candidate or dev version.",
-	notLastRelease:
+	notFinalRelease:
 		"Type a release, such as 0.4.1, or leave it empty if there's none.",
 } as const;
 
@@ -1195,7 +1199,7 @@ export const errors = {
 		new BartlebyError(
 			`This project was retired on ${date}`,
 			`${file} says so, and a retired project gets no new releases`,
-			`To release it again, delete the notice and the Retired section that bartleby retire added, and the retired line from ${file}. Then run bartleby release again.`,
+			`To release it again, delete the notice and the Retired section that bartleby retire added, and the settings it added to ${file}: retired_on, final_release, alternative, and alternative_url. Then run bartleby release again.`,
 		),
 	retireOffMain: (branch: string | undefined) =>
 		new BartlebyError(
@@ -1216,23 +1220,23 @@ export const errors = {
 			"it has no README.md, CHANGELOG.md, or site/index.md for the notice",
 			"Run bartleby retire in the project's top folder.",
 		),
-	invalidLastRelease: (value: string) =>
+	invalidFinalRelease: (value: string) =>
 		new BartlebyError(
-			`Could not use "${value}" as the last release`,
+			`Could not use "${value}" as the final release`,
 			"it should be a release such as 0.4.1, not a release candidate or dev version",
-			"Pass --last-release with a release, or --last-release none if there's none.",
+			"Pass --final-release with a release, or --final-release none if there's none.",
 			EXIT_USAGE,
 		),
-	replacementUrlAlone: () =>
+	alternativeUrlAlone: () =>
 		new BartlebyError(
-			"Could not use --replacement-url",
-			"it's the address of the project you name with --replacement",
-			"Pass --replacement with the project's name too, or leave out --replacement-url.",
+			"Could not use --alternative-url",
+			"it's the address of the project you name with --alternative",
+			"Pass --alternative with the project's name too, or leave out --alternative-url.",
 			EXIT_USAGE,
 		),
-	invalidReplacementUrl: (flag: string, value: string) =>
+	invalidAlternativeUrl: (flag: string, value: string) =>
 		new BartlebyError(
-			`Could not use "${value}" as the replacement's address`,
+			`Could not use "${value}" as the alternative's address`,
 			"it should be a full web address that starts with https:// or http://",
 			`Pass ${flag} with a full address, such as ${flag} https://example.com.`,
 			EXIT_USAGE,

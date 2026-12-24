@@ -24,7 +24,12 @@ export type TextSetting =
 	| "version"
 	| "repository"
 	| "page_url"
-	| "retired";
+	| "styles_directory"
+	| "icons_directory"
+	| "retired_on"
+	| "final_release"
+	| "alternative"
+	| "alternative_url";
 
 /** Settings stored as a list of text. */
 export type ListSetting = "registries";

@@ -1,19 +1,24 @@
 import path from "node:path";
 import {
+	CONFIG_FILE,
 	type ProjectConfig,
 	readProjectConfig,
 	textSetting,
+	updateConfig,
 } from "../../config.js";
 import type { Context } from "../../context.js";
 import { Plan, runAddPlan, type WriteOptions } from "../../plan.js";
-import {
-	detectRegistries,
-	type Registry,
-	savedRegistries,
-} from "../../registries.js";
+import type { Registry } from "../../registries.js";
 import { render } from "../../templates.js";
+import { registriesValue } from "./github.js";
+import { nameValue } from "./readme.js";
 
-/** The changelog's intro names the project if it has a saved name. */
+export interface AddChangelogOptions extends WriteOptions {
+	name?: string;
+	registries?: string;
+}
+
+/** What update and check call the project: its saved name, if it has one. */
 export function changelogName(config: ProjectConfig): string {
 	return textSetting(config, "name") ?? "this project";
 }
@@ -41,18 +46,21 @@ export async function planChangelog(
 }
 
 /**
- * Writes CHANGELOG.md and RELEASING.md, for the registries saved in
- * bartleby.toml or else the ones the project's files show. Asks nothing.
+ * Writes CHANGELOG.md and RELEASING.md for the project's name and
+ * registries, and saves both in bartleby.toml.
  */
-export async function addChangelog(options: WriteOptions, ctx: Context) {
-	const config = await readProjectConfig(ctx.cwd);
-	const registries =
-		savedRegistries(config) ?? (await detectRegistries(ctx.cwd));
-	const plan = await planChangelog(
-		new Plan(ctx.cwd),
-		ctx.cwd,
-		changelogName(config),
-		registries,
+export async function addChangelog(options: AddChangelogOptions, ctx: Context) {
+	const root = ctx.cwd;
+	const config = await readProjectConfig(root);
+	const name = await nameValue(options.name, config, root, ctx);
+	const registries = await registriesValue(
+		options.registries,
+		config,
+		root,
+		ctx,
 	);
+	const settings = updateConfig(config, { name, registries });
+	const plan = await planChangelog(new Plan(root), root, name, registries);
+	plan.update(CONFIG_FILE, settings.contents, settings.changed);
 	return runAddPlan(plan, options, ctx);
 }

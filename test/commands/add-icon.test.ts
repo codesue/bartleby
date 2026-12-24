@@ -14,7 +14,7 @@ const read = (dir: string, file: string) =>
 const settings = async (dir: string) => parse(await read(dir, "bartleby.toml"));
 
 describe("bartleby add icon", () => {
-	it("writes the favicons to icons/ and saves the initial and accent", async () => {
+	it("writes the favicons to icons/ and saves the initial, accent, and directory", async () => {
 		const dir = await tempDir();
 		const result = await cli(
 			["add", "icon", "--initial", "B", "--accent", "moss"],
@@ -26,13 +26,17 @@ describe("bartleby add icon", () => {
 			code: 0,
 			stdout: [
 				...files.map((file) => `Wrote icons/${file}`),
-				"Wrote bartleby.toml (saves initial and accent)",
+				"Wrote bartleby.toml (saves initial, accent, and icons_directory)",
 				"",
 			].join("\n"),
 			stderr: "",
 		});
 		expect(await read(dir, "icons/favicon.svg")).toContain('fill="#8db872"');
-		expect(await settings(dir)).toEqual({ initial: "B", accent: "moss" });
+		expect(await settings(dir)).toEqual({
+			initial: "B",
+			accent: "moss",
+			icons_directory: "icons",
+		});
 	});
 
 	it("writes the initial as a capital", async () => {
@@ -56,7 +60,7 @@ describe("bartleby add icon", () => {
 			cwd: dir,
 		});
 		expect(result.stdout).toMatch(
-			/\nUpdated bartleby\.toml \(saves initial and accent\)\n$/,
+			/\nUpdated bartleby\.toml \(saves initial, accent, and icons_directory\)\n$/,
 		);
 		expect(await settings(dir)).toMatchObject({ initial: "B" });
 	});
@@ -73,7 +77,7 @@ describe("bartleby add icon", () => {
 		expect(result.stdout).toMatch(/^Wrote public\/favicon\.svg\n/);
 	});
 
-	it("writes to the folder named by --out", async () => {
+	it("writes to the folder named by --out, and to it again without --out", async () => {
 		const dir = await tempDir();
 		await mkdir(path.join(dir, "public"));
 		const result = await cli(
@@ -90,6 +94,12 @@ describe("bartleby add icon", () => {
 			{ cwd: dir },
 		);
 		expect(result.stdout).toMatch(/^Wrote static\/img\/favicon\.svg\n/);
+		expect(await settings(dir)).toMatchObject({
+			icons_directory: "static/img",
+		});
+
+		const again = await cli(["add", "icon"], { cwd: dir });
+		expect(again.stdout).toMatch(/^Left static\/img\/favicon\.svg as it is/);
 	});
 
 	it("saves a hex accent in lowercase, with its #", async () => {

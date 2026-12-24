@@ -73,7 +73,7 @@ function draftValues(format: Format, template: TemplateName) {
 	};
 }
 
-/** What retire passes its templates, for a project whose last release is 0.4.1. */
+/** What retire passes its templates, for a project whose final release is 0.4.1. */
 const retirement = {
 	name: "Bartleby",
 	date: "2026-12-23",
@@ -81,7 +81,7 @@ const retirement = {
 	release: "0.4.1",
 	releaseLink: "https://github.com/codesue/bartleby/releases/tag/v0.4.1",
 	repository: "https://github.com/codesue/bartleby",
-	replacement: null,
+	alternative: null,
 };
 
 interface Sample {
@@ -161,13 +161,13 @@ const samples: Record<string, Sample> = {
 		values: retirement,
 		snapshot: "retire/notice.md",
 	},
-	"retirement notice with a replacement": {
+	"retirement notice with an alternative": {
 		template: "retire/notice.md.njk",
 		values: {
 			...retirement,
-			replacement: { name: "Tangerine", url: "https://example.com/tangerine" },
+			alternative: { name: "Tangerine", url: "https://example.com/tangerine" },
 		},
-		snapshot: "retire/notice-replacement.md",
+		snapshot: "retire/notice-alternative.md",
 	},
 	"retirement notice before a first release": {
 		template: "retire/notice.md.njk",

@@ -290,12 +290,13 @@
 	// Which of the initial and accent changed.
 	const changes = (initial, accent) =>
 		initial ? (accent ? "both" : "initial") : accent ? "accent" : "none";
-	// The report line for bartleby.toml after add icon.
+	// The report line for bartleby.toml after add icon. The first run also saves
+	// where the icons are.
 	const savedLine = async (f, a) => {
 		const which = changes(f.initial !== F.initial, a.key !== F.acc.key);
-		const saved = DATA.icon.config[which];
+		const saved = (F.icon ? DATA.icon.laterConfig : DATA.icon.config)[which];
 		await R((f.dry ? saved.dryRun : saved.done)[0]);
-		if (!f.dry && which !== "none")
+		if (!f.dry && (which !== "none" || !F.icon))
 			F.files.find((x) => x.p === "bartleby.toml").st = "changed";
 	};
 	async function doIcon(f) {
@@ -370,13 +371,15 @@
 		);
 		return `<div class="readme" style="${accVars(F.acc)}">${fillIn(NEW(F.license).readme, values)}</div>`;
 	};
-	const text = (p) =>
-		fillIn(
-			F.alone
-				? DATA.icon.alone.toml
-				: NEW(F.license).contents.find((x) => x.path === p).text,
-			fileValues(p),
-		);
+	const text = (p) => {
+		if (F.alone) return fillIn(DATA.icon.alone.toml, fileValues(p));
+		const { text } = NEW(F.license).contents.find((x) => x.path === p);
+		const filled = fillIn(text, fileValues(p));
+		// add icon saves where the icons are after everything new saved.
+		if (p === "bartleby.toml" && F.icon)
+			return `${filled.trimEnd()}\n${DATA.icon.savedDirectory}\n`;
+		return filled;
+	};
 	const viewFor = (p) => {
 		if (p === "README.md") return readme();
 		if (p.endsWith(".png")) {

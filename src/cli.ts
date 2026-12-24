@@ -204,7 +204,11 @@ export function buildProgram(outerCtx: Context): Command {
 	});
 
 	writes(
-		add.command("changelog").description(help.add.changelog.description),
+		add
+			.command("changelog")
+			.description(help.add.changelog.description)
+			.option("--name <name>", help.add.changelog.name)
+			.option("--registries <list>", help.add.github.registriesDetected),
 	).action(async (options) => {
 		await addChangelog(options, ctx);
 	});
@@ -294,10 +298,10 @@ export function buildProgram(outerCtx: Context): Command {
 		.description(help.retire.description)
 		.option("--name <name>", help.retire.name)
 		.option("--date <date>", help.retire.date)
-		.option("--last-release <version>", help.retire.lastRelease)
+		.option("--final-release <version>", help.retire.finalRelease)
 		.option("--repository <url>", help.retire.repository)
-		.option("--replacement <name>", help.retire.replacement)
-		.option("--replacement-url <url>", help.retire.replacementUrl)
+		.option("--alternative <name>", help.retire.alternative)
+		.option("--alternative-url <url>", help.retire.alternativeUrl)
 		.addOption(new Option("--dry-run", help.dryRun))
 		.addOption(new Option("--no-input", help.noInput))
 		.addHelpText("after", `\n${help.examples.retire}`)

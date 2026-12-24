@@ -75,6 +75,7 @@ These are deliberate choices, not accidents of the code. Change one only on purp
 
 - **Bartleby writes files and prints commands.** It never deletes a file, commits, tags, pushes, publishes, or sends anything. It reads git to tailor what it prints, but never changes it.
 - **It remembers only what you can see.** Settings live in the project's `bartleby.toml`. Bartleby writes nothing to the home folder, so people who share a computer don't share settings.
+- **`bartleby.toml` records the configuration that was used.** When a command uses a project setting, it saves it, whether the value came from a flag, an answer, or the project's files. That way, nobody has to remember a flag. Choices for a single run, such as `--dry-run` or a post's title, aren't settings. When the project has its own record, such as the version in `package.json` or the license in `LICENSE`, that's the one that counts.
 - **Drafts stay out of git without your help.** They go in `.bartleby/drafts/`, and `.bartleby/.gitignore` ignores that folder. Bartleby adds no line to a project's `.gitignore` for drafts and never edits the global gitignore.
 - **Output is plain.** The name carries the Melville joke, so flags, folders, messages, and errors stay plain.
 - **Projects have no license by default.** Neither does Bartleby, and its pull request template says it doesn't take outside code.

@@ -8,8 +8,8 @@ import {
 	updateConfig,
 } from "../../config.js";
 import type { Context } from "../../context.js";
-import { publicFolder } from "../../files.js";
 import { drawIcon, loadCharter, toInitial } from "../../icon.js";
+import { directoryValue } from "../../inputs.js";
 import {
 	contrastFixes,
 	errors,
@@ -241,8 +241,8 @@ export function planIcon(
 }
 
 /**
- * Writes the favicon files for a project's initial and accent, and saves both
- * in bartleby.toml so running it again asks nothing.
+ * Writes the favicon files for a project's initial and accent, and saves both,
+ * and where the files are, in bartleby.toml so running it again asks nothing.
  */
 export async function addIcon(options: AddIconOptions, ctx: Context) {
 	const config = await readProjectConfig(ctx.cwd);
@@ -254,10 +254,17 @@ export async function addIcon(options: AddIconOptions, ctx: Context) {
 		name,
 		ctx,
 	);
-	const out = options.out ?? (await publicFolder(ctx.cwd, "icons"));
+	const directory = await directoryValue(
+		"icons_directory",
+		options.out,
+		config,
+		ctx.cwd,
+		"icons",
+	);
 	const settings = updateConfig(config, {
 		initial: values.initial,
 		accent: values.accent.setting,
+		icons_directory: directory,
 	});
 	if (!values.keptLowContrast) {
 		let fix: string = contrastFixes.flag;
@@ -269,7 +276,7 @@ export async function addIcon(options: AddIconOptions, ctx: Context) {
 		}
 		warnLowContrast(values.accent, fix, ctx);
 	}
-	const plan = planIcon(new Plan(ctx.cwd), out, values).update(
+	const plan = planIcon(new Plan(ctx.cwd), directory, values).update(
 		CONFIG_FILE,
 		settings.contents,
 		settings.changed,

@@ -3,30 +3,56 @@
 import { stat } from "node:fs/promises";
 import path from "node:path";
 import { CHANGELOG_FILE } from "../changelog.js";
-import type { ProjectConfig } from "../config.js";
+import { type ProjectConfig, textSetting } from "../config.js";
 import { readIfExists } from "../files.js";
 import { projectLicense } from "../license.js";
 import { errors } from "../messages.js";
 import { packageVersion } from "../paths.js";
 import { Plan } from "../plan.js";
-import { detectRegistries, savedRegistries } from "../registries.js";
+import type { Registry } from "../registries.js";
 import {
 	areCompatible,
 	caretRange,
 	parseVersion,
 	type Version,
 } from "../semver.js";
+import { PUBLISH_WORKFLOW } from "../workflows.js";
 import { changelogName, planChangelog } from "./add/changelog.js";
 import { planGithub } from "./add/github.js";
 import { bartlebyVersion, PAGES_WORKFLOW } from "./add/site.js";
 import { planStyles } from "./add/styles.js";
 
-/** Where add styles writes: public/, styles/, or the top folder, which 0.2.0 used. */
+/**
+ * Where add styles writes when bartleby.toml doesn't say: public/, styles/, or
+ * the top folder, which 0.2.0 used.
+ */
 const STYLES_FOLDERS = ["public", "styles", "."];
+
+/** The files whose text depends on the project's registries. */
+const REGISTRY_FILES = [
+	"RELEASING.md",
+	".github/dependabot.yml",
+	PUBLISH_WORKFLOW,
+];
 
 /** True if there's a file or folder at this path. */
 export const exists = async (file: string) =>
 	(await stat(file).catch(() => undefined)) !== undefined;
+
+/** True if the project has a file whose text depends on its registries. */
+export async function usesRegistries(root: string): Promise<boolean> {
+	for (const file of REGISTRY_FILES)
+		if (await exists(path.join(root, file))) return true;
+	return false;
+}
+
+/** Each folder the project's styles may be in, as an absolute path. */
+function stylesFolders(root: string, config: ProjectConfig): Set<string> {
+	const folders = [...STYLES_FOLDERS];
+	const saved = textSetting(config, "styles_directory");
+	if (saved !== undefined) folders.unshift(saved);
+	return new Set(folders.map((folder) => path.resolve(root, folder)));
+}
 
 /** Adds each file in `planned` that the project already has to `plan`. */
 async function keepExisting(plan: Plan, planned: Plan): Promise<void> {
@@ -38,16 +64,17 @@ async function keepExisting(plan: Plan, planned: Plan): Promise<void> {
 }
 
 /**
- * Plans the running Bartleby's version of each file the project has from it.
+ * Plans the running Bartleby's version of each file the project has from it,
+ * for these registries.
  * The Pages workflow isn't one of them, because only its range is compared,
  * and neither are favicons, because a project may have its own.
  */
 export async function planExisting(
 	root: string,
 	config: ProjectConfig,
+	registries: Registry[],
 ): Promise<Plan> {
 	const plan = new Plan(root);
-	const registries = savedRegistries(config) ?? (await detectRegistries(root));
 	const name = changelogName(config);
 	const license = await projectLicense(config, root);
 	await keepExisting(
@@ -58,8 +85,8 @@ export async function planExisting(
 		plan,
 		await planGithub(new Plan(root), root, registries, license),
 	);
-	for (const folder of STYLES_FOLDERS)
-		if (await exists(path.join(root, folder, "bartleby.css")))
+	for (const folder of stylesFolders(root, config))
+		if (await exists(path.join(folder, "bartleby.css")))
 			await keepExisting(plan, await planStyles(new Plan(root), folder));
 	return plan;
 }

@@ -211,15 +211,15 @@ window.BARTLEBY_DEMO = {
 				"Wrote icons/favicon.svg",
 				"Wrote icons/favicon.png",
 				"Wrote icons/apple-touch-icon.png",
-				"Wrote bartleby.toml (saves initial and accent)"
+				"Wrote bartleby.toml (saves initial, accent, and icons_directory)"
 			],
 			"dryRun": [
 				"Would write icons/favicon.svg (new)",
 				"Would write icons/favicon.png (new)",
 				"Would write icons/apple-touch-icon.png (new)",
-				"Would write bartleby.toml (new; saves initial and accent)"
+				"Would write bartleby.toml (new; saves initial, accent, and icons_directory)"
 			],
-			"toml": "# Bartleby's settings for this project. Bartleby commands read their defaults from here.\n\ninitial = \"%initial%\"\naccent = \"%accent%\"\n"
+			"toml": "# Bartleby's settings for this project. Bartleby commands read their defaults from here.\n\ninitial = \"%initial%\"\naccent = \"%accent%\"\nicons_directory = \"icons\"\n"
 		},
 		"same": {
 			"done": [
@@ -304,6 +304,40 @@ window.BARTLEBY_DEMO = {
 		"config": {
 			"none": {
 				"done": [
+					"Updated bartleby.toml (saves icons_directory)"
+				],
+				"dryRun": [
+					"Would update bartleby.toml (saves icons_directory)"
+				]
+			},
+			"initial": {
+				"done": [
+					"Updated bartleby.toml (saves initial and icons_directory)"
+				],
+				"dryRun": [
+					"Would update bartleby.toml (saves initial and icons_directory)"
+				]
+			},
+			"accent": {
+				"done": [
+					"Updated bartleby.toml (saves accent and icons_directory)"
+				],
+				"dryRun": [
+					"Would update bartleby.toml (saves accent and icons_directory)"
+				]
+			},
+			"both": {
+				"done": [
+					"Updated bartleby.toml (saves initial, accent, and icons_directory)"
+				],
+				"dryRun": [
+					"Would update bartleby.toml (saves initial, accent, and icons_directory)"
+				]
+			}
+		},
+		"laterConfig": {
+			"none": {
+				"done": [
 					"Left bartleby.toml as it is (no changes)"
 				],
 				"dryRun": [
@@ -335,6 +369,7 @@ window.BARTLEBY_DEMO = {
 				]
 			}
 		},
+		"savedDirectory": "icons_directory = \"icons\"",
 		"svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\">\n  <rect width=\"100\" height=\"100\" rx=\"22\" fill=\"%fill%\"/>\n  <path d=\"M…\" fill=\"#1f1e1c\"/>\n</svg>\n",
 		"lowContrast": "With this accent, the letter's contrast with %fill% is %ratio%:1, below 4.5:1, so it may be hard to read. Use it anyway?"
 	},

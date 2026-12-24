@@ -48,7 +48,7 @@ A value a template uses but isn't given is an error, never an empty gap. HTML te
 
 `src/workflows.ts` reads which workflows in `.github/workflows/` publish to npm or PyPI. `bartleby release` uses it to say that pushing the tag starts one, and `add github`, `init`, `update`, and `check` use it to find two workflows that publish to the same registry. The workflow that `add github` writes links to the [publishing guide](../publishing.md), so keep that guide in step with the template.
 
-`src/git.ts` reads the current branch and whether a release branch exists, so `bartleby release` prints the right steps. It only reads. Outside a git repository, Bartleby works out the steps from the versions alone. For `bartleby add`, `bartleby init`, and `bartleby update`, it checks whether git could restore a file. For `bartleby retire`, it reads the branch, and whether the last release has a tag and a release branch.
+`src/git.ts` reads the current branch and whether a release branch exists, so `bartleby release` prints the right steps. It only reads. Outside a git repository, Bartleby works out the steps from the versions alone. For `bartleby add`, `bartleby init`, and `bartleby update`, it checks whether git could restore a file. For `bartleby retire`, it reads the branch, and whether the final release has a tag and a release branch.
 
 ## Adding Bartleby to a project
 
@@ -56,7 +56,7 @@ A value a template uses but isn't given is an error, never an empty gap. HTML te
 
 ## Checking and updating a project
 
-`bartleby check` and `bartleby update` share `src/commands/existing.ts`. It builds the same plans as `add`, then keeps only the files the project already has. It also reads the project's Bartleby version from the Pages workflow, the only place that records it. When you add a command under `add`, add its plan to that file.
+`bartleby check` and `bartleby update` share `src/commands/existing.ts`. It builds the same plans as `add`, then keeps only the files the project already has. It looks for styles in `styles_directory`, and in the folders `add styles` uses by default. It also reads the project's Bartleby version from the Pages workflow, the only place that records it. When you add a command under `add`, add its plan to that file.
 
 ## Icons and the social preview
 

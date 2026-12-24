@@ -53,11 +53,16 @@ describe("bartleby update", () => {
 		});
 		const result = await cli(["update", "--force"], { cwd });
 		expect(result.stdout).toMatch(
-			/^Replaced RELEASING\.md .*\nReplaced styles\/bartleby\.css .*\nNext, check what changed in Bartleby, in case/,
+			/^Replaced RELEASING\.md .*\nReplaced styles\/bartleby\.css .*\nWrote bartleby\.toml \(saves registries\)\nNext, check what changed in Bartleby, in case/,
 		);
 		const files = await snapshotTree(cwd);
 		expect([...files.keys()].sort()).toEqual(
-			[...Object.keys(yours), "RELEASING.md", "styles/bartleby.css"].sort(),
+			[
+				...Object.keys(yours),
+				"RELEASING.md",
+				"bartleby.toml",
+				"styles/bartleby.css",
+			].sort(),
 		);
 		for (const [file, text] of Object.entries(yours))
 			expect(await read(cwd, file)).toBe(text);
@@ -81,6 +86,28 @@ describe("bartleby update", () => {
 			author_website: "https://example.com",
 			page_url: "https://suzenfylke.com/demo",
 		});
+	});
+
+	it("asks for the registries when a file depends on them", async () => {
+		const cwd = await tempDir();
+		await write(cwd, { "RELEASING.md": "# Mine\n", "package.json": "{}\n" });
+		const prompter = new FakePrompter({ "--registries": "npm" });
+		prompter.choose = async () => "no";
+		await cli(["update"], { cwd, prompter });
+		expect(prompter.asked).toEqual(["--registries"]);
+		expect(await read(cwd, "bartleby.toml")).toContain(
+			'registries = [ "npm" ]\n',
+		);
+	});
+
+	it("updates styles in the folder saved as styles_directory", async () => {
+		const cwd = await tempDir();
+		await cli(["add", "styles", "--out", "look"], { cwd });
+		await write(cwd, { "look/bartleby.css": "/* old */\n" });
+		const check = await cli(["check"], { cwd });
+		expect(check.stdout).toContain("look/bartleby.css isn't the same");
+		const result = await cli(["update", "--force"], { cwd });
+		expect(result.stdout).toContain("Replaced look/bartleby.css ");
 	});
 
 	it("outside a terminal, explains a missing setting and changes nothing", async () => {

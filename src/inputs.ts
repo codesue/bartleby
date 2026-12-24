@@ -1,5 +1,6 @@
 // Values commands take from a flag, then from bartleby.toml, then from a
 // question, and the checks they share.
+import path from "node:path";
 import {
 	CONFIG_FILE,
 	type ProjectConfig,
@@ -7,6 +8,7 @@ import {
 	textSetting,
 } from "./config.js";
 import type { Context } from "./context.js";
+import { publicFolder } from "./files.js";
 import { errors, problems, questions } from "./messages.js";
 import { lineProblem, type TextQuestion } from "./prompter.js";
 
@@ -41,6 +43,25 @@ export async function textValue(
 		},
 	});
 	return answer.trim();
+}
+
+/**
+ * Where `add styles` or `add icon` writes, relative to the project: from
+ * --out, then bartleby.toml, or else public/ if there is one, or `fallback`.
+ */
+export async function directoryValue(
+	key: "styles_directory" | "icons_directory",
+	flagValue: string | undefined,
+	config: ProjectConfig,
+	root: string,
+	fallback: string,
+): Promise<string> {
+	if (flagValue !== undefined) {
+		// Saved with forward slashes and no computer's own path, so it works for everyone.
+		const relative = path.relative(root, path.resolve(root, flagValue));
+		return relative.split(path.sep).join("/") || ".";
+	}
+	return textSetting(config, key) ?? (await publicFolder(root, fallback));
 }
 
 /** Whether `value` is a full web address, such as https://example.com. */

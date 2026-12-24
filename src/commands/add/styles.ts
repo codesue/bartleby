@@ -1,7 +1,8 @@
 import { readdir } from "node:fs/promises";
 import path from "node:path";
+import { CONFIG_FILE, readProjectConfig, updateConfig } from "../../config.js";
 import type { Context } from "../../context.js";
-import { publicFolder } from "../../files.js";
+import { directoryValue } from "../../inputs.js";
 import { assetPath, readAsset } from "../../paths.js";
 import { Plan, runAddPlan, type WriteOptions } from "../../plan.js";
 
@@ -32,9 +33,21 @@ export async function planStyles(plan: Plan, folder: string): Promise<Plan> {
 	return plan;
 }
 
-/** Copies the bundled styles and fonts into a project. Asks nothing. */
+/**
+ * Copies the bundled styles and fonts into a project, and saves where they
+ * are in bartleby.toml, so update finds them. Asks nothing.
+ */
 export async function addStyles(options: AddStylesOptions, ctx: Context) {
-	const out = options.out ?? (await publicFolder(ctx.cwd, "styles"));
-	const plan = await planStyles(new Plan(ctx.cwd), out);
+	const config = await readProjectConfig(ctx.cwd);
+	const directory = await directoryValue(
+		"styles_directory",
+		options.out,
+		config,
+		ctx.cwd,
+		"styles",
+	);
+	const settings = updateConfig(config, { styles_directory: directory });
+	const plan = await planStyles(new Plan(ctx.cwd), directory);
+	plan.update(CONFIG_FILE, settings.contents, settings.changed);
 	return runAddPlan(plan, options, ctx);
 }

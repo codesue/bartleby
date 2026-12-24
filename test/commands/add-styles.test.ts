@@ -28,6 +28,7 @@ describe("bartleby add styles", () => {
 				"Wrote styles/bartleby.css",
 				"Wrote styles/fonts.css",
 				...FONTS.map((file) => `Wrote styles/fonts/${file}`),
+				"Wrote bartleby.toml (saves styles_directory)",
 				"",
 			].join("\n"),
 			stderr: "",
@@ -64,5 +65,26 @@ describe("bartleby add styles", () => {
 		expect(
 			await readFile(path.join(dir, "public/styles/bartleby.css")),
 		).toEqual(await master());
+	});
+
+	it("saves the folder relative to the project, and uses it again", async () => {
+		const dir = await tempDir();
+		const out = path.join(dir, "docs", "styles");
+		await cli(["add", "styles", "--out", out], { cwd: dir });
+		expect(await readFile(path.join(dir, "bartleby.toml"), "utf8")).toContain(
+			'styles_directory = "docs/styles"\n',
+		);
+		const again = await cli(["add", "styles"], { cwd: dir });
+		expect(again.stdout).toMatch(
+			/^Left docs\/styles\/bartleby\.css as it is \(no changes\)\n/,
+		);
+	});
+
+	it("saves the project's top folder as a dot", async () => {
+		const dir = await tempDir();
+		await cli(["add", "styles", "--out", "."], { cwd: dir });
+		expect(await readFile(path.join(dir, "bartleby.toml"), "utf8")).toContain(
+			'styles_directory = "."\n',
+		);
 	});
 });

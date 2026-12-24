@@ -1,7 +1,7 @@
-{% set tail %}{% if replacement %} For something similar, try {% if replacement.url %}[{{ replacement.name }}]({{ replacement.url }}){% else %}{{ replacement.name }}{% endif %}.{% endif %}{% endset %}
+{% set tail %}{% if alternative %} For something similar, try {% if alternative.url %}[{{ alternative.name }}]({{ alternative.url }}){% else %}{{ alternative.name }}{% endif %}.{% endif %}{% endset %}
 > [!IMPORTANT]
 {% if release %}
-> **Retired.** I stopped working on {{ name }} on {{ longDate }}. You can still use {% if releaseLink %}[{{ release }}]({{ releaseLink }}){% else %}{{ release }}{% endif %}, the last release, but I won't fix bugs or publish updates. The [repository]({{ repository }}) is read-only.{{ tail }}
+> **Retired.** I stopped working on {{ name }} on {{ longDate }}. You can still use {% if releaseLink %}[{{ release }}]({{ releaseLink }}){% else %}{{ release }}{% endif %}, the final release, but I won't fix bugs or publish updates. The [repository]({{ repository }}) is read-only.{{ tail }}
 {% else %}
 > **Retired.** I stopped working on {{ name }} on {{ longDate }}, before its first release. The [repository]({{ repository }}) is read-only.{{ tail }}
 {% endif %}

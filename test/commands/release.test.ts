@@ -127,9 +127,10 @@ describe("bartleby release", () => {
 			stdout: [
 				"Updated package.json (sets version to 0.1.0)",
 				"Updated package-lock.json (sets version to 0.1.0)",
+				"Wrote bartleby.toml (saves registries)",
 				"Updated CHANGELOG.md (moves Unreleased under 0.1.0)",
 				`Wrote ${NOTES}`,
-				next("package.json package-lock.json CHANGELOG.md", [
+				next("package.json package-lock.json bartleby.toml CHANGELOG.md", [
 					"npm publish --access public",
 					GITHUB_RELEASE,
 				]).trimEnd(),
@@ -158,7 +159,9 @@ describe("bartleby release", () => {
 		expect(result.stdout).toContain(
 			`Wrote ${NOTES}\nWrote .bartleby/.gitignore\n`,
 		);
-		expect(result.stdout).toContain("  git add package.json CHANGELOG.md\n");
+		expect(result.stdout).toContain(
+			"  git add package.json bartleby.toml CHANGELOG.md\n",
+		);
 	});
 
 	it("for PyPI, sets the [project] version in PyPI's format and keeps the rest of pyproject.toml", async () => {
@@ -186,7 +189,7 @@ describe("bartleby release", () => {
 		});
 		const result = await cli(["release", "0.1.0"], { cwd });
 		expect(result.stdout).toContain(
-			next("package.json pyproject.toml CHANGELOG.md", [
+			next("package.json pyproject.toml bartleby.toml CHANGELOG.md", [
 				"npm publish --access public",
 				"python -m build && python -m twine upload dist/*",
 				GITHUB_RELEASE,
@@ -216,7 +219,7 @@ describe("bartleby release", () => {
 		const result = await cli(["release", "0.1.0"], { cwd });
 		expect(result.stdout).toContain(
 			[
-				next("package.json CHANGELOG.md", []).trimEnd(),
+				next("package.json bartleby.toml CHANGELOG.md", []).trimEnd(),
 				"Pushing the tag starts .github/workflows/publish.yml, which stages the release on npm. Then approve it:",
 				"  npm stage list @me/demo",
 				"  npm stage approve STAGE_ID",
@@ -239,7 +242,7 @@ describe("bartleby release", () => {
 		const result = await cli(["release", "0.1.0"], { cwd });
 		expect(result.stdout).toContain(
 			[
-				next("package.json pyproject.toml CHANGELOG.md", [
+				next("package.json pyproject.toml bartleby.toml CHANGELOG.md", [
 					"npm publish --access public",
 				]).trimEnd(),
 				"Pushing the tag starts .github/workflows/release.yml, which publishes the release to PyPI. If the run waits for approval, approve it in the repo's Actions tab. To publish it by hand instead, run:",
@@ -257,13 +260,15 @@ describe("bartleby release", () => {
 		});
 		const result = await cli(["release", "0.1.0"], { cwd });
 		expect(result.stdout).toContain(
-			"Updated bartleby.toml (sets version to 0.1.0)\n",
+			"Updated bartleby.toml (sets version to 0.1.0 and saves registries)\n",
 		);
 		expect(result.stdout).toContain(
 			`  git push -u --follow-tags origin release/0.1\n  ${GITHUB_RELEASE}\n`,
 		);
 		expect(result.stdout).not.toContain("publish");
-		expect(await read("bartleby.toml")).toContain('version = "0.1.0"\n');
+		expect(await read("bartleby.toml")).toBe(
+			'name = "Demo"\nversion = "0.1.0"\nregistries = []\n',
+		);
 		expect(await read(NOTES)).not.toContain("### Install");
 	});
 
@@ -300,10 +305,11 @@ describe("bartleby release", () => {
 		expect(result.stdout).toBe(
 			[
 				"Updated package.json (sets version to 0.1.0-rc.0)",
+				"Wrote bartleby.toml (saves registries)",
 				`Wrote ${notes}`,
 				`Next, check ${notes}, then run:`,
 				"  git switch -c release/0.1",
-				"  git add package.json",
+				"  git add package.json bartleby.toml",
 				'  git commit -m "chore: release 0.1.0-rc.0"',
 				"  git push -u origin release/0.1",
 				"",
@@ -315,10 +321,11 @@ describe("bartleby release", () => {
 		);
 	});
 
-	it("for a dev version, changes only the version, even with nothing under Unreleased", async () => {
+	it("for a dev version, changes only the version when the registries are saved, even with nothing under Unreleased", async () => {
 		const { cwd } = await project({
 			"package.json": packageJson({ version: "0.1.0" }),
 			"CHANGELOG.md": "# Changelog\n\n## Unreleased\n",
+			"bartleby.toml": 'registries = ["npm"]\n',
 		});
 		const result = await cli(["release", "0.2.0-dev.0"], { cwd });
 		expect(result.stdout).toBe(
@@ -505,7 +512,7 @@ describe("bartleby release", () => {
 			});
 			const result = await cli(["release", "1.3.0-rc.0"], { cwd });
 			expect(result.stdout).toContain(
-				'run:\n  git switch -c release/1.3\n  git add package.json\n  git commit -m "chore: release 1.3.0-rc.0"\n  git push -u origin release/1.3\n',
+				'run:\n  git switch -c release/1.3\n  git add package.json bartleby.toml\n  git commit -m "chore: release 1.3.0-rc.0"\n  git push -u origin release/1.3\n',
 			);
 		});
 
@@ -553,7 +560,7 @@ describe("bartleby release", () => {
 			const result = await cli(["release", "0.2.0-dev.0"], { cwd });
 			expect(result.stdout).toContain(
 				[
-					"  git add package.json CHANGELOG.md",
+					"  git add package.json bartleby.toml CHANGELOG.md",
 					'  git commit -m "chore: add 0.1.0 to the changelog and set version to 0.2.0-dev.0"',
 					"  git push -u origin main",
 					"",

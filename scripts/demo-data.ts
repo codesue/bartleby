@@ -140,8 +140,12 @@ export interface DemoData {
 				dryRun: string[];
 			}
 		>;
-		/** The bartleby.toml line, by which settings changed. */
+		/** The bartleby.toml line for the first run, by which settings changed. */
 		config: Record<"none" | "initial" | "accent" | "both", Report>;
+		/** The same for a later run, when icons_directory is already saved. */
+		laterConfig: Record<"none" | "initial" | "accent" | "both", Report>;
+		/** The line the first run adds to bartleby.toml. */
+		savedDirectory: string;
 		/** favicon.svg, with the path shortened. */
 		svg: string;
 		/** The warning for a hard-to-read accent, with %fill% and %ratio%. */
@@ -354,7 +358,9 @@ export async function demoData(run: Run): Promise<DemoData> {
 
 		// The first add icon after new, for each setting it changes.
 		const config = {} as DemoData["icon"]["config"];
+		const laterConfig = {} as DemoData["icon"]["laterConfig"];
 		let first: Report | undefined;
+		let savedDirectory: string | undefined;
 		let paths: string[] = [];
 		let svg = "";
 		for (const [variant, argv] of Object.entries(VARIANTS)) {
@@ -370,6 +376,10 @@ export async function demoData(run: Run): Promise<DemoData> {
 				done: done.stdout.slice(0, -1),
 				dryRun: dry.stdout.slice(0, -1),
 			};
+			const toml = await readFile(path.join(project, "bartleby.toml"), "utf8");
+			savedDirectory = lines(toml).find((line) =>
+				line.startsWith("icons_directory"),
+			);
 			paths = first.done.map((line) => line.replace(/^Wrote /, ""));
 			const file = paths.find((p) => p.endsWith(".svg"));
 			if (!file) throw new Error("add icon wrote no SVG.");
@@ -381,6 +391,7 @@ export async function demoData(run: Run): Promise<DemoData> {
 			);
 		}
 		if (!first) throw new Error("add icon made no first run.");
+		if (!savedDirectory) throw new Error("add icon saved no directory.");
 
 		// add icon again, with the same values.
 		const project = await fresh();
@@ -391,6 +402,10 @@ export async function demoData(run: Run): Promise<DemoData> {
 			project,
 		);
 		const same = await bartleby(run, VARIANTS.none, project);
+		laterConfig.none = {
+			done: same.stdout.slice(-1),
+			dryRun: sameDry.stdout.slice(-1),
+		};
 
 		// add icon again, with other values: dry, then keeping, then replacing.
 		const replace = {} as DemoData["icon"]["replace"];
@@ -401,6 +416,11 @@ export async function demoData(run: Run): Promise<DemoData> {
 			const dry = await bartleby(run, [...argv, "--dry-run"], project);
 			const kept = await bartleby(run, argv, project);
 			const replaced = await bartleby(run, argv, project, { answer: true });
+			// The run that kept the icons saved the settings, so its line says what changed.
+			laterConfig[variant] = {
+				done: kept.stdout.slice(-1),
+				dryRun: dry.stdout.slice(-1),
+			};
 			const icons = (output: Output) => output.stdout.slice(0, paths.length);
 			replace[variant] = {
 				questions: replaced.asked,
@@ -466,6 +486,8 @@ export async function demoData(run: Run): Promise<DemoData> {
 				},
 				replace,
 				config,
+				laterConfig,
+				savedDirectory,
 				svg,
 				lowContrast,
 			},

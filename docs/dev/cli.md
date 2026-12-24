@@ -9,6 +9,7 @@ Bartleby should feel like one tool, whichever command you run. These rules keep 
 - **Values go in flags,** such as `--initial L`, not in positional arguments. The exceptions are the path for `new`, the version for `release`, and the template for `draft`.
 - **`--version` is Bartleby's own version.** That's why the release template takes `--release-version`.
 - **Setting names say "directory",** not "folder".
+- **A setting's name makes sense on its own.** People read `bartleby.toml` long after they ran the command, so a name says what the value is: `page_url`, not `url`, and `retired_on` for a date.
 
 ## Flags every command shares
 
@@ -22,7 +23,7 @@ Every command that writes takes these three:
 
 `retire` takes `--dry-run` and `--no-input`, but not `--force`. It only adds a notice to files, and never replaces one.
 
-`add styles` and `add icon` also take `--out`, which names the folder to write to. Without it, both write to `public/` if the project has one. If it doesn't, styles go in `styles/` and icons go in `icons/`.
+`add styles` and `add icon` also take `--out`, which names the folder to write to. They save it as `styles_directory` and `icons_directory`, and use it the next time. With no saved folder, both write to `public/` if the project has one. If it doesn't, styles go in `styles/` and icons go in `icons/`.
 
 `check` takes none of them, because it writes nothing and asks nothing.
 
@@ -121,6 +122,8 @@ New projects start at `0.1.0-dev.0`. A project's registries are saved in `bartle
 - A `package.json` that isn't private means npm.
 - A `pyproject.toml` with a `[project]` table means PyPI.
 - With neither, the version lives in `bartleby.toml`.
+
+Commands that write save what they find. In a terminal, `add changelog`, `add github`, `init`, and `update` ask you about it first.
 
 A `pyproject.toml` that takes its version from git tags, with `dynamic = ["version"]`, is left alone.
 

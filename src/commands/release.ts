@@ -15,7 +15,9 @@ import {
 	CONFIG_FILE,
 	type ProjectConfig,
 	readProjectConfig,
+	type Settings,
 	textSetting,
+	updateConfig,
 } from "../config.js";
 import type { Context } from "../context.js";
 import { type GitState, readGit } from "../git.js";
@@ -347,6 +349,32 @@ function bringIntoMain(version: Version, versionFiles: string[]): string[] {
 }
 
 /**
+ * Plans bartleby.toml: the version if it holds one, and the registries if
+ * they aren't saved yet. Plans nothing when it needs neither.
+ */
+function planSettings(
+	plan: Plan,
+	config: ProjectConfig,
+	{ files }: VersionFiles,
+	version: Version,
+	registries: Registry[],
+): void {
+	const settings: Settings = {};
+	if (savedRegistries(config) === undefined) settings.registries = registries;
+	const holdsVersion = files.some(({ file }) => file === CONFIG_FILE);
+	if (holdsVersion) settings.version = formatVersion(version);
+	const { contents, changed } = updateConfig(config, settings);
+	const target = path.join(plan.cwd, CONFIG_FILE);
+	if (holdsVersion)
+		plan.edit(
+			target,
+			contents,
+			report.setsVersion(formatVersion(version), settings.registries),
+		);
+	else if (settings.registries) plan.update(target, contents, changed);
+}
+
+/**
  * Sets `VERSION` in the version files. For a release candidate it also
  * drafts release notes from what's under Unreleased, and for a release it
  * moves that under the new version in CHANGELOG.md.
@@ -358,7 +386,7 @@ export async function release(
 ) {
 	const root = ctx.cwd;
 	const config = await readProjectConfig(root);
-	const retired = textSetting(config, "retired");
+	const retired = textSetting(config, "retired_on");
 	if (retired !== undefined) throw errors.releaseRetired(CONFIG_FILE, retired);
 	const versionFiles = await readVersionFiles(root, config);
 	const { files, current, versionFromTag } = versionFiles;
@@ -377,16 +405,20 @@ export async function release(
 		);
 	const formatted = formatVersion(version);
 
+	const registries = await releaseRegistries(root, config);
 	const plan = new Plan(root);
-	for (const file of files)
+	for (const file of files) {
+		// bartleby.toml can hold the version too, and is planned below.
+		if (file.file === CONFIG_FILE) continue;
 		plan.edit(
 			path.join(root, file.file),
 			file.contents(version),
 			`sets version to ${writtenIn(file.file, version)}`,
 		);
+	}
+	planSettings(plan, config, versionFiles, version, registries);
 
 	let notes: string | undefined;
-	const registries = await releaseRegistries(root, config);
 	const changelog = await readChangelog(root);
 	const steps = git
 		? await gitSteps(git, current, version, changelog)
