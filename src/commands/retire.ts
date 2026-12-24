@@ -385,7 +385,7 @@ export async function retire(options: RetireOptions, ctx: Context) {
 	const steps: Parameters<typeof report.retireNext>[0] = {
 		commit: [
 			`git add ${changed.join(" ")}`,
-			`git commit -m "docs: retire ${name}"`,
+			`git commit -m ${shellQuote(`docs: retire ${name}`)}`,
 			"git push",
 		],
 		archive: "gh repo archive",
@@ -416,7 +416,7 @@ export async function retire(options: RetireOptions, ctx: Context) {
 	// Only a release was ever published.
 	if (release && published.npm) {
 		const message = report.npmDeprecation(name, release);
-		steps.npm = `npm deprecate ${published.npm} ${shellQuote(message)}`;
+		steps.npm = `npm deprecate ${shellQuote(published.npm)} ${shellQuote(message)}`;
 	}
 	if (release && published.pypi)
 		steps.pypi = `https://pypi.org/manage/project/${published.pypi}/settings/`;

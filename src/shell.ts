@@ -1,5 +1,5 @@
-// Paths in the commands Bartleby prints, for people to paste into a POSIX
-// shell such as bash or zsh.
+// Paths and names in the commands Bartleby prints, for people to paste into a
+// POSIX shell such as bash or zsh.
 
 /** Text a POSIX shell reads as it is, with no quotes. */
 const SAFE = /^[\w./@%+=:,-]+$/;

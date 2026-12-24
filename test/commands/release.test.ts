@@ -232,6 +232,20 @@ describe("bartleby release", () => {
 		);
 	});
 
+	it("quotes package names a shell would act on, in the install commands and npm stage list", async () => {
+		const { cwd, read } = await project({
+			"package.json": '{ "name": "demo; id", "version": "0.1.0-dev.0" }\n',
+			"pyproject.toml":
+				'[project]\nname = "demo; id"\nversion = "0.1.0.dev0"\n',
+			".github/workflows/publish.yml": "      - run: npm stage publish\n",
+		});
+		const { stdout } = await cli(["release", "0.1.0"], { cwd });
+		expect(stdout).toContain("  npm stage list 'demo; id'\n");
+		expect(await read(NOTES)).toContain(
+			"npm install 'demo; id@0.1.0'\npip install 'demo; id==0.1.0'\n",
+		);
+	});
+
 	it("says a workflow publishes to PyPI, and still lists npm's command", async () => {
 		const { cwd } = await project({
 			"package.json": packageJson({}),

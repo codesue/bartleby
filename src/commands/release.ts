@@ -160,14 +160,13 @@ function installCommands(
 	const commands: string[] = [];
 	if (registries.includes("npm") && typeof packageJson?.name === "string") {
 		const global = packageJson.bin === undefined ? "" : " -g";
-		commands.push(
-			`npm install${global} ${packageJson.name}@${formatVersion(version)}`,
-		);
+		const spec = `${packageJson.name}@${formatVersion(version)}`;
+		commands.push(`npm install${global} ${shellQuote(spec)}`);
 	}
-	if (registries.includes("pypi") && typeof pyproject?.name === "string")
-		commands.push(
-			`pip install ${pyproject.name}==${formatPypiVersion(version)}`,
-		);
+	if (registries.includes("pypi") && typeof pyproject?.name === "string") {
+		const spec = `${pyproject.name}==${formatPypiVersion(version)}`;
+		commands.push(`pip install ${shellQuote(spec)}`);
+	}
 	return commands;
 }
 
@@ -224,7 +223,9 @@ function ciPublishLines(
 	if (registry === "npm" && stagesNpm) {
 		const name = versionFiles.packageJson?.name;
 		const list =
-			typeof name === "string" ? `npm stage list ${name}` : "npm stage list";
+			typeof name === "string"
+				? `npm stage list ${shellQuote(name)}`
+				: "npm stage list";
 		return report.ciStages(
 			workflow,
 			[list, "npm stage approve STAGE_ID"],

@@ -80,7 +80,7 @@ describe("bartleby retire", () => {
 				"Updated bartleby.toml (saves repository, retired_on, and final_release)",
 				"Next, commit the notice on main and push it:",
 				"  git add README.md site/index.md CHANGELOG.md bartleby.toml",
-				'  git commit -m "docs: retire Demo"',
+				"  git commit -m 'docs: retire Demo'",
 				"  git push",
 				"Then publish the page:",
 				"  gh workflow run pages.yml --ref main",
@@ -200,6 +200,20 @@ describe("bartleby retire", () => {
 		expect(await read(cwd, "site/index.md")).toContain(
 			' For something similar, try <a href="https://example.com/tangerine">Tangerine</a>.</p>\n',
 		);
+	});
+
+	it("quotes names a shell would act on in the commands it prints", async () => {
+		const cwd = await released();
+		await write(cwd, {
+			"package.json": '{ "name": "demo; id", "version": "0.5.0-dev.0" }\n',
+		});
+		const { stdout } = await cli([...RETIRE, "--name", 'The "$(id)" demo'], {
+			cwd,
+		});
+		expect(stdout).toContain(
+			`  git commit -m 'docs: retire The "$(id)" demo'\n`,
+		);
+		expect(stdout).toContain("  npm deprecate 'demo; id' '");
 	});
 
 	it("asks in a terminal for the repository, the final release, and an alternative", async () => {
