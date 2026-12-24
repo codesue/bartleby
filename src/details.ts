@@ -1,6 +1,7 @@
 // What an existing project's files say about it: its name, description,
-// author, license, and keywords. `init` offers these as answers, and
-// `add github` offers the keywords. They only read the files.
+// author, license, and keywords. `init` offers these as answers, `add github`
+// offers the keywords, and `check` compares them with bartleby.toml. They only
+// read the files.
 import path from "node:path";
 import { README_FILE, readIfExists } from "./files.js";
 import { titleText } from "./site.js";
@@ -21,6 +22,17 @@ export interface ProjectDetails {
 	author?: string;
 	license?: NamedLicense;
 	/** The package's keywords, as its file writes them. */
+	keywords?: string[];
+}
+
+/** What package.json or pyproject.toml says about a project. */
+export interface PackageDetails {
+	file: "package.json" | "pyproject.toml";
+	name?: string;
+	description?: string;
+	/** The authors' names, without their email addresses. Empty if it has none. */
+	authors: string[];
+	license?: string;
 	keywords?: string[];
 }
 
@@ -48,25 +60,23 @@ function npmAuthor(author: unknown): string | undefined {
 }
 
 /** The license package.json names. UNLICENSED is npm's word for having none. */
-function npmLicense(manifest: unknown): NamedLicense | undefined {
+function npmLicense(manifest: unknown): string | undefined {
 	const name = line(field(manifest, "license"));
-	if (name === undefined || name.toUpperCase() === "UNLICENSED")
-		return undefined;
-	return { file: "package.json", name };
+	return name?.toUpperCase() === "UNLICENSED" ? undefined : name;
 }
 
 /** The license in pyproject.toml: its license field, or else a classifier. */
-function pypiLicense(project: unknown): NamedLicense | undefined {
+function pypiLicense(project: unknown): string | undefined {
 	const license = field(project, "license");
 	const classifiers = field(project, "classifiers");
 	const classifier = Array.isArray(classifiers)
 		? classifiers.map(line).find((text) => text?.startsWith("License ::"))
 		: undefined;
-	const name =
+	return (
 		line(license) ??
 		line(field(license, "text")) ??
-		line(classifier?.split("::").at(-1));
-	return name === undefined ? undefined : { file: "pyproject.toml", name };
+		line(classifier?.split("::").at(-1))
+	);
 }
 
 /** The keywords in package.json or pyproject.toml's [project] table. */
@@ -77,6 +87,39 @@ function keywords(source: unknown): string[] | undefined {
 	return found.length > 0 ? found : undefined;
 }
 
+/** What package.json and then pyproject.toml say, for the ones the project has. */
+export async function packageDetails(root: string): Promise<PackageDetails[]> {
+	const found: PackageDetails[] = [];
+	const manifest = (await readPackageJson(root))?.data;
+	if (manifest) {
+		const author = npmAuthor(manifest.author);
+		found.push({
+			file: "package.json",
+			name: unscoped(line(manifest.name)),
+			description: line(manifest.description),
+			authors: author === undefined ? [] : [author],
+			license: npmLicense(manifest),
+			keywords: keywords(manifest),
+		});
+	}
+	const project = (await readPyproject(root))?.data.project;
+	if (project) {
+		const authors = field(project, "authors");
+		const names = Array.isArray(authors)
+			? authors.flatMap((author) => line(field(author, "name")) ?? [])
+			: [];
+		found.push({
+			file: "pyproject.toml",
+			name: line(field(project, "name")),
+			description: line(field(project, "description")),
+			authors: names,
+			license: pypiLicense(project),
+			keywords: keywords(project),
+		});
+	}
+	return found;
+}
+
 /**
  * Reads what the project's files say about it. package.json comes before
  * pyproject.toml, and the README's title comes before a package's name, which
@@ -84,19 +127,16 @@ function keywords(source: unknown): string[] | undefined {
  */
 export async function projectDetails(root: string): Promise<ProjectDetails> {
 	const readme = await readIfExists(path.join(root, README_FILE), README_FILE);
-	const manifest = (await readPackageJson(root))?.data;
-	const project = (await readPyproject(root))?.data.project;
-	const authors = field(project, "authors");
-	const firstAuthor = Array.isArray(authors) ? authors[0] : undefined;
-	return {
-		name:
-			(readme === undefined ? undefined : titleText(readme)) ??
-			unscoped(line(manifest?.name)) ??
-			line(field(project, "name")),
-		description:
-			line(manifest?.description) ?? line(field(project, "description")),
-		author: npmAuthor(manifest?.author) ?? line(field(firstAuthor, "name")),
-		license: npmLicense(manifest) ?? pypiLicense(project),
-		keywords: keywords(manifest) ?? keywords(project),
+	const details: ProjectDetails = {
+		name: readme === undefined ? undefined : titleText(readme),
 	};
+	for (const found of await packageDetails(root)) {
+		const { file, license } = found;
+		details.name ??= found.name;
+		details.description ??= found.description;
+		details.author ??= found.authors[0];
+		if (license) details.license ??= { file, name: license };
+		details.keywords ??= found.keywords;
+	}
+	return details;
 }

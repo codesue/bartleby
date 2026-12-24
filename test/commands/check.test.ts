@@ -122,6 +122,103 @@ describe("bartleby check", () => {
 		);
 	});
 
+	describe("when the project's files don't agree", () => {
+		/** A package.json that matches the sample project. */
+		const manifest = {
+			name: "demo",
+			version: "0.1.0-dev.0",
+			description: "Does a thing.",
+			author: "Suzen Fylke <suzen@example.com>",
+			repository: "github:codesue/demo",
+		};
+		const json = (changes: object) =>
+			JSON.stringify({ ...manifest, ...changes });
+
+		it("finds nothing when they agree, or when only one has a value", async () => {
+			const cwd = await project();
+			await write(cwd, {
+				"package.json": json({ license: "ISC", keywords: ["css"] }),
+			});
+			const result = await cli(["check"], { cwd });
+			expect(result.stdout).toMatch(
+				/^No problems found\. This project matches/,
+			);
+		});
+
+		it.each([
+			[
+				"versions that differ",
+				{ version: "0.2.0-dev.0" },
+				"Could not tell whether the version is 0.2.0-dev.0 or 0.1.0-dev.0: package.json says 0.2.0-dev.0 and bartleby.toml says 0.1.0-dev.0.",
+			],
+			[
+				"a version that release can't read",
+				{ version: "1.0.0-beta.1" },
+				"Could not read the version in package.json: ",
+			],
+			[
+				"a missing repository",
+				{ repository: undefined },
+				"package.json has no repository, and npm needs it before .github/workflows/publish.yml can publish.\n    Run npm pkg set repository.type=git repository.url=git+https://github.com/codesue/demo.git to add it.\n",
+			],
+			[
+				"another repository",
+				{ repository: { url: "git+https://github.com/codesue/old.git" } },
+				"package.json says the repository is git+https://github.com/codesue/old.git, and bartleby.toml says it's https://github.com/codesue/demo.",
+			],
+		])("counts %s as a problem", async (_name, changes, message) => {
+			const cwd = await project();
+			await write(cwd, { "package.json": json(changes) });
+			const result = await cli(["check"], { cwd });
+			expect(result.code).toBe(1);
+			expect(result.stdout).toContain(`Found 1 problem:\n  ${message}`);
+		});
+
+		it("ignores the repository in a private package, which npm never publishes", async () => {
+			const cwd = await project();
+			await write(cwd, {
+				"package.json": json({ repository: undefined, private: true }),
+			});
+			expect((await cli(["check"], { cwd })).code).toBe(0);
+		});
+
+		it("lists other values that differ without failing", async () => {
+			const cwd = await project();
+			const toml = await read(cwd, "bartleby.toml");
+			await write(cwd, {
+				"bartleby.toml": `${toml}topics = ["css", "web-fonts"]\n`,
+				LICENSE: "MIT License\n",
+				"package.json": json({
+					description: "Does things.",
+					license: "ISC",
+					keywords: ["CSS", "Node.js"],
+				}),
+				"pyproject.toml": `[project]
+name = "demo"
+version = "0.1.0.dev0"
+description = "Does a thing."
+authors = [{ name = "Ada" }, { name = "Grace" }]
+classifiers = ["License :: OSI Approved :: MIT License"]
+keywords = ["web fonts", "css"]
+`,
+			});
+			const result = await cli(["check"], { cwd });
+			expect(result.code).toBe(0);
+			expect(result.stdout).toContain(
+				[
+					"No problems found.",
+					"",
+					"Differences between this project's files:",
+					'  "Does things." is the description in package.json, and "Does a thing." is the tagline in bartleby.toml.',
+					"  package.json says the license is ISC, and LICENSE says it's MIT.",
+					"  The keywords in package.json and the topics in bartleby.toml differ: only the keywords have node-js, and only the topics have web-fonts.",
+					"  pyproject.toml says the author is Ada and Grace, and bartleby.toml says it's Suzen Fylke.",
+					"",
+				].join("\n"),
+			);
+		});
+	});
+
 	it("counts a workflow with no page to build as a problem", async () => {
 		const cwd = await project();
 		await rm(path.join(cwd, "site/index.md"));

@@ -69,6 +69,20 @@ export function licenseByName(name: string): KnownLicense | undefined {
 	);
 }
 
+/**
+ * Whether `name`, the license in package.json or pyproject.toml, can mean
+ * `license`. Names vary, such as MIT, MIT License, and Apache Software
+ * License, so it looks for the license's first word. True when there's no
+ * telling, because Bartleby doesn't recognize the project's license file or
+ * the name only points to one.
+ */
+export function showsLicense(name: string, license: License): boolean {
+	const known = LICENSES.find(({ title }) => title === license.title);
+	if (!known || /^see license/i.test(name)) return true;
+	const [word = ""] = known.title.split(" ");
+	return new RegExp(`\\b${word}\\b`, "i").test(name);
+}
+
 /** The license from --license. An identifier Bartleby has no text for is an error. */
 export function licenseFromFlag(value: string): KnownLicense {
 	const license = findLicense(value);

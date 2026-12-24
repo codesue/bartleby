@@ -266,7 +266,7 @@ export const help = {
 	},
 	check: {
 		description:
-			"Check a project for problems, such as a missing setting, and for differences from the version of Bartleby you're running. Changes nothing. Exits with 1 if it finds a problem, so you can run it in CI.",
+			"Check a project for problems, such as a missing setting, for files that don't agree, such as package.json and bartleby.toml, and for differences from the version of Bartleby you're running. Changes nothing. Exits with 1 if it finds a problem, so you can run it in CI.",
 	},
 	update: {
 		description:
@@ -805,6 +805,52 @@ export const checks = {
 		what: `${file} has no Unreleased section, and bartleby release needs it.`,
 		fix: "Add a ## Unreleased heading above the latest version.",
 	}),
+	/** `repository` is such as you/project. */
+	noPackageRepository: (workflow: string, repository: string): Problem => ({
+		what: `package.json has no repository, and npm needs it before ${workflow} can publish.`,
+		fix: `Run npm pkg set repository.type=git repository.url=git+https://github.com/${repository}.git to add it.`,
+	}),
+	/** Each repository as its file writes it. */
+	otherPackageRepository: (
+		written: string,
+		file: string,
+		saved: string,
+		workflow: string,
+	): Problem => ({
+		what: `package.json says the repository is ${written}, and ${file} says it's ${saved}. npm needs the one in package.json to match the GitHub repository before ${workflow} can publish.`,
+		fix: "Correct the one that's wrong.",
+	}),
+	/** The two texts come first, because they can end with a period of their own. */
+	differentTagline: (
+		file: string,
+		description: string,
+		config: string,
+		tagline: string,
+	) =>
+		`"${description}" is the description in ${file}, and "${tagline}" is the tagline in ${config}.`,
+	/** `what` is author or license. */
+	differentValue: (
+		what: string,
+		fileA: string,
+		valueA: string,
+		fileB: string,
+		valueB: string,
+	) =>
+		`${fileA} says the ${what} is ${valueA}, and ${fileB} says it's ${valueB}.`,
+	/** What only one of the two has. Either list can be empty, but not both. */
+	differentKeywords: (
+		file: string,
+		onlyKeywords: string[],
+		config: string,
+		onlyTopics: string[],
+	) => {
+		const parts = [];
+		if (onlyKeywords.length > 0)
+			parts.push(`only the keywords have ${listWords(onlyKeywords)}`);
+		if (onlyTopics.length > 0)
+			parts.push(`only the topics have ${listWords(onlyTopics)}`);
+		return `The keywords in ${file} and the topics in ${config} differ: ${parts.join(", and ")}.`;
+	},
 	differentFile: (file: string) =>
 		`${file} isn't the same as Bartleby's version.`,
 	noRange: (file: string, runs: string, range: string) =>
@@ -813,14 +859,20 @@ export const checks = {
 		`${file} has no ${heading} section.`,
 	renamedSection: (file: string, called: string, heading: string) =>
 		`${file} has a section called ${called}. Bartleby calls it ${heading}.`,
-	/** Everything check found. `files` are the ones update can compare. */
+	/**
+	 * Everything check found. `mismatches` are differences between the
+	 * project's own files, `differences` are from Bartleby, and `files` are the
+	 * ones update can compare.
+	 */
 	report: (
 		problems: Problem[],
+		mismatches: string[],
 		differences: string[],
 		files: string[],
 		version: string,
 	) => {
-		if (problems.length === 0 && differences.length === 0)
+		const found = problems.length + mismatches.length + differences.length;
+		if (found === 0)
 			return `No problems found. This project matches Bartleby ${version}.`;
 		const lines = [];
 		if (problems.length === 0) lines.push("No problems found.");
@@ -828,6 +880,12 @@ export const checks = {
 			lines.push(
 				`Found ${problems.length} ${problems.length === 1 ? "problem" : "problems"}:`,
 				...problems.flatMap(({ what, fix }) => [`  ${what}`, `    ${fix}`]),
+			);
+		if (mismatches.length > 0)
+			lines.push(
+				"",
+				"Differences between this project's files:",
+				...mismatches.map((line) => `  ${line}`),
 			);
 		if (differences.length > 0)
 			lines.push(

@@ -102,8 +102,19 @@ Help follows [clig.dev](https://clig.dev/). `bartleby --help` describes each com
 
 `check` sorts what it finds into two groups:
 
-- **Problems** need a fix, such as an old version range in `pages.yml` or a missing `page_url`. `check` says how to fix each one, and exits with 1 if it finds any.
+- **Problems** need a fix, such as an old version range in `pages.yml`, a missing `page_url`, or versions that don't match. `check` says how to fix each one, and exits with 1 if it finds any.
 - **Differences** are allowed, such as an edited `RELEASING.md` or a README with no Usage section. They never change the exit code.
+
+`check` also compares the values that `package.json` and `pyproject.toml` share with `bartleby.toml`. It skips a value that only one side has, and never says which side is right:
+
+| The value | Compared with | If it doesn't match |
+| --- | --- | --- |
+| Version | Each other, and `version` | A problem, because `bartleby release` stops |
+| Repository, in an npm package that `publish.yml` publishes | `repository` | A problem, because npm needs it to match the GitHub repo. A missing one is a problem too. |
+| Description | `tagline` | A difference |
+| Author | `author` | A difference |
+| License | `license`, or else the license file | A difference |
+| Keywords, in the form GitHub accepts | `topics` | A difference |
 
 For `README.md` and `site/index.md`, `check` compares only the `##` headings. It ignores extra sections, order, and capital letters. `src/headings.ts` lists the other names it recognizes for a section, such as Installation for Install.
 

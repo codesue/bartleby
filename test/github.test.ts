@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { pagesAddress, releaseLink } from "../src/github.js";
+import {
+	packageRepositoryName,
+	pagesAddress,
+	releaseLink,
+} from "../src/github.js";
 
 describe("pagesAddress", () => {
 	it.each([
@@ -46,4 +50,27 @@ describe("releaseLink", () => {
 	])("gives %j no link", (repository) => {
 		expect(releaseLink(repository, "0.1.0")).toBeUndefined();
 	});
+});
+
+describe("packageRepositoryName", () => {
+	it.each([
+		"codesue/sketch.js",
+		"github:codesue/sketch.js",
+		"https://github.com/codesue/sketch.js",
+		"git+https://github.com/codesue/sketch.js.git",
+		"git://github.com/codesue/sketch.js.git",
+		"git+ssh://git@github.com/codesue/sketch.js.git",
+		"git@github.com:codesue/sketch.js.git",
+	])("reads %j, as text or in an object", (written) => {
+		const read = { written, name: "codesue/sketch.js" };
+		expect(packageRepositoryName(written)).toEqual(read);
+		expect(packageRepositoryName({ type: "git", url: written })).toEqual(read);
+	});
+
+	it.each(["gitlab:codesue/demo", "https://gitlab.com/codesue/demo"])(
+		"finds no GitHub name in %j",
+		(written) => {
+			expect(packageRepositoryName(written).name).toBeUndefined();
+		},
+	);
 });

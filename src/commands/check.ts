@@ -29,6 +29,7 @@ import {
 	publishWorkflowRegistries,
 } from "../workflows.js";
 import { pageSettings } from "./build/site.js";
+import { fileDifferences, releaseProblems } from "./drift.js";
 import { planExisting, readWorkflow, type Workflow } from "./existing.js";
 
 /** The settings the project page needs. */
@@ -147,9 +148,10 @@ async function headingDifferences(
 }
 
 /**
- * Reports what's out of date or would stop another command, and how the
- * project differs from the running Bartleby. Only the first kind is a
- * problem, which makes the exit code 1. Writes nothing and asks nothing.
+ * Reports what's out of date or would stop another command, where the
+ * project's own files don't agree, and how the project differs from the
+ * running Bartleby. Only the first kind is a problem, which makes the exit
+ * code 1. Writes nothing and asks nothing.
  */
 export async function checkProject(ctx: Context) {
 	const root = ctx.cwd;
@@ -172,6 +174,10 @@ export async function checkProject(ctx: Context) {
 	const changelog = await readChangelog(root);
 	if (changelog && !retired && !hasUnreleased(changelog))
 		problems.push(checks.noUnreleased(CHANGELOG_FILE));
+	// A retired project gets no new releases.
+	if (!retired) problems.push(...(await releaseProblems(root, config)));
+
+	const mismatches = await fileDifferences(root, config);
 
 	const files = await differingFiles(plan);
 	const differences = files.map((file) => checks.differentFile(file));
@@ -181,6 +187,8 @@ export async function checkProject(ctx: Context) {
 		);
 	differences.push(...(await headingDifferences(root, page, config)));
 
-	ctx.stdout.write(`${checks.report(problems, differences, files, version)}\n`);
+	ctx.stdout.write(
+		`${checks.report(problems, mismatches, differences, files, version)}\n`,
+	);
 	if (problems.length > 0) throw new ProblemsFoundError();
 }

@@ -93,6 +93,7 @@ describe("bartleby init", () => {
 				description: "A reading light for your terminal",
 				author: "Suzen Fylke <suzen@example.com>",
 				license: "MIT",
+				repository: "codesue/demo",
 			}),
 		});
 		const before = await read(cwd, "package.json");

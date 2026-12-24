@@ -27,6 +27,33 @@ export function repositoryName(repository: string): string | undefined {
 	return `${github.owner}/${github.repo}`;
 }
 
+/** A repository as package.json writes it: you/project, or github:you/project. */
+const SHORT_REPOSITORY = /^(?:github:)?([\w.-]+\/[\w.-]+)$/;
+
+/** A GitHub repository's address, over https, git, or ssh. */
+const REPOSITORY_ADDRESS =
+	/^(?:git\+)?(?:(?:https?|git|ssh):\/\/(?:[^@/]+@)?|git@)(?:www\.)?github\.com[/:]([\w.-]+\/[\w.-]+)/;
+
+/**
+ * The repository in package.json, which is text or an object with a url:
+ * `written` as the file has it, or undefined if it has none, and `name`, such
+ * as you/project, if it's on GitHub.
+ */
+export function packageRepositoryName(value: unknown): {
+	written?: string;
+	name?: string;
+} {
+	const url =
+		typeof value === "object" && value !== null && "url" in value
+			? value.url
+			: value;
+	if (typeof url !== "string" || !url.trim()) return {};
+	const written = url.trim();
+	const match =
+		SHORT_REPOSITORY.exec(written) ?? REPOSITORY_ADDRESS.exec(written);
+	return { written, name: match?.[1]?.replace(/\.git$/, "") };
+}
+
 /**
  * The GitHub Pages address for a GitHub repository, such as
  * https://you.github.io/project/ for https://github.com/you/project.
