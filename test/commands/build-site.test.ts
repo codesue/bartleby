@@ -222,6 +222,22 @@ describe("bartleby build site", () => {
 		);
 	});
 
+	it("leaves out a section with nothing in it but comments, and says so", async () => {
+		const dir = await project({
+			"site/index.md":
+				"# Lantern\n\n## Install\n\n<!-- How to install it. -->\n\n## Usage\n\nLight it.\n\n## Writing\n",
+		});
+		const result = await cli(["build", "site"], { cwd: dir });
+		expect(result.code).toBe(0);
+		expect(result.stderr).toBe(
+			"Warning: site/index.md has nothing under Install or Writing, so the page leaves them out. Write something there, then run bartleby build site again.\n",
+		);
+		const html = await read(dir, "_site/index.html");
+		expect(html).toContain('id="usage"');
+		expect(html).not.toContain('id="install"');
+		expect(html).not.toContain('id="writing"');
+	});
+
 	it("needs only the settings the page uses", async () => {
 		const { name, summary, version, ...used } = settings;
 		const dir = await project({}, used);

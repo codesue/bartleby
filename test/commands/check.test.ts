@@ -7,14 +7,30 @@ import { project, read, WORKFLOW, write } from "../project.js";
 
 const VERSION = packageVersion();
 
+/** What check says about a new project's README and page, which start with empty sections. */
+const UNWRITTEN = [
+	"Still to write:",
+	"  README.md has nothing under Install or Usage.",
+	"  site/index.md has nothing under Install or Usage.",
+];
+
 describe("bartleby check", () => {
-	it("finds nothing in a new project", async () => {
+	it("finds no problems in a new project, and lists the sections to write", async () => {
 		const cwd = await project();
+		const matches = `No problems found. This project matches Bartleby ${VERSION}.`;
 		expect(await cli(["check"], { cwd })).toEqual({
 			code: 0,
-			stdout: `No problems found. This project matches Bartleby ${VERSION}.\n`,
+			stdout: [matches, "", ...UNWRITTEN, ""].join("\n"),
 			stderr: "",
 		});
+
+		for (const file of ["README.md", "site/index.md"]) {
+			const text = await read(cwd, file);
+			await write(cwd, {
+				[file]: text.replace(/^## (Install|Usage)$/gm, "$&\n\nRun it."),
+			});
+		}
+		expect((await cli(["check"], { cwd })).stdout).toBe(`${matches}\n`);
 	});
 
 	it("reports each problem with its fix, and exits with 1", async () => {
@@ -41,6 +57,8 @@ describe("bartleby check", () => {
 				"  CHANGELOG.md has no Unreleased section, and bartleby release needs it.",
 				"    Add a ## Unreleased heading above the latest version.",
 				"",
+				...UNWRITTEN,
+				"",
 			].join("\n"),
 			stderr: "",
 		});
@@ -52,7 +70,7 @@ describe("bartleby check", () => {
 		const cwd = await project("latest");
 		await write(cwd, {
 			"README.md":
-				"# Demo\n\n## Quickstart\n\n## Installation\n\n## Usage\n\n## Copyright\n",
+				"# Demo\n\n## Quickstart\n\nRun it.\n\n## Installation\n\nGet it.\n\n## Usage\n\nUse it.\n\n## Copyright\n\nMine.\n",
 			"RELEASING.md": "# Mine\n",
 		});
 		const result = await cli(["check"], { cwd });
@@ -61,6 +79,9 @@ describe("bartleby check", () => {
 			new RegExp(
 				[
 					"^No problems found\\.",
+					"",
+					"Still to write:",
+					"  site/index\\.md has nothing under Install or Usage\\.",
 					"",
 					"Differences from Bartleby .*:",
 					"  RELEASING\\.md isn't the same as Bartleby's version\\.",
@@ -241,6 +262,8 @@ keywords = ["web fonts", "css"]
 			expect(result.stdout).toContain(
 				[
 					"No problems found.",
+					"",
+					...UNWRITTEN,
 					"",
 					"Differences between this project's files:",
 					'  "Does things." is the description in package.json, and "Does a thing." is the tagline in bartleby.toml.',

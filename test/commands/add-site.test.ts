@@ -96,7 +96,7 @@ describe("bartleby add site", () => {
 		const added = await cli(["add", "site", ...dark], { cwd: dir });
 		expect(added.stderr).toBe(`${warning}.\n`);
 		const built = await cli(["build", "site"], { cwd: dir });
-		expect(built.stderr).toBe(
+		expect(built.stderr).toContain(
 			`${warning}, then run bartleby build site again.\n`,
 		);
 	});

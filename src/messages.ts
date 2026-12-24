@@ -267,7 +267,7 @@ export const help = {
 	},
 	check: {
 		description:
-			"Check a project for problems that would stop a release or the project page, such as a missing setting. Also lists values that don't match between the project's own files, and differences from the version of Bartleby you're running. Changes nothing. Exits with 1 if it finds a problem, so you can run it in CI.",
+			"Check a project for problems that would stop a release or the project page, such as a missing setting. Also lists sections you haven't written yet, values that don't match between the project's own files, and differences from the version of Bartleby you're running. Changes nothing. Exits with 1 if it finds a problem, so you can run it in CI.",
 	},
 	update: {
 		description:
@@ -801,6 +801,9 @@ export const warnings = {
 	/** Characters in the name, tagline, or address that the bundled Charter font doesn't have. */
 	charactersLeftOut: (file: string, characters: string[]) =>
 		`Warning: Charter doesn't have ${listWords(characters)}, so ${file} leaves ${characters.length === 1 ? "it" : "them"} out.`,
+	/** Sections of the page, `file`, with a heading and nothing under it. */
+	emptySections: (file: string, sections: string[]) =>
+		`Warning: ${file} has nothing under ${listWords(sections, "or")}, so the page leaves ${sections.length === 1 ? "it" : "them"} out. Write something there, then run bartleby build site again.`,
 	/** A link in site/ to a folder, or to something that isn't there. */
 	linkLeftOut: (link: string) =>
 		`Warning: the page leaves out ${link}, because it's a link that doesn't lead to a file. To include what it links to, copy that into site/ instead.`,
@@ -903,31 +906,43 @@ export const checks = {
 		`${file} isn't the same as Bartleby's version.`,
 	noRange: (file: string, runs: string, range: string) =>
 		`${file} runs Bartleby ${runs}. Bartleby uses a range such as ${range}.`,
+	emptySections: (file: string, sections: string[]) =>
+		`${file} has nothing under ${listWords(sections, "or")}.`,
 	missingSection: (file: string, heading: string) =>
 		`${file} has no ${heading} section.`,
 	renamedSection: (file: string, called: string, heading: string) =>
 		`${file} has a section called ${called}. Bartleby calls it ${heading}.`,
 	/**
-	 * Everything check found. `mismatches` are differences between the
-	 * project's own files, `differences` are from Bartleby, and `files` are the
-	 * ones update can compare.
+	 * Everything check found. `unwritten` are the sections with nothing in them
+	 * yet, `mismatches` are differences between the project's own files,
+	 * `differences` are from Bartleby, and `files` are the ones update can
+	 * compare.
 	 */
 	report: (
 		problems: Problem[],
+		unwritten: string[],
 		mismatches: string[],
 		differences: string[],
 		files: string[],
 		version: string,
 	) => {
+		const lines = [];
 		const found = problems.length + mismatches.length + differences.length;
 		if (found === 0)
-			return `No problems found. This project matches Bartleby ${version}.`;
-		const lines = [];
-		if (problems.length === 0) lines.push("No problems found.");
+			lines.push(
+				`No problems found. This project matches Bartleby ${version}.`,
+			);
+		else if (problems.length === 0) lines.push("No problems found.");
 		else
 			lines.push(
 				`Found ${problems.length} ${problems.length === 1 ? "problem" : "problems"}:`,
 				...problems.flatMap(({ what, fix }) => [`  ${what}`, `    ${fix}`]),
+			);
+		if (unwritten.length > 0)
+			lines.push(
+				"",
+				"Still to write:",
+				...unwritten.map((line) => `  ${line}`),
 			);
 		if (mismatches.length > 0)
 			lines.push(

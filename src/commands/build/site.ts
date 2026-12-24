@@ -34,7 +34,7 @@ import { packageVersion } from "../../paths.js";
 import { Plan, runPlan, type WriteOptions } from "../../plan.js";
 import { NonInteractivePrompter } from "../../prompter.js";
 import { formatVersion, parseVersion } from "../../semver.js";
-import { type Page, parsePage } from "../../site.js";
+import { emptySections, type Page, parsePage } from "../../site.js";
 import {
 	drawSocialPreview,
 	missingCharacters,
@@ -208,6 +208,10 @@ export async function buildSite(options: WriteOptions, ctx: Context) {
 	// Never ask, so the Pages workflow can't stall on a question.
 	const prompter = new NonInteractivePrompter();
 	const values = await pageSettings(config, page.title, { ...ctx, prompter });
+
+	const empty = emptySections(source);
+	if (empty.length > 0)
+		ctx.stderr.write(`${warnings.emptySections(PAGE_FILE, empty)}\n`);
 
 	const version = await projectVersion(root, config);
 	const { accent } = values.icon;

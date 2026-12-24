@@ -18,7 +18,7 @@ import { packageVersion } from "../paths.js";
 import type { Plan } from "../plan.js";
 import { NonInteractivePrompter } from "../prompter.js";
 import { projectRegistries, REGISTRY_LABELS } from "../registries.js";
-import { parsePage } from "../site.js";
+import { emptySections, parsePage } from "../site.js";
 import { render } from "../templates.js";
 import {
 	currentRange,
@@ -96,9 +96,20 @@ async function differingFiles(plan: Plan): Promise<string[]> {
 	return files;
 }
 
+/** The README's and page's sections with nothing in them yet, a line for each file. */
+function unwrittenSections(files: Record<string, string | undefined>) {
+	const lines: string[] = [];
+	for (const [file, text] of Object.entries(files)) {
+		const empty = emptySections(text ?? "");
+		if (empty.length > 0) lines.push(checks.emptySections(file, empty));
+	}
+	return lines;
+}
+
 /** How the ## headings in the README and page differ from their templates. */
 async function headingDifferences(
 	root: string,
+	readme: string | undefined,
 	page: string | undefined,
 	config: ProjectConfig,
 ): Promise<string[]> {
@@ -120,7 +131,6 @@ async function headingDifferences(
 		blog: null,
 		year: 0,
 	};
-	const readme = await readIfExists(path.join(root, README_FILE), README_FILE);
 	if (readme !== undefined) {
 		const license = (await projectLicense(config, root)) ?? null;
 		const template = await render("readme/README.md.njk", { ...text, license });
@@ -133,9 +143,9 @@ async function headingDifferences(
 
 /**
  * Reports what's out of date or would stop another command, where the
- * project's own files don't agree, and how the project differs from the
- * running Bartleby. Only the first kind is a problem, which makes the exit
- * code 1. Writes nothing and asks nothing.
+ * project's own files don't agree, what's still to write, and how the project
+ * differs from the running Bartleby. Only the first kind is a problem, which
+ * makes the exit code 1. Writes nothing and asks nothing.
  */
 export async function checkProject(ctx: Context) {
 	const root = ctx.cwd;
@@ -169,10 +179,15 @@ export async function checkProject(ctx: Context) {
 		differences.push(
 			checks.noRange(PAGES_WORKFLOW, workflow.runs, currentRange()),
 		);
-	differences.push(...(await headingDifferences(root, page, config)));
+	const readme = await readIfExists(path.join(root, README_FILE), README_FILE);
+	differences.push(...(await headingDifferences(root, readme, page, config)));
+	const unwritten = unwrittenSections({
+		[README_FILE]: readme,
+		[PAGE_FILE]: page,
+	});
 
 	ctx.stdout.write(
-		`${checks.report(problems, mismatches, differences, files, version)}\n`,
+		`${checks.report(problems, unwritten, mismatches, differences, files, version)}\n`,
 	);
 	if (problems.length > 0) throw new ProblemsFoundError();
 }

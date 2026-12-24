@@ -9,7 +9,7 @@ You can now add Bartleby to a project you already have, and check, update, or re
 ### Added
 
 - `bartleby init` adds Bartleby to a project you already have. You pick what to add: a README, a changelog, GitHub templates, or a project page. It offers answers from the files you have, and asks before replacing one.
-- `bartleby check` lists what would stop a project from releasing or publishing its page, and says how to fix it. It also lists differences from Bartleby, and values that don't match between `package.json`, `pyproject.toml`, and `bartleby.toml`. It exits with 1 only when it finds a problem, so you can run it in CI.
+- `bartleby check` lists what would stop a project from releasing or publishing its page, and says how to fix it. It also lists sections you haven't written yet, differences from Bartleby, and values that don't match between `package.json`, `pyproject.toml`, and `bartleby.toml`. It exits with 1 only when it finds a problem, so you can run it in CI.
 - `bartleby update` updates a project to the version of Bartleby you're running, and asks for any new settings the page needs. It asks before replacing a file, and never changes `README.md`, `CHANGELOG.md`, `site/index.md`, or `LICENSE`.
 - `bartleby retire` marks a project as retired. It adds a notice to `README.md` and the project page, and a Retired section to `CHANGELOG.md`. Then it prints the steps that publish the page, deprecate the package, and archive the repository. To announce it, run `bartleby draft post farewell`, or its microblog or newsletter version.
 - `bartleby add github` writes `publish.yml`, a workflow that publishes to npm and PyPI when you push a version tag. It needs no stored token. npm releases are staged until you approve them, and PyPI releases wait for a reviewer in GitHub. A new guide covers the setup. `bartleby update` doesn't add new files, so to get the workflow in a project you already have, run `bartleby add github`.
@@ -33,6 +33,7 @@ You can now add Bartleby to a project you already have, and check, update, or re
 - Bartleby asks before it uses an accent that makes the icon's letter hard to read, and lets you pick another. Outside a terminal, it warns you and says how to change the accent.
 - Bartleby checks the flags you pass before it asks anything. Before, a typo in `--accent` could cost you the answers you'd typed.
 - Outside a terminal, the error for a missing value names every flag you still need to pass. Before, it named them one at a time.
+- `bartleby build site` leaves out a section with nothing in it, such as Install in a new page, and warns you. Before, the page showed the heading by itself.
 - `bartleby new` no longer takes `--force`. It did nothing, because `new` writes only into an empty folder.
 - `bartleby new` works in a clone of an empty repository. Before, it refused any folder with a `.git` folder in it.
 - `bartleby --help` describes each command in one line, and the command's own help says more. It now covers which version a new project starts at, and how Bartleby detects registries.

@@ -110,6 +110,18 @@ export function sectionHeadings(source: string): string[] {
 	return headings(source, "h2").map((heading) => heading.text);
 }
 
+/** The text of each ## heading with nothing under it but comments, such as the guidance in a new README. */
+export function emptySections(source: string): string[] {
+	const lines = source.split(/\r?\n/);
+	const found = headings(source, "h2");
+	const empty: string[] = [];
+	for (const [i, { text, end }] of found.entries()) {
+		const under = lines.slice(end, found[i + 1]?.start).join("\n");
+		if (isOnlyComments(under)) empty.push(text);
+	}
+	return empty;
+}
+
 /** A heading's words, without images, links, or other markup. */
 function plainText(tokens: Token[]): string {
 	return tokens
@@ -143,7 +155,8 @@ export function titleText(source: string): string | undefined {
 }
 
 /**
- * Splits the page's Markdown into its title, intro, and sections. Undefined
+ * Splits the page's Markdown into its title, intro, and sections, leaving out
+ * a section with nothing in it. Undefined
  * when it has no # heading before its first ## heading.
  */
 export function parsePage(source: string): Page | undefined {
@@ -183,10 +196,12 @@ export function parsePage(source: string): Page | undefined {
 		title: title.text,
 		titleHtml: title.html,
 		intro: toParts(intro, env),
-		sections: sections.map(({ label, tokens }) => ({
-			id: sectionId(label.text, taken),
-			label: label.html,
-			parts: toParts(tokens, env),
-		})),
+		sections: sections
+			.map(({ label, tokens }) => ({
+				id: sectionId(label.text, taken),
+				label: label.html,
+				parts: toParts(tokens, env),
+			}))
+			.filter(({ parts }) => parts.length > 0),
 	};
 }
