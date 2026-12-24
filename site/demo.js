@@ -1,643 +1,903 @@
-// The Try it demo, The look, The voice, and Install on Bartleby's own page,
-// ported from the design export. The demo is a simulation of Bartleby's output.
-// What Bartleby prints and writes comes from demo-data.js, which
-// scripts/demo-data.ts records from the real commands (npm run demo).
-{
-	const $ = (s) => document.querySelector(s);
-	const $$ = (s) => [...document.querySelectorAll(s)];
-	const esc = (s) =>
-		String(s).replace(
-			/[&<>"']/g,
-			(c) =>
-				({
-					"&": "&amp;",
-					"<": "&lt;",
-					">": "&gt;",
-					'"': "&quot;",
-					"'": "&#39;",
-				})[c],
-		);
-	const calm = matchMedia("(prefers-reduced-motion: reduce)");
-	const YEAR = new Date().getFullYear();
+// The Try it demo, The look, The voice, and Install on Bartleby's own page.
+// The demo is a simulation. What Bartleby prints and writes in it comes from
+// demo-data.js, which scripts/demo-data.ts records from the real commands
+// (npm run demo).
 
-	// Colors and the icon's font come from bartleby.css, so the demo can't drift from it.
-	const css = getComputedStyle(document.documentElement);
-	const token = (name) => css.getPropertyValue(name).trim();
-	const INK = token("--accent-ink");
-	const SERIF = token("--font-display");
-	// The light and dark colors in a token such as --paper: light-dark(#ffffff, #262421).
-	const lightDark = (name) => token(name).match(/#[0-9a-f]{6}/gi);
-	const NAMES = ["blue", "coral", "moss", "teal", "plum"];
-	const ACC = Object.fromEntries(
-		NAMES.map((n) => {
-			const [light, dark] = lightDark(`--${n}`);
-			return [n, { soft: token(`--${n}-soft`), light, dark }];
-		}),
-	);
-	const cap = (s) => s[0].toUpperCase() + s.slice(1);
-	const lum = (h) => {
-		const n = parseInt(h.slice(1), 16);
-		return [n >> 16, (n >> 8) & 255, n & 255]
-			.map((v) => {
-				v /= 255;
-				return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-			})
-			.reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
-	};
-	const ratio = (a, b) => {
-		const x = lum(a),
-			y = lum(b);
-		return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
-	};
-	const normHex = (v) => {
-		v = v.trim();
-		if (!v.startsWith("#")) v = `#${v}`;
-		if (/^#[0-9a-f]{3}$/i.test(v))
-			v = `#${[...v.slice(1)].map((c) => c + c).join("")}`;
-		return /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : null;
-	};
-	// The recorded output has markers such as %name% where the sample values
-	// were. fillIn() puts in the values from the form.
+// Everything is inside a function, so no name here becomes a global.
+(() => {
 	const DATA = window.BARTLEBY_DEMO;
-	// The version that built this page, which is the version the page is for.
-	const VERSION = $('meta[name="generator"]').content.replace(/^Bartleby /, "");
-	// The Pages workflow runs the newest release in this version's range, such as ^0.2.0.
-	const RANGE = `^${VERSION.split(/[.-]/).slice(0, 2).join(".")}.0`;
-	const fillIn = (text, values) =>
-		text.replace(/%(\w+)%/g, (all, key) => (key in values ? values[key] : all));
-	// new quotes a folder name with spaces or symbols in it after cd, in
-	// single quotes, as src/shell.ts does.
-	const shellPath = (s) =>
-		/^[\w./@%+=:,-]+$/.test(s) ? s : `'${s.replace(/'/g, `'\\''`)}'`;
-	// The project's values as they appear in a file: TOML strings escape
-	// quotes and backslashes, as JSON strings do.
-	const fileValues = (path) => {
-		const toml = path === "bartleby.toml";
-		const v = (s) => (toml ? JSON.stringify(s).slice(1, -1) : s);
-		return {
-			name: v(F.name),
-			tagline: v(F.tagline),
-			initial: v(F.initial),
-			accent: v(F.acc.key),
-			year: YEAR,
-			range: RANGE,
-		};
-	};
-	const mark = (ch, fill, size, label) =>
-		`<svg class="svgmark" width="${size}" height="${size}" viewBox="0 0 100 100" ${label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true"'}><rect width="100" height="100" rx="22" fill="${fill}"/><text x="50" y="73.5" text-anchor="middle" font-family="${esc(SERIF)}" font-size="70" fill="${INK}">${esc(ch)}</text></svg>`;
 
-	/* ---------- Demo ---------- */
-	$("#swatches").innerHTML =
-		NAMES.map(
-			(n) =>
-				`<label class="sw" style="background:${ACC[n].soft}" title="${cap(n)}"><input type="radio" name="accent" value="${n}" ${n === "teal" ? "checked" : ""} aria-label="${cap(n)}"></label>`,
-		).join("") +
+	const find = (selector) => document.querySelector(selector);
+	const findAll = (selector) => [...document.querySelectorAll(selector)];
+
+	const HTML_ENTITIES = {
+		"&": "&amp;",
+		"<": "&lt;",
+		">": "&gt;",
+		'"': "&quot;",
+		"'": "&#39;",
+	};
+	function escapeHtml(text) {
+		return String(text).replace(
+			/[&<>"']/g,
+			(character) => HTML_ENTITIES[character],
+		);
+	}
+
+	function capitalize(word) {
+		return word[0].toUpperCase() + word.slice(1);
+	}
+
+	/* ---------- Colors ---------- */
+
+	// Colors and the icon's font come from bartleby.css, so the demo can't drift
+	// from it.
+	const pageStyle = getComputedStyle(document.documentElement);
+	const token = (name) => pageStyle.getPropertyValue(name).trim();
+	const LETTER_COLOR = token("--accent-ink");
+	const LETTER_FONT = token("--font-display");
+
+	/** Both colors in a token such as --paper: light-dark(#ffffff, #262421). */
+	function lightAndDark(name) {
+		const [light, dark] = token(name).match(/#[0-9a-f]{6}/gi);
+		return { light, dark };
+	}
+
+	const ACCENT_NAMES = ["blue", "coral", "moss", "teal", "plum"];
+
+	/**
+	 * An accent as the demo uses it: `setting` is what bartleby.toml saves,
+	 * `soft` fills the icon, and `light` and `dark` color the links.
+	 */
+	function namedAccent(name) {
+		const soft = token(`--${name}-soft`);
+		return { setting: name, soft, ...lightAndDark(`--${name}`) };
+	}
+
+	/** Links use ink with a color of your own, so it has no `light` or `dark`. */
+	function customAccent(color) {
+		return { setting: color, soft: color };
+	}
+
+	/** The color for links and other accents in text. */
+	function textColor(accent) {
+		if (!accent.light) return "var(--ink)";
+		return `light-dark(${accent.light},${accent.dark})`;
+	}
+
+	/** A color such as e0b84c or #333 as #rrggbb, or undefined if it isn't one. */
+	function hexColor(value) {
+		let digits = value.trim().replace(/^#/, "").toLowerCase();
+		if (digits.length === 3)
+			digits = [...digits].map((digit) => digit + digit).join("");
+		if (!/^[0-9a-f]{6}$/.test(digits)) return undefined;
+		return `#${digits}`;
+	}
+
+	/** WCAG's relative luminance of a color such as #8db872. */
+	function luminance(color) {
+		const channel = (start) => {
+			const value = Number.parseInt(color.slice(start, start + 2), 16) / 255;
+			if (value <= 0.03928) return value / 12.92;
+			return ((value + 0.055) / 1.055) ** 2.4;
+		};
+		return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
+	}
+
+	/** WCAG's contrast ratio between two colors, from 1 to 21. */
+	function contrast(first, second) {
+		const lighter = Math.max(luminance(first), luminance(second));
+		const darker = Math.min(luminance(first), luminance(second));
+		return (lighter + 0.05) / (darker + 0.05);
+	}
+
+	/* ---------- The form ---------- */
+
+	find("#swatches").innerHTML =
+		ACCENT_NAMES.map((name) => {
+			const { soft } = namedAccent(name);
+			const checked = name === "teal" ? "checked" : "";
+			const label = capitalize(name);
+			return `<label class="sw" style="background:${soft}" title="${label}"><input type="radio" name="accent" value="${name}" ${checked} aria-label="${label}"></label>`;
+		}).join("") +
 		`<label class="sw c" title="Your own hex color"><input type="radio" name="accent" value="custom" aria-label="Your own hex color">#</label>`;
 
-	const flags = () => {
-		const name = $("#f-name").value.trim();
+	function readForm() {
+		const name = find("#f-name").value.trim();
+		const initial = find("#f-initial").value.trim() || name.charAt(0);
 		return {
-			cmd: $("input[name=cmd]:checked").value,
+			command: find("input[name=cmd]:checked").value,
 			name,
-			tagline: $("#f-tagline").value.trim(),
-			acc: $("input[name=accent]:checked").value,
-			hex: $("#f-hex").value.trim(),
-			initial: ($("#f-initial").value.trim() || name.charAt(0)).toUpperCase(),
-			dry: $("#f-dry").checked,
-			license: $("#f-license").checked,
+			tagline: find("#f-tagline").value.trim(),
+			accent: find("input[name=accent]:checked").value,
+			hex: find("#f-hex").value.trim(),
+			initial: initial.toUpperCase(),
+			dryRun: find("#f-dry").checked,
+			license: find("#f-license").checked,
 		};
-	};
-	const q = (s) =>
-		s === "" || /[\s"'#$`\\!&;|<>()*?]/.test(s)
-			? `"${s.replace(/(["\\$`])/g, "\\$1")}"`
-			: s;
-	const cmdline = (f) => {
-		const acc = f.acc === "custom" ? q(f.hex) : f.acc;
-		const p =
-			f.cmd === "new"
-				? [
-						"bartleby new",
-						q(f.name),
-						"--tagline",
-						q(f.tagline),
-						"--accent",
-						acc,
-						"--initial",
-						q(f.initial),
-					]
-				: ["bartleby add icon --initial", q(f.initial), "--accent", acc];
-		if (f.cmd === "new" && f.license) p.push("--license MIT");
-		if (f.dry) p.push("--dry-run");
-		return p.join(" ");
-	};
-	const resolveAcc = (f) => {
-		if (f.acc !== "custom") return { key: f.acc, ...ACC[f.acc] };
-		const h = normHex(f.hex);
-		return h ? { key: h, soft: h, light: null, dark: null } : null;
-	};
+	}
 
-	const demo = $("#demo .frame"),
-		out = $("#out");
-	const paint = () => {
-		const f = flags();
-		const isNew = f.cmd === "new";
-		for (const s of ["#f-name", "#f-tagline", "#f-license"])
-			$(s).disabled = !isNew;
-		$("#f-hex").hidden = f.acc !== "custom";
-		$("#acc-name").textContent = f.acc === "custom" ? "Your own" : cap(f.acc);
-		$("#f-initial").placeholder = (f.name.charAt(0) || "L").toUpperCase();
-		const a = resolveAcc(f) || { soft: "var(--ink-muted)" };
-		demo.style.setProperty("--accent-s", a.soft);
-		demo.style.setProperty(
-			"--accent-t",
-			a.light ? `light-dark(${a.light},${a.dark})` : "var(--ink)",
-		);
-		if (!busy) {
-			$("#now").textContent = `$ ${cmdline(f)}`;
-			out.scrollTop = out.scrollHeight;
+	/** The accent picked in the form, or undefined for a hex color that isn't one. */
+	function pickedAccent(form) {
+		if (form.accent !== "custom") return namedAccent(form.accent);
+		const color = hexColor(form.hex);
+		return color && customAccent(color);
+	}
+
+	/** A value as you'd type it in a shell, in double quotes if it needs them. */
+	function quote(value) {
+		if (value !== "" && !/[\s"'#$`\\!&;|<>()*?]/.test(value)) return value;
+		return `"${value.replace(/(["\\$`])/g, "\\$1")}"`;
+	}
+
+	/** The command the form describes, as you'd type it. */
+	function commandLine(form) {
+		const accent = form.accent === "custom" ? quote(form.hex) : form.accent;
+		const initial = quote(form.initial);
+		let command = `bartleby add icon --initial ${initial} --accent ${accent}`;
+		if (form.command === "new") {
+			command = `bartleby new ${quote(form.name)} --tagline ${quote(form.tagline)} --accent ${accent} --initial ${initial}`;
+			if (form.license) command += " --license MIT";
 		}
-	};
-	let busy = false,
-		instant = false;
-	const wait = (ms) =>
-		new Promise((r) => setTimeout(r, calm.matches || instant ? 0 : ms));
-	const line = async (html, ms = 55) => {
-		await wait(ms);
-		$("#now").insertAdjacentHTML("beforebegin", html);
-		out.scrollTop = out.scrollHeight;
-	};
-	const L = (txt, cls = "", tail = "") =>
-		line(
-			`<span class="l ${cls}">${esc(txt)}${tail ? ` <span class="m">${esc(tail)}</span>` : ""}</span>`,
+		if (form.dryRun) command += " --dry-run";
+		return command;
+	}
+
+	/** Matches the page to the form: its fields, its accent, and the command to run. */
+	function showForm() {
+		const form = readForm();
+		for (const field of ["#f-name", "#f-tagline", "#f-license"])
+			find(field).disabled = form.command !== "new";
+		find("#f-initial").placeholder = (form.name.charAt(0) || "L").toUpperCase();
+
+		const isCustom = form.accent === "custom";
+		find("#f-hex").hidden = !isCustom;
+		find("#acc-name").textContent = isCustom
+			? "Your own"
+			: capitalize(form.accent);
+		const accent = pickedAccent(form) ?? { soft: "var(--ink-muted)" };
+		const frame = find("#demo .frame");
+		frame.style.setProperty("--accent-s", accent.soft);
+		frame.style.setProperty("--accent-t", textColor(accent));
+
+		if (running) return;
+		find("#now").textContent = `$ ${commandLine(form)}`;
+		scrollToEnd();
+	}
+
+	/* ---------- The terminal ---------- */
+
+	const terminal = find("#out");
+	const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+	/** True while a command runs. */
+	let running = false;
+	/** True for the first run, which fills in the demo as the page loads. */
+	let skipPauses = false;
+
+	function scrollToEnd() {
+		terminal.scrollTop = terminal.scrollHeight;
+	}
+
+	/** Empties the terminal, apart from the line where the next command shows. */
+	function clearTerminal() {
+		terminal.innerHTML = '<span class="now" id="now"></span>';
+	}
+
+	function pause(milliseconds) {
+		const delay = reducedMotion.matches || skipPauses ? 0 : milliseconds;
+		return new Promise((resolve) => setTimeout(resolve, delay));
+	}
+
+	async function printHtml(html, delay = 55) {
+		await pause(delay);
+		find("#now").insertAdjacentHTML("beforebegin", html);
+		scrollToEnd();
+	}
+
+	/** Prints a line. `style` is m for muted or w for a warning, and `aside` is muted text at its end. */
+	async function printLine(text, style = "", aside = "") {
+		let html = escapeHtml(text);
+		if (aside) html += ` <span class="m">${escapeHtml(aside)}</span>`;
+		await printHtml(`<span class="l ${style}">${html}</span>`);
+	}
+
+	// The recorded text has markers such as %name% where the sample values were.
+	function fillIn(text, values) {
+		return text.replace(/%(\w+)%/g, (marker, key) =>
+			key in values ? values[key] : marker,
 		);
-	out.innerHTML = '<span class="now" id="now"></span>';
-	$("#flags").addEventListener("input", paint);
-	$("#flags").addEventListener("change", paint);
+	}
 
-	const ask = (text) =>
-		new Promise((res) => {
-			$("#askq").textContent = text;
-			$("#ask").hidden = false;
-			$("#yes").focus({ preventScroll: true });
-			const done = (v) => {
-				$("#ask").hidden = true;
-				$("#yes").onclick = $("#no").onclick = null;
-				res(v);
-			};
-			$("#yes").onclick = () => done(true);
-			$("#no").onclick = () => done(false);
-		});
-
-	let F = null,
-		sel = "README.md";
-	// What new writes, with or without a license, and the icon files add icon writes.
-	const NEW = (license) => DATA.new[license ? "licensed" : "plain"];
-	const ICONS = DATA.icon.paths;
-
-	async function run() {
-		if (busy) return;
-		const f = flags();
-		busy = true;
-		$("#run").disabled = true;
-		$("#now").textContent = "";
-		if ($("#out .l")) await line('<span class="gap"></span>', 0);
-		await line(
-			`<span class="l"><span class="p">$</span> ${esc(cmdline(f))}</span>`,
-			0,
-		);
-		try {
-			await (f.cmd === "new" ? doNew(f) : doIcon(f));
-		} finally {
-			busy = false;
-			$("#run").disabled = false;
-			paint();
+	/** Prints recorded report lines, with what's in brackets at the end of each one muted. */
+	async function printReport(lines, values = {}) {
+		for (const line of lines) {
+			const [, text, aside] = fillIn(line, values).match(
+				/^(.*?)(?: (\([^()]*\)))?$/,
+			);
+			await printLine(text, "", aside);
 		}
 	}
-	// A report line, with what's in brackets at its end muted.
-	const R = (text, cls = "") => {
-		const [, main, tail] = text.match(/^(.*?)(?: (\([^()]*\)))?$/);
-		return L(main, cls, tail);
-	};
-	// Bartleby's error: what happened and why, then what to do next.
-	const fail = async ([what, ...next], values) => {
-		await L(fillIn(what, values), "w");
-		for (const l of next) await L(fillIn(l, values));
-	};
-	// add icon checks the initial before the accent.
-	const checkCommon = async (f) => {
-		if ([...f.initial].length !== 1 || !/^\p{L}$/u.test(f.initial)) {
-			await fail(DATA.errors.initial, { value: f.initial });
-			return null;
-		}
-		if (!/^[A-ZÀ-ÖØ-Þ]$/.test(f.initial)) {
-			await fail(DATA.errors.notInFont, { value: f.initial });
-			return null;
-		}
-		const a = resolveAcc(f);
-		if (!a) await fail(DATA.errors.accent, { value: f.hex });
-		// After No, Bartleby asks for another accent. Here, you pick one in the form.
-		if (a && !(await contrastOk(a))) return null;
-		return a;
-	};
-	// Prints a question, asks it, and prints the answer after it.
-	const askInOutput = async (question) => {
-		await L(question);
-		const answer = await ask(question);
-		$("#now").previousElementSibling.insertAdjacentHTML(
+
+	/** Prints a recorded error: what happened and why, then what to do next. */
+	async function printError([problem, ...nextSteps], values = {}) {
+		await printLine(fillIn(problem, values), "w");
+		for (const step of nextSteps) await printLine(fillIn(step, values));
+	}
+
+	/** Shows a question with its two buttons, and waits for the answer. */
+	function waitForAnswer(question) {
+		return new Promise((resolve) => {
+			const yes = find("#yes");
+			const no = find("#no");
+			const answer = (value) => {
+				find("#ask").hidden = true;
+				yes.onclick = null;
+				no.onclick = null;
+				resolve(value);
+			};
+			find("#askq").textContent = question;
+			find("#ask").hidden = false;
+			yes.onclick = () => answer(true);
+			no.onclick = () => answer(false);
+			yes.focus({ preventScroll: true });
+		});
+	}
+
+	/** Prints a question, asks it, and prints the answer after it. */
+	async function ask(question) {
+		await printLine(question);
+		const answer = await waitForAnswer(question);
+		const questionLine = find("#now").previousElementSibling;
+		questionLine.insertAdjacentHTML(
 			"beforeend",
 			` <span class="m">${answer ? "Yes" : "No"}</span>`,
 		);
 		return answer;
-	};
-	// Asks about an accent that makes the letter hard to read, before anything is written.
-	const contrastOk = async (a) => {
-		const r = ratio(INK, a.soft);
-		if (r >= 4.5) return true;
-		return askInOutput(
-			fillIn(DATA.icon.lowContrast, {
-				fill: a.soft,
-				// Rounded down, as Bartleby does, so 4.46 reads as 4.4 and never as 4.5.
-				ratio: (Math.floor(r * 10) / 10).toFixed(1),
-			}),
-		);
-	};
-	async function doNew(f) {
-		if (!f.name) return fail(DATA.errors.path, {});
-		if (F && F.name === f.name)
-			return fail(DATA.errors.folderNotEmpty, { name: f.name });
-		if (!f.tagline) return fail(DATA.errors.tagline, {});
-		const a = await checkCommon(f);
-		if (!a) return;
-		const made = NEW(f.license);
-		const values = { name: f.name, path: shellPath(f.name) };
-		const lines = f.dry ? made.files.dryRun : made.files.done;
-		for (const l of lines) await R(fillIn(l, values));
-		const notes = f.dry ? made.notes.dryRun : made.notes.done;
-		for (const l of notes) await L(fillIn(l, values), "m");
-		if (f.dry) return;
-		F = {
-			name: f.name,
-			tagline: f.tagline,
-			license: f.license,
-			acc: a,
-			initial: f.initial,
-			icon: null,
-			files: made.contents.map(({ path }) => ({ p: path, st: "new" })),
-		};
-		sel = "README.md";
-		renderFiles();
-	}
-	// Which of the initial and accent changed.
-	const changes = (initial, accent) =>
-		initial ? (accent ? "both" : "initial") : accent ? "accent" : "none";
-	// The report line for bartleby.toml after add icon. The first run also saves
-	// where the icons are.
-	const savedLine = async (f, a) => {
-		const which = changes(f.initial !== F.initial, a.key !== F.acc.key);
-		const saved = (F.icon ? DATA.icon.laterConfig : DATA.icon.config)[which];
-		await R((f.dry ? saved.dryRun : saved.done)[0]);
-		if (!f.dry && (which !== "none" || !F.icon))
-			F.files.find((x) => x.p === "bartleby.toml").st = "changed";
-	};
-	async function doIcon(f) {
-		const a = await checkCommon(f);
-		if (!a) return;
-		// Before new, add icon writes the icons and bartleby.toml in the folder it's in.
-		if (!F) {
-			const alone = DATA.icon.alone;
-			for (const l of f.dry ? alone.dryRun : alone.done) await R(l);
-			if (f.dry) return;
-			F = {
-				name: "",
-				tagline: "",
-				alone: true,
-				acc: a,
-				initial: f.initial,
-				icon: { soft: a.soft, initial: f.initial },
-				files: [...ICONS, "bartleby.toml"].map((p) => ({ p, st: "new" })),
-			};
-			sel = ICONS[0];
-			renderFiles();
-			return;
-		}
-		if (!F.icon) {
-			const first = DATA.icon.first;
-			for (const l of f.dry ? first.dryRun : first.done) await R(l);
-			if (!f.dry) for (const x of F.files) x.st = "";
-			await savedLine(f, a);
-			if (f.dry) return;
-			F.files.push(...ICONS.map((p) => ({ p, st: "new" })));
-			F.icon = { soft: a.soft, initial: f.initial };
-			F.acc = a;
-			F.initial = f.initial;
-			sel = ICONS[0];
-			renderFiles();
-			return;
-		}
-		const which = changes(f.initial !== F.icon.initial, a.soft !== F.icon.soft);
-		if (which === "none") {
-			const same = DATA.icon.same;
-			for (const l of f.dry ? same.dryRun : same.done) await R(l);
-			return savedLine(f, a);
-		}
-		const replace = DATA.icon.replace[which];
-		// A dry run never asks: it says it would ask before replacing each file.
-		if (f.dry) {
-			for (const l of replace.dryRun) await R(l);
-			return savedLine(f, a);
-		}
-		const yes = [];
-		for (const qn of replace.questions) yes.push(await askInOutput(qn));
-		for (let i = 0; i < ICONS.length; i++)
-			await R(yes[i] ? replace.replaced[i] : replace.kept[i]);
-		for (const x of F.files) x.st = "";
-		await savedLine(f, a);
-		ICONS.forEach((p, i) => {
-			if (yes[i]) F.files.find((x) => x.p === p).st = "changed";
-		});
-		if (yes[0]) F.icon = { soft: a.soft, initial: f.initial };
-		F.acc = a;
-		F.initial = f.initial;
-		sel = ICONS[0];
-		renderFiles();
 	}
 
-	const accVars = (a) =>
-		`--accent-soft:${a.soft};--accent:${a.light ? `light-dark(${a.light},${a.dark})` : "var(--ink)"}`;
-	// README.md rendered, with HTML-escaped values put in.
-	const readme = () => {
-		const values = Object.fromEntries(
-			Object.entries(fileValues("README.md")).map(([k, v]) => [k, esc(v)]),
+	/* ---------- Running a command ---------- */
+
+	const ICON_FILES = DATA.icon.paths;
+
+	/**
+	 * The project the demo has made, or null before it makes one:
+	 *
+	 * - name, tagline, and license: from bartleby new. A project that add icon
+	 *   started has none of them, and `iconOnly` is true.
+	 * - initial and accent: what bartleby.toml has saved.
+	 * - icon: the initial and color favicon.svg was drawn with, once it has one.
+	 * - files: each file's path, and whether it's "new", "changed", or "".
+	 */
+	let project = null;
+	/** The path of the file that's open. */
+	let openFile = "README.md";
+
+	/** What bartleby new printed and wrote, with or without a license. */
+	function recordedNew(license) {
+		return license ? DATA.new.licensed : DATA.new.plain;
+	}
+
+	/** The recorded lines for a dry run or a real one. */
+	function linesFor(form, recorded) {
+		return form.dryRun ? recorded.dryRun : recorded.done;
+	}
+
+	async function run() {
+		if (running) return;
+		const form = readForm();
+		running = true;
+		find("#run").disabled = true;
+		find("#now").textContent = "";
+		if (find("#out .l")) await printHtml('<span class="gap"></span>', 0);
+		await printHtml(
+			`<span class="l"><span class="p">$</span> ${escapeHtml(commandLine(form))}</span>`,
+			0,
 		);
-		return `<div class="readme" style="${accVars(F.acc)}">${fillIn(NEW(F.license).readme, values)}</div>`;
-	};
-	const text = (p) => {
-		if (F.alone) return fillIn(DATA.icon.alone.toml, fileValues(p));
-		const { text } = NEW(F.license).contents.find((x) => x.path === p);
-		const filled = fillIn(text, fileValues(p));
-		// add icon saves where the icons are after everything new saved.
-		if (p === "bartleby.toml" && F.icon)
-			return `${filled.trimEnd()}\n${DATA.icon.savedDirectory}\n`;
-		return filled;
-	};
-	const viewFor = (p) => {
-		if (p === "README.md") return readme();
-		if (p.endsWith(".png")) {
-			const big = p.includes("apple");
-			return `<div class="pngs"><figure>${mark(F.icon.initial, F.icon.soft, big ? 180 : 32, F.alone ? "Icon" : `${F.name} icon`)}<figcaption>${big ? "180" : "32"} px, rendered from favicon.svg</figcaption></figure></div>`;
+		try {
+			if (form.command === "new") await runNew(form);
+			else await runAddIcon(form);
+		} finally {
+			running = false;
+			find("#run").disabled = false;
+			showForm();
 		}
-		if (p.endsWith(".svg"))
-			return `<div class="pngs">${[96, 48, 24].map((s) => `<figure>${mark(F.icon.initial, F.icon.soft, s)}<figcaption>${s} px</figcaption></figure>`).join("")}</div><pre style="margin-top:var(--space-5)"><code>${esc(fillIn(DATA.icon.svg, { fill: F.icon.soft }))}</code></pre><p class="cap">The letter is Charter's outline, written as a path, so it looks the same everywhere without fonts. The path is shortened here.</p>`;
-		return `<pre><code>${esc(text(p))}</code></pre>`;
-	};
-	const renderFiles = () => {
-		const box = $("#files");
-		if (F) box.style.setProperty("--accent-f", F.acc.soft);
-		if (!F) {
+	}
+
+	/**
+	 * The accent to use, once the initial and accent pass the checks that both
+	 * commands make. Undefined after an error, or when you turn an accent down.
+	 */
+	async function checkedAccent(form) {
+		const { initial } = form;
+		const isOneLetter = [...initial].length === 1 && /^\p{L}$/u.test(initial);
+		if (!isOneLetter) {
+			await printError(DATA.errors.initial, { value: initial });
+			return undefined;
+		}
+		if (!/^[A-ZÀ-ÖØ-Þ]$/.test(initial)) {
+			await printError(DATA.errors.notInFont, { value: initial });
+			return undefined;
+		}
+		const accent = pickedAccent(form);
+		if (!accent) {
+			await printError(DATA.errors.accent, { value: form.hex });
+			return undefined;
+		}
+		// After No, Bartleby asks for another accent. Here, you pick one in the form.
+		if (!(await acceptsContrast(accent))) return undefined;
+		return accent;
+	}
+
+	/** Asks about an accent that makes the letter hard to read. */
+	async function acceptsContrast(accent) {
+		const ratio = contrast(LETTER_COLOR, accent.soft);
+		if (ratio >= 4.5) return true;
+		// Rounded down, as Bartleby does, so 4.46 reads as 4.4 and never as 4.5.
+		const shownRatio = (Math.floor(ratio * 10) / 10).toFixed(1);
+		return ask(
+			fillIn(DATA.icon.lowContrast, { fill: accent.soft, ratio: shownRatio }),
+		);
+	}
+
+	/**
+	 * A folder name as new prints it after cd: in single quotes if it has spaces
+	 * or symbols, as src/shell.ts does.
+	 */
+	function shellQuote(value) {
+		if (/^[\w./@%+=:,-]+$/.test(value)) return value;
+		return `'${value.replace(/'/g, `'\\''`)}'`;
+	}
+
+	async function runNew(form) {
+		const { name, tagline, license, initial } = form;
+		if (!name) return printError(DATA.errors.path);
+		if (project?.name === name)
+			return printError(DATA.errors.folderNotEmpty, { name });
+		if (!tagline) return printError(DATA.errors.tagline);
+		const accent = await checkedAccent(form);
+		if (!accent) return;
+
+		const recorded = recordedNew(license);
+		const values = { name, path: shellQuote(name) };
+		await printReport(linesFor(form, recorded.files), values);
+		for (const note of linesFor(form, recorded.notes))
+			await printLine(fillIn(note, values), "m");
+		if (form.dryRun) return;
+
+		const files = recorded.contents.map(({ path }) => ({ path, state: "new" }));
+		project = { name, tagline, license, initial, accent, files };
+		openFile = "README.md";
+		showFiles();
+	}
+
+	async function runAddIcon(form) {
+		const accent = await checkedAccent(form);
+		if (!accent) return;
+		if (!project) await startWithIcon(form, accent);
+		else if (!project.icon) await addFirstIcon(form, accent);
+		else await replaceIcon(form, accent);
+	}
+
+	/** Before new, add icon writes the icons and bartleby.toml in the folder it's in. */
+	async function startWithIcon(form, accent) {
+		await printReport(linesFor(form, DATA.icon.alone));
+		if (form.dryRun) return;
+		const { initial } = form;
+		const paths = [...ICON_FILES, "bartleby.toml"];
+		project = {
+			name: "",
+			tagline: "",
+			iconOnly: true,
+			initial,
+			accent,
+			icon: { initial, color: accent.soft },
+			files: paths.map((path) => ({ path, state: "new" })),
+		};
+		openFile = ICON_FILES[0];
+		showFiles();
+	}
+
+	async function addFirstIcon(form, accent) {
+		await printReport(linesFor(form, DATA.icon.first));
+		if (!form.dryRun) clearStates();
+		await saveSettings(form, accent);
+		if (form.dryRun) return;
+		for (const path of ICON_FILES) project.files.push({ path, state: "new" });
+		project.icon = { initial: form.initial, color: accent.soft };
+		openFile = ICON_FILES[0];
+		showFiles();
+	}
+
+	async function replaceIcon(form, accent) {
+		const change = whatChanged(
+			form.initial !== project.icon.initial,
+			accent.soft !== project.icon.color,
+		);
+		if (change === "none") {
+			await printReport(linesFor(form, DATA.icon.same));
+			await saveSettings(form, accent);
+			showFiles();
+			return;
+		}
+		const recorded = DATA.icon.replace[change];
+		// A dry run never asks. It says it would ask before replacing each file.
+		if (form.dryRun) {
+			await printReport(recorded.dryRun);
+			await saveSettings(form, accent);
+			return;
+		}
+
+		const answers = [];
+		for (const question of recorded.questions)
+			answers.push(await ask(question));
+		clearStates();
+		for (const [index, path] of ICON_FILES.entries()) {
+			const replaced = answers[index];
+			const lines = replaced ? recorded.replaced : recorded.kept;
+			await printReport([lines[index]]);
+			if (replaced) setState(path, "changed");
+		}
+		await saveSettings(form, accent);
+		// The first file is favicon.svg, which the demo draws every icon from.
+		if (answers[0])
+			project.icon = { initial: form.initial, color: accent.soft };
+		openFile = ICON_FILES[0];
+		showFiles();
+	}
+
+	/** The name demo-data.js gives this change: both, initial, accent, or none. */
+	function whatChanged(initialChanged, accentChanged) {
+		if (initialChanged && accentChanged) return "both";
+		if (initialChanged) return "initial";
+		if (accentChanged) return "accent";
+		return "none";
+	}
+
+	/**
+	 * Saves the initial and accent in bartleby.toml, and prints its report line.
+	 * The first add icon also saves where the icons are.
+	 */
+	async function saveSettings(form, accent) {
+		const change = whatChanged(
+			form.initial !== project.initial,
+			accent.setting !== project.accent.setting,
+		);
+		const isFirst = !project.icon;
+		const recorded = isFirst ? DATA.icon.config : DATA.icon.laterConfig;
+		await printReport(linesFor(form, recorded[change]));
+		if (form.dryRun) return;
+		if (isFirst || change !== "none") setState("bartleby.toml", "changed");
+		project.initial = form.initial;
+		project.accent = accent;
+	}
+
+	function setState(path, state) {
+		project.files.find((file) => file.path === path).state = state;
+	}
+
+	function clearStates() {
+		for (const file of project.files) file.state = "";
+	}
+
+	/* ---------- The files ---------- */
+
+	// The version that built this page, which is the version the page is for.
+	const VERSION = find('meta[name="generator"]').content.replace(
+		/^Bartleby /,
+		"",
+	);
+	// The Pages workflow runs the newest release in this version's range, such as ^0.2.0.
+	const [MAJOR, MINOR] = VERSION.split(/[.-]/);
+	const RANGE = `^${MAJOR}.${MINOR}.0`;
+
+	/** The project's values as they appear in a file. */
+	function fileValues(path) {
+		let written = (value) => value;
+		// TOML strings escape quotes and backslashes, as JSON strings do.
+		if (path === "bartleby.toml")
+			written = (value) => JSON.stringify(value).slice(1, -1);
+		return {
+			name: written(project.name),
+			tagline: written(project.tagline),
+			initial: written(project.initial),
+			accent: written(project.accent.setting),
+			year: new Date().getFullYear(),
+			range: RANGE,
+		};
+	}
+
+	function fileText(path) {
+		const values = fileValues(path);
+		if (project.iconOnly) return fillIn(DATA.icon.alone.toml, values);
+		const { contents } = recordedNew(project.license);
+		const recorded = contents.find((file) => file.path === path);
+		const text = fillIn(recorded.text, values);
+		// add icon saves where the icons are, after everything new saved.
+		if (path === "bartleby.toml" && project.icon)
+			return `${text.trimEnd()}\n${DATA.icon.savedDirectory}\n`;
+		return text;
+	}
+
+	/** README.md as GitHub would show it. */
+	function readmeHtml() {
+		const values = fileValues("README.md");
+		for (const [key, value] of Object.entries(values))
+			values[key] = escapeHtml(value);
+		const { accent, license } = project;
+		const colors = `--accent-soft:${accent.soft};--accent:${textColor(accent)}`;
+		return `<div class="readme" style="${colors}">${fillIn(recordedNew(license).readme, values)}</div>`;
+	}
+
+	/** The icon at `size` pixels. Without a label, screen readers skip it. */
+	function iconSvg(size, label) {
+		const { initial, color } = project.icon;
+		const role = label
+			? `role="img" aria-label="${escapeHtml(label)}"`
+			: 'aria-hidden="true"';
+		return `<svg class="svgmark" width="${size}" height="${size}" viewBox="0 0 100 100" ${role}><rect width="100" height="100" rx="22" fill="${color}"/><text x="50" y="73.5" text-anchor="middle" font-family="${escapeHtml(LETTER_FONT)}" font-size="70" fill="${LETTER_COLOR}">${escapeHtml(initial)}</text></svg>`;
+	}
+
+	function pngHtml(path) {
+		const size = path.includes("apple") ? 180 : 32;
+		const label = project.iconOnly ? "Icon" : `${project.name} icon`;
+		return `<div class="pngs"><figure>${iconSvg(size, label)}<figcaption>${size} px, rendered from favicon.svg</figcaption></figure></div>`;
+	}
+
+	function svgHtml() {
+		const figures = [96, 48, 24].map(
+			(size) =>
+				`<figure>${iconSvg(size)}<figcaption>${size} px</figcaption></figure>`,
+		);
+		const source = fillIn(DATA.icon.svg, { fill: project.icon.color });
+		return [
+			`<div class="pngs">${figures.join("")}</div>`,
+			`<pre style="margin-top:var(--space-5)"><code>${escapeHtml(source)}</code></pre>`,
+			`<p class="cap">The letter is Charter's outline, written as a path, so it looks the same everywhere without fonts. The path is shortened here.</p>`,
+		].join("");
+	}
+
+	function fileHtml(path) {
+		if (path === "README.md") return readmeHtml();
+		if (path.endsWith(".png")) return pngHtml(path);
+		if (path.endsWith(".svg")) return svgHtml();
+		return `<pre><code>${escapeHtml(fileText(path))}</code></pre>`;
+	}
+
+	/** The list of files, with a row for each folder above the first file in it. */
+	function treeHtml() {
+		const listed = new Set();
+		const rows = [];
+		for (const { path, state } of project.files) {
+			const folders = path.split("/");
+			const name = folders.pop();
+			for (const [depth, folder] of folders.entries()) {
+				const folderPath = folders.slice(0, depth + 1).join("/");
+				if (listed.has(folderPath)) continue;
+				listed.add(folderPath);
+				rows.push(
+					`<li><span class="d" style="padding-left:${depth * 14}px">${escapeHtml(folder)}/</span></li>`,
+				);
+			}
+			const dot = state
+				? `<i class="st ${state}" aria-label="${state}"></i>`
+				: "";
+			const indent = 8 + folders.length * 14;
+			rows.push(
+				`<li><button type="button" data-p="${escapeHtml(path)}" aria-current="${path === openFile}" style="padding-left:${indent}px"><span>${escapeHtml(name)}</span>${dot}</button></li>`,
+			);
+		}
+		return rows.join("");
+	}
+
+	function showFiles() {
+		const box = find("#files");
+		if (!project) {
 			box.innerHTML = `<p class="empty">No project yet. Run <code>bartleby new</code> and the files will show up here.</p>`;
 			return;
 		}
-		const seen = new Set();
-		const rows = F.files
-			.map(({ p, st }) => {
-				const parts = p.split("/");
-				let pre = "";
-				for (let i = 0; i < parts.length - 1; i++) {
-					const d = parts.slice(0, i + 1).join("/");
-					if (!seen.has(d)) {
-						seen.add(d);
-						pre += `<li><span class="d" style="padding-left:${i * 14}px">${esc(parts[i])}/</span></li>`;
-					}
-				}
-				return (
-					pre +
-					`<li><button type="button" data-p="${esc(p)}" aria-current="${p === sel}" style="padding-left:${8 + (parts.length - 1) * 14}px"><span>${esc(parts.at(-1))}</span>${st ? `<i class="st ${st}" aria-label="${st}"></i>` : ""}</button></li>`
-				);
-			})
-			.join("");
-		const any = F.files.some((x) => x.st === "changed");
-		box.innerHTML = `<div class="fh"><span class="n">${F.alone ? "." : esc(F.name)}/</span><span class="c">${F.files.length} files</span></div>
-    <div class="ex"><div><ul class="tree" aria-label="Files">${rows}</ul><p class="legend"><span><i style="background:var(--accent-f)"></i>new</span>${any ? '<span><i style="background:var(--ink-muted)"></i>changed</span>' : ""}</p></div>
-    <section class="view" id="view" tabindex="0" aria-label="${esc(sel)}">${viewFor(sel)}</section></div>`;
-	};
-	$("#files").addEventListener("click", (e) => {
-		const b = e.target.closest("button[data-p]");
-		if (!b) return;
-		sel = b.dataset.p;
-		for (const x of $$(".tree button")) x.setAttribute("aria-current", x === b);
-		const v = $("#view");
-		v.innerHTML = viewFor(sel);
-		v.scrollTop = 0;
-		v.setAttribute("aria-label", sel);
+		box.style.setProperty("--accent-f", project.accent.soft);
+		const folder = project.iconOnly ? "." : escapeHtml(project.name);
+		let legend = `<span><i style="background:var(--accent-f)"></i>new</span>`;
+		if (project.files.some(({ state }) => state === "changed"))
+			legend += `<span><i style="background:var(--ink-muted)"></i>changed</span>`;
+		box.innerHTML = `
+			<div class="fh"><span class="n">${folder}/</span><span class="c">${project.files.length} files</span></div>
+			<div class="ex">
+				<div><ul class="tree" aria-label="Files">${treeHtml()}</ul><p class="legend">${legend}</p></div>
+				<section class="view" id="view" tabindex="0" aria-label="${escapeHtml(openFile)}">${fileHtml(openFile)}</section>
+			</div>`;
+	}
+
+	find("#files").addEventListener("click", (event) => {
+		const clicked = event.target.closest("button[data-p]");
+		if (!clicked) return;
+		openFile = clicked.dataset.p;
+		for (const button of findAll(".tree button"))
+			button.setAttribute("aria-current", button === clicked);
+		const view = find("#view");
+		view.innerHTML = fileHtml(openFile);
+		view.scrollTop = 0;
+		view.setAttribute("aria-label", openFile);
 	});
-	$("#flags").addEventListener("submit", (e) => {
-		e.preventDefault();
+
+	/* ---------- The buttons ---------- */
+
+	find("#flags").addEventListener("input", showForm);
+	find("#flags").addEventListener("change", showForm);
+	find("#flags").addEventListener("submit", (event) => {
+		event.preventDefault();
 		void run();
 	});
-	$("#clear").addEventListener("click", () => {
-		if (busy) return;
-		F = null;
-		renderFiles();
-		out.innerHTML = '<span class="now" id="now"></span>';
-		$$("input[name=cmd]")[0].checked = true;
-		paint();
+
+	find("#clear").addEventListener("click", () => {
+		if (running) return;
+		project = null;
+		showFiles();
+		clearTerminal();
+		find("input[name=cmd][value=new]").checked = true;
+		showForm();
 	});
-	const copy = async (text, btn) => {
-		const was = btn.textContent;
+
+	/** Copies `text`, and says so on the button for a moment. */
+	async function copy(text, button) {
+		const label = button.textContent;
 		try {
 			await navigator.clipboard.writeText(text);
-			btn.textContent = "Copied";
+			button.textContent = "Copied";
 		} catch {
-			btn.textContent = "Select it to copy";
+			button.textContent = "Select it to copy";
 		}
-		setTimeout(() => (btn.textContent = was), 1600);
-	};
-	$("#copycmd").addEventListener("click", (e) =>
-		copy(cmdline(flags()), e.currentTarget),
+		setTimeout(() => {
+			button.textContent = label;
+		}, 1600);
+	}
+	find("#copycmd").addEventListener("click", (event) =>
+		copy(commandLine(readForm()), event.currentTarget),
 	);
-	$("#copynpm").addEventListener("click", (e) =>
-		copy($("#npmline").textContent, e.currentTarget),
+	find("#copynpm").addEventListener("click", (event) =>
+		copy(find("#npmline").textContent, event.currentTarget),
 	);
 
-	paint();
-	instant = true;
-	run().then(() => {
-		instant = false;
-		$("#f-name").value = "kettle";
-		$("#f-tagline").value = "A timer for tea and other small waits.";
-		$$("input[name=accent]").find((x) => x.value === "coral").checked = true;
-		paint();
-	});
+	/** Makes a first project as the page loads, then fills in the form for another. */
+	async function start() {
+		clearTerminal();
+		showForm();
+		skipPauses = true;
+		await run();
+		skipPauses = false;
+		find("#f-name").value = "kettle";
+		find("#f-tagline").value = "A timer for tea and other small waits.";
+		find("input[name=accent][value=coral]").checked = true;
+		showForm();
+	}
+	void start();
 
 	/* ---------- The look ---------- */
-	const LOOK_ACC = [
-		[
-			"blue",
-			"Cool and steady",
-			"For things you rely on without thinking about them",
-		],
-		[
-			"teal",
-			"Bright and exact",
-			"For things you check, measure, or learn from",
-		],
-		[
-			"moss",
-			"Grounded and unhurried",
-			"For things you come back to and tend over time",
-		],
-		[
-			"coral",
-			"Warm and friendly",
-			"For things you use every day and might show a friend",
-		],
-		["plum", "Quiet and literary", "For things you read, write, or make"],
+
+	const ACCENTS = [
+		{
+			name: "blue",
+			feel: "cool and steady",
+			use: "For things you rely on without thinking about them",
+		},
+		{
+			name: "teal",
+			feel: "bright and exact",
+			use: "For things you check, measure, or learn from",
+		},
+		{
+			name: "moss",
+			feel: "grounded and unhurried",
+			use: "For things you come back to and tend over time",
+		},
+		{
+			name: "coral",
+			feel: "warm and friendly",
+			use: "For things you use every day and might show a friend",
+		},
+		{
+			name: "plum",
+			feel: "quiet and literary",
+			use: "For things you read, write, or make",
+		},
 	];
-	const LOOK_BASE = [
-		["Paper", "--paper", "The page itself"],
-		["Surface", "--surface", "A step up from paper: code, cards, quiet panels"],
-		["Rule", "--rule", "Thin lines between things, in place of shadows"],
-		["Muted ink", "--ink-muted", "Captions, dates, and anything secondary"],
-		["Ink", "--ink", "Everything meant to be read"],
-	];
-	$("#look-acc").innerHTML = LOOK_ACC.map(([n, feel, use]) => {
-		const c = ACC[n].soft.toUpperCase();
-		return `<div class="it"><span class="sw2" style="background:${c}"></span><span class="n">${cap(n)}</span><span class="feel">${feel.toLowerCase()}</span><span class="u">${use}</span><span class="x">${c}</span></div>`;
+	find("#look-acc").innerHTML = ACCENTS.map(({ name, feel, use }) => {
+		const color = namedAccent(name).soft.toUpperCase();
+		return `<div class="it"><span class="sw2" style="background:${color}"></span><span class="n">${capitalize(name)}</span><span class="feel">${feel}</span><span class="u">${use}</span><span class="x">${color}</span></div>`;
 	}).join("");
-	let lookNight = false;
-	const paintLook = () => {
-		$("#look-panel").classList.toggle("night", lookNight);
-		$("#look-base").innerHTML = LOOK_BASE.map(([n, name, u]) => {
-			const [light, dark] = lightDark(name);
-			const c = (lookNight ? dark : light).toUpperCase();
-			return `<div class="it"><span class="sw2" style="background:${c}"></span><span class="n">${n}</span><span class="u">${u}</span><span class="x">${c}</span></div>`;
+
+	const BASE_COLORS = [
+		{ name: "Paper", token: "--paper", use: "The page itself" },
+		{
+			name: "Surface",
+			token: "--surface",
+			use: "A step up from paper: code, cards, quiet panels",
+		},
+		{
+			name: "Rule",
+			token: "--rule",
+			use: "Thin lines between things, in place of shadows",
+		},
+		{
+			name: "Muted ink",
+			token: "--ink-muted",
+			use: "Captions, dates, and anything secondary",
+		},
+		{ name: "Ink", token: "--ink", use: "Everything meant to be read" },
+	];
+
+	/** Shows the base colors for `theme`, day or night. */
+	function showBaseColors(theme) {
+		const isNight = theme === "night";
+		find("#look-panel").classList.toggle("night", isNight);
+		find("#look-base").innerHTML = BASE_COLORS.map(({ name, token, use }) => {
+			const { light, dark } = lightAndDark(token);
+			const color = (isNight ? dark : light).toUpperCase();
+			return `<div class="it"><span class="sw2" style="background:${color}"></span><span class="n">${name}</span><span class="u">${use}</span><span class="x">${color}</span></div>`;
 		}).join("");
-	};
-	$("#look-mode").addEventListener("click", (e) => {
-		const b = e.target.closest("[data-m]");
-		if (!b) return;
-		lookNight = b.dataset.m === "night";
-		for (const x of $$("#look-mode button"))
-			x.setAttribute("aria-pressed", x === b);
-		paintLook();
+	}
+	find("#look-mode").addEventListener("click", (event) => {
+		const clicked = event.target.closest("[data-m]");
+		if (!clicked) return;
+		for (const button of findAll("#look-mode button"))
+			button.setAttribute("aria-pressed", button === clicked);
+		showBaseColors(clicked.dataset.m);
 	});
-	paintLook();
+	showBaseColors("day");
 
 	/* ---------- The voice ---------- */
-	const PAIRS = [
-		[
-			"A tagline",
-			"🚀 Bartleby is a blazingly fast, powerful toolkit that supercharges your workflow!",
-			"A copy clerk for your projects.",
-		],
-		[
-			"An error",
-			"Error: invalid config",
-			"Could not read bartleby.toml: line 4 isn't valid TOML (unfinished string). Fix line 4 of bartleby.toml, then run the command again.",
-		],
-		[
-			"Release notes",
-			"Various bug fixes and improvements.",
-			"Templates now include a CHANGELOG.md. Fixed: --dry-run printed each path twice.",
-		],
-		[
-			"A blog intro",
-			"In today's fast-paced world, developers need better tools.",
-			"I start a lot of projects, and I got tired of copying the same five files into each one.",
-		],
+
+	const REWRITES = [
+		{
+			surface: "A tagline",
+			before:
+				"🚀 Bartleby is a blazingly fast, powerful toolkit that supercharges your workflow!",
+			after: "A copy clerk for your projects.",
+		},
+		{
+			surface: "An error",
+			before: "Error: invalid config",
+			after:
+				"Could not read bartleby.toml: line 4 isn't valid TOML (unfinished string). Fix line 4 of bartleby.toml, then run the command again.",
+		},
+		{
+			surface: "Release notes",
+			before: "Various bug fixes and improvements.",
+			after:
+				"Templates now include a CHANGELOG.md. Fixed: --dry-run printed each path twice.",
+		},
+		{
+			surface: "A blog intro",
+			before: "In today's fast-paced world, developers need better tools.",
+			after:
+				"I start a lot of projects, and I got tired of copying the same five files into each one.",
+		},
 	];
-	$("#pairs").innerHTML = PAIRS.map(
-		([k, b, a]) =>
-			`<div class="pair"><span class="k">${k}</span><p class="b">${esc(b)}</p><p>${esc(a)}</p></div>`,
+	find("#pairs").innerHTML = REWRITES.map(
+		({ surface, before, after }) =>
+			`<div class="pair"><span class="k">${surface}</span><p class="b">${escapeHtml(before)}</p><p>${escapeHtml(after)}</p></div>`,
 	).join("");
 
-	const WORDS =
+	const WORDS_TO_AVOID =
 		/\b(blazingly|seamless(?:ly)?|powerful(?:ly)?|supercharg(?:e|es|ed|ing)|revolutionary|simply|just|easy|easily|leverag(?:e|es|ed|ing)|robust(?:ly|ness)?)\b/gi;
 	const EMOJI = /\p{Extended_Pictographic}\uFE0F?/gu;
-	const EX = [
+	const LONGEST_SENTENCE = 25;
+
+	/** What to change in `text`, one sentence for each kind of problem. */
+	function voiceProblems(text) {
+		const problems = [];
+
+		const words = (text.match(WORDS_TO_AVOID) ?? []).map((word) =>
+			word.toLowerCase(),
+		);
+		if (words.length > 0) {
+			const count = words.length === 1 ? "One word" : `${words.length} words`;
+			const list = [...new Set(words)].join(", ");
+			problems.push(
+				`${count} I'd avoid: ${list}. Show what it does instead, with a command or a number.`,
+			);
+		}
+
+		const emoji = text.match(EMOJI) ?? [];
+		if (emoji.length > 0) {
+			const count = emoji.length === 1 ? "An emoji" : `${emoji.length} emoji`;
+			problems.push(
+				`${count} in prose. The words can carry the meaning on their own.`,
+			);
+		}
+
+		const sentences = text
+			.split(/(?<=[.!?])\s+/)
+			.filter((sentence) => sentence.trim());
+		for (const [index, sentence] of sentences.entries()) {
+			const length = sentence.trim().split(/\s+/).length;
+			if (length > LONGEST_SENTENCE)
+				problems.push(
+					`Sentence ${index + 1} runs ${length} words. Try splitting it in two.`,
+				);
+		}
+		return problems;
+	}
+
+	function checkVoice() {
+		const text = find("#vc-in").value;
+		const highlighted = escapeHtml(text)
+			.replace(WORDS_TO_AVOID, "<mark>$&</mark>")
+			.replace(EMOJI, "<mark>$&</mark>");
+		find("#vc-hl").innerHTML =
+			highlighted || '<span class="muted">Nothing to check yet.</span>';
+
+		const result = find("#vc-out");
+		if (!text.trim()) {
+			result.innerHTML = "";
+			return;
+		}
+		const problems = voiceProblems(text);
+		if (problems.length === 0) {
+			result.innerHTML = `<p class="ok">This reads well: no words to avoid, no emoji, and no sentence over 25 words.</p>`;
+			return;
+		}
+		const items = problems.map((problem) => `<li>${escapeHtml(problem)}</li>`);
+		result.innerHTML = `<ul>${items.join("")}</ul>`;
+	}
+
+	// The texts that the buttons load, by the number in each one's data-ex.
+	const VOICE_EXAMPLES = [
 		"🚀 Bartleby is a blazingly fast, powerful toolkit that supercharges your workflow! Simply run the following command to get started.",
 		"I start a lot of projects, and every one begins the same way. Bartleby gives a new project the same README, styles, and favicon as the others, so it looks like mine from the first commit.",
 	];
-	const check = () => {
-		const t = $("#vc-in").value;
-		const words = [...t.matchAll(WORDS)].map((m) => m[0].toLowerCase());
-		const emoji = [...t.matchAll(EMOJI)].length;
-		const long = t
-			.split(/(?<=[.!?])\s+/)
-			.filter((s) => s.trim())
-			.map((s, i) => [i + 1, s.trim().split(/\s+/).length])
-			.filter(([, n]) => n > 25);
-		$("#vc-hl").innerHTML =
-			esc(t)
-				.replace(WORDS, "<mark>$&</mark>")
-				.replace(EMOJI, "<mark>$&</mark>") ||
-			'<span class="muted">Nothing to check yet.</span>';
-		const items = [];
-		if (words.length)
-			items.push(
-				`${words.length === 1 ? "One word" : `${words.length} words`} I'd avoid: ${[...new Set(words)].join(", ")}. Show what it does instead, with a command or a number.`,
-			);
-		if (emoji)
-			items.push(
-				`${emoji === 1 ? "An emoji" : `${emoji} emoji`} in prose. The words can carry the meaning on their own.`,
-			);
-		for (const [i, n] of long)
-			items.push(`Sentence ${i} runs ${n} words. Try splitting it in two.`);
-		$("#vc-out").innerHTML = !t.trim()
-			? ""
-			: items.length
-				? `<ul>${items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`
-				: `<p class="ok">This reads well: no words to avoid, no emoji, and no sentence over 25 words.</p>`;
-	};
-	$("#vc-in").value = EX[0];
-	$("#vc-in").addEventListener("input", check);
-	for (const b of $$("[data-ex]"))
-		b.addEventListener("click", () => {
-			$("#vc-in").value = EX[b.dataset.ex];
-			check();
-		});
-	check();
+	function loadExample(number) {
+		find("#vc-in").value = VOICE_EXAMPLES[number];
+		checkVoice();
+	}
+	for (const button of findAll("[data-ex]"))
+		button.addEventListener("click", () => loadExample(button.dataset.ex));
+	find("#vc-in").addEventListener("input", checkVoice);
+	loadExample(0);
 
 	/* ---------- Install ---------- */
-	const CMDS = [
-		[
-			"bartleby new",
-			"Makes a new folder with a README, changelog, GitHub templates, and project page.",
-		],
-		[
-			"bartleby init",
-			"Adds Bartleby to a project you already have. You pick what to add, and it asks before replacing a file.",
-		],
-		[
-			"bartleby add",
-			"Adds one thing at a time to a project you already have: styles, readme, icon, changelog, github, or site.",
-		],
-		[
-			"bartleby build",
-			"Builds the project page from site/index.md, ready to publish.",
-		],
-		[
-			"bartleby draft",
-			"Writes a draft when you ask for one: a blog post for your site, or a microblog post or newsletter for you to post or send.",
-		],
-		[
-			"bartleby release",
-			"Bumps the version, updates the changelog, and writes release notes. It prints the git commands and leaves tagging and publishing to you.",
-		],
-		[
-			"bartleby retire",
-			"Adds a retirement notice to the README, changelog, and project page. It prints the steps to archive the repository and leaves them to you.",
-		],
-		[
-			"bartleby check",
-			"Lists problems that would stop a release or the project page, and says how to fix them. It also lists differences from Bartleby.",
-		],
-		[
-			"bartleby update",
-			"Updates the project to the Bartleby you have. It asks before replacing a file, and never changes your README or changelog.",
-		],
+
+	const COMMANDS = [
+		{
+			command: "bartleby new",
+			does: "Makes a new folder with a README, changelog, GitHub templates, and project page.",
+		},
+		{
+			command: "bartleby init",
+			does: "Adds Bartleby to a project you already have. You pick what to add, and it asks before replacing a file.",
+		},
+		{
+			command: "bartleby add",
+			does: "Adds one thing at a time to a project you already have: styles, readme, icon, changelog, github, or site.",
+		},
+		{
+			command: "bartleby build",
+			does: "Builds the project page from site/index.md, ready to publish.",
+		},
+		{
+			command: "bartleby draft",
+			does: "Writes a draft when you ask for one: a blog post for your site, or a microblog post or newsletter for you to post or send.",
+		},
+		{
+			command: "bartleby release",
+			does: "Bumps the version, updates the changelog, and writes release notes. It prints the git commands and leaves tagging and publishing to you.",
+		},
+		{
+			command: "bartleby retire",
+			does: "Adds a retirement notice to the README, changelog, and project page. It prints the steps to archive the repository and leaves them to you.",
+		},
+		{
+			command: "bartleby check",
+			does: "Lists problems that would stop a release or the project page, and says how to fix them. It also lists differences from Bartleby.",
+		},
+		{
+			command: "bartleby update",
+			does: "Updates the project to the Bartleby you have. It asks before replacing a file, and never changes your README or changelog.",
+		},
 	];
-	$("#cmds").innerHTML = CMDS.map(
-		([c, d]) => `<li><code>${c}</code><span>${d}</span></li>`,
+	find("#cmds").innerHTML = COMMANDS.map(
+		({ command, does }) =>
+			`<li><code>${command}</code><span>${does}</span></li>`,
 	).join("");
-}
+})();

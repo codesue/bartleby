@@ -50,7 +50,7 @@ describe("accentTones", () => {
 		const usage = /pick an accent: (.*)/.exec(css)?.[1];
 		expect(usage?.replace(" (default)", "")).toBe(names.join(", "));
 		const demo = await readFile(path.join(packageRoot, "site/demo.js"), "utf8");
-		const demoNames = /const NAMES = (\[.*\]);/.exec(demo)?.[1];
+		const demoNames = /const ACCENT_NAMES = (\[.*\]);/.exec(demo)?.[1];
 		expect(JSON.parse(demoNames ?? "null")).toEqual(names);
 	});
 
