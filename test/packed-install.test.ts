@@ -2,7 +2,8 @@
 // runs it, to catch files left out of the package or packed by mistake.
 // Run with: npm run test:packed
 // The package file is left in .packed/ so CI can save it with the run.
-import { execSync } from "node:child_process";
+import { execSync, spawn } from "node:child_process";
+import { once } from "node:events";
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -97,6 +98,28 @@ describe("the packed package", () => {
 		];
 		const files = pack.files.map((file) => file.path);
 		expect(files.sort()).toEqual(expected.sort());
+	});
+
+	it("writes every file when the reader of its output stops early, as head does", async () => {
+		const cwd = await tempDir();
+		const bin = path.join(packageRoot, "dist/bin.js");
+		const child = spawn(process.execPath, [bin, "add", "styles"], { cwd });
+		child.stdout.destroy();
+		let stderr = "";
+		child.stderr.on("data", (data) => {
+			stderr += data;
+		});
+		const [code] = await once(child, "close");
+		expect(stderr).toBe("");
+		expect(code).toBe(0);
+		const fonts = (await readdir(path.join(packageRoot, "assets/fonts")))
+			.filter((file) => !file.endsWith(".otf"))
+			.sort();
+		expect((await readdir(path.join(cwd, "styles/fonts"))).sort()).toEqual(
+			fonts,
+		);
+		// bartleby.toml is written last.
+		expect(await readdir(cwd)).toContain("bartleby.toml");
 	});
 
 	it("installs into an empty folder and runs", async () => {
