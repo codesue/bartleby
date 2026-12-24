@@ -99,6 +99,7 @@ describe("bartleby init", () => {
 			}),
 		});
 		const before = await read(cwd, "package.json");
+		await write(cwd, { "package-lock.json": "{}\n" });
 		const prompter = new FakePrompter({
 			...answers,
 			"--add": "readme,changelog,github,site",

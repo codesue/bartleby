@@ -1,10 +1,13 @@
 // What bartleby check finds when a project's own files don't agree:
 // package.json, pyproject.toml, and bartleby.toml each hold some of the same
-// values. A version or repository that would stop a release is a problem.
-// Anything else is a difference, because it can be deliberate.
+// values. A version or repository that would stop a release is a problem, and
+// so is a missing lockfile. Anything else is a difference, because it can be
+// deliberate.
+import path from "node:path";
 import { CONFIG_FILE, type ProjectConfig, textSetting } from "../config.js";
 import { type PackageDetails, packageDetails } from "../details.js";
 import { BartlebyError } from "../errors.js";
+import { exists } from "../files.js";
 import { packageRepositoryName, repositoryName } from "../github.js";
 import { savedAddress } from "../inputs.js";
 import { licenseByName, projectLicense, showsLicense } from "../license.js";
@@ -15,7 +18,11 @@ import {
 	readPackageJson,
 	readVersionFiles,
 } from "../versions.js";
-import { PUBLISH_WORKFLOW, publishWorkflowRegistries } from "../workflows.js";
+import {
+	PUBLISH_WORKFLOW,
+	publishWorkflowRegistries,
+	publishWorkflowRunsNpmCi,
+} from "../workflows.js";
 
 /**
  * The version problem that would stop bartleby release: files that disagree,
@@ -68,6 +75,19 @@ async function repositoryProblems(
 	];
 }
 
+/**
+ * A missing lockfile, when publish.yml runs npm ci, which installs only from
+ * one. As with the repository, it doesn't matter in a private package.
+ */
+async function lockfileProblems(root: string): Promise<Problem[]> {
+	const manifest = (await readPackageJson(root))?.data;
+	if (!manifest || manifest.private === true) return [];
+	if (!(await publishWorkflowRunsNpmCi(root))) return [];
+	for (const file of ["package-lock.json", "npm-shrinkwrap.json"])
+		if (await exists(path.join(root, file))) return [];
+	return [checks.noLockfile(PUBLISH_WORKFLOW)];
+}
+
 /** What in the project's own files would stop a release. */
 export async function releaseProblems(
 	root: string,
@@ -76,6 +96,7 @@ export async function releaseProblems(
 	return [
 		...(await versionProblems(root, config)),
 		...(await repositoryProblems(root, config)),
+		...(await lockfileProblems(root)),
 	];
 }
 

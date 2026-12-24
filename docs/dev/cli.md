@@ -116,7 +116,7 @@ Asking for help with a command Bartleby doesn't have, such as `bartleby add logo
 
 `check` sorts what it finds into two groups:
 
-- **Problems** need a fix, such as an old version range in `pages.yml`, a missing `page_url`, or versions that don't match. `check` says how to fix each one, and exits with 1 if it finds any.
+- **Problems** need a fix, such as an old version range in `pages.yml`, a missing `page_url`, versions that don't match, or no `package-lock.json` when `publish.yml` runs `npm ci`. `check` says how to fix each one, and exits with 1 if it finds any.
 - **Differences** are allowed, such as an edited `RELEASING.md` or a README with no Usage section. They never change the exit code.
 
 `check` also compares the values that `package.json` and `pyproject.toml` share with `bartleby.toml`. It skips a value that only one side has, and never says which side is right:

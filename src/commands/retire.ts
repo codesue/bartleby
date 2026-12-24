@@ -377,11 +377,15 @@ export async function retire(options: RetireOptions, ctx: Context) {
 		const version = release ? parseVersion(release) : undefined;
 		const branch = version && releaseBranch(version);
 		if (git && branch && release && (await git.hasBranch(branch)))
+			// The page needs only the notice. bartleby.toml can hold the version,
+			// which differs on main, so the branch keeps its own.
 			next.page = {
-				from: { branch, release },
+				from: { branch, release, settings: CONFIG_FILE },
 				commands: [
 					`git switch ${branch}`,
-					"git cherry-pick main",
+					"git cherry-pick --no-commit main",
+					`git restore --source=HEAD --staged --worktree ${CONFIG_FILE}`,
+					commit,
 					"git push",
 					`gh workflow run ${workflowFile} --ref ${branch}`,
 				],

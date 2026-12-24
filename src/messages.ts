@@ -267,7 +267,7 @@ export const help = {
 	},
 	check: {
 		description:
-			"Check a project for problems, such as a missing setting, for files that don't agree, such as package.json and bartleby.toml, and for differences from the version of Bartleby you're running. Changes nothing. Exits with 1 if it finds a problem, so you can run it in CI.",
+			"Check a project for problems that would stop a release or the project page, such as a missing setting. Also lists values that don't match between the project's own files, and differences from the version of Bartleby you're running. Changes nothing. Exits with 1 if it finds a problem, so you can run it in CI.",
 	},
 	update: {
 		description:
@@ -326,6 +326,10 @@ const diffLine = ({ kind, text }: DiffLine) =>
 /** `ratio` is rounded down, so 4.46 reads as 4.4 and never as 4.5. */
 const contrastProblem = (color: string, ratio: number, minimum: number) =>
 	`the letter's contrast with ${color} is ${(Math.floor(ratio * 10) / 10).toFixed(1)}:1, below ${minimum}:1, so it may be hard to read`;
+
+/** What to expect when a printed git cherry-pick conflicts in `files`, and the git restore after it settles that. */
+const restoreSettles = (files: string[]) =>
+	`If git reports a conflict in ${listWords(files, "or")}, the git restore command settles it.`;
 
 /** One line per planned file. `file` is the path as shown to the reader. */
 export const report = {
@@ -428,11 +432,18 @@ export const report = {
 		text: notes ? `Next, check ${notes}, then run:` : "Next, run:",
 		commands,
 	}),
-	/** After a release, how to bring its changelog section into main. */
-	bringIntoMain: (commands: string[]): Step => ({
-		text: "Then bring the release into main. Before you commit, check CHANGELOG.md, even if it doesn't conflict, and keep main's new entries under Unreleased:",
-		commands,
-	}),
+	/**
+	 * After a release, how to bring its changelog section into main. One of
+	 * `commands` restores `versionFiles`, whose versions often conflict.
+	 */
+	bringIntoMain: (commands: string[], versionFiles: string[]): Step => {
+		let lead = "Then bring the release into main.";
+		if (versionFiles.length > 0) lead += ` ${restoreSettles(versionFiles)}`;
+		return {
+			text: `${lead} Before you commit, check CHANGELOG.md, even if it doesn't conflict, and keep main's new entries under Unreleased:`,
+			commands,
+		};
+	},
 	/** A workflow publishes the release when the tag is pushed. `byHand` publishes without it. */
 	ciPublishes: (
 		workflow: string,
@@ -480,13 +491,14 @@ export const report = {
 		`${name} is retired. Its final release is ${release}.`,
 	/**
 	 * After retire. `page` publishes the page, from `branch` when there's a
-	 * release branch for `release`. `pypi` is the project's settings page.
+	 * release branch for `release`. One of its commands then restores
+	 * `settings`, which can conflict. `pypi` is the project's settings page.
 	 */
 	retireNext: (retired: {
 		commit: string[];
 		page?: {
 			commands: string[];
-			from?: { branch: string; release: string };
+			from?: { branch: string; release: string; settings: string };
 		};
 		npm?: string;
 		pypi?: string;
@@ -503,8 +515,8 @@ export const report = {
 		if (page) {
 			let text = "Then publish the page:";
 			if (page.from) {
-				const { branch, release } = page.from;
-				text = `Then publish the page from ${branch}, so its footer keeps ${release}:`;
+				const { branch, release, settings } = page.from;
+				text = `Then publish the page from ${branch}, so its footer keeps ${release}. ${restoreSettles([settings])}`;
 			}
 			steps.push({ text, commands: page.commands });
 		}
@@ -840,6 +852,11 @@ export const checks = {
 	noPackageRepository: (workflow: string, repository: string): Problem => ({
 		what: `package.json has no repository, and npm needs it before ${workflow} can publish.`,
 		fix: `Run npm pkg set repository.type=git repository.url=git+https://github.com/${repository}.git to add it.`,
+	}),
+	/** npm ci, in the publish workflow, installs only from a lockfile. */
+	noLockfile: (workflow: string): Problem => ({
+		what: `There's no package-lock.json, and ${workflow} runs npm ci, which needs it.`,
+		fix: "Run npm install --package-lock-only to make one, then commit it.",
 	}),
 	/** Each repository as its file writes it. */
 	otherPackageRepository: (

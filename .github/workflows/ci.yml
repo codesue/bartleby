@@ -100,6 +100,8 @@ jobs:
           cd existing
           git init --quiet -b main
           echo '{ "name": "demo", "version": "0.0.0", "license": "MIT", "repository": "codesue/bartleby-rc-test-placeholder" }' > package.json
+          # check counts a missing lockfile as a problem, because publish.yml runs npm ci.
+          npm install --package-lock-only --no-audit --no-fund
           printf '# Demo\n' > README.md
           b init --add readme,changelog,github,site --name Demo --tagline "Does a thing." --summary "It does the thing for you." --author "Suzen Fylke" --author-website https://suzenfylke.com --repository https://github.com/codesue/bartleby-rc-test-placeholder --page-url https://codesue.github.io/bartleby-rc-test-placeholder/ --initial D --accent moss --license MIT --no-input
           b check

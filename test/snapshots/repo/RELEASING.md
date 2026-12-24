@@ -81,6 +81,8 @@ Check the release notes, then run the commands `bartleby release` printed: commi
 
 Main needs the release's changelog section, but not its version. Run the last commands `bartleby release` printed: they switch to main, take the release commit without committing it, keep main's version files, and set the next dev version, such as 0.2.0-dev.0. Then run the commands it prints for the dev version, which commit the changelog section with it.
 
+If Git reports a conflict in a version file, such as `package.json`, keep going: the `git restore` command settles it.
+
 Before you commit, check `CHANGELOG.md`, even if it doesn't conflict. If main gained entries meanwhile, Git can put them under the release. Keep main's new entries under Unreleased and the release's section below them, holding only what the release shipped.
 
 ## Optional: Announce the release

@@ -133,10 +133,12 @@ describe("bartleby check", () => {
 		};
 		const json = (changes: object) =>
 			JSON.stringify({ ...manifest, ...changes });
+		const lockfile = { "package-lock.json": "{}\n" };
 
 		it("finds nothing when they agree, or when only one has a value", async () => {
 			const cwd = await project();
 			await write(cwd, {
+				...lockfile,
 				"package.json": json({ license: "ISC", keywords: ["css"] }),
 			});
 			const result = await cli(["check"], { cwd });
@@ -168,13 +170,44 @@ describe("bartleby check", () => {
 			],
 		])("counts %s as a problem", async (_name, changes, message) => {
 			const cwd = await project();
-			await write(cwd, { "package.json": json(changes) });
+			await write(cwd, { ...lockfile, "package.json": json(changes) });
 			const result = await cli(["check"], { cwd });
 			expect(result.code).toBe(1);
 			expect(result.stdout).toContain(`Found 1 problem:\n  ${message}`);
 		});
 
-		it("ignores the repository in a private package, which npm never publishes", async () => {
+		it("counts a missing lockfile as a problem when the publish workflow runs npm ci", async () => {
+			const cwd = await project();
+			await write(cwd, { "package.json": json({}) });
+			const result = await cli(["check"], { cwd });
+			expect(result.code).toBe(1);
+			expect(result.stdout).toContain(
+				[
+					"Found 1 problem:",
+					"  There's no package-lock.json, and .github/workflows/publish.yml runs npm ci, which needs it.",
+					"    Run npm install --package-lock-only to make one, then commit it.",
+					"",
+				].join("\n"),
+			);
+
+			await write(cwd, { "npm-shrinkwrap.json": "{}\n" });
+			expect((await cli(["check"], { cwd })).code).toBe(0);
+		});
+
+		it("needs no lockfile when the publish workflow doesn't run npm ci", async () => {
+			const cwd = await project();
+			const publish = ".github/workflows/publish.yml";
+			const workflow = await read(cwd, publish);
+			await write(cwd, {
+				"package.json": json({}),
+				[publish]: workflow.replace("run: npm ci", "run: pnpm install"),
+			});
+			expect((await cli(["check"], { cwd })).stdout).toMatch(
+				/^No problems found\./,
+			);
+		});
+
+		it("ignores the repository and the lockfile in a private package, which npm never publishes", async () => {
 			const cwd = await project();
 			await write(cwd, {
 				"package.json": json({ repository: undefined, private: true }),
@@ -188,6 +221,7 @@ describe("bartleby check", () => {
 			await write(cwd, {
 				"bartleby.toml": `${toml}topics = ["css", "web-fonts"]\n`,
 				LICENSE: "MIT License\n",
+				...lockfile,
 				"package.json": json({
 					description: "Does things.",
 					license: "ISC",

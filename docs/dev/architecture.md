@@ -64,7 +64,7 @@ A value a template uses but isn't given is an error, never an empty gap. HTML te
 
 ## Checking and updating a project
 
-`bartleby check` and `bartleby update` share `src/commands/existing.ts`. It builds the same plans as `add`, then keeps only the files the project already has. It looks for styles in `styles_directory`, and in the folders `add styles` uses by default. It also reads the project's Bartleby version from the Pages workflow, the only place that records it. When you add a command under `add`, add its plan to that file. For `check`, `src/commands/drift.ts` compares `package.json` and `pyproject.toml` with `bartleby.toml`.
+`bartleby check` and `bartleby update` share `src/commands/existing.ts`. It builds the same plans as `add`, then keeps only the files the project already has. It looks for styles in `styles_directory`, and in the folders `add styles` uses by default. It also reads the project's Bartleby version from the Pages workflow, the only place that records it. When you add a command under `add`, add its plan to that file. For `check`, `src/commands/drift.ts` compares `package.json` and `pyproject.toml` with `bartleby.toml`, and looks for the lockfile that `publish.yml` needs.
 
 ## Icons and the social preview
 

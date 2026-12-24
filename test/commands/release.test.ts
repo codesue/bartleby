@@ -99,7 +99,7 @@ const next = (files: string, last: string[]) =>
 /** What release prints for bringing the release tagged `tag` into main. */
 const bring = (tag: string, versionFiles: string, last: string[]) =>
 	[
-		"Then bring the release into main. Before you commit, check CHANGELOG.md, even if it doesn't conflict, and keep main's new entries under Unreleased:",
+		`Then bring the release into main. If git reports a conflict in ${versionFiles.replace(" ", " or ")}, the git restore command settles it. Before you commit, check CHANGELOG.md, even if it doesn't conflict, and keep main's new entries under Unreleased:`,
 		"  git switch main",
 		`  git cherry-pick --no-commit ${tag}`,
 		`  git restore --source=HEAD --staged --worktree ${versionFiles}`,

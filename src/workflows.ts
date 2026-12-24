@@ -1,7 +1,8 @@
 // A project's GitHub Actions workflows: the one that publishes its page, and
-// the ones that publish its releases. Bartleby reads the release workflows so `release` can say that pushing the tag starts one, and so
-// `add github`, `init`, `update`, and `check` can say when two of them
-// publish to the same registry.
+// the ones that publish its releases. Bartleby reads the release workflows so
+// `release` can say that pushing the tag starts one, and so `add github`,
+// `init`, `update`, and `check` can say when two of them publish to the same
+// registry.
 import { readdir } from "node:fs/promises";
 import path from "node:path";
 import { readIfExists } from "./files.js";
@@ -61,6 +62,16 @@ async function workflowFiles(root: string): Promise<string[]> {
 	}
 }
 
+/** The lines of a workflow that do something: no comments and no dry runs. */
+function activeLines(text: string): string[] {
+	return text
+		.split("\n")
+		.filter(
+			(line) =>
+				!line.trimStart().startsWith("#") && !line.includes("--dry-run"),
+		);
+}
+
 /**
  * The workflows that publish to a registry, sorted by file name, read from
  * the lines that run a publish command, such as npm publish or uv publish, or
@@ -71,12 +82,7 @@ export async function publishers(root: string): Promise<Publisher[]> {
 	for (const name of await workflowFiles(root)) {
 		const workflow = `${WORKFLOWS}/${name}`;
 		const text = await readIfExists(path.join(root, workflow), workflow);
-		const lines = (text ?? "")
-			.split("\n")
-			.filter(
-				(line) =>
-					!line.trimStart().startsWith("#") && !line.includes("--dry-run"),
-			);
+		const lines = activeLines(text ?? "");
 		const npm = lines.find((line) => NPM_PUBLISH.test(line));
 		const pypi = lines.some((line) => PYPI_PUBLISH.test(line));
 		const registries: Registry[] = [];
@@ -115,4 +121,11 @@ export async function publishWorkflowRegistries(
 	const found = await publishers(root);
 	const own = found.find(({ workflow }) => workflow === PUBLISH_WORKFLOW);
 	return own?.registries ?? [];
+}
+
+/** True if publish.yml runs npm ci, as Bartleby's does before it publishes to npm. */
+export async function publishWorkflowRunsNpmCi(root: string): Promise<boolean> {
+	const file = path.join(root, PUBLISH_WORKFLOW);
+	const text = await readIfExists(file, PUBLISH_WORKFLOW);
+	return activeLines(text ?? "").some((line) => /\bnpm ci\b/.test(line));
 }

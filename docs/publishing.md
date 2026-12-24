@@ -63,6 +63,14 @@ You can do the same for `npm`, but npm already waits for your approval.
 
 ## Set up npm
 
+### Commit a lockfile
+
+The workflow installs your dependencies with `npm ci`, which needs a `package-lock.json`, even in a project with no dependencies. If yours doesn't have one, make it, then commit it:
+
+```sh
+npm install --package-lock-only
+```
+
 ### Publish the first version by hand
 
 npm can only trust a workflow for a package that's already on npm. Publish the first version from your computer:
@@ -72,6 +80,8 @@ npm publish --access public
 ```
 
 npm asks for your two-factor code. `--access public` matters for a scoped package, such as `@you/lantern`, which npm otherwise publishes as private.
+
+If you push a tag for this version, the workflow runs and its npm job fails, because npm doesn't trust it yet. You can ignore that run. The next release goes through the workflow.
 
 ### Check the repository in package.json
 
