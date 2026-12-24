@@ -197,12 +197,13 @@ export async function repositoryValue(
 /**
  * The page's address with a slash at the end of its path, so files beside
  * the page resolve next to it: https://you.github.io/project becomes
- * https://you.github.io/project/. An address that names a file, such as
- * .../index.html, stays as it is.
+ * https://you.github.io/project/. An address that names an HTML file, such as
+ * .../index.html, stays as it is. Any other dot is part of a project's name,
+ * as in https://you.github.io/sketch.js.
  */
 export function pageUrl(value: string): string {
 	const url = new URL(value.trim());
-	const namesFile = /\.[a-z0-9]+$/i.test(url.pathname);
+	const namesFile = /\.html?$/i.test(url.pathname);
 	if (!url.pathname.endsWith("/") && !namesFile) url.pathname += "/";
 	return url.href;
 }
