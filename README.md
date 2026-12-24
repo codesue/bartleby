@@ -39,6 +39,8 @@ bartleby update                       # update the project to the Bartleby you h
 
 Each command asks for what you leave out and remembers your answers in `bartleby.toml`. Add `--help` to any command to see its options, or `--dry-run` to see what it would write.
 
+A new project has no license unless you choose one with `--license MIT` or `--license Apache-2.0`. Without a license, its README says that the code is only there to read, and that you don't accept pull requests.
+
 These guides go further:
 
 - [Set up GitHub Pages with the gh CLI](docs/github-pages.md), to publish your project page.

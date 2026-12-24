@@ -286,7 +286,7 @@ export const help = {
 			"Make a new project folder with a README, changelog, project page, Pages workflow, and .github/. The project starts at version 0.1.0-dev.0.",
 		path: "The folder to make, such as demo. It must be empty or not exist yet.",
 		license:
-			"Add a LICENSE file: MIT or Apache-2.0. Without it, the project has no license and its README says so.",
+			"Add a LICENSE file: MIT or Apache-2.0. Without it, the project has no license, and its README says so and turns away pull requests.",
 	},
 } as const;
 
