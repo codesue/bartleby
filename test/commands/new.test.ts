@@ -310,6 +310,31 @@ describe("bartleby new", () => {
 		});
 	});
 
+	it.each([
+		["--name", ""],
+		["--author-website", "suzenfylke.com"],
+		["--author-blog", "codesue.com"],
+		["--repository", "codesue/demo"],
+		["--page-url", "suzenfylke.com/demo"],
+		["--initial", "DD"],
+		["--accent", "chartreuse"],
+	])("turns away %s %j before it asks anything", async (flag, value) => {
+		const dir = await tempDir();
+		for (const command of [
+			["new"],
+			["init", "--add", "site"],
+			["add", "site"],
+		]) {
+			const prompter = new FakePrompter();
+			const args = [...command, flag, value];
+			const result = await cli(args, { cwd: dir, prompter });
+			expect(result.code).toBe(2);
+			expect(result.stderr).toMatch(/^Could not use /);
+			expect(prompter.asked).toEqual([]);
+		}
+		expect((await snapshotTree(dir)).size).toBe(0);
+	});
+
 	it("needs the path outside a terminal", async () => {
 		const dir = await tempDir();
 		const result = await cli(["new", ...flags], { cwd: dir });

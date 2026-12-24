@@ -11,9 +11,13 @@ import type { ProjectDetails } from "../../details.js";
 import { PAGE_FILE } from "../../files.js";
 import { pageIgnoredBy, planSiteIgnore } from "../../gitignore.js";
 import {
+	authorBlogFlag,
 	authorBlogValue,
+	authorWebsiteFlag,
 	authorWebsiteValue,
+	pageUrlFlag,
 	pageUrlValue,
+	repositoryFlag,
 	repositoryValue,
 } from "../../inputs.js";
 import { contrastFixes, report, warnings } from "../../messages.js";
@@ -28,8 +32,14 @@ import { shownAddress } from "../../social-preview.js";
 import { render } from "../../templates.js";
 import { currentRange, PAGES_WORKFLOW } from "../../workflows.js";
 import { printRepositorySteps, repositoryDetails } from "../repository.js";
-import { type IconValues, iconValues, warnLowContrast } from "./icon.js";
 import {
+	checkIconFlags,
+	type IconValues,
+	iconValues,
+	warnLowContrast,
+} from "./icon.js";
+import {
+	checkReadmeFlags,
 	type ReadmeOptions,
 	type ReadmeValues,
 	readmeValues,
@@ -57,6 +67,20 @@ export interface SiteValues {
 }
 
 /**
+ * Fails on any flag siteValues would turn away. Call it before asking
+ * anything, so a typo in a flag doesn't cost someone the answers they typed.
+ */
+export async function checkSiteFlags(options: AddSiteOptions): Promise<void> {
+	checkReadmeFlags(options);
+	if (options.authorWebsite !== undefined)
+		authorWebsiteFlag(options.authorWebsite);
+	if (options.authorBlog !== undefined) authorBlogFlag(options.authorBlog);
+	if (options.repository !== undefined) repositoryFlag(options.repository);
+	if (options.pageUrl !== undefined) pageUrlFlag(options.pageUrl);
+	await checkIconFlags(options);
+}
+
+/**
  * Everything `build site` needs from bartleby.toml, and the author's blog,
  * which only a new page uses. Asks for any value that wasn't passed or saved:
  * the README values, the author's website and blog, the repository, the
@@ -80,13 +104,7 @@ export async function siteValues(
 	const authorBlog = await authorBlogValue(options.authorBlog, config, ctx);
 	const repository = await repositoryValue(options.repository, config, ctx);
 	const pageUrl = await pageUrlValue(options.pageUrl, config, ctx, repository);
-	const icon = await iconValues(
-		options.initial,
-		options.accent,
-		config,
-		readme.name,
-		ctx,
-	);
+	const icon = await iconValues(options, config, readme.name, ctx);
 	if (options.accent !== undefined && !ctx.prompter.interactive) {
 		const fix = options.dryRun
 			? contrastFixes.flag
@@ -159,6 +177,7 @@ export function wroteNewWorkflow(outcomes: Outcome[], root: string): boolean {
  */
 export async function addSite(options: AddSiteOptions, ctx: Context) {
 	const config = await readProjectConfig(ctx.cwd);
+	await checkSiteFlags(options);
 	const values = await siteValues(options, config, ctx.cwd, ctx);
 	const github = repositoryDetails(config, siteSettings(values));
 	const settings = updateConfig(config, siteSettings(values));

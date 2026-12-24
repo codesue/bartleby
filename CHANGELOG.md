@@ -29,6 +29,7 @@ You can now add Bartleby to a project you already have, and check, update, or re
 - `bartleby add styles` writes to `public/` if there is one, else `styles/`, like `bartleby add icon`. To update styles you already have in the project's top folder, pass `--out .`.
 - `bartleby.toml` records every project setting that a command uses, so you pass a flag such as `--out` only once. `bartleby add changelog` asks for the name and registries, or takes `--name` and `--registries`. `bartleby add github` asks for the repository, and outside a terminal it needs `--repository` or a saved one.
 - Bartleby asks before it uses an accent that makes the icon's letter hard to read, and lets you pick another. Outside a terminal, it warns you and says how to change the accent.
+- Bartleby checks the flags you pass before it asks anything. Before, a typo in `--accent` could cost you the answers you'd typed.
 - `bartleby new` no longer takes `--force`. It did nothing, because `new` writes only into an empty folder.
 - `bartleby new` works in a clone of an empty repository. Before, it refused any folder with a `.git` folder in it.
 - `bartleby --help` describes each command in one line, and the command's own help says more. It now covers which version a new project starts at, and how Bartleby detects registries.

@@ -9,7 +9,7 @@ import {
 import type { Context } from "../../context.js";
 import type { ProjectDetails } from "../../details.js";
 import { README_FILE } from "../../files.js";
-import { textValue } from "../../inputs.js";
+import { lineFlag, textValue } from "../../inputs.js";
 import { type License, projectLicense } from "../../license.js";
 import { questions } from "../../messages.js";
 import { Plan, runAddPlan, type WriteOptions } from "../../plan.js";
@@ -31,6 +31,14 @@ export interface ReadmeValues {
 	summary: string;
 	/** The name in the copyright notice or license. */
 	author: string;
+}
+
+/** Fails on an empty or multi-line README flag, so nothing is asked first. */
+export function checkReadmeFlags(options: ReadmeOptions): void {
+	for (const key of ["name", "tagline", "summary", "author"] as const) {
+		const value = options[key];
+		if (value !== undefined) lineFlag(`--${key}`, value);
+	}
 }
 
 /**
@@ -126,6 +134,8 @@ export function renderReadme(
  */
 export async function addReadme(options: AddReadmeOptions, ctx: Context) {
 	const config = await readProjectConfig(ctx.cwd);
+	// Check the flags before asking anything.
+	checkReadmeFlags(options);
 	const license = await projectLicense(config, ctx.cwd);
 	const values = await readmeValues(options, config, ctx.cwd, ctx);
 	const settings = updateConfig(config, { ...values });

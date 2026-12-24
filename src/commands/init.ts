@@ -42,6 +42,7 @@ import {
 } from "./add/readme.js";
 import {
 	type AddSiteOptions,
+	checkSiteFlags,
 	planSite,
 	type SiteValues,
 	siteSettings,
@@ -278,6 +279,7 @@ export async function initProject(options: InitOptions, ctx: Context) {
 	}
 	if (options.registries !== undefined) parseRegistries(options.registries);
 	if (options.topics !== undefined) parseTopics(options.topics);
+	await checkSiteFlags(options);
 
 	const chosen = await chooseWhat(options.add, root, ctx);
 	if (chosen.length === 0) {

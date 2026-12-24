@@ -117,6 +117,11 @@ export function optionalAddressProblem(value: string): string | undefined {
 	return addressProblem(value);
 }
 
+/** The author's website from --author-website. */
+export function authorWebsiteFlag(value: string): string {
+	return addressFlag("--author-website", value, errors.invalidWebsite);
+}
+
 /**
  * The author's website, which the byline on the project page links to: from
  * --author-website, then bartleby.toml, then a question. The README doesn't
@@ -127,19 +132,22 @@ export async function authorWebsiteValue(
 	config: ProjectConfig,
 	ctx: Context,
 ): Promise<string> {
-	const flag = "--author-website";
-	if (flagValue !== undefined)
-		return addressFlag(flag, flagValue, errors.invalidWebsite);
+	if (flagValue !== undefined) return authorWebsiteFlag(flagValue);
 	const saved = savedAddress(config, "author_website");
 	if (saved !== undefined) return saved;
 	const answer = await ctx.prompter.text({
 		message: questions.authorWebsite,
-		flag,
+		flag: "--author-website",
 		setting: "author_website",
 		placeholder: questions.authorWebsiteHint,
 		validate: addressProblem,
 	});
 	return answer.trim();
+}
+
+/** The author's blog from --author-blog. */
+export function authorBlogFlag(value: string): string {
+	return addressFlag("--author-blog", value, errors.invalidBlog);
 }
 
 /**
@@ -152,15 +160,13 @@ export async function authorBlogValue(
 	config: ProjectConfig,
 	ctx: Context,
 ): Promise<string | null> {
-	const flag = "--author-blog";
-	if (flagValue !== undefined)
-		return addressFlag(flag, flagValue, errors.invalidBlog);
+	if (flagValue !== undefined) return authorBlogFlag(flagValue);
 	const saved = savedAddress(config, "author_blog");
 	if (saved !== undefined) return saved;
 	if (!ctx.prompter.interactive) return null;
 	const answer = await ctx.prompter.text({
 		message: questions.authorBlog,
-		flag,
+		flag: "--author-blog",
 		setting: "author_blog",
 		placeholder: questions.authorBlogHint,
 		validate: optionalAddressProblem,
@@ -215,6 +221,11 @@ export function pageUrl(value: string): string {
 	return url.href;
 }
 
+/** The project page's address from --page-url. */
+export function pageUrlFlag(value: string): string {
+	return pageUrl(addressFlag("--page-url", value, errors.invalidPageUrl));
+}
+
 /**
  * The project page's address, for its canonical link and social preview:
  * from --page-url, then bartleby.toml, then a question. The question offers the
@@ -226,14 +237,12 @@ export async function pageUrlValue(
 	ctx: Context,
 	repository: string,
 ): Promise<string> {
-	const flag = "--page-url";
-	if (flagValue !== undefined)
-		return pageUrl(addressFlag(flag, flagValue, errors.invalidPageUrl));
+	if (flagValue !== undefined) return pageUrlFlag(flagValue);
 	const saved = savedAddress(config, "page_url");
 	if (saved !== undefined) return pageUrl(saved);
 	const answer = await ctx.prompter.text({
 		message: questions.pageUrl,
-		flag,
+		flag: "--page-url",
 		setting: "page_url",
 		placeholder: questions.pageUrlHint,
 		initialValue: pagesAddress(repository),

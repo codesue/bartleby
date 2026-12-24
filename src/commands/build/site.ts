@@ -123,7 +123,7 @@ export async function pageSettings(
 	const authorWebsite = await authorWebsiteValue(undefined, config, ctx);
 	const repository = await repositoryValue(undefined, config, ctx);
 	const pageUrl = await pageUrlValue(undefined, config, ctx, repository);
-	const icon = await iconValues(undefined, undefined, config, title, ctx);
+	const icon = await iconValues({}, config, title, ctx);
 	return { tagline, author, authorWebsite, repository, pageUrl, icon };
 }
 

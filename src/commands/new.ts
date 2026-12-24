@@ -22,6 +22,7 @@ import { planGithub, registriesValue } from "./add/github.js";
 import { renderReadme } from "./add/readme.js";
 import {
 	type AddSiteOptions,
+	checkSiteFlags,
 	planSite,
 	siteSettings,
 	siteValues,
@@ -129,6 +130,7 @@ export async function newProject(
 			: licenseFromFlag(options.license);
 	if (options.registries !== undefined) parseRegistries(options.registries);
 	if (options.topics !== undefined) parseTopics(options.topics);
+	await checkSiteFlags(options);
 
 	const folder = await chooseFolder(folderArgument, ctx);
 	const root = path.resolve(ctx.cwd, folder);

@@ -48,6 +48,34 @@ function checkInitial(
 	return { initial };
 }
 
+/** The initial from --initial. */
+function initialFlag(font: Font, value: string): string {
+	const checked = checkInitial(font, value);
+	if ("initial" in checked) return checked.initial;
+	if (checked.problem === "notInCharter")
+		throw errors.letterNotInFont(toInitial(value) ?? value);
+	throw errors.invalidInitial(value);
+}
+
+/** The accent from --accent: a name, or a hex color. */
+function accentFlag(tones: Map<string, string>, value: string): Accent {
+	const accent = resolveAccent(value, tones);
+	if (!accent)
+		throw errors.invalidAccent(value, listWords([...tones.keys()], "or"));
+	return accent;
+}
+
+/** Fails on an --initial or --accent that iconValues would turn away, so nothing is asked first. */
+export async function checkIconFlags(options: {
+	initial?: string;
+	accent?: string;
+}): Promise<void> {
+	if (options.initial !== undefined)
+		initialFlag(await loadCharter(), options.initial);
+	if (options.accent !== undefined)
+		accentFlag(await accentTones(), options.accent);
+}
+
 /**
  * The initial from --initial, then from bartleby.toml, then from a
  * question. A lowercase letter becomes its capital: "b" becomes "B".
@@ -59,17 +87,17 @@ async function resolveInitial(
 	name: string,
 	ctx: Context,
 ): Promise<string> {
-	const given = flag ?? textSetting(config, "initial");
-	if (given !== undefined) {
-		const checked = checkInitial(font, given);
+	if (flag !== undefined) return initialFlag(font, flag);
+	const saved = textSetting(config, "initial");
+	if (saved !== undefined) {
+		const checked = checkInitial(font, saved);
 		if ("initial" in checked) return checked.initial;
 		if (checked.problem === "notInCharter")
-			throw errors.letterNotInFont(toInitial(given) ?? given);
-		if (flag !== undefined) throw errors.invalidInitial(flag);
+			throw errors.letterNotInFont(toInitial(saved) ?? saved);
 		throw errors.badSavedValue(
 			CONFIG_FILE,
 			"initial",
-			given,
+			saved,
 			"one letter, such as B",
 		);
 	}
@@ -111,14 +139,8 @@ async function chooseAccent(
 	}
 
 	let accent: Accent;
-	if (flag === undefined) {
-		accent = await askAccent(tones, ctx);
-	} else {
-		const given = resolveAccent(flag, tones);
-		if (!given)
-			throw errors.invalidAccent(flag, listWords([...tones.keys()], "or"));
-		accent = given;
-	}
+	if (flag === undefined) accent = await askAccent(tones, ctx);
+	else accent = accentFlag(tones, flag);
 
 	// Outside a terminal, the command warns instead.
 	if (!ctx.prompter.interactive) return { accent, keptLowContrast: false };
@@ -214,15 +236,14 @@ export interface IconValues {
  * question about the initial offers the first letter of `name`.
  */
 export async function iconValues(
-	initialFlag: string | undefined,
-	accentFlag: string | undefined,
+	flags: { initial?: string; accent?: string },
 	config: ProjectConfig,
 	name: string,
 	ctx: Context,
 ): Promise<IconValues> {
 	const font = await loadCharter();
-	const initial = await resolveInitial(font, initialFlag, config, name, ctx);
-	const chosen = await chooseAccent(accentFlag, config, ctx);
+	const initial = await resolveInitial(font, flags.initial, config, name, ctx);
+	const chosen = await chooseAccent(flags.accent, config, ctx);
 	return { initial, ...chosen, font };
 }
 
@@ -245,7 +266,8 @@ export function planIcon(
  */
 export async function addIcon(options: AddIconOptions, ctx: Context) {
 	const config = await readProjectConfig(ctx.cwd);
-	// Before the questions, so a bad --out stops the command first.
+	// Check the flags before asking anything.
+	await checkIconFlags(options);
 	const directory = await directoryValue(
 		"icons_directory",
 		options.out,
@@ -254,13 +276,7 @@ export async function addIcon(options: AddIconOptions, ctx: Context) {
 		"icons",
 	);
 	const name = textSetting(config, "name") ?? path.basename(ctx.cwd);
-	const values = await iconValues(
-		options.initial,
-		options.accent,
-		config,
-		name,
-		ctx,
-	);
+	const values = await iconValues(options, config, name, ctx);
 	const settings = updateConfig(config, {
 		initial: values.initial,
 		accent: values.accent.setting,

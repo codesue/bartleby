@@ -35,6 +35,8 @@ In a terminal, Bartleby asks for any value you didn't pass as a flag and haven't
 
 Outside a terminal, or with `--no-input`, Bartleby never asks. A missing value is an error that names the flag to pass, unless it's one you can leave empty, such as `author_blog` or `topics`.
 
+A command checks the flags you pass before it asks anything, so a typo in one doesn't cost you the answers you've typed.
+
 A dry run still asks its questions. It only skips the writing.
 
 ## Warnings
