@@ -35,17 +35,17 @@ export function printSteps(steps: (Step | undefined)[], ctx: Context): void {
 }
 
 /**
- * Plans next-steps.md in `folder`, inside .bartleby/drafts/, and returns its
+ * Plans next-steps.md in `directory`, inside .bartleby/drafts/, and returns its
  * path as shown to the reader. `command` is the one that prints the steps,
  * such as bartleby release. Steps left from an earlier run are replaced
  * without asking, because they'd be out of date.
  */
 export async function planSteps(
 	plan: Plan,
-	folder: string,
+	directory: string,
 	values: { title: string; command: string; steps: Step[] },
 ): Promise<string> {
-	const file = path.resolve(plan.cwd, folder, STEPS_FILE);
+	const file = path.resolve(plan.cwd, directory, STEPS_FILE);
 	// In the file, another way to do a step is a paragraph and commands of its own.
 	const steps = values.steps.flatMap(({ text, commands, link, instead }) => {
 		const step = { text, commands: commands ?? null, link: link ?? null };

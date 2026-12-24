@@ -405,10 +405,10 @@ describe("bartleby retire", () => {
 			expect(await read(cwd, "README.md")).toBe(before);
 		});
 
-		it("in a folder with no README, changelog, or page", async () => {
+		it("in a directory with no README, changelog, or page", async () => {
 			const result = await cli(RETIRE, { cwd: await tempDir() });
 			expect(result.code).toBe(1);
-			expect(result.stderr).toContain("Could not retire this folder");
+			expect(result.stderr).toContain("Could not retire this directory");
 		});
 
 		it.each([

@@ -25,6 +25,6 @@ Run the extra checks that [docs/dev/README.md](docs/dev/README.md) lists for cha
 - **Write a one-line Conventional Commits subject,** such as `fix: keep comments in bartleby.toml`, with no body and no trailers such as Co-Authored-By.
 - **Keep history linear.** Changes land on main first and are cherry-picked onto `release/<major>.<minor>`. [RELEASING.md](RELEASING.md) has the steps.
 - **Never publish.** Publishing to npm needs Suzen's approval and two-factor check. Hand over the commands instead.
-- **Never install a development build globally.** Try it from `dist/` or in a scratch folder.
+- **Never install a development build globally.** Try it from `dist/` or in a scratch directory.
 - **Ask before you change a ground rule.** Each one in [docs/dev/README.md](docs/dev/README.md) was decided on purpose.
 - **Prefer plain code.** Write plain `if` and `return` rather than clever one-liners. Clarity beats cleverness.

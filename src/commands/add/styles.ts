@@ -17,17 +17,20 @@ async function fontFiles(): Promise<string[]> {
 }
 
 /**
- * Plans copies of the bundled bartleby.css and fonts.css in `folder`, with
- * the web fonts and their licenses in `folder`/fonts, where fonts.css looks
+ * Plans copies of the bundled bartleby.css and fonts.css in `directory`, with
+ * the web fonts and their licenses in `directory`/fonts, where fonts.css looks
  * for them.
  */
-export async function planStyles(plan: Plan, folder: string): Promise<Plan> {
+export async function planStyles(plan: Plan, directory: string): Promise<Plan> {
 	plan
-		.write(path.join(folder, "bartleby.css"), await readAsset("bartleby.css"))
-		.write(path.join(folder, "fonts.css"), await readAsset("fonts.css"));
+		.write(
+			path.join(directory, "bartleby.css"),
+			await readAsset("bartleby.css"),
+		)
+		.write(path.join(directory, "fonts.css"), await readAsset("fonts.css"));
 	for (const file of await fontFiles())
 		plan.write(
-			path.join(folder, "fonts", file),
+			path.join(directory, "fonts", file),
 			await readAsset("fonts", file),
 		);
 	return plan;

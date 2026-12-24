@@ -169,7 +169,7 @@ describe("bartleby add site", () => {
 		const result = await cli(["add", "site", ...flags], { cwd: dir });
 		expect(result.code).toBe(0);
 		expect(result.stderr).toBe(
-			"Warning: .gitignore ignores site/ with the line /site, so git leaves out site/index.md and the Pages workflow can't build the page. Remove that line. If another tool, such as MkDocs, builds into site/, set it to build into a different folder first.\n",
+			"Warning: .gitignore ignores site/ with the line /site, so git leaves out site/index.md and the Pages workflow can't build the page. Remove that line. If another tool, such as MkDocs, builds into site/, set it to build into a different directory first.\n",
 		);
 		expect(await read(dir, ".gitignore")).toBe("# MkDocs\n/site\n_site/\n");
 	});

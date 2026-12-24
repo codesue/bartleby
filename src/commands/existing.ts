@@ -21,9 +21,9 @@ import { planStyles } from "./add/styles.js";
 
 /**
  * Where add styles writes when bartleby.toml doesn't say: public/, styles/, or
- * the top folder, which 0.2.0 used.
+ * the top-level directory, which 0.2.0 used.
  */
-const STYLES_FOLDERS = ["public", "styles", "."];
+const STYLES_DIRECTORIES = ["public", "styles", "."];
 
 /** The files whose text depends on the project's registries. */
 const REGISTRY_FILES = [
@@ -39,12 +39,12 @@ export async function usesRegistries(root: string): Promise<boolean> {
 	return false;
 }
 
-/** Each folder the project's styles may be in, as an absolute path. */
-function stylesFolders(root: string, config: ProjectConfig): Set<string> {
-	const folders = [...STYLES_FOLDERS];
+/** Each directory the project's styles may be in, as an absolute path. */
+function stylesDirectories(root: string, config: ProjectConfig): Set<string> {
+	const directories = [...STYLES_DIRECTORIES];
 	const saved = textSetting(config, "styles_directory");
-	if (saved !== undefined) folders.unshift(saved);
-	return new Set(folders.map((folder) => path.resolve(root, folder)));
+	if (saved !== undefined) directories.unshift(saved);
+	return new Set(directories.map((directory) => path.resolve(root, directory)));
 }
 
 /** Adds each file in `planned` that the project already has to `plan`. */
@@ -78,9 +78,9 @@ export async function planExisting(
 		plan,
 		await planGithub(new Plan(root), root, registries, license),
 	);
-	for (const folder of stylesFolders(root, config))
-		if (await exists(path.join(folder, "bartleby.css")))
-			await keepExisting(plan, await planStyles(new Plan(root), folder));
+	for (const directory of stylesDirectories(root, config))
+		if (await exists(path.join(directory, "bartleby.css")))
+			await keepExisting(plan, await planStyles(new Plan(root), directory));
 	return plan;
 }
 

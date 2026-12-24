@@ -8,7 +8,7 @@ Bartleby should feel like one tool, whichever command you run. These rules keep 
 - **A name says what really happens.** Bartleby writes files, drafts text, and prints commands. No command is named as if it publishes, sends, or archives anything. `retire` marks a project as retired in its files, and prints `gh repo archive` for you to run.
 - **Values go in flags,** such as `--initial L`, not in positional arguments. The exceptions are the path for `new`, the version for `release`, and the template for `draft`.
 - **`--version` is Bartleby's own version.** That's why the release template takes `--release-version`.
-- **Setting names say "directory",** not "folder".
+- **Bartleby says "directory",** not "folder", in setting names, messages, and docs.
 - **A setting's name makes sense on its own.** People read `bartleby.toml` long after they ran the command, so a name says what the value is: `page_url`, not `url`, and `retired_on` for a date.
 
 ## Flags every command shares
@@ -21,9 +21,9 @@ Most commands that write take these three:
 
 `build site` takes only `--dry-run`. It replaces its own output in `_site/` without asking, and it runs in CI, so it never asks a question.
 
-`new` and `retire` take `--dry-run` and `--no-input`, but not `--force`, because they never replace a file of yours. `new` writes only into an empty folder, and `retire` only adds its notice to files.
+`new` and `retire` take `--dry-run` and `--no-input`, but not `--force`, because they never replace a file of yours. `new` writes only into an empty directory, and `retire` only adds its notice to files.
 
-`add styles` and `add icon` also take `--out`, which names the folder to write to. They save it as `styles_directory` and `icons_directory`, and use it the next time. With no saved folder, both write to `public/` if the project has one. If it doesn't, styles go in `styles/` and icons go in `icons/`.
+`add styles` and `add icon` also take `--out`, which names the directory to write to. They save it as `styles_directory` and `icons_directory`, and use it the next time. With no saved directory, both write to `public/` if the project has one. If it doesn't, styles go in `styles/` and icons go in `icons/`.
 
 `check` takes none of them, because it writes nothing and asks nothing.
 
@@ -68,13 +68,13 @@ Bartleby asks every question before it writes anything, so canceling leaves the 
 - It doesn't replace favicons, because a project may have its own.
 - In `pages.yml`, it changes only the version range, and doesn't ask first.
 
-`new` writes only into a folder that doesn't exist yet or is empty. A folder still counts as empty if it holds only `.git`, as in a clone of an empty repository, or `.DS_Store`. In any other folder, `new` stops and suggests `bartleby init`. And Bartleby never deletes a file.
+`new` writes only into a directory that doesn't exist yet or is empty. A directory still counts as empty if it holds only `.git`, as in a clone of an empty repository, or `.DS_Store`. In any other directory, `new` stops and suggests `bartleby init`. And Bartleby never deletes a file.
 
 ## Adding Bartleby to a project
 
 `init` asks what to add, then asks only for what those choices need. It takes the same names in `--add`, as in `--add readme,changelog`. A flag that none of them uses is an error.
 
-- **What starts ticked:** anything with a missing file. The project page starts unticked if there's a `site/` folder or `.gitignore` ignores `site/`, because a tool such as MkDocs may build there.
+- **What starts ticked:** anything with a missing file. The project page starts unticked if there's a `site/` directory or `.gitignore` ignores `site/`, because a tool such as MkDocs may build there.
 - **What it offers as answers:** the README's title, and the description, author, and keywords in `package.json` or `pyproject.toml`. It asks for the repository, then offers its GitHub Pages address. It never changes the files it reads.
 - **Licenses:** `init` never replaces a license file with a different license, even with `--force`. If there's no license file, but `package.json` or `pyproject.toml` names MIT or Apache-2.0, it offers to add one. For any other license, it asks whether to go on without a license file.
 - **Versions:** it doesn't save a version for a project that has none, because that project may already have releases.
@@ -137,7 +137,7 @@ For `README.md` and `site/index.md`, `check` compares only the `##` headings. It
 
 `new`, `init`, `add github`, and `add site` print the commands that put a project on GitHub. Bartleby never runs them.
 
-- **No `origin` remote:** it prints `gh repo create` on every run until there's one, with `--private` because you can make a repository public later. It asks git, not GitHub, so it works offline, and GitHub gives the same answer for a missing repository as for a private one you can't see. In case the repository exists, it also prints how to connect the folder to it.
+- **No `origin` remote:** it prints `gh repo create` on every run until there's one, with `--private` because you can make a repository public later. It asks git, not GitHub, so it works offline, and GitHub gives the same answer for a missing repository as for a private one you can't see. In case the repository exists, it also prints how to connect the directory to it.
 - **An `origin` remote:** `new` prints `gh repo edit`, and the other commands print it only when they change one of the settings it uses. It's safe to run again. To change the topics, run `add github` with `--topics`, which also removes the ones you leave out. It finds those by comparing the new topics with the ones saved in `bartleby.toml`, not with GitHub. So if you delete a topic from the file by hand, or don't run the printed command, remove that topic on GitHub yourself.
 - **What the commands set:** the description from `tagline`, the website from `page_url`, and the topics from `topics`. They leave out a setting that isn't saved. When `add readme` changes the tagline of a project with an `origin`, it prints how to set the description.
 - **Topics:** `new`, `init`, and `add github` ask for them once, and an empty answer is saved as `[]`. The question offers the keywords in `package.json` or `pyproject.toml`, in the form GitHub accepts: `Node.js` becomes `node-js`.

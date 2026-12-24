@@ -410,13 +410,13 @@ window.BARTLEBY_DEMO = {
 			"Could not draw \"%value%\" on the icon: the bundled Charter font doesn't have that letter.",
 			"Pick a letter Charter has, such as one from the Latin alphabet."
 		],
-		"folderNotEmpty": [
-			"Could not make a new project in %name%: that folder already has files in it.",
-			"Pick a folder that doesn't exist yet, or run bartleby init in %name% to add Bartleby to the project there."
+		"directoryNotEmpty": [
+			"Could not make a new project in %name%: that directory already has files in it.",
+			"Pick a directory that doesn't exist yet, or run bartleby init in %name% to add Bartleby to the project there."
 		],
 		"path": [
-			"Could not use \"\" as the path: it has no folder name in it.",
-			"Pass a folder name, as in bartleby new demo."
+			"Could not use \"\" as the path: it has no directory name in it.",
+			"Pass a directory name, as in bartleby new demo."
 		],
 		"tagline": [
 			"Could not use the value of --tagline: it's empty.",

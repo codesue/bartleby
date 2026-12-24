@@ -29,7 +29,7 @@ npm run format
 
 A few kinds of change need one more check:
 
-- **What the package ships**, such as `package.json` or a file added to or removed from `templates/` or `assets/`. Pack Bartleby and install it into an empty folder:
+- **What the package ships**, such as `package.json` or a file added to or removed from `templates/` or `assets/`. Pack Bartleby and install it into an empty directory:
 
   ```sh
   npm run test:packed
@@ -49,7 +49,7 @@ A few kinds of change need one more check:
 
 ## Try a change by hand
 
-Build Bartleby, then run it in a scratch folder:
+Build Bartleby, then run it in a scratch directory:
 
 ```sh
 npm run build
@@ -74,10 +74,10 @@ The npm package ships `dist/`, `assets/`, and `templates/`. It leaves out `docs/
 These are deliberate choices, not accidents of the code. Change one only on purpose.
 
 - **Bartleby writes files and prints commands.** It never deletes a file, commits, tags, pushes, publishes, or sends anything. It reads git to tailor what it prints, but never changes it.
-- **It remembers only what you can see.** Settings live in the project's `bartleby.toml`. Bartleby writes nothing to the home folder, so people who share a computer don't share settings.
+- **It remembers only what you can see.** Settings live in the project's `bartleby.toml`. Bartleby writes nothing to the home directory, so people who share a computer don't share settings.
 - **`bartleby.toml` records the configuration that was used.** When a command uses a project setting, it saves it, whether the value came from a flag, an answer, or the project's files. That way, nobody has to remember a flag. Choices for a single run, such as `--dry-run` or a post's title, aren't settings. When the project has its own record, such as the version in `package.json` or the license in `LICENSE`, that's the one that counts.
-- **Drafts stay out of git without your help.** They go in `.bartleby/drafts/`, and `.bartleby/.gitignore` ignores that folder. Bartleby adds no line to a project's `.gitignore` for drafts and never edits the global gitignore.
-- **Output is plain.** The name carries the Melville joke, so flags, folders, messages, and errors stay plain.
+- **Drafts stay out of git without your help.** They go in `.bartleby/drafts/`, and `.bartleby/.gitignore` ignores that directory. Bartleby adds no line to a project's `.gitignore` for drafts and never edits the global gitignore.
+- **Output is plain.** The name carries the Melville joke, so flags, directories, messages, and errors stay plain.
 - **Projects have no license by default.** Bartleby itself has the MIT License. We still don't take pull requests, and its pull request template says so.
 - **The byline goes in the site footer only,** not in READMEs, release notes, posts, or newsletters.
 - **The main branch is always `main`.** Bartleby doesn't look for other names.

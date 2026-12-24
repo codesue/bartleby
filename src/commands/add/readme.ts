@@ -57,7 +57,7 @@ export function readmeNeeds(
 
 /**
  * The project's name, asking if it wasn't passed or saved. The question offers
- * the name in `details`, or else the name of `root`, the project folder.
+ * the name in `details`, or else the name of `root`, the project directory.
  */
 export async function nameValue(
 	flag: string | undefined,

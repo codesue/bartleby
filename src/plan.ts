@@ -36,7 +36,7 @@ export type PlannedFile = {
 
 export type Outcome = {
 	file: PlannedFile;
-	/** The path as shown to the reader: relative to the working folder, with forward slashes. */
+	/** The path as shown to the reader: relative to the working directory, with forward slashes. */
 	display: string;
 } & (
 	| { status: "new" | "update" | "unchanged" }
@@ -60,9 +60,9 @@ export interface PlanOptions extends WriteOptions {
 	warnBeforeReplacing?: boolean;
 }
 
-/** True when `file` is `folder` or inside it, on any drive or system. */
-export function isInside(folder: string, file: string): boolean {
-	const relative = path.relative(folder, file);
+/** True when `file` is `directory` or inside it, on any drive or system. */
+export function isInside(directory: string, file: string): boolean {
+	const relative = path.relative(directory, file);
 	return (
 		relative !== ".." &&
 		!relative.startsWith(`..${path.sep}`) &&
@@ -118,7 +118,7 @@ export class Plan {
 		return this;
 	}
 
-	/** Relative to the working folder when it's inside it, else absolute. */
+	/** Relative to the working directory when it's inside it, else absolute. */
 	display(absolute: string): string {
 		const shown = isInside(this.cwd, absolute)
 			? path.relative(this.cwd, absolute) || "."
@@ -135,10 +135,11 @@ async function readExisting(
 		return await readFile(file.path);
 	} catch (error) {
 		const code = (error as NodeJS.ErrnoException).code;
-		if (code === "EISDIR") throw errors.pathIsFolder(plan.display(file.path));
-		// A file where a folder should be gives ENOTDIR on macOS and Linux, ENOENT on Windows.
+		if (code === "EISDIR")
+			throw errors.pathIsDirectory(plan.display(file.path));
+		// A file where a directory should be gives ENOTDIR on macOS and Linux, ENOENT on Windows.
 		if (code === "ENOENT" || code === "ENOTDIR") {
-			await checkFolders(plan, file);
+			await checkDirectories(plan, file);
 			return undefined;
 		}
 		throw errors.cannotReadFile(
@@ -148,15 +149,18 @@ async function readExisting(
 	}
 }
 
-/** Fails if a file stands where one of the file's folders needs to be. */
-async function checkFolders(plan: Plan, file: PlannedFile): Promise<void> {
-	let folder = path.dirname(file.path);
-	while (folder !== path.dirname(folder)) {
-		const info = await stat(folder).catch(() => undefined);
+/** Fails if a file stands where one of the file's directories needs to be. */
+async function checkDirectories(plan: Plan, file: PlannedFile): Promise<void> {
+	let directory = path.dirname(file.path);
+	while (directory !== path.dirname(directory)) {
+		const info = await stat(directory).catch(() => undefined);
 		if (info?.isDirectory()) return;
 		if (info)
-			throw errors.pathUnderFile(plan.display(file.path), plan.display(folder));
-		folder = path.dirname(folder);
+			throw errors.pathUnderFile(
+				plan.display(file.path),
+				plan.display(directory),
+			);
+		directory = path.dirname(directory);
 	}
 }
 

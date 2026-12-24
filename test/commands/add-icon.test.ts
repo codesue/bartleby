@@ -77,7 +77,7 @@ describe("bartleby add icon", () => {
 		expect(result.stdout).toMatch(/^Wrote public\/favicon\.svg\n/);
 	});
 
-	it("writes to the folder named by --out, and to it again without --out", async () => {
+	it("writes to the directory named by --out, and to it again without --out", async () => {
 		const dir = await tempDir();
 		await mkdir(path.join(dir, "public"));
 		const result = await cli(
@@ -241,7 +241,7 @@ describe("bartleby add icon", () => {
 		);
 		expect(result.stdout).toMatch(/^Wrote my icons\/favicon\.svg\n/);
 
-		// The folder is saved, so the command finds the icons again.
+		// The directory is saved, so the command finds the icons again.
 		const fix = ["--accent", "moss", "--force"];
 		await cli(["add", "icon", ...fix], { cwd: dir });
 		expect(await read(dir, "my icons/favicon.svg")).toContain('fill="#8db872"');

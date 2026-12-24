@@ -54,7 +54,7 @@ describe("bartleby add styles", () => {
 		);
 	});
 
-	it("saves the folder relative to the project, and uses it again", async () => {
+	it("saves the directory relative to the project, and uses it again", async () => {
 		const dir = await tempDir();
 		const out = path.join(dir, "docs", "styles");
 		await cli(["add", "styles", "--out", out], { cwd: dir });
@@ -67,17 +67,17 @@ describe("bartleby add styles", () => {
 		);
 	});
 
-	it("refuses an empty --out, instead of writing into the top folder", async () => {
+	it("refuses an empty --out, instead of writing into the top-level directory", async () => {
 		const dir = await tempDir();
 		const result = await cli(["add", "styles", "--out", ""], { cwd: dir });
 		expect(result.code).toBe(2);
 		expect(result.stderr).toBe(
-			"Could not use the value of --out: it's empty.\nPass --out with a folder, such as --out public, or leave it out.\n",
+			"Could not use the value of --out: it's empty.\nPass --out with a directory, such as --out public, or leave it out.\n",
 		);
 		expect((await snapshotTree(dir)).size).toBe(0);
 	});
 
-	it("saves the project's top folder as a dot", async () => {
+	it("saves the project's top-level directory as a dot", async () => {
 		const dir = await tempDir();
 		await cli(["add", "styles", "--out", "."], { cwd: dir });
 		expect(await readFile(path.join(dir, "bartleby.toml"), "utf8")).toContain(

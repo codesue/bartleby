@@ -224,7 +224,7 @@ const commands: Record<string, Case> = {
 	"draft newsletter note": {
 		args: ["draft", "newsletter", "note", "--subject", "New icons"],
 	},
-	"draft post release, in the release's folder": {
+	"draft post release, in the release's directory": {
 		args: [
 			"draft",
 			"post",
@@ -262,7 +262,7 @@ const commands: Record<string, Case> = {
 		],
 		existing: released,
 	},
-	"new in the current, empty folder": {
+	"new in the current, empty directory": {
 		args: [
 			"new",
 			".",

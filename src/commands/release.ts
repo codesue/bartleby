@@ -21,7 +21,7 @@ import {
 } from "../config.js";
 import type { Context } from "../context.js";
 import { type GitState, readGit } from "../git.js";
-import { DRAFTS_FOLDER } from "../gitignore.js";
+import { DRAFTS_DIRECTORY } from "../gitignore.js";
 import { localDate } from "../inputs.js";
 import { errors, problems, questions, report } from "../messages.js";
 import { editedFiles, Plan, runPlan, type WriteOptions } from "../plan.js";
@@ -430,7 +430,7 @@ async function planNotes(
 	};
 	const notes = path.join(
 		plan.cwd,
-		DRAFTS_FOLDER,
+		DRAFTS_DIRECTORY,
 		formatted,
 		"release-notes.md",
 	);
@@ -459,9 +459,9 @@ interface Released {
 	versionFiles: VersionFiles;
 	registries: Registry[];
 	steps: BranchSteps;
-	/** The files to commit, relative to the project's folder. */
+	/** The files to commit, relative to the project's directory. */
 	files: string[];
-	/** The release notes, relative to the project's folder. A dev version has none. */
+	/** The release notes, relative to the project's directory. A dev version has none. */
 	notes?: string;
 }
 

@@ -9,7 +9,7 @@ import {
 } from "./config.js";
 import type { Context } from "./context.js";
 import type { BartlebyError } from "./errors.js";
-import { publicFolder } from "./files.js";
+import { publicDirectory } from "./files.js";
 import { pagesAddress } from "./github.js";
 import { errors, problems, questions, webAddress } from "./messages.js";
 import { lineProblem, type TextQuestion } from "./prompter.js";
@@ -81,16 +81,16 @@ export async function directoryValue(
 ): Promise<string> {
 	if (flagValue !== undefined) {
 		// Saved with forward slashes and no computer's own path, so it works for everyone.
-		const folder = path.resolve(root, folderFlag("--out", flagValue));
-		const relative = path.relative(root, folder);
+		const directory = path.resolve(root, directoryFlag("--out", flagValue));
+		const relative = path.relative(root, directory);
 		return relative.split(path.sep).join("/") || ".";
 	}
-	return textSetting(config, key) ?? (await publicFolder(root, fallback));
+	return textSetting(config, key) ?? (await publicDirectory(root, fallback));
 }
 
-/** A folder from a flag. An empty one, such as from an unset shell variable, is an error. */
-export function folderFlag(flag: string, value: string): string {
-	if (!value.trim()) throw errors.emptyFolder(flag);
+/** A directory from a flag. An empty one, such as from an unset shell variable, is an error. */
+export function directoryFlag(flag: string, value: string): string {
+	if (!value.trim()) throw errors.emptyDirectory(flag);
 	return value;
 }
 

@@ -134,7 +134,7 @@ describe("bartleby draft post", () => {
 	});
 
 	describe("--out", () => {
-		it("writes to that folder instead, with no .bartleby/.gitignore", async () => {
+		it("writes to that directory instead, with no .bartleby/.gitignore", async () => {
 			const cwd = await tempDir();
 			const result = await cli([...note, ...flags, "--out", "site/posts"], {
 				cwd,

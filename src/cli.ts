@@ -144,7 +144,7 @@ export function buildProgram(outerCtx: Context): Command {
 				ctx.prompter = new NonInteractivePrompter(true);
 		});
 
-	// new writes only into an empty folder.
+	// new writes only into an empty directory.
 	neverReplaces(
 		siteOptions(
 			program
@@ -157,8 +157,8 @@ export function buildProgram(outerCtx: Context): Command {
 			.option("--topics <list>", help.add.github.topics)
 			.option("--license <id>", help.new.license)
 			.addHelpText("after", `\n${help.examples.new}`),
-	).action(async (folder: string | undefined, options) => {
-		await newProject(folder, options, ctx);
+	).action(async (directory: string | undefined, options) => {
+		await newProject(directory, options, ctx);
 	});
 
 	writes(

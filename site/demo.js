@@ -346,7 +346,7 @@
 	}
 
 	/**
-	 * A folder name or tagline as new prints it in a command: in single quotes
+	 * A directory name or tagline as new prints it in a command: in single quotes
 	 * if it has spaces or symbols, as src/shell.ts does.
 	 */
 	function shellQuote(value) {
@@ -358,7 +358,7 @@
 		const { name, tagline, license, initial } = form;
 		if (!name) return printError(DATA.errors.path);
 		if (project?.name === name)
-			return printError(DATA.errors.folderNotEmpty, { name });
+			return printError(DATA.errors.directoryNotEmpty, { name });
 		if (!tagline) return printError(DATA.errors.tagline);
 		const accent = await checkedAccent(form);
 		if (!accent) return;
@@ -390,7 +390,7 @@
 		else await replaceIcon(form, accent);
 	}
 
-	/** Before new, add icon writes the icons and bartleby.toml in the folder it's in. */
+	/** Before new, add icon writes the icons and bartleby.toml in the directory it's in. */
 	async function startWithIcon(form, accent) {
 		await printReport(linesFor(form, DATA.icon.alone));
 		if (form.dryRun) return;
@@ -575,25 +575,25 @@
 		return `<pre><code>${escapeHtml(fileText(path))}</code></pre>`;
 	}
 
-	/** The list of files, with a row for each folder above the first file in it. */
+	/** The list of files, with a row for each directory above the first file in it. */
 	function treeHtml() {
 		const listed = new Set();
 		const rows = [];
 		for (const { path, state } of project.files) {
-			const folders = path.split("/");
-			const name = folders.pop();
-			for (const [depth, folder] of folders.entries()) {
-				const folderPath = folders.slice(0, depth + 1).join("/");
-				if (listed.has(folderPath)) continue;
-				listed.add(folderPath);
+			const directories = path.split("/");
+			const name = directories.pop();
+			for (const [depth, directory] of directories.entries()) {
+				const directoryPath = directories.slice(0, depth + 1).join("/");
+				if (listed.has(directoryPath)) continue;
+				listed.add(directoryPath);
 				rows.push(
-					`<li><span class="d" style="padding-left:${depth * 14}px">${escapeHtml(folder)}/</span></li>`,
+					`<li><span class="d" style="padding-left:${depth * 14}px">${escapeHtml(directory)}/</span></li>`,
 				);
 			}
 			const dot = state
 				? `<i class="st ${state}" aria-label="${state}"></i>`
 				: "";
-			const indent = 8 + folders.length * 14;
+			const indent = 8 + directories.length * 14;
 			rows.push(
 				`<li><button type="button" data-p="${escapeHtml(path)}" aria-current="${path === openFile}" style="padding-left:${indent}px"><span>${escapeHtml(name)}</span>${dot}</button></li>`,
 			);
@@ -608,12 +608,12 @@
 			return;
 		}
 		box.style.setProperty("--accent-f", project.accent.soft);
-		const folder = project.iconOnly ? "." : escapeHtml(project.name);
+		const directory = project.iconOnly ? "." : escapeHtml(project.name);
 		let legend = `<span><i style="background:var(--accent-f)"></i>new</span>`;
 		if (project.files.some(({ state }) => state === "changed"))
 			legend += `<span><i style="background:var(--ink-muted)"></i>changed</span>`;
 		box.innerHTML = `
-			<div class="fh"><span class="n">${folder}/</span><span class="c">${project.files.length} files</span></div>
+			<div class="fh"><span class="n">${directory}/</span><span class="c">${project.files.length} files</span></div>
 			<div class="ex">
 				<div><ul class="tree" aria-label="Files">${treeHtml()}</ul><p class="legend">${legend}</p></div>
 				<section class="view" id="view" tabindex="0" aria-label="${escapeHtml(openFile)}">${fileHtml(openFile)}</section>
@@ -872,7 +872,7 @@
 	const COMMANDS = [
 		{
 			command: "bartleby new",
-			does: "Makes a new folder with a README, changelog, GitHub templates, and project page.",
+			does: "Makes a new directory with a README, changelog, GitHub templates, and project page.",
 		},
 		{
 			command: "bartleby init",

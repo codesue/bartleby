@@ -33,7 +33,7 @@ describe("BartlebyError", () => {
 			expect(error.next).toMatch(/[.?]$/);
 		});
 
-		// An error such as "Could not check this folder" has no value to name.
+		// An error such as "Could not check this directory" has no value to name.
 		if (make.length > 0)
 			it("names the value in what happened", () => {
 				expect(error.what).toContain("VALUE");

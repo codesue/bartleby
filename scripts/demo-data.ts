@@ -3,7 +3,7 @@
 // Run it with: npm run demo (it builds Bartleby first).
 // test/demo-data.test.ts fails when site/demo-data.js is out of date.
 //
-// The commands run in a temporary folder with the demo's sample values. The
+// The commands run in a temporary directory with the demo's sample values. The
 // sample values are then swapped for markers such as %name%, and demo.js
 // puts in the values someone types on the page.
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
@@ -131,7 +131,7 @@ export interface DemoData {
 		paths: string[];
 		/** The first run, which writes the icon files. */
 		first: Report;
-		/** A run in a folder that isn't a project yet, which also writes bartleby.toml. */
+		/** A run in a directory that isn't a project yet, which also writes bartleby.toml. */
 		alone: Report & { toml: string };
 		/** A run with the same values, which leaves them as they are. */
 		same: Report;
@@ -158,7 +158,12 @@ export interface DemoData {
 	};
 	/** Each error's lines, with %value% for the value that was wrong. */
 	errors: Record<
-		"accent" | "initial" | "notInFont" | "folderNotEmpty" | "path" | "tagline",
+		| "accent"
+		| "initial"
+		| "notInFont"
+		| "directoryNotEmpty"
+		| "path"
+		| "tagline",
 		string[]
 	>;
 }
@@ -211,7 +216,7 @@ function markSample(text: string): string {
 }
 
 /**
- * A line after the files, with %path% for the folder in `cd` and
+ * A line after the files, with %path% for the directory in `cd` and
  * %description% for the tagline in `gh repo edit`, since new quotes them
  * for the shell there.
  */
@@ -267,17 +272,17 @@ function readmeHtml(markdown: string): string {
 		.trimEnd();
 }
 
-/** The path after "Wrote" or "Would write" in a report line, inside `folder`. */
-function writtenPath(line: string, folder: string): string {
+/** The path after "Wrote" or "Would write" in a report line, inside `directory`. */
+function writtenPath(line: string, directory: string): string {
 	const match = line.match(
-		new RegExp(`^(?:Wrote|Would write) ${folder}/(\\S+)`),
+		new RegExp(`^(?:Wrote|Would write) ${directory}/(\\S+)`),
 	);
 	if (!match?.[1]) throw new Error(`Expected a written file in: ${line}`);
 	return match[1];
 }
 
-/** A new temporary folder for one run. */
-async function folder(made: string[]): Promise<string> {
+/** A new temporary directory for one run. */
+async function directory(made: string[]): Promise<string> {
 	const dir = await mkdtemp(path.join(tmpdir(), "bartleby-demo-"));
 	made.push(dir);
 	return dir;
@@ -301,7 +306,7 @@ async function newProject(
 		...ASKED,
 		...(license ? ["--license", "MIT"] : []),
 	];
-	const cwd = await folder(made);
+	const cwd = await directory(made);
 	const dry = await bartleby(run, [...argv, "--dry-run"], cwd);
 	const done = await bartleby(run, argv, cwd);
 	const count = done.stdout.findIndex((line) => !line.startsWith("Wrote "));
@@ -460,16 +465,16 @@ export async function demoData(run: Run): Promise<DemoData> {
 			await bartleby(run, icon("Ж", SAMPLE.accent), project, { code: 1 })
 		).stderr.map((line) => line.replaceAll("Ж", "%value%"));
 
-		// add icon in a folder that isn't a project yet.
+		// add icon in a directory that isn't a project yet.
 		const alone = icon(SAMPLE.initial, SAMPLE.accent);
-		const aloneDir = await folder(made);
+		const aloneDir = await directory(made);
 		const aloneDry = await bartleby(run, [...alone, "--dry-run"], aloneDir);
 		const aloneDone = await bartleby(run, alone, aloneDir);
 		const toml = await readFile(path.join(aloneDir, "bartleby.toml"), "utf8");
 
 		// new with an empty path or tagline, as the demo passes an empty field.
 		const empty = async (argv: string[]) =>
-			(await bartleby(run, argv, await folder(made), { code: 2 })).stderr;
+			(await bartleby(run, argv, await directory(made), { code: 2 })).stderr;
 		const withTagline = (tagline: string) => {
 			const argv = [...plain.argv];
 			argv[argv.indexOf("--tagline") + 1] = tagline;
@@ -503,7 +508,7 @@ export async function demoData(run: Run): Promise<DemoData> {
 				accent: await error("nope", icon(SAMPLE.initial, "nope")),
 				initial: await error("LL", icon("LL", SAMPLE.accent)),
 				notInFont,
-				folderNotEmpty: notEmpty.stderr.map(markSample),
+				directoryNotEmpty: notEmpty.stderr.map(markSample),
 				path: emptyPath,
 				tagline: emptyTagline,
 			},

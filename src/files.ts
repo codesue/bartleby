@@ -5,13 +5,13 @@ import { describeFsError, errors } from "./messages.js";
 
 export const README_FILE = "README.md";
 
-/** The folder for the project page: index.md and the files beside it. */
-export const PAGE_FOLDER = "site";
+/** The directory for the project page: index.md and the files beside it. */
+export const PAGE_DIRECTORY = "site";
 
-/** The page you edit, relative to the project's folder. */
-export const PAGE_FILE = `${PAGE_FOLDER}/index.md`;
+/** The page you edit, relative to the project's directory. */
+export const PAGE_FILE = `${PAGE_DIRECTORY}/index.md`;
 
-/** True if there's a file or folder at this path. */
+/** True if there's a file or directory at this path. */
 export async function exists(file: string): Promise<boolean> {
 	const info = await stat(file).catch(() => undefined);
 	return info !== undefined;
@@ -29,7 +29,7 @@ export async function readIfExists(
 		return await readFile(file, "utf8");
 	} catch (error) {
 		const code = (error as NodeJS.ErrnoException).code;
-		// ENOTDIR: a file stands where one of its folders would be.
+		// ENOTDIR: a file stands where one of its directories would be.
 		if (code === "ENOENT" || code === "ENOTDIR") return undefined;
 		throw errors.cannotReadFile(shown, describeFsError(error, "read"));
 	}
@@ -45,10 +45,11 @@ export async function readBytes(file: string, shown: string): Promise<Buffer> {
 }
 
 /**
- * Where a command writes files a website serves, unless --out names a folder:
- * `public` if the project has one, as Astro and Vite sites do, else `fallback`.
+ * Where a command writes files a website serves, unless --out names a
+ * directory: `public` if the project has one, as Astro and Vite sites do, else
+ * `fallback`.
  */
-export async function publicFolder(
+export async function publicDirectory(
 	root: string,
 	fallback: string,
 ): Promise<string> {

@@ -100,7 +100,7 @@ describe("bartleby update", () => {
 		);
 	});
 
-	it("updates styles in the folder saved as styles_directory", async () => {
+	it("updates styles in the directory saved as styles_directory", async () => {
 		const cwd = await tempDir();
 		await cli(["add", "styles", "--out", "look"], { cwd });
 		await write(cwd, { "look/bartleby.css": "/* old */\n" });
@@ -158,13 +158,13 @@ describe("bartleby update", () => {
 		},
 	);
 
-	it("explains a folder with nothing to update", async () => {
+	it("explains a directory with nothing to update", async () => {
 		const cwd = await tempDir();
 		await write(cwd, { "README.md": "# Mine\n" });
 		const result = await cli(["update"], { cwd });
 		expect(result.code).toBe(1);
 		expect(result.stderr).toContain(
-			"Could not update this folder: it has no files that Bartleby updates.",
+			"Could not update this directory: it has no files that Bartleby updates.",
 		);
 	});
 });

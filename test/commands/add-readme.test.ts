@@ -46,7 +46,7 @@ describe("bartleby add readme", () => {
 		});
 	});
 
-	it("asks for missing values in a terminal, offering the folder name", async () => {
+	it("asks for missing values in a terminal, offering the directory name", async () => {
 		const dir = await tempDir();
 		const asked: TextQuestion[] = [];
 		const prompter = new FakePrompter({

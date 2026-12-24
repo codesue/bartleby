@@ -37,7 +37,7 @@ import {
 	repositoryDetails,
 } from "./repository.js";
 
-/** It writes only into an empty folder, so there's nothing for --force to replace. */
+/** It writes only into an empty directory, so there's nothing for --force to replace. */
 export interface NewOptions extends Omit<AddSiteOptions, "force"> {
 	registries?: string;
 	topics?: string;
@@ -45,16 +45,16 @@ export interface NewOptions extends Omit<AddSiteOptions, "force"> {
 }
 
 /**
- * The folder from the argument, or from a question in a terminal. Outside
+ * The directory from the argument, or from a question in a terminal. Outside
  * one, the error for a missing path also names what's missing from `needs`.
  */
-async function chooseFolder(
+async function chooseDirectory(
 	argument: string | undefined,
 	needs: Needs,
 	ctx: Context,
 ): Promise<string> {
 	if (argument !== undefined) {
-		// An empty path would be the current folder, which you'd name with ".".
+		// An empty path would be the current directory, which you'd name with ".".
 		if (!argument.trim()) throw errors.invalidPath(argument);
 		return argument;
 	}
@@ -74,19 +74,19 @@ async function chooseFolder(
 }
 
 /**
- * What an empty folder can still hold: the repository in a clone of an empty
- * one, and the file Finder leaves in a folder it opens.
+ * What an empty directory can still hold: the repository in a clone of an empty
+ * one, and the file Finder leaves in a directory it opens.
  */
 const NOT_FILES = [".git", ".DS_Store"];
 
-/** Fails unless `root` is missing or an empty folder. */
+/** Fails unless `root` is missing or an empty directory. */
 async function checkEmpty(root: string, shown: string): Promise<void> {
 	const info = await stat(root).catch(() => undefined);
 	if (!info) return;
-	if (!info.isDirectory()) throw errors.folderIsFile(shown);
+	if (!info.isDirectory()) throw errors.directoryIsFile(shown);
 	const names = await readdir(root);
 	if (names.some((name) => !NOT_FILES.includes(name)))
-		throw errors.folderNotEmpty(shown);
+		throw errors.directoryNotEmpty(shown);
 }
 
 /**
@@ -101,7 +101,7 @@ async function repositorySteps(
 	github: RepositoryDetails | undefined,
 	ctx: Context,
 ): Promise<(Step | undefined)[]> {
-	// Without .git here, git would answer for a repository this folder is in.
+	// Without .git here, git would answer for a repository this directory is in.
 	const starts = !(await exists(path.join(root, ".git")));
 	const git = starts ? undefined : await readGit(root);
 	const pushes = git?.hasOrigin ?? false;
@@ -119,12 +119,12 @@ async function repositorySteps(
 }
 
 /**
- * Makes a new project folder with a README, changelog, project page, Pages
+ * Makes a new project directory with a README, changelog, project page, Pages
  * workflow, and .github/, plus .gitignore and bartleby.toml, and LICENSE only
  * with --license. The styles and favicons come with the page, from build site.
  */
 export async function newProject(
-	folderArgument: string | undefined,
+	directoryArgument: string | undefined,
 	options: NewOptions,
 	ctx: Context,
 ) {
@@ -139,8 +139,8 @@ export async function newProject(
 
 	const config: ProjectConfig = { raw: {} };
 	const needs = siteNeeds(options, config);
-	const folder = await chooseFolder(folderArgument, needs, ctx);
-	const root = path.resolve(ctx.cwd, folder);
+	const directory = await chooseDirectory(directoryArgument, needs, ctx);
+	const root = path.resolve(ctx.cwd, directory);
 	const plan = new Plan(ctx.cwd);
 	const shown = plan.display(root);
 	await checkEmpty(root, shown);

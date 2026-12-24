@@ -43,7 +43,7 @@ const FILES = [
 ];
 
 describe("bartleby new", () => {
-	it("makes a folder with every file, .gitignore, and bartleby.toml", async () => {
+	it("makes a directory with every file, .gitignore, and bartleby.toml", async () => {
 		const dir = await tempDir();
 		const result = await cli(["new", "demo", ...flags], { cwd: dir });
 		expect(result.code).toBe(0);
@@ -193,14 +193,14 @@ describe("bartleby new", () => {
 		);
 	});
 
-	it("refuses a folder with files in it, and suggests bartleby init", async () => {
+	it("refuses a directory with files in it, and suggests bartleby init", async () => {
 		const dir = await tempDir();
 		await mkdir(path.join(dir, "demo"));
 		await writeFile(path.join(dir, "demo", "notes.txt"), "mine\n");
 		const result = await cli(["new", "demo", ...flags], { cwd: dir });
 		expect(result.code).toBe(1);
 		expect(result.stderr).toMatch(
-			/^Could not make a new project in demo: that folder already has files in it\.\n.*bartleby init in demo/,
+			/^Could not make a new project in demo: that directory already has files in it\.\n.*bartleby init in demo/,
 		);
 		expect([...(await snapshotTree(path.join(dir, "demo"))).keys()]).toEqual([
 			"notes.txt",
@@ -215,7 +215,7 @@ describe("bartleby new", () => {
 		expect(result.stderr).toMatch(/a file with that name is already there/);
 	});
 
-	it("writes into an empty folder, and the current one without cd", async () => {
+	it("writes into an empty directory, and the current one without cd", async () => {
 		const dir = await tempDir();
 		const result = await cli(["new", ".", ...flags], { cwd: dir });
 		expect(result.code).toBe(0);
@@ -268,7 +268,7 @@ describe("bartleby new", () => {
 		expect(result.stdout).not.toContain("gh repo");
 	});
 
-	it("quotes the folder in the cd step so a shell reads it literally", async () => {
+	it("quotes the directory in the cd step so a shell reads it literally", async () => {
 		const dir = await tempDir();
 		const result = await cli(["new", "cost$HOME", ...flags], { cwd: dir });
 		expect(result.code).toBe(0);
@@ -359,7 +359,7 @@ describe("bartleby new", () => {
 		);
 	});
 
-	it("refuses an empty path, instead of writing into the current folder", async () => {
+	it("refuses an empty path, instead of writing into the current directory", async () => {
 		const dir = await tempDir();
 		const result = await cli(["new", "", ...flags], { cwd: dir });
 		expect(result.code).toBe(2);

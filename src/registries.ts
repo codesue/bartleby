@@ -72,14 +72,14 @@ export function parseRegistries(value: string): Registry[] {
  * Detects the registries from the project's files: npm for a package.json
  * that isn't private, PyPI for a pyproject.toml with a [project] table.
  */
-export async function detectRegistries(folder: string): Promise<Registry[]> {
+export async function detectRegistries(directory: string): Promise<Registry[]> {
 	const found: Registry[] = [];
 
-	const manifest = await readPackageJson(folder);
+	const manifest = await readPackageJson(directory);
 	if (manifest && manifest.data.private !== true) found.push("npm");
 
 	const pyproject = await readIfExists(
-		path.join(folder, "pyproject.toml"),
+		path.join(directory, "pyproject.toml"),
 		"pyproject.toml",
 	);
 	if (

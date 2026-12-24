@@ -11,7 +11,7 @@ In each command, replace `OWNER` with your GitHub username or organization, and 
 
 ## Create the repository
 
-If the project is on GitHub already, skip this step. If it isn't, commit your work, then run this command in the project's folder:
+If the project is on GitHub already, skip this step. If it isn't, commit your work, then run this command in the project's directory:
 
 ```sh
 gh repo create OWNER/REPO --private --source . --push

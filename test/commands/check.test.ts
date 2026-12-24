@@ -292,13 +292,13 @@ keywords = ["web fonts", "css"]
 		);
 	});
 
-	it("explains a folder with nothing to check", async () => {
+	it("explains a directory with nothing to check", async () => {
 		const cwd = await tempDir();
 		await write(cwd, { "README.md": "# Mine\n" });
 		const result = await cli(["check"], { cwd });
 		expect(result.code).toBe(1);
 		expect(result.stderr).toContain(
-			"Could not check this folder: it has no files from Bartleby.",
+			"Could not check this directory: it has no files from Bartleby.",
 		);
 	});
 });

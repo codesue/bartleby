@@ -32,7 +32,7 @@ bartleby release 0.1.0-rc.0
 
 Replace `0.1.0-rc.0` with the candidate's version. `bartleby release` leaves what's under Unreleased where it is, and says in the release notes that this is a candidate. Run the commands it prints: they start the release branch, commit, and push it.
 
-To try the npm package, pack it into a new folder next to the project and install it there, so the version you use day to day stays as it is:
+To try the npm package, pack it into a new directory next to the project and install it there, so the version you use day to day stays as it is:
 
 ```sh
 mkdir -p ../candidate-npm
@@ -42,7 +42,7 @@ npm init -y
 npm install ./*.tgz
 ```
 
-`npm init -y` gives the folder its own `package.json`, so npm installs the candidate there and not in a project above it. Try the candidate, such as with `npx`, then delete the folder.
+`npm init -y` gives the directory its own `package.json`, so npm installs the candidate there and not in a project above it. Try the candidate, such as with `npx`, then delete the directory.
 
 To try the Python package, build it in a new virtual environment next to the project and install it there:
 
@@ -53,7 +53,7 @@ python -m venv ../candidate-pypi
 ../candidate-pypi/bin/pip install ../candidate-pypi/dist/*.whl
 ```
 
-Try the candidate with `../candidate-pypi/bin/python`, then delete the folder.
+Try the candidate with `../candidate-pypi/bin/python`, then delete the directory.
 
 To fix what you find, fix it on main, then cherry-pick the fix onto the release branch and set the next candidate's version:
 

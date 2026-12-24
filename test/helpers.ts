@@ -96,7 +96,7 @@ afterEach(async () => {
 	);
 });
 
-/** An empty temporary folder, removed after the test. */
+/** An empty temporary directory, removed after the test. */
 export async function tempDir(): Promise<string> {
 	const dir = await mkdtemp(path.join(tmpdir(), "bartleby-test-"));
 	made.push(dir);

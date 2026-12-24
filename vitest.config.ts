@@ -11,7 +11,7 @@ export default defineConfig({
 				},
 			},
 			{
-				// Packs the package, installs it into an empty folder, and runs it.
+				// Packs the package, installs it into an empty directory, and runs it.
 				// Slow, so it runs on its own: npm run test:packed
 				test: {
 					name: "packed",

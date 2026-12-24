@@ -45,7 +45,7 @@ export const help = {
 	templatesHeading: "Templates:",
 	/** Each command's line in bartleby --help. The command's own help says more. */
 	summaries: {
-		new: "Start a new project in its own folder.",
+		new: "Start a new project in its own directory.",
 		init: "Add Bartleby to a project you already have.",
 		add: "Add one thing, such as a README or favicons.",
 		build: "Build the project page from site/index.md.",
@@ -132,7 +132,7 @@ export const help = {
 		styles: {
 			description:
 				"Add bartleby.css, the shared design tokens and base styles, and fonts.css with the web fonts it loads.",
-			out: "Folder to write to, saved as styles_directory in bartleby.toml. Defaults to the saved folder, then public/ if there is one, then styles/.",
+			out: "Directory to write to, saved as styles_directory in bartleby.toml. Defaults to the saved directory, then public/ if there is one, then styles/.",
 		},
 		readme: {
 			description:
@@ -151,7 +151,7 @@ export const help = {
 				"The letter on the icon, such as B. Lowercase letters become capitals.",
 			accent:
 				"An accent name (blue, coral, moss, teal, or plum) or a hex color such as 8db872.",
-			out: "Folder to write to, saved as icons_directory in bartleby.toml. Defaults to the saved folder, then public/ if there is one, then icons/.",
+			out: "Directory to write to, saved as icons_directory in bartleby.toml. Defaults to the saved directory, then public/ if there is one, then icons/.",
 		},
 		changelog: {
 			description:
@@ -188,7 +188,7 @@ export const help = {
 			"Write a draft for you to finish: a blog post, a microblog post, or a newsletter.",
 		post: {
 			description:
-				"Write a Markdown blog post, marked as a draft, into .bartleby/drafts/ or the folder you name with --out. Pick a template.",
+				"Write a Markdown blog post, marked as a draft, into .bartleby/drafts/ or the directory you name with --out. Pick a template.",
 		},
 		microblog: {
 			description:
@@ -231,7 +231,7 @@ export const help = {
 			"One sentence for search results and link previews, up to 160 characters.",
 		tags: "Tags separated by commas, such as css,typescript.",
 		date: "The post's date as YYYY-MM-DD. Defaults to today.",
-		out: "Folder to write to, instead of .bartleby/drafts/.",
+		out: "Directory to write to, instead of .bartleby/drafts/.",
 		subject: "What it's about. The file name comes from it.",
 		releaseVersion:
 			"The release it's about, such as 0.1.0. What changed comes from its section in CHANGELOG.md.",
@@ -283,8 +283,8 @@ export const help = {
 	},
 	new: {
 		description:
-			"Make a new project folder with a README, changelog, project page, Pages workflow, and .github/. The project starts at version 0.1.0-dev.0.",
-		path: "The folder to make, such as demo. It must be empty or not exist yet.",
+			"Make a new project directory with a README, changelog, project page, Pages workflow, and .github/. The project starts at version 0.1.0-dev.0.",
+		path: "The directory to make, such as demo. It must be empty or not exist yet.",
 		license:
 			"Add a LICENSE file: MIT or Apache-2.0. Without it, the project has no license, and its README says so and turns away pull requests.",
 	},
@@ -389,7 +389,7 @@ export const report = {
 	/** After a post is written to .bartleby/drafts/. */
 	draftNext:
 		"Next, write the post, then move it into your site and set draft to false to publish it.",
-	/** After a post is written to the folder named by --out. */
+	/** After a post is written to the directory named by --out. */
 	draftNextOut: "Next, write the post, then set draft to false to publish it.",
 	/** After add site, init, or new writes the Pages workflow. */
 	pagesNext: {
@@ -545,7 +545,7 @@ export const report = {
 	microblogNext: "Next, finish the post, then post it yourself.",
 	newsletterNext: "Next, finish the newsletter, then send it yourself.",
 	/**
-	 * After new. `starts` is true unless the folder is a git repository
+	 * After new. `starts` is true unless the directory is a git repository
 	 * already, and `pushes` is true when that repository has a remote.
 	 */
 	firstCommit: (
@@ -616,7 +616,7 @@ export const questions = {
 		readme: "README.md already exists",
 		changelog: "CHANGELOG.md and RELEASING.md already exist",
 		github: "its files already exist",
-		siteExists: "there's already a site/ folder",
+		siteExists: "there's already a site/ directory",
 		siteIgnored: ".gitignore ignores site/",
 	},
 	/** `file` is package.json or pyproject.toml, and `name` is the license it names. */
@@ -709,7 +709,7 @@ export const problems = {
 	notInCharter:
 		"The bundled Charter font doesn't have that letter. Try one from the Latin alphabet.",
 	notHex: "Type a hex color, such as #8db872.",
-	notPath: "Type a folder name, such as demo.",
+	notPath: "Type a directory name, such as demo.",
 	noSlug: "Use at least one letter or digit, so the post gets a file name.",
 	notWebsite:
 		"Type a full address that starts with https:// or http://, such as https://example.com.",
@@ -760,7 +760,7 @@ export const warnings = {
 		`Warning: ${file} is ${length} characters, over Bluesky's limit of ${limit}. Shorten it before you post it.`,
 	/** `lines` are the ones in .gitignore that ignore site/, such as /site. */
 	pageIgnored: (lines: string[]) =>
-		`Warning: .gitignore ignores site/ with the ${lines.length === 1 ? "line" : "lines"} ${listWords(lines)}, so git leaves out site/index.md and the Pages workflow can't build the page. Remove ${lines.length === 1 ? "that line" : "those lines"}. If another tool, such as MkDocs, builds into site/, set it to build into a different folder first.`,
+		`Warning: .gitignore ignores site/ with the ${lines.length === 1 ? "line" : "lines"} ${listWords(lines)}, so git leaves out site/index.md and the Pages workflow can't build the page. Remove ${lines.length === 1 ? "that line" : "those lines"}. If another tool, such as MkDocs, builds into site/, set it to build into a different directory first.`,
 	/** Another workflow publishes to `registries`, such as npm and PyPI, as publish.yml does. */
 	otherPublisher: (workflow: string, registries: string[], ours: string) =>
 		`Warning: ${workflow} publishes to ${listWords(registries)}, and so does ${ours}, so two workflows would try to publish each release. Delete one of them.`,
@@ -782,11 +782,11 @@ export const warnings = {
 		return `${problem} ${says.length === 1 ? "says" : "say"} this project has no license. ${id ? "To add one," : "Add a license file, then"} run ${rerun}, which replaces files without asking. If the project has no license, remove it from ${file}.`;
 	},
 	/**
-	 * Files Bartleby may replace, in a folder that isn't in a git repository.
+	 * Files Bartleby may replace, in a directory that isn't in a git repository.
 	 * `replacingNow` is true with --force, when there's no chance to commit first.
 	 */
 	noRepository: (files: string[], replacingNow: boolean) =>
-		`Warning: this folder isn't in a git repository, so you can't undo replacing ${listWords(files)}.${replacingNow ? "" : " Run git init and commit your files first."}`,
+		`Warning: this directory isn't in a git repository, so you can't undo replacing ${listWords(files)}.${replacingNow ? "" : " Run git init and commit your files first."}`,
 	/** Files Bartleby may replace that changed since their last commit. */
 	uncommittedChanges: (files: string[], replacingNow: boolean) =>
 		`Warning: ${listWords(files)} ${files.length === 1 ? "has" : "have"} changes that aren't committed, so you can't undo replacing ${files.length === 1 ? "it" : "them"}.${replacingNow ? "" : " Commit the changes first."}`,
@@ -805,7 +805,7 @@ export const warnings = {
 	/** Sections of the page, `file`, with a heading and nothing under it. */
 	emptySections: (file: string, sections: string[]) =>
 		`Warning: ${file} has nothing under ${listWords(sections, "or")}, so the page leaves ${sections.length === 1 ? "it" : "them"} out. Write something there, then run bartleby build site again.`,
-	/** A link in site/ to a folder, or to something that isn't there. */
+	/** A link in site/ to a directory, or to something that isn't there. */
 	linkLeftOut: (link: string) =>
 		`Warning: the page leaves out ${link}, because it's a link that doesn't lead to a file. To include what it leads to, put a copy in site/ instead.`,
 } as const;
@@ -1028,16 +1028,16 @@ export const errors = {
 	invalidPath: (value: string) =>
 		new BartlebyError(
 			`Could not use "${value}" as the path`,
-			"it has no folder name in it",
-			"Pass a folder name, as in bartleby new demo.",
+			"it has no directory name in it",
+			"Pass a directory name, as in bartleby new demo.",
 			EXIT_USAGE,
 		),
-	/** An empty folder flag, such as --out "". */
-	emptyFolder: (flag: string) =>
+	/** An empty directory flag, such as --out "". */
+	emptyDirectory: (flag: string) =>
 		new BartlebyError(
 			`Could not use the value of ${flag}`,
 			"it's empty",
-			`Pass ${flag} with a folder, such as ${flag} public, or leave it out.`,
+			`Pass ${flag} with a directory, such as ${flag} public, or leave it out.`,
 			EXIT_USAGE,
 		),
 	invalidInitial: (value: string) =>
@@ -1111,17 +1111,17 @@ export const errors = {
 			reason,
 			"Fix that, then run the command again.",
 		),
-	folderNotEmpty: (folder: string) =>
+	directoryNotEmpty: (directory: string) =>
 		new BartlebyError(
-			`Could not make a new project in ${folder}`,
-			"that folder already has files in it",
-			`Pick a folder that doesn't exist yet, or run bartleby init in ${folder} to add Bartleby to the project there.`,
+			`Could not make a new project in ${directory}`,
+			"that directory already has files in it",
+			`Pick a directory that doesn't exist yet, or run bartleby init in ${directory} to add Bartleby to the project there.`,
 		),
-	folderIsFile: (folder: string) =>
+	directoryIsFile: (directory: string) =>
 		new BartlebyError(
-			`Could not make a new project in ${folder}`,
+			`Could not make a new project in ${directory}`,
 			"a file with that name is already there",
-			"Pick another folder name.",
+			"Pick another directory name.",
 		),
 	badSavedValue: (file: string, key: string, value: string, expected: string) =>
 		new BartlebyError(
@@ -1181,11 +1181,11 @@ export const errors = {
 			"Use a title with at least one letter or digit.",
 			EXIT_USAGE,
 		),
-	pathIsFolder: (file: string) =>
+	pathIsDirectory: (file: string) =>
 		new BartlebyError(
 			`Could not write ${file}`,
-			"a folder with that name is already there",
-			"Move or rename that folder, then run the command again.",
+			"a directory with that name is already there",
+			"Move or rename that directory, then run the command again.",
 		),
 	pathUnderFile: (file: string, parent: string) =>
 		new BartlebyError(
@@ -1235,15 +1235,15 @@ export const errors = {
 		),
 	nothingToCheck: () =>
 		new BartlebyError(
-			"Could not check this folder",
+			"Could not check this directory",
 			"it has no files from Bartleby",
-			"Run bartleby check in the project's top folder, or run bartleby init to add Bartleby to this project.",
+			"Run bartleby check in the project's top-level directory, or run bartleby init to add Bartleby to this project.",
 		),
 	nothingToUpdate: () =>
 		new BartlebyError(
-			"Could not update this folder",
+			"Could not update this directory",
 			"it has no files that Bartleby updates",
-			"Run bartleby update in the project's top folder, or run bartleby init to add Bartleby to this project.",
+			"Run bartleby update in the project's top-level directory, or run bartleby init to add Bartleby to this project.",
 		),
 	noSitePage: (file: string) =>
 		new BartlebyError(
@@ -1257,10 +1257,10 @@ export const errors = {
 			"the project page takes its title from it",
 			`Start ${file} with a line such as # Lantern, then run bartleby build site again.`,
 		),
-	/** A file in site/ has the same name as one build site writes itself. `folder` is _site/. */
-	siteFileClash: (file: string, output: string, folder: string) =>
+	/** A file in site/ has the same name as one build site writes itself. `directory` is _site/. */
+	siteFileClash: (file: string, output: string, directory: string) =>
 		new BartlebyError(
-			`Could not copy ${file} into ${folder}`,
+			`Could not copy ${file} into ${directory}`,
 			`bartleby build site writes its own ${output}`,
 			`Rename or remove ${file}, then run bartleby build site again.`,
 		),
@@ -1497,9 +1497,9 @@ export const errors = {
 		),
 	nothingToRetire: () =>
 		new BartlebyError(
-			"Could not retire this folder",
+			"Could not retire this directory",
 			"it has no README.md, CHANGELOG.md, or site/index.md for the notice",
-			"Run bartleby retire in the project's top folder.",
+			"Run bartleby retire in the project's top-level directory.",
 		),
 	invalidFinalRelease: (value: string) =>
 		new BartlebyError(

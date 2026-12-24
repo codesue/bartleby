@@ -28,14 +28,14 @@ You can now add Bartleby to a project you already have, and check, update, or re
 - Bartleby now has the MIT License. You can use, change, and share the files it writes into your projects without including the license.
 - The `url` setting is now `page_url`, and `--url` is now `--page-url`, because they mean the project page and not the author's website. In a project made with an earlier version, rename `url` to `page_url` in `bartleby.toml`.
 - The version in a project page's footer links to its release on GitHub, so the page now needs `repository` in `bartleby.toml`. For a page you already have, `bartleby update` asks for it.
-- `bartleby add styles` writes to `public/` if there is one, as `bartleby add icon` does. If not, it writes to `styles/`. To update styles you already have in the project's top folder, pass `--out .`.
+- `bartleby add styles` writes to `public/` if there is one, as `bartleby add icon` does. If not, it writes to `styles/`. To update styles you already have in the project's top-level directory, pass `--out .`.
 - `bartleby.toml` records every project setting that a command uses, so you pass a flag such as `--out` only once. `bartleby add changelog` asks for the name and registries, or takes `--name` and `--registries`. `bartleby add github` asks for the repository, and outside a terminal it needs `--repository` or a saved one.
 - Bartleby asks before it uses an accent that makes the icon's letter hard to read, and lets you pick another. Outside a terminal, it warns you and says how to change the accent.
 - Bartleby checks the flags you pass before it asks anything. Before, a typo in `--accent` could cost you the answers you'd typed.
 - Outside a terminal, the error for a missing value names every flag you still need to pass. Before, it named them one at a time.
 - `bartleby build site` leaves out a section with nothing in it, such as Install in a new page, and warns you. Before, the page showed the heading by itself.
-- `bartleby new` no longer takes `--force`. It did nothing, because `new` writes only into an empty folder.
-- `bartleby new` works in a clone of an empty repository. Before, it refused any folder with a `.git` folder in it.
+- `bartleby new` no longer takes `--force`. It did nothing, because `new` writes only into an empty directory.
+- `bartleby new` works in a clone of an empty repository. Before, it refused any directory with a `.git` directory in it.
 - `bartleby --help` describes each command in one line, and the command's own help says more. It now covers which version a new project starts at, and how Bartleby detects registries.
 - Errors about the command line, such as an unknown flag or a value that needs quotes, say what to do next, like Bartleby's other errors.
 - The guidance in the `note`, `build`, and `essay` drafts that `bartleby draft post` writes is plainer and suits more kinds of posts. A new `site/index.md` says how to make a demo span the whole page.
@@ -59,7 +59,7 @@ You can now add Bartleby to a project you already have, and check, update, or re
 - Saving a setting keeps the comments in `bartleby.toml` when the last setting spans lines.
 - When a patch has no release branch yet, `bartleby release` says which tag to start the branch from, or to find the commit if there's no tag. Before, it could name a tag that didn't exist.
 - `--help` after a command Bartleby doesn't have, as in `bartleby add logo --help`, is an error that lists the commands it does have. Before, it showed the help for `bartleby add`.
-- An empty `--out`, such as from an unset shell variable, is an error. Before, Bartleby wrote into the current folder.
+- An empty `--out`, such as from an unset shell variable, is an error. Before, Bartleby wrote into the current directory.
 
 ## 0.2.0 - 2026-12-23
 

@@ -1,5 +1,5 @@
-// Packs Bartleby with npm pack, installs the result into an empty folder, and
-// runs it, to catch files left out of the package or packed by mistake.
+// Packs Bartleby with npm pack, installs the result into an empty directory,
+// and runs it, to catch files left out of the package or packed by mistake.
 // Run with: npm run test:packed
 // The package file is left in .packed/ so CI can save it with the run.
 import { execSync, spawn } from "node:child_process";
@@ -124,7 +124,7 @@ describe("the packed package", () => {
 		expect(await readdir(cwd)).toContain("bartleby.toml");
 	});
 
-	it("installs into an empty folder and runs", async () => {
+	it("installs into an empty directory and runs", async () => {
 		const app = await tempDir();
 		await writeFile(path.join(app, "package.json"), '{ "private": true }\n');
 		sh(

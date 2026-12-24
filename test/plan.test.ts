@@ -25,7 +25,7 @@ function context(cwd: string, prompter = new FakePrompter({}, false)) {
 }
 
 describe("Plan", () => {
-	it("writes new files, creating folders as needed", async () => {
+	it("writes new files, creating directories as needed", async () => {
 		const dir = await tempDir();
 		const { ctx, lines } = context(dir);
 		await runPlan(new Plan(dir).write("a/b/c.txt", "hello"), {}, ctx);
@@ -221,7 +221,7 @@ describe("Plan", () => {
 		expect(seenWhenAsked).toBe("missing");
 	});
 
-	it("names a folder that stands where a file should go", async () => {
+	it("names a directory that stands where a file should go", async () => {
 		const dir = await tempDir();
 		await mkdir(path.join(dir, "taken"));
 		const { ctx } = context(dir);
@@ -234,7 +234,7 @@ describe("Plan", () => {
 		expect(error.message).toContain("Could not write taken");
 	});
 
-	it("names a file that stands where a folder should go", async () => {
+	it("names a file that stands where a directory should go", async () => {
 		const dir = await tempDir();
 		await writeFile(path.join(dir, "out"), "a file");
 		const { ctx } = context(dir);
@@ -314,7 +314,7 @@ describe("runAddPlan", () => {
 		]);
 	});
 
-	it("warns before it asks, when the folder isn't in a git repository", async () => {
+	it("warns before it asks, when the directory isn't in a git repository", async () => {
 		const dir = await tempDir();
 		await writeFile(path.join(dir, "a.txt"), "old");
 		await writeFile(path.join(dir, "b.txt"), "old");
@@ -326,7 +326,7 @@ describe("runAddPlan", () => {
 		};
 		await runAddPlan(plan(dir, "a.txt", "b.txt"), {}, ctx);
 		expect(warnedWhenAsked).toEqual([
-			"Warning: this folder isn't in a git repository, so you can't undo replacing a.txt and b.txt. Run git init and commit your files first.",
+			"Warning: this directory isn't in a git repository, so you can't undo replacing a.txt and b.txt. Run git init and commit your files first.",
 		]);
 	});
 
@@ -345,8 +345,8 @@ describe("Plan.display", () => {
 	const slashes = (shown: string) => shown.split(path.sep).join("/");
 
 	it.each([
-		["a file in the working folder", path.join(cwd, "a/b.md"), "a/b.md"],
-		["the working folder itself", cwd, "."],
+		["a file in the working directory", path.join(cwd, "a/b.md"), "a/b.md"],
+		["the working directory itself", cwd, "."],
 		[
 			"a file whose name starts with two dots",
 			path.join(cwd, "..notes"),

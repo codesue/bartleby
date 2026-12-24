@@ -1,5 +1,5 @@
 // bartleby draft <format> <template>: one draft for you to finish, in
-// .bartleby/drafts/ or, for a post, the folder named by --out. Bartleby
+// .bartleby/drafts/ or, for a post, the directory named by --out. Bartleby
 // never publishes, posts, or sends it.
 import path from "node:path";
 import {
@@ -20,13 +20,13 @@ import {
 import type { Context } from "../../context.js";
 import { releaseLink } from "../../github.js";
 import {
-	DRAFTS_FOLDER,
-	FAREWELL_FOLDER,
+	DRAFTS_DIRECTORY,
+	FAREWELL_DIRECTORY,
 	planBartlebyIgnore,
 } from "../../gitignore.js";
 import {
 	checkMissing,
-	folderFlag,
+	directoryFlag,
 	lineFlag,
 	localDate,
 	type Needs,
@@ -82,7 +82,7 @@ export interface DraftOptions extends WriteOptions {
 	description?: string;
 	tags?: string;
 	date?: string;
-	/** The folder a post goes in. Defaults to .bartleby/drafts/. */
+	/** The directory a post goes in. Defaults to .bartleby/drafts/. */
 	out?: string;
 	subject?: string;
 	releaseVersion?: string;
@@ -180,7 +180,7 @@ function checkFlags(options: DraftOptions, ctx: Context): Flags {
 		),
 		tags: check(options.tags, parseTags),
 		date: check(options.date, parseDate) ?? localDate(ctx.now),
-		out: check(options.out, (value) => folderFlag("--out", value)),
+		out: check(options.out, (value) => directoryFlag("--out", value)),
 		subject: check(options.subject, (value) => slugFlag("--subject", value)),
 		releaseVersion: check(options.releaseVersion, releaseFlag),
 		name: check(options.name, (value) => lineFlag("--name", value)),
@@ -410,17 +410,17 @@ export async function draft(
 				})
 			).trim();
 
-	const drafts = path.resolve(ctx.cwd, DRAFTS_FOLDER);
-	let folder = drafts;
-	if (release) folder = path.join(drafts, release.version);
-	if (farewell) folder = path.resolve(ctx.cwd, FAREWELL_FOLDER);
+	const drafts = path.resolve(ctx.cwd, DRAFTS_DIRECTORY);
+	let directory = drafts;
+	if (release) directory = path.join(drafts, release.version);
+	if (farewell) directory = path.resolve(ctx.cwd, FAREWELL_DIRECTORY);
 	const extension = EXTENSIONS[format];
-	let file = path.join(folder, `${format}.${extension}`);
+	let file = path.join(directory, `${format}.${extension}`);
 	if (subject)
-		file = path.join(folder, `${slugify(subject)}-${format}.${extension}`);
+		file = path.join(directory, `${slugify(subject)}-${format}.${extension}`);
 	if (post) {
 		const out =
-			flags.out === undefined ? folder : path.resolve(ctx.cwd, flags.out);
+			flags.out === undefined ? directory : path.resolve(ctx.cwd, flags.out);
 		file = path.join(out, `${slugify(post.title)}.${extension}`);
 	}
 	const contents = await render(`draft/${format}.${extension}.njk`, {

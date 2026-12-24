@@ -1,6 +1,6 @@
 # Testing
 
-Bartleby's tests run with Vitest. Most of them run the CLI in a temporary folder and check what it printed and wrote, so they test what people actually see.
+Bartleby's tests run with Vitest. Most of them run the CLI in a temporary directory and check what it printed and wrote, so they test what people actually see.
 
 ## Run the tests
 
@@ -16,7 +16,7 @@ Run one file while you work on it:
 npx vitest run test/commands/release.test.ts
 ```
 
-Pack Bartleby and install it into an empty folder. This is slower, so it runs on its own:
+Pack Bartleby and install it into an empty directory. This is slower, so it runs on its own:
 
 ```sh
 npm run test:packed
@@ -38,7 +38,7 @@ A few tests cover every command at once, so a new command or template is held to
 
 ## Write a test
 
-`test/helpers.ts` has what most tests need. `cli()` runs Bartleby in a folder and returns its exit code and output, `tempDir()` makes a folder that's removed after the test, and `FakePrompter` answers questions from a script:
+`test/helpers.ts` has what most tests need. `cli()` runs Bartleby in a directory and returns its exit code and output, `tempDir()` makes a directory that's removed after the test, and `FakePrompter` answers questions from a script:
 
 ```ts
 const cwd = await tempDir();

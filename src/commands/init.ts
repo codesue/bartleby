@@ -9,7 +9,7 @@ import {
 } from "../config.js";
 import type { Context } from "../context.js";
 import { type NamedLicense, projectDetails } from "../details.js";
-import { exists, PAGE_FILE, PAGE_FOLDER, README_FILE } from "../files.js";
+import { exists, PAGE_DIRECTORY, PAGE_FILE, README_FILE } from "../files.js";
 import { pageIgnoredBy, planSiteIgnore } from "../gitignore.js";
 import { checkMissing, type Needs, repositoryValue } from "../inputs.js";
 import {
@@ -133,7 +133,8 @@ async function reasonNotTicked(
 	const reasons = questions.notTicked;
 	if (choice === "site") {
 		if ((await pageIgnoredBy(root)).length > 0) return reasons.siteIgnored;
-		if (await exists(path.join(root, PAGE_FOLDER))) return reasons.siteExists;
+		if (await exists(path.join(root, PAGE_DIRECTORY)))
+			return reasons.siteExists;
 		return undefined;
 	}
 	const count = await countExisting(root, choice);

@@ -13,10 +13,10 @@ import { caretRange, parseVersion, type Version } from "./semver.js";
 
 const WORKFLOWS = ".github/workflows";
 
-/** The workflow that publishes the project page, relative to the project's folder. */
+/** The workflow that publishes the project page, relative to the project's directory. */
 export const PAGES_WORKFLOW = `${WORKFLOWS}/pages.yml`;
 
-/** The workflow that `add github` writes, relative to the project's folder. */
+/** The workflow that `add github` writes, relative to the project's directory. */
 export const PUBLISH_WORKFLOW = `${WORKFLOWS}/publish.yml`;
 
 /** The running Bartleby's version, read into its parts. */
@@ -36,7 +36,7 @@ export function currentRange(): string {
 
 /** A workflow that publishes to at least one registry. */
 export interface Publisher {
-	/** The workflow, relative to the project's folder. */
+	/** The workflow, relative to the project's directory. */
 	workflow: string;
 	registries: Registry[];
 	/** True when it stages npm releases for approval, with npm stage publish. */
@@ -50,7 +50,7 @@ const NPM_PUBLISH = /\b(npm|pnpm|yarn|bun) ((stage|-r) )?publish\b/;
 const PYPI_PUBLISH =
 	/pypi-publish|\btwine upload\b|\b(uv|poetry|hatch|flit|pdm) publish\b/;
 
-/** The workflow files in .github/workflows, sorted, or none if there's no such folder. */
+/** The workflow files in .github/workflows, sorted, or none if there's no such directory. */
 async function workflowFiles(root: string): Promise<string[]> {
 	try {
 		const names = await readdir(path.join(root, WORKFLOWS));

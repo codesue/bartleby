@@ -42,7 +42,7 @@ describe("detectRegistries", () => {
 		expect(await detectRegistries(await project(files))).toEqual(expected);
 	});
 
-	it("finds none in a folder that doesn't exist", async () => {
+	it("finds none in a directory that doesn't exist", async () => {
 		const dir = await tempDir();
 		expect(await detectRegistries(path.join(dir, "missing"))).toEqual([]);
 	});

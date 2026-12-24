@@ -39,7 +39,7 @@ jobs:
         with:
           name: package
           path: .packed/*.tgz
-          # .packed/ is a dot folder, which the action skips by default.
+          # .packed/ is a hidden directory, which the action skips by default.
           include-hidden-files: true
           if-no-files-found: error
       - name: Install the package
@@ -116,7 +116,7 @@ jobs:
           path: |
             ${{ runner.temp }}/scratch
             !${{ runner.temp }}/scratch/project/.git
-          # The projects hold dot files and folders such as .github/ and .gitignore.
+          # The projects hold hidden files and directories, such as .gitignore and .github/.
           include-hidden-files: true
 
   release-candidate:

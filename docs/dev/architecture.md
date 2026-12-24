@@ -24,7 +24,7 @@ The last three change without asking, and the report says what changed.
 
 ## The context
 
-A command never reaches for `process.cwd()`, the terminal, or the clock. It gets them from a `Context`, in `src/context.ts`: the working folder, a prompter for questions, stdout, stderr, and the current time. `src/bin.ts` passes the real ones, and tests pass fakes.
+A command never reaches for `process.cwd()`, the terminal, or the clock. It gets them from a `Context`, in `src/context.ts`: the working directory, a prompter for questions, stdout, stderr, and the current time. `src/bin.ts` passes the real ones, and tests pass fakes.
 
 ## Messages and errors
 
@@ -64,7 +64,7 @@ A value a template uses but isn't given is an error, never an empty gap. HTML te
 
 ## Checking and updating a project
 
-`bartleby check` and `bartleby update` share `src/commands/existing.ts`. It builds the same plans as `add`, then keeps only the files the project already has. It looks for styles in `styles_directory`, and in the folders `add styles` uses by default. It also reads the project's Bartleby version from the Pages workflow, the only place that records it. When you add a command under `add`, add its plan to that file. For `check`, `src/commands/drift.ts` compares `package.json` and `pyproject.toml` with `bartleby.toml`, and looks for the lockfile that `publish.yml` needs.
+`bartleby check` and `bartleby update` share `src/commands/existing.ts`. It builds the same plans as `add`, then keeps only the files the project already has. It looks for styles in `styles_directory`, and in the directories `add styles` uses by default. It also reads the project's Bartleby version from the Pages workflow, the only place that records it. When you add a command under `add`, add its plan to that file. For `check`, `src/commands/drift.ts` compares `package.json` and `pyproject.toml` with `bartleby.toml`, and looks for the lockfile that `publish.yml` needs.
 
 ## Icons and the social preview
 

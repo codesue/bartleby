@@ -255,17 +255,17 @@ export async function iconValues(
 	return { initial, ...chosen, font };
 }
 
-/** Plans the three favicon files in `folder`. */
+/** Plans the three favicon files in `directory`. */
 export function planIcon(
 	plan: Plan,
-	folder: string,
+	directory: string,
 	{ initial, accent, font }: IconValues,
 ): Plan {
 	const icon = drawIcon(font, initial, accent.fill);
 	return plan
-		.write(path.join(folder, "favicon.svg"), icon.svg)
-		.write(path.join(folder, "favicon.png"), icon.faviconPng)
-		.write(path.join(folder, "apple-touch-icon.png"), icon.appleTouchPng);
+		.write(path.join(directory, "favicon.svg"), icon.svg)
+		.write(path.join(directory, "favicon.png"), icon.faviconPng)
+		.write(path.join(directory, "apple-touch-icon.png"), icon.appleTouchPng);
 }
 
 /**
@@ -292,7 +292,8 @@ export async function addIcon(options: AddIconOptions, ctx: Context) {
 		icons_directory: directory,
 	});
 	if (!values.keptLowContrast) {
-		// The rerun needs no --out, because bartleby.toml has the folder by then.
+		// The rerun needs no --out, because bartleby.toml has the directory by
+		// then.
 		const fix = options.dryRun
 			? contrastFixes.flag
 			: contrastFixes.replaceIcons("bartleby add icon --accent moss --force");

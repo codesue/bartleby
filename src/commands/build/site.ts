@@ -10,13 +10,13 @@ import {
 } from "../../config.js";
 import type { Context } from "../../context.js";
 import {
+	PAGE_DIRECTORY,
 	PAGE_FILE,
-	PAGE_FOLDER,
 	readBytes,
 	readIfExists,
 } from "../../files.js";
 import { releaseLink } from "../../github.js";
-import { SITE_FOLDER } from "../../gitignore.js";
+import { SITE_DIRECTORY } from "../../gitignore.js";
 import {
 	authorWebsiteValue,
 	pageUrlValue,
@@ -55,13 +55,13 @@ async function readPage(root: string): Promise<string> {
 	return page;
 }
 
-/** Everything in site/ and its folders. */
-async function siteEntries(folder: string) {
+/** Everything in site/ and its directories. */
+async function siteEntries(directory: string) {
 	try {
-		return await readdir(folder, { recursive: true, withFileTypes: true });
+		return await readdir(directory, { recursive: true, withFileTypes: true });
 	} catch (error) {
 		throw errors.cannotReadFile(
-			`${PAGE_FOLDER}/`,
+			`${PAGE_DIRECTORY}/`,
 			describeFsError(error, "read"),
 		);
 	}
@@ -70,14 +70,14 @@ async function siteEntries(folder: string) {
 /**
  * Every file in site/ apart from index.md, as paths relative to site/. A link
  * to a file counts as that file. Warns about any other link, such as one to a
- * folder, and leaves it out.
+ * directory, and leaves it out.
  */
 async function otherFiles(root: string, ctx: Context): Promise<string[]> {
-	const folder = path.join(root, PAGE_FOLDER);
+	const directory = path.join(root, PAGE_DIRECTORY);
 	const files: string[] = [];
-	for (const entry of await siteEntries(folder)) {
+	for (const entry of await siteEntries(directory)) {
 		const full = path.join(entry.parentPath, entry.name);
-		const file = path.relative(folder, full);
+		const file = path.relative(directory, full);
 		if (file === path.basename(PAGE_FILE)) continue;
 		if (entry.isFile()) files.push(file);
 		if (!entry.isSymbolicLink()) continue;
@@ -90,7 +90,7 @@ async function otherFiles(root: string, ctx: Context): Promise<string[]> {
 
 /** A path relative to site/ as the reader sees it, such as site/images/shot.png. */
 function shownInSite(file: string): string {
-	return `${PAGE_FOLDER}/${file.split(path.sep).join("/")}`;
+	return `${PAGE_DIRECTORY}/${file.split(path.sep).join("/")}`;
 }
 
 /** The settings the page needs. */
@@ -162,12 +162,12 @@ function introParts(page: Page) {
 }
 
 /**
- * Plans the social preview in `folder`, warning first about any characters
+ * Plans the social preview in `directory`, warning first about any characters
  * Charter doesn't have, which are left out.
  */
 async function planSocialPreview(
 	plan: Plan,
-	folder: string,
+	directory: string,
 	text: SocialPreviewText,
 	link: { accent: string; named: boolean },
 	charter: Font,
@@ -188,7 +188,7 @@ async function planSocialPreview(
 	let linkColor = colors.ink;
 	if (link.named) linkColor = colors.links.get(link.accent) ?? colors.ink;
 	const png = drawSocialPreview(charter, text, { ...colors, link: linkColor });
-	return plan.write(path.join(folder, SOCIAL_PREVIEW.file), png);
+	return plan.write(path.join(directory, SOCIAL_PREVIEW.file), png);
 }
 
 /**
@@ -236,7 +236,7 @@ export async function buildSite(options: WriteOptions, ctx: Context) {
 		bartlebyVersion: packageVersion(),
 	});
 
-	const out = path.join(root, SITE_FOLDER);
+	const out = path.join(root, SITE_DIRECTORY);
 	const plan = new Plan(root).write(path.join(out, "index.html"), html);
 	await planStyles(plan, out);
 	warnLowContrast(accent, contrastFixes.rebuild(CONFIG_FILE), ctx);
@@ -262,9 +262,9 @@ export async function buildSite(options: WriteOptions, ctx: Context) {
 			throw errors.siteFileClash(
 				shown,
 				file.split(path.sep).join("/"),
-				SITE_FOLDER,
+				SITE_DIRECTORY,
 			);
-		const source = path.join(root, PAGE_FOLDER, file);
+		const source = path.join(root, PAGE_DIRECTORY, file);
 		plan.write(target, await readBytes(source, shown));
 	}
 

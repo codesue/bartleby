@@ -22,7 +22,7 @@ import type { Context } from "../context.js";
 import { PAGE_FILE, README_FILE, readIfExists } from "../files.js";
 import { type GitState, readGit } from "../git.js";
 import { releaseLink } from "../github.js";
-import { FAREWELL_FOLDER } from "../gitignore.js";
+import { FAREWELL_DIRECTORY } from "../gitignore.js";
 import {
 	addressFlag,
 	checkMissing,
@@ -410,7 +410,7 @@ export async function retire(options: RetireOptions, ctx: Context) {
 	if (release && published.pypi)
 		next.pypi = `https://pypi.org/manage/project/${published.pypi}/settings/`;
 	const steps = report.retireNext(next);
-	const saved = await planSteps(plan, FAREWELL_FOLDER, {
+	const saved = await planSteps(plan, FAREWELL_DIRECTORY, {
 		title: `Next steps to retire ${name}`,
 		command: "bartleby retire",
 		steps,
