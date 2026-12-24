@@ -46,3 +46,5 @@ I'm not accepting pull requests for this project. It intentionally has no licens
 Copyright © 2026 Suzen Fylke. All rights reserved.
 
 This project intentionally does not have a license. The code is public so you can read it, but I haven't given permission to copy, change, or redistribute it.
+
+The exception is anything Bartleby writes into your projects, such as `bartleby.css`: you can use, change, and share those files. The bundled fonts have their own licenses, in `assets/fonts/`.
