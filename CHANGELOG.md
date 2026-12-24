@@ -27,6 +27,7 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 - The `url` setting is now `page_url`, and `--url` is now `--page-url`, so it's clear that it's the project page's address and not the author's website. In a project made with an earlier version, rename `url` to `page_url` in `bartleby.toml`.
 - The version in a project page's footer links to its release on GitHub. The link uses `repository` in `bartleby.toml`, which the page now needs. `bartleby new` and `bartleby add site` ask for it, or take `--repository`. For a page you already have, `bartleby update` asks for it.
 - The guidance in the `note`, `build`, and `essay` drafts that `bartleby draft post` writes is plainer and suits more kinds of posts.
+- In the Pages workflow that Bartleby writes, only the job that publishes the page has permission to. `bartleby update` changes only the workflow's version range, so to get this in a project you already have, run `bartleby add site`, then replace `pages.yml` and keep your `site/index.md`.
 
 ### Fixed
 

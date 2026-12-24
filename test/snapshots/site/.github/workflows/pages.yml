@@ -15,8 +15,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 # One publish at a time, and a newer run waits rather than cancels.
 concurrency:
@@ -36,9 +34,13 @@ jobs:
         with:
           path: _site
 
+  # Only this job can publish the page, so the code that builds it can't.
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
