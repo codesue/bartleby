@@ -4,6 +4,8 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 
 ## Unreleased
 
+## 0.3.0 - 2026-12-24
+
 You can now add Bartleby to a project you already have, and check, update, or retire any project that uses it. `bartleby add github` also writes a workflow that publishes your releases to npm and PyPI.
 
 ### Added
