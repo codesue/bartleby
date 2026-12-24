@@ -22,6 +22,25 @@ describe("bartleby", () => {
 		expect(result.stdout).toContain("add");
 	});
 
+	it("lists each command on one line in its help", async () => {
+		const { stdout } = await cli(["--help"], { cwd: await tempDir() });
+		const list = /\nCommands:\n(.+?)\n\n/s.exec(stdout)?.[1] ?? "";
+		const commands = list
+			.split("\n")
+			.map((line) => /^ {2}(\w+).* {2}\S.*\.$/.exec(line)?.[1]);
+		expect(commands).toEqual([
+			"new",
+			"init",
+			"add",
+			"build",
+			"draft",
+			"release",
+			"retire",
+			"check",
+			"update",
+		]);
+	});
+
 	it("says in new's help which version a project starts at", async () => {
 		const result = await cli(["new", "--help"], { cwd: await tempDir() });
 		const help = result.stdout.replace(/\s+/g, " ");

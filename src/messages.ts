@@ -42,6 +42,18 @@ export const help = {
 	buildHeading: "What you can build:",
 	formatsHeading: "Formats:",
 	templatesHeading: "Templates:",
+	/** Each command's line in bartleby --help. The command's own help says more. */
+	summaries: {
+		new: "Start a new project in its own folder.",
+		init: "Add Bartleby to a project you already have.",
+		add: "Add one thing, such as a README or favicons.",
+		build: "Build the project page from site/index.md.",
+		draft: "Draft a blog post, microblog post, or newsletter.",
+		release: "Set a new version and print the release steps.",
+		retire: "Mark a project as retired.",
+		check: "Check a project for problems. Changes nothing.",
+		update: "Update a project to this version of Bartleby.",
+	},
 	/** At the end of bartleby --help. */
 	support: [
 		"Run bartleby <command> --help to see a command's options.",

@@ -24,6 +24,7 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 - In a terminal, Bartleby asks before it uses an accent that makes the icon's letter hard to read, and lets you pick another. Outside a terminal, every command that takes `--accent` warns you, and says how to change the accent afterward.
 - `bartleby new` no longer takes `--force`. It did nothing, because `new` writes only into an empty folder.
 - Errors about the command line, such as a flag the command doesn't take or a value with spaces and no quotes, say what to do next, like Bartleby's other errors.
+- `bartleby --help` describes each command in one line, and the command's own help says more.
 - Help says which version a new project starts at, and that `bartleby add github` detects the registries. A new `site/index.md` says how to make a demo span the whole page.
 - The `url` setting is now `page_url`, and `--url` is now `--page-url`, so it's clear that it's the project page's address and not the author's website. In a project made with an earlier version, rename `url` to `page_url` in `bartleby.toml`.
 - The version in a project page's footer links to its release on GitHub. The link uses `repository` in `bartleby.toml`, which the page now needs. `bartleby new` and `bartleby add site` ask for it, or take `--repository`. For a page you already have, `bartleby update` asks for it.

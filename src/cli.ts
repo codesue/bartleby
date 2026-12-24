@@ -149,6 +149,7 @@ export function buildProgram(outerCtx: Context): Command {
 		siteOptions(
 			program
 				.command("new")
+				.summary(help.summaries.new)
 				.description(help.new.description)
 				.argument("[path]", help.new.path),
 		)
@@ -163,6 +164,7 @@ export function buildProgram(outerCtx: Context): Command {
 		siteOptions(
 			program
 				.command("init")
+				.summary(help.summaries.init)
 				.description(help.init.description)
 				.option("--add <list>", help.init.add),
 		)
@@ -175,6 +177,7 @@ export function buildProgram(outerCtx: Context): Command {
 
 	const add = program
 		.command("add")
+		.summary(help.summaries.add)
 		.description(help.add.description)
 		.usage("<command> [options]")
 		.commandsGroup(help.addHeading)
@@ -239,6 +242,7 @@ export function buildProgram(outerCtx: Context): Command {
 
 	const build = program
 		.command("build")
+		.summary(help.summaries.build)
 		.description(help.build.description)
 		.usage("<command> [options]")
 		.commandsGroup(help.buildHeading)
@@ -255,6 +259,7 @@ export function buildProgram(outerCtx: Context): Command {
 
 	const draft = program
 		.command("draft")
+		.summary(help.summaries.draft)
 		.description(help.draft.description)
 		.usage("<format> <template> [options]")
 		.commandsGroup(help.formatsHeading)
@@ -291,6 +296,7 @@ export function buildProgram(outerCtx: Context): Command {
 	writes(
 		program
 			.command("release")
+			.summary(help.summaries.release)
 			.description(help.release.description)
 			.argument("[version]", help.release.version)
 			.addHelpText("after", `\n${help.examples.release}`),
@@ -302,6 +308,7 @@ export function buildProgram(outerCtx: Context): Command {
 	neverReplaces(
 		program
 			.command("retire")
+			.summary(help.summaries.retire)
 			.description(help.retire.description)
 			.option("--name <name>", help.retire.name)
 			.option("--date <date>", help.retire.date)
@@ -317,6 +324,7 @@ export function buildProgram(outerCtx: Context): Command {
 	// check only reads, so it takes none of the flags for writing.
 	program
 		.command("check")
+		.summary(help.summaries.check)
 		.description(help.check.description)
 		.action(async () => {
 			await checkProject(ctx);
@@ -325,6 +333,7 @@ export function buildProgram(outerCtx: Context): Command {
 	writes(
 		program
 			.command("update")
+			.summary(help.summaries.update)
 			.description(help.update.description)
 			.addHelpText("after", `\n${help.commitFirst}\n${help.update.freshCopy}`),
 	).action(async (options) => {
