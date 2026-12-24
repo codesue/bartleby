@@ -2,7 +2,7 @@ import { readdir, stat } from "node:fs/promises";
 import path from "node:path";
 import { CONFIG_FILE, type ProjectConfig, updateConfig } from "../config.js";
 import type { Context } from "../context.js";
-import { README_FILE } from "../files.js";
+import { exists, README_FILE } from "../files.js";
 import { licenseFromFlag, planLicense } from "../license.js";
 import { errors, problems, questions, report } from "../messages.js";
 import { Plan, runPlan } from "../plan.js";
@@ -50,12 +50,20 @@ async function chooseFolder(
 	});
 }
 
+/**
+ * What an empty folder can still hold: the repository in a clone of an empty
+ * one, and the file Finder leaves in a folder it opens.
+ */
+const NOT_FILES = [".git", ".DS_Store"];
+
 /** Fails unless `root` is missing or an empty folder. */
 async function checkEmpty(root: string, shown: string): Promise<void> {
 	const info = await stat(root).catch(() => undefined);
 	if (!info) return;
 	if (!info.isDirectory()) throw errors.folderIsFile(shown);
-	if ((await readdir(root)).length > 0) throw errors.folderNotEmpty(shown);
+	const names = await readdir(root);
+	if (names.some((name) => !NOT_FILES.includes(name)))
+		throw errors.folderNotEmpty(shown);
 }
 
 /**
@@ -117,8 +125,10 @@ export async function newProject(
 
 	await runPlan(plan, { dryRun: options.dryRun }, ctx);
 	if (options.dryRun) return;
-	const steps = root === ctx.cwd ? [] : [`cd ${shellQuote(shown)}`];
-	ctx.stdout.write(`${report.nextSteps([...steps, "git init -b main"])}\n`);
+	if (!(await exists(path.join(root, ".git")))) {
+		const steps = root === ctx.cwd ? [] : [`cd ${shellQuote(shown)}`];
+		ctx.stdout.write(`${report.nextSteps([...steps, "git init -b main"])}\n`);
+	}
 	ctx.stdout.write(`${report.pagesNext}\n`);
 	if (registries.length > 0) ctx.stdout.write(`${report.publishNext}\n`);
 }

@@ -29,6 +29,7 @@ You can now add Bartleby to a project you already have, and check, update, or re
 - `bartleby.toml` records every project setting that a command uses, so you pass a flag such as `--out` only once. `bartleby add changelog` asks for the name and registries, or takes `--name` and `--registries`.
 - Bartleby asks before it uses an accent that makes the icon's letter hard to read, and lets you pick another. Outside a terminal, it warns you and says how to change the accent.
 - `bartleby new` no longer takes `--force`. It did nothing, because `new` writes only into an empty folder.
+- `bartleby new` works in a clone of an empty repository. Before, it refused any folder with a `.git` folder in it.
 - `bartleby --help` describes each command in one line, and the command's own help says more. It now covers which version a new project starts at, and how Bartleby detects registries.
 - Errors about the command line, such as an unknown flag or a value that needs quotes, say what to do next, like Bartleby's other errors.
 - The guidance in the `note`, `build`, and `essay` drafts that `bartleby draft post` writes is plainer and suits more kinds of posts. A new `site/index.md` says how to make a demo span the whole page.

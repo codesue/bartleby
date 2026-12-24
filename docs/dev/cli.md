@@ -66,7 +66,7 @@ Bartleby asks every question before it writes anything, so canceling leaves the 
 - It doesn't replace favicons, because a project may have its own.
 - In `pages.yml`, it changes only the version range, and doesn't ask first.
 
-`new` writes only into a folder that doesn't exist yet or is empty. In any other folder, it stops and suggests `bartleby init`. And Bartleby never deletes a file.
+`new` writes only into a folder that doesn't exist yet or is empty. A folder still counts as empty if it holds only `.git`, as in a clone of an empty repository, or `.DS_Store`. In any other folder, `new` stops and suggests `bartleby init`. And Bartleby never deletes a file.
 
 ## Adding Bartleby to a project
 

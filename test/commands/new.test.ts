@@ -204,6 +204,15 @@ describe("bartleby new", () => {
 		);
 	});
 
+	it("writes into a clone of an empty repository, and leaves out git init", async () => {
+		const dir = await tempDir();
+		await mkdir(path.join(dir, ".git"));
+		await writeFile(path.join(dir, ".DS_Store"), "");
+		const result = await cli(["new", ".", ...flags], { cwd: dir });
+		expect(result.code).toBe(0);
+		expect(result.stdout).not.toContain("git init");
+	});
+
 	it("quotes the folder in the cd step so a shell reads it literally", async () => {
 		const dir = await tempDir();
 		const result = await cli(["new", "cost$HOME", ...flags], { cwd: dir });
