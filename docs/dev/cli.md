@@ -125,6 +125,8 @@ Asking for help with a command Bartleby doesn't have, such as `bartleby add logo
 
 `check` lists differences every time, and there's no setting to hide one. A setting would have to last through 1.x, and it could hide a change you'd want to see.
 
+A project can have a `bartleby.toml` and nothing else from Bartleby, such as one that only uses `bartleby draft`. That's not a problem, so `check` exits with 0. It says there was nothing to compare, not that the project matches Bartleby.
+
 `check` also compares the values that `package.json` and `pyproject.toml` share with `bartleby.toml`. It skips a value that only one side has, and never says which side is right:
 
 | The value | Compared with | If it doesn't match |

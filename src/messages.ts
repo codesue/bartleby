@@ -995,6 +995,13 @@ export const checks = {
 	/** update changes only the version in the Pages workflow, so add site compares it. */
 	compareWorkflow: (workflow: string, page: string) =>
 		`To compare ${workflow} with Bartleby's version, run bartleby add site. When it asks about ${page}, pick No to keep yours.`,
+	/** For a project with little more than a bartleby.toml. */
+	noFiles: (version: string) =>
+		[
+			`No problems found. This project has no files to compare with Bartleby ${version}.`,
+			"",
+			"To add some, such as a README or project page, run bartleby init.",
+		].join("\n"),
 	/**
 	 * Everything check found. `unwritten` are the sections with nothing in them
 	 * yet, `mismatches` are differences between the project's own files,
