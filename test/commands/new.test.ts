@@ -124,6 +124,27 @@ describe("bartleby new", () => {
 		expect(workflow).toContain("pypa/gh-action-pypi-publish");
 	});
 
+	it("says to make a package.json for npm, which publish.yml needs", async () => {
+		const dir = await tempDir();
+		const stepsFor = async (registries: string) => {
+			const args = ["new", registries, ...flags, "--registries", registries];
+			return (await cli(args, { cwd: dir })).stdout;
+		};
+		expect(await stepsFor("npm")).toContain(
+			[
+				"",
+				"Before the first release, make a package.json with the same version as bartleby.toml, and commit it with package-lock.json. The publish workflow needs both:",
+				"  npm init --init-version 0.1.0-dev.0",
+				"  npm install --package-lock-only",
+				"  git add package.json package-lock.json",
+				'  git commit -m "chore: add package.json"',
+				"",
+				report.publishNext.text,
+			].join("\n"),
+		);
+		expect(await stepsFor("pypi")).not.toContain("package.json");
+	});
+
 	it("writes the same files as the add commands", async () => {
 		const made = await tempDir();
 		await cli(["new", "demo", ...flags, "--registries", "npm"], { cwd: made });

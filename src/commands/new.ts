@@ -187,6 +187,8 @@ export async function newProject(
 	const github = repositoryDetails(config, values);
 	const steps = await repositorySteps(root, shown, github, ctx);
 	steps.push(report.pagesNext);
+	// The directory was empty, so there's no package.json yet.
+	if (registries.includes("npm")) steps.push(report.packageNext(FIRST_VERSION));
 	if (registries.length > 0) steps.push(report.publishNext);
 	steps.push(report.previewPage);
 	printSteps(steps, ctx);
