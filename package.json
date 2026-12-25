@@ -1,6 +1,6 @@
 {
 	"name": "@codesue/bartleby",
-	"version": "0.3.1",
+	"version": "0.3.2",
 	"description": "A copy clerk for your projects.",
 	"keywords": [
 		"cli",

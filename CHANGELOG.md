@@ -4,6 +4,8 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 
 ## Unreleased
 
+## 0.3.2 - 2026-12-25
+
 ### Changed
 
 - For an npm project, `publish.yml` and `RELEASING.md` say to publish the first version by hand, then set up trusted publishing. In a project that already has these files, `bartleby check` lists them as differences. To get the new text, run `bartleby update`.
