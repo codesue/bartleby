@@ -145,10 +145,11 @@ const ONE_LINE_VALUE =
 	/^(\s*[A-Za-z0-9_-]+\s*=\s*)("(?:[^"\\]|\\.)*"|'[^']*'|\[[^[\]]*\]|[^\s#"'[]+)(\s*(?:#.*)?)$/;
 
 /**
- * `text` with each of `values` saved by changing only its own line, or adding
+ * `text` with each of `values` saved by changing only its own lines, or adding
  * a line after the last top-level setting. Every other line, comments
- * included, stays as it is. Undefined when a setting's line can't be changed
- * on its own, such as a value that spans lines, so the caller rewrites the file.
+ * included, stays as it is. Undefined when a setting can't be changed on its
+ * own, such as when another value has its name in it, so the caller rewrites
+ * the file.
  */
 function editInPlace(
 	text: string,
@@ -169,9 +170,16 @@ function editInPlace(
 			.findIndex((line) => new RegExp(`^\\s*${key}\\s*=`).test(line));
 		if (at !== -1) {
 			const match = ONE_LINE_VALUE.exec(lines[at] ?? "");
-			if (!match) return undefined;
-			const [, , , comment = ""] = match;
-			lines[at] = `${written}${comment}`;
+			if (match) {
+				const [, , , comment = ""] = match;
+				lines[at] = `${written}${comment}`;
+				continue;
+			}
+			// The value can span lines, so replace all of them.
+			let end = at + 1;
+			while (end < tableAt && !isToml(lines.slice(at, end))) end++;
+			lines.splice(at, end - at, written);
+			tableAt -= end - at - 1;
 			continue;
 		}
 		let after = -1;
@@ -209,7 +217,8 @@ function firstGap(lines: string[], end: number): number {
 
 /**
  * The file's contents with `values` saved in it. An existing file keeps its
- * comments and layout: only the lines for changed settings change.
+ * comments and layout: only the lines for changed settings change. A comment
+ * inside a value that spans lines goes when that value changes.
  */
 export function updateConfig(
 	config: ProjectConfig,
