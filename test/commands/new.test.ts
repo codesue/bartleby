@@ -260,6 +260,29 @@ describe("bartleby new", () => {
 		expect(result.stdout).not.toContain("gh repo create");
 	});
 
+	it("offers the origin of its own repository, and not of one around it", async () => {
+		const dir = await tempDir();
+		const git = (...args: string[]) => execFileSync("git", args, { cwd: dir });
+		git("init", "--quiet");
+		git("remote", "add", "origin", "git@github.com:codesue/lantern.git");
+		const others = flags.toSpliced(flags.indexOf("--repository"), 2);
+		for (const [directory, offered] of [
+			[".", "https://github.com/codesue/lantern"],
+			["demo", undefined],
+		]) {
+			const prompter = new FakePrompter({
+				"--author-blog": "",
+				"--repository": "https://github.com/codesue/demo",
+				"--registries": "",
+				"--topics": "",
+			});
+			const args = ["new", directory ?? "", ...others, "--dry-run"];
+			const result = await cli(args, { cwd: dir, prompter });
+			expect(result.code).toBe(0);
+			expect(prompter.offered["--repository"]).toBe(offered);
+		}
+	});
+
 	it("prints only the git steps for a project that isn't on GitHub", async () => {
 		const dir = await tempDir();
 		const args = ["--repository", "https://codeberg.org/me/demo"];

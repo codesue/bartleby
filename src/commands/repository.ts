@@ -138,7 +138,7 @@ export async function repositoryStep(
 	root: string,
 ): Promise<Step | undefined> {
 	const git = await readGit(root);
-	if (!git?.hasOrigin)
+	if (!git?.origin)
 		return createStep(details, git ? "commit" : "init and commit");
 	if (!DETAILS.some((key) => changed.includes(key))) return undefined;
 	return describeStep(details, "Next");
@@ -159,6 +159,6 @@ export async function descriptionStep(
 	const name = savedName(config, {});
 	if (!name) return undefined;
 	const git = await readGit(root);
-	if (!git?.hasOrigin) return undefined;
+	if (!git?.origin) return undefined;
 	return describeStep({ name, description: tagline }, "Next");
 }

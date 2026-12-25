@@ -123,7 +123,12 @@ export async function siteValues(
 		ctx,
 	);
 	const authorBlog = await authorBlogValue(options.authorBlog, config, ctx);
-	const repository = await repositoryValue(options.repository, config, ctx);
+	const repository = await repositoryValue(
+		options.repository,
+		config,
+		root,
+		ctx,
+	);
 	const pageUrl = await pageUrlValue(options.pageUrl, config, ctx, repository);
 	const icon = await iconValues(options, config, readme.name, ctx);
 	if (options.accent !== undefined && !ctx.prompter.interactive) {

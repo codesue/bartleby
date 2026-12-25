@@ -35,6 +35,15 @@ const REPOSITORY_ADDRESS =
 	/^(?:git\+)?(?:(?:https?|git|ssh):\/\/(?:[^@/]+@)?|git@)(?:www\.)?github\.com[/:]([\w.-]+\/[\w.-]+)/;
 
 /**
+ * The owner and name of a GitHub repository, such as you/project, from an
+ * address such as git@github.com:you/project.git. Undefined for a repository
+ * anywhere else.
+ */
+export function nameFromAddress(address: string): string | undefined {
+	return REPOSITORY_ADDRESS.exec(address)?.[1]?.replace(/\.git$/, "");
+}
+
+/**
  * The repository in package.json, which is text or an object with a url:
  * `written` as the file has it, or undefined if it has none, and `name`, such
  * as you/project, if it's on GitHub.
@@ -49,9 +58,8 @@ export function packageRepositoryName(value: unknown): {
 			: value;
 	if (typeof url !== "string" || !url.trim()) return {};
 	const written = url.trim();
-	const match =
-		SHORT_REPOSITORY.exec(written) ?? REPOSITORY_ADDRESS.exec(written);
-	return { written, name: match?.[1]?.replace(/\.git$/, "") };
+	const name = SHORT_REPOSITORY.exec(written)?.[1] ?? nameFromAddress(written);
+	return { written, name };
 }
 
 /**

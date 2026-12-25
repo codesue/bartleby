@@ -1,9 +1,12 @@
 // What an existing project's files say about it: its name, description,
 // author, license, and keywords. `init` offers these as answers, `add github`
-// offers the keywords, and `check` compares them with bartleby.toml. They only
-// read the files.
+// offers the keywords, and `check` compares them with bartleby.toml. The
+// question about the repository offers the one in package.json, or else the
+// origin remote. They only read the files and git.
 import path from "node:path";
-import { README_FILE, readIfExists } from "./files.js";
+import { exists, README_FILE, readIfExists } from "./files.js";
+import { readGit } from "./git.js";
+import { nameFromAddress, packageRepositoryName } from "./github.js";
 import { titleText } from "./site.js";
 import { readPackageJson, readPyproject } from "./versions.js";
 
@@ -139,4 +142,27 @@ export async function projectDetails(root: string): Promise<ProjectDetails> {
 		details.keywords ??= found.keywords;
 	}
 	return details;
+}
+
+/** The owner and name of the GitHub repository that origin leads to, such as you/project. */
+async function originName(root: string): Promise<string | undefined> {
+	// Without .git here, git would answer for a repository this directory is in.
+	if (!(await exists(path.join(root, ".git")))) return undefined;
+	const origin = (await readGit(root))?.origin;
+	return origin && nameFromAddress(origin);
+}
+
+/**
+ * The address of the project's GitHub repository, such as
+ * https://github.com/you/project, from package.json or else from the origin
+ * remote. Undefined if neither one is on GitHub.
+ */
+export async function likelyRepository(
+	root: string,
+): Promise<string | undefined> {
+	const manifest = (await readPackageJson(root))?.data;
+	const name =
+		packageRepositoryName(manifest?.repository).name ??
+		(await originName(root));
+	return name && `https://github.com/${name}`;
 }

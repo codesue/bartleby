@@ -4,6 +4,10 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 
 ## Unreleased
 
+### Changed
+
+- When Bartleby asks for the project's repository, it offers the one in `package.json`, or else the one that the `origin` remote leads to, if it's on GitHub.
+
 ### Fixed
 
 - `bartleby update` renames `url` to `page_url` in `bartleby.toml`, and keeps its value, its comment, and its place. Before, it asked for the address again and left `url` behind. `bartleby check` and `bartleby build site` say that `url` is now `page_url`.

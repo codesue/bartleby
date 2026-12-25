@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { parse } from "smol-toml";
 import { describe, expect, it } from "vitest";
 import { cli, FakePrompter, snapshotTree, tempDir } from "../helpers.js";
@@ -120,6 +121,26 @@ describe("bartleby update", () => {
 			"Updated bartleby.toml (renames url to page_url; saves author_website)\n",
 		);
 		expect(parse(await read(cwd, "bartleby.toml"))).toEqual(parse(toml));
+	});
+
+	it.each([
+		["package.json", "github:codesue/lantern", "codesue/fork"],
+		["origin when package.json has none", undefined, "codesue/lantern"],
+	])("offers the repository from %s", async (_name, repository, origin) => {
+		const cwd = await project();
+		const git = (...args: string[]) => execFileSync("git", args, { cwd });
+		git("init", "--quiet");
+		git("remote", "add", "origin", `git@github.com:${origin}.git`);
+		const toml = await read(cwd, "bartleby.toml");
+		await write(cwd, {
+			"package.json": JSON.stringify({ repository }),
+			"bartleby.toml": toml.replace(/^repository = .*\n/m, ""),
+		});
+		const address = "https://github.com/codesue/lantern";
+		const prompter = new FakePrompter({ "--repository": address });
+		await cli(["update"], { cwd, prompter });
+		expect(prompter.asked).toEqual(["--repository"]);
+		expect(prompter.offered["--repository"]).toBe(address);
 	});
 
 	it("asks for the registries when a file depends on them", async () => {

@@ -33,6 +33,8 @@ A flag that doesn't apply to a command is an error. Bartleby never quietly ignor
 
 In a terminal, Bartleby asks for any value you didn't pass as a flag and haven't saved. It saves project settings, such as the name and accent, in `bartleby.toml`, so you aren't asked for them twice in the same project.
 
+The question about the repository offers the one in `package.json`, or else the one that the `origin` remote leads to, if it's on GitHub. You can accept the offer or edit it. Bartleby never uses it without asking.
+
 Outside a terminal, or with `--no-input`, Bartleby never asks. A missing value is an error, unless it's one you can leave empty, such as `author_blog` or `topics`. The error names everything that's missing, so you can pass it all on the next try.
 
 A command checks the flags you pass before it asks anything, so a typo in one doesn't cost you the answers you've typed.
@@ -76,7 +78,7 @@ Bartleby asks every question before it writes anything, so canceling leaves the 
 `init` asks what to add, then asks only for what those choices need. It takes the same names in `--add`, as in `--add readme,changelog`. A flag that none of them uses is an error.
 
 - **What starts ticked:** anything with a missing file. The project page starts unticked if there's a `site/` directory or `.gitignore` ignores `site/`, because a tool such as MkDocs may build there.
-- **What it offers as answers:** the README's title, and the description, author, and keywords in `package.json` or `pyproject.toml`. It asks for the repository, then offers its GitHub Pages address. It never changes the files it reads.
+- **What it offers as answers:** the README's title, and the description, author, and keywords in `package.json` or `pyproject.toml`. It asks for the repository, then offers that repository's GitHub Pages address. It never changes the files it reads.
 - **Licenses:** `init` never replaces a license file with a different license, even with `--force`. If there's no license file, but `package.json` or `pyproject.toml` names MIT or Apache-2.0, it offers to add one. For any other license, it asks whether to go on without a license file.
 - **Versions:** it doesn't save a version for a project that has none, because that project may already have releases.
 

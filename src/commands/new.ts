@@ -104,7 +104,7 @@ async function repositorySteps(
 	// Without .git here, git would answer for a repository this directory is in.
 	const starts = !(await exists(path.join(root, ".git")));
 	const git = starts ? undefined : await readGit(root);
-	const pushes = git?.hasOrigin ?? false;
+	const pushes = git?.origin !== undefined;
 
 	const commands: string[] = [];
 	if (root !== ctx.cwd) commands.push(`cd ${shellQuote(shown)}`);
