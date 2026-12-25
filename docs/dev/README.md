@@ -50,7 +50,7 @@ A few kinds of change need one more check:
 - **The actions in a workflow**, in `.github/workflows/`. Update the lockfile with GitHub's [gh-actions-lock](https://github.com/github/gh-actions-lock) extension:
 
   ```sh
-  gh actions-lock .github/workflows/ci.yml
+  gh actions-lock
   ```
 
   Dependabot updates the lockfile itself when it moves an action.
