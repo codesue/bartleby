@@ -17,6 +17,7 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 ### Fixed
 
 - For an npm project, `bartleby new` says to make a `package.json`, with the same version as `bartleby.toml`, and to commit it with `package-lock.json`. The workflow that publishes to npm needs both.
+- A wide part of a project page, such as `<figure class="wide">`, runs to its closing tag, so its HTML can have blank lines. Before, it ended at the first one. Markdown between its tags now stays as you typed it.
 - You can scroll a long line in a project page's code block with the keyboard in Safari.
 - `bartleby check` says when it didn't compare your Pages workflow, because the workflow runs a script of yours instead of Bartleby. Before, it could say that the project matched Bartleby.
 - `bartleby update` renames `url` to `page_url` in `bartleby.toml`, and keeps its value, its comment, and its place. Before, it asked for the address again and left `url` behind. `bartleby check` and `bartleby build site` say that `url` is now `page_url`.

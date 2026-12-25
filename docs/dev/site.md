@@ -24,7 +24,7 @@ The page follows one simple shape:
 
 - The `#` heading becomes the title, with the tagline from `bartleby.toml` under it.
 - Each `##` heading starts a section, with its heading as a small label beside the text.
-- An HTML block with the class `wide`, such as `<figure class="wide">`, spans the whole page. That's where demos go.
+- An HTML block with the class `wide`, such as `<figure class="wide">`, spans the whole page. That's where demos go. It runs to its closing tag, past any blank lines. Everything in it is HTML, so Bartleby leaves Markdown in it as you typed it.
 - The footer shows the project's name, its version, and the byline. The version links to its release in `repository`, from `bartleby.toml`. A dev version or release candidate has no GitHub release, so it isn't a link, and neither is the version of a project that isn't on GitHub.
 - A retired project's page shows a notice under the tagline, in an `aside` with the class `retired`. `bartleby retire` writes it into `site/index.md`, right after the title.
 - With `author_blog` in `bartleby.toml`, a new page ends with a Writing section for blog posts about the project. It's in a comment, so it stays off the page until there's a post to list. Without `author_blog`, the page has no Writing section. The list has the class `writing`, which removes the bullets.
@@ -78,7 +78,7 @@ Then open `_site/index.html` in a browser.
 
 ### The widgets
 
-The page's words are in `site/index.md`. The HTML for the demo, The look, and the voice checker is in `scripts/widgets/`, because Markdown can break HTML that's indented or has blank lines. A line in `site/index.md` marks where each one goes:
+The page's words are in `site/index.md`. The HTML for the demo, The look, and the voice checker is in `scripts/widgets/`, because Markdown can break HTML that's indented or has blank lines, unless it's in a wide part. A line in `site/index.md` marks where each one goes:
 
 ```html
 <div class="wide" data-widget="demo"></div>
