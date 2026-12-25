@@ -25,6 +25,7 @@ import { render } from "../templates.js";
 import {
 	activeLines,
 	currentRange,
+	keepActionVersions,
 	otherPublishers,
 	PAGES_WORKFLOW,
 	PUBLISH_WORKFLOW,
@@ -128,12 +129,14 @@ function withoutVersion(workflow: string, runs: string): string {
 
 /**
  * True if the Pages workflow differs from Bartleby's in more than the version
- * it runs, which check reports separately.
+ * of Bartleby it runs, which check reports separately, and the versions of
+ * its actions.
  */
 async function workflowDiffers({ text, runs }: Workflow): Promise<boolean> {
+	const ours = keepActionVersions(await pagesWorkflow(), text);
 	return differs(
 		Buffer.from(withoutVersion(text, runs)),
-		Buffer.from(withoutVersion(await pagesWorkflow(), runs)),
+		Buffer.from(withoutVersion(ours, runs)),
 	);
 }
 

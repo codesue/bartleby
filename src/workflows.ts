@@ -72,6 +72,32 @@ export function activeLines(text: string): string[] {
 		);
 }
 
+/** A step that runs an action: what comes before its version, the action, and the version with any comment after it. */
+const ACTION = /^(\s*(?:-\s+)?uses:\s+([^\s@#]+)@)(\S.*?)\s*$/;
+
+/**
+ * `workflow`, with each action at the version that `existing` has, such as v7
+ * in actions/checkout@v7. Dependabot moves a project's actions to newer
+ * versions, so a different version isn't an edit, or out of date. An action
+ * that `existing` doesn't use keeps its version.
+ */
+export function keepActionVersions(workflow: string, existing: string): string {
+	const versions = new Map<string, string>();
+	for (const line of existing.split("\n")) {
+		const [, , action, version] = ACTION.exec(line) ?? [];
+		if (action && version) versions.set(action, version);
+	}
+	return workflow
+		.split("\n")
+		.map((line) => {
+			const [, start, action] = ACTION.exec(line) ?? [];
+			const version = action && versions.get(action);
+			if (!version) return line;
+			return `${start}${version}`;
+		})
+		.join("\n");
+}
+
 /**
  * The workflows that publish to a registry, sorted by file name, read from
  * the lines that run a publish command, such as npm publish or uv publish, or

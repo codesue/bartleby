@@ -69,6 +69,7 @@ Bartleby asks every question before it writes anything, so canceling leaves the 
 - It doesn't add missing files, because you may have removed them on purpose.
 - It doesn't replace favicons, because a project may have its own.
 - It renames a setting that has a new name, such as `url`, which is now `page_url`, and doesn't ask first. The value, the comment, and the line's place stay the same. `check` and `build site` say when a setting has a new name.
+- In `publish.yml`, it keeps the versions of the actions, even with `--force`, because Dependabot moves them. `add github --force` replaces them with Bartleby's.
 - In `pages.yml`, it changes only the version range, and doesn't ask first. `check` says if the rest differs, and `add site` compares it.
 
 `new` writes only into a directory that doesn't exist yet or is empty. A directory still counts as empty if it holds only `.git`, as in a clone of an empty repository, or `.DS_Store`. In any other directory, `new` stops and suggests `bartleby init`. And Bartleby never deletes a file.
@@ -121,7 +122,7 @@ Asking for help with a command Bartleby doesn't have, such as `bartleby add logo
 
 - **Problems** need a fix, such as an old version range in `pages.yml`, a missing `page_url`, versions that don't match, or no `package-lock.json` when `publish.yml` runs `npm ci`. `check` says how to fix each one, and exits with 1 if it finds any.
 - **Sections still to write** are the ones in `README.md` and `site/index.md` with nothing under their `##` heading but comments. A new project starts with a few. They never change the exit code.
-- **Differences** are allowed, such as an edited `RELEASING.md`, a `pages.yml` from an earlier Bartleby, or a README with no Usage section. If `pages.yml` runs a script of yours, such as `npm run site`, instead of a version of Bartleby, `check` says that it didn't compare it. Differences never change the exit code.
+- **Differences** are allowed, such as an edited `RELEASING.md`, a `pages.yml` from an earlier Bartleby, or a README with no Usage section. If `pages.yml` runs a script of yours, such as `npm run site`, instead of a version of Bartleby, `check` says that it didn't compare it. A different version of an action, such as one that Dependabot moved, isn't a difference. Differences never change the exit code.
 
 `check` lists differences every time, and there's no setting to hide one. A setting would have to last through 1.x, and it could hide a change you'd want to see.
 

@@ -12,6 +12,7 @@ import type { Registry } from "../registries.js";
 import { areCompatible, parseVersion, type Version } from "../semver.js";
 import {
 	bartlebyVersion,
+	keepActionVersions,
 	PAGES_WORKFLOW,
 	PUBLISH_WORKFLOW,
 } from "../workflows.js";
@@ -47,12 +48,21 @@ function stylesDirectories(root: string, config: ProjectConfig): Set<string> {
 	return new Set(directories.map((directory) => path.resolve(root, directory)));
 }
 
-/** Adds each file in `planned` that the project already has to `plan`. */
+/**
+ * Adds each file in `planned` that the project already has to `plan`. The
+ * publish workflow keeps the versions of the actions it runs.
+ */
 async function keepExisting(plan: Plan, planned: Plan): Promise<void> {
-	for (const file of planned.files) {
+	for (const { path: file, contents } of planned.files) {
 		// The changelog is yours, so Bartleby never compares or replaces it here.
-		if (path.basename(file.path) === CHANGELOG_FILE) continue;
-		if (await exists(file.path)) plan.write(file.path, file.contents);
+		if (path.basename(file) === CHANGELOG_FILE) continue;
+		if (!(await exists(file))) continue;
+		if (plan.display(file) === PUBLISH_WORKFLOW) {
+			const existing = await readIfExists(file, PUBLISH_WORKFLOW);
+			plan.write(file, keepActionVersions(String(contents), existing ?? ""));
+			continue;
+		}
+		plan.write(file, contents);
 	}
 }
 

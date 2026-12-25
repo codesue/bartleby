@@ -179,6 +179,18 @@ describe("bartleby check", () => {
 		},
 	);
 
+	it("ignores the versions of actions, which Dependabot moves", async () => {
+		const cwd = await project();
+		for (const file of [WORKFLOW, ".github/workflows/publish.yml"]) {
+			const text = await read(cwd, file);
+			await write(cwd, {
+				[file]: text.replace(/(uses: .*)@v\d+/g, "$1@0123abc # v99.1.0"),
+			});
+		}
+		const result = await cli(["check"], { cwd });
+		expect(result.stdout).toMatch(/^No problems found\. This project matches/);
+	});
+
 	it("ignores Windows line endings", async () => {
 		const cwd = await project();
 		for (const file of ["RELEASING.md", WORKFLOW]) {

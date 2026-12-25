@@ -69,6 +69,19 @@ describe("bartleby update", () => {
 			expect(await read(cwd, file)).toBe(text);
 	});
 
+	it("with --force, keeps the versions of the actions in publish.yml", async () => {
+		const cwd = await project();
+		const file = ".github/workflows/publish.yml";
+		const bumped = (await read(cwd, file)).replace(
+			"actions/setup-node@v7",
+			"actions/setup-node@v99.1.0 # Mine.",
+		);
+		await write(cwd, { [file]: `${bumped}# An edit.\n` });
+		const result = await cli(["update", "--force"], { cwd });
+		expect(result.stdout).toContain(`Replaced ${file} (removes 1 line)\n`);
+		expect(await read(cwd, file)).toBe(bumped);
+	});
+
 	it("asks for a setting the page needs, and leaves the saved ones as they are", async () => {
 		const cwd = await project(RANGE);
 		const toml = (await read(cwd, "bartleby.toml"))

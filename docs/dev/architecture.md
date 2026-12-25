@@ -71,7 +71,7 @@ The workflow that `add github` writes links to the [publishing guide](../publish
 
 ## Checking and updating a project
 
-`bartleby check` and `bartleby update` share `src/commands/existing.ts`. It builds the same plans as `add`, then keeps only the files the project already has. It looks for styles in `styles_directory`, and in the directories `add styles` uses by default. It also reads the project's Bartleby version from the Pages workflow, the only place that records it. `update` changes only that version in the workflow, and `check` compares the rest.
+`bartleby check` and `bartleby update` share `src/commands/existing.ts`. It builds the same plans as `add`, then keeps only the files the project already has. It looks for styles in `styles_directory`, and in the directories `add styles` uses by default. It also reads the project's Bartleby version from the Pages workflow, the only place that records it. `update` changes only that version in the workflow, and `check` compares the rest. In both workflows, `keepActionVersions` in `src/workflows.ts` leaves the versions of actions to the project.
 
 When you add a command under `add`, add its plan to `existing.ts`.
 
