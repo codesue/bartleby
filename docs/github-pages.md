@@ -66,3 +66,7 @@ branch main
 tag v*
 branch release/*
 ```
+
+## Optional: Lock the workflow's actions
+
+To keep the actions in the workflow from changing between releases, [lock them](locking-actions.md).

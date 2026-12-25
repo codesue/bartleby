@@ -29,6 +29,7 @@ import {
 	usesRegistries,
 	type Workflow,
 } from "./existing.js";
+import { lockStep } from "./lock.js";
 
 /** The workflow with `range` in place of the one it runs, there and in the comment at the top. */
 function setRange({ text, runs }: Workflow, range: string): string {
@@ -125,7 +126,10 @@ export async function updateProject(options: WriteOptions, ctx: Context) {
 	);
 	if (options.dryRun || !changed) return;
 	const movedFrom = workflow?.isOlder ? workflow.runs.slice(1) : undefined;
-	const steps: Step[] = [report.updateNext(movedFrom)];
+	const steps: (Step | undefined)[] = [
+		report.updateNext(movedFrom),
+		await lockStep(outcomes, root),
+	];
 	if (page !== undefined) steps.push(report.previewPage);
 	steps.push(report.freshCopy);
 	printSteps(steps, ctx);

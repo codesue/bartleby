@@ -19,6 +19,9 @@ export const PAGES_WORKFLOW = `${WORKFLOWS}/pages.yml`;
 /** The workflow that `add github` writes, relative to the project's directory. */
 export const PUBLISH_WORKFLOW = `${WORKFLOWS}/publish.yml`;
 
+/** The lockfile that gh actions-lock writes, relative to the project's directory. */
+export const ACTIONS_LOCKFILE = `${WORKFLOWS}/actions.lock`;
+
 /** The running Bartleby's version, read into its parts. */
 export function bartlebyVersion(): Version {
 	const version = parseVersion(packageVersion());
@@ -96,6 +99,38 @@ export function keepActionVersions(workflow: string, existing: string): string {
 			return `${start}${version}`;
 		})
 		.join("\n");
+}
+
+/** The actions that a lockfile lists for `workflow`, such as actions/checkout@v7.0.1. */
+function lockedActions(lockfile: string, workflow: string): Set<string> {
+	const lines = lockfile
+		.split("\n")
+		.map((line) => line.trim().replaceAll(/["']/g, ""));
+	const locked = new Set<string>();
+	const start = lines.indexOf(`${workflow}:`);
+	if (start === -1) return locked;
+	for (const line of lines.slice(start + 1)) {
+		if (!line.startsWith("- ")) break;
+		locked.add(line.slice(2));
+	}
+	return locked;
+}
+
+/** True when the lockfile lists every action in `text`, the contents of `workflow`. */
+export function locksActions(
+	lockfile: string,
+	workflow: string,
+	text: string,
+): boolean {
+	const locked = lockedActions(lockfile, workflow);
+	for (const line of text.split("\n")) {
+		const [, , action, version] = ACTION.exec(line) ?? [];
+		if (!action || !version) continue;
+		// The version can have a comment after it.
+		const [ref] = version.split(/\s/);
+		if (!locked.has(`${action}@${ref}`)) return false;
+	}
+	return true;
 }
 
 /**

@@ -7,6 +7,7 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 ### Added
 
 - `bartleby release` takes `--install-globally`, for an npm package that people install for its command. The release notes then say `npm install -g`, and Bartleby saves `install_globally` in `bartleby.toml`, so you pass the flag once.
+- `bartleby new`, `init`, `add github`, and `add site` print the commands that lock the actions in your workflows, so a moved tag can't change what runs. If your project already has a lockfile for its actions, Bartleby tells you when to update it.
 
 ### Changed
 

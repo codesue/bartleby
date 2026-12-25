@@ -13,6 +13,7 @@ const TAGLINE_LENGTH = 100;
 const REPOSITORY = "https://github.com/codesue/bartleby";
 const PAGES_GUIDE = `${REPOSITORY}/blob/main/docs/github-pages.md`;
 const PUBLISHING_GUIDE = `${REPOSITORY}/blob/main/docs/publishing.md`;
+const LOCKING_GUIDE = `${REPOSITORY}/blob/main/docs/locking-actions.md`;
 
 /**
  * An Examples section for --help: one command per line, with a comment that
@@ -414,6 +415,25 @@ export const report = {
 		"Next, write the post, then move it into your site and set draft to false to publish it.",
 	/** After a post is written to the directory named by --out. */
 	draftNextOut: "Next, write the post, then set draft to false to publish it.",
+	/** After a command writes a workflow, in a project with no lockfile for its actions. */
+	lockActions: (): Step => ({
+		text: "After you commit the workflows, lock each action in them to an exact version:",
+		commands: [
+			"gh extension install github/gh-actions-lock",
+			"gh actions-lock",
+			"git add .github/workflows",
+			'git commit -m "chore: lock the actions"',
+		],
+		more: {
+			text: "To learn more about locking actions:",
+			link: LOCKING_GUIDE,
+		},
+	}),
+	/** After a command writes an action that the project's lockfile doesn't have. */
+	updateLockfile: (): Step => ({
+		text: ".github/workflows/actions.lock is missing actions that the workflows use. Update it, then commit it with the workflows:",
+		commands: ["gh actions-lock"],
+	}),
 	/** After add site, init, or new writes the Pages workflow. */
 	pagesNext: {
 		text: [

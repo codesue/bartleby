@@ -65,6 +65,8 @@ The workflow that `add github` writes links to the [publishing guide](../publish
 
 `src/commands/repository.ts` works out the gh commands that create the project's repository or set its description, website, and topics. `src/topics.ts` knows which topics GitHub accepts.
 
+`src/commands/lock.ts` compares the workflows that a command wrote with the project's lockfile for actions and picks the step to print.
+
 ## Adding Bartleby to a project
 
 `bartleby init`, in `src/commands/init.ts`, puts the plans of several `add` commands into one, so one dry run covers them all. `src/details.ts` reads the project's README, `package.json`, and `pyproject.toml`, and the questions offer what it finds.

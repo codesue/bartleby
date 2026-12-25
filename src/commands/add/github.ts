@@ -31,6 +31,7 @@ import { printSteps, type Step } from "../../steps.js";
 import { render } from "../../templates.js";
 import { parseTopics, topicsValue } from "../../topics.js";
 import { otherPublishers, PUBLISH_WORKFLOW } from "../../workflows.js";
+import { lockStep } from "../lock.js";
 import { repositoryDetails, repositoryStep } from "../repository.js";
 
 export interface AddGithubOptions extends WriteOptions {
@@ -174,7 +175,10 @@ export async function addGithub(options: AddGithubOptions, ctx: Context) {
 	if (options.dryRun) return;
 	const steps: (Step | undefined)[] = [];
 	if (github)
-		steps.push(await repositoryStep(github, settings.changed, ctx.cwd));
+		steps.push(
+			await repositoryStep(github, settings.changed, ctx.cwd),
+			await lockStep(outcomes, ctx.cwd),
+		);
 	if (wroteNewPublishWorkflow(outcomes, ctx.cwd))
 		steps.push(report.publishNext(registries));
 	printSteps(steps, ctx);

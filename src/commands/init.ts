@@ -51,6 +51,7 @@ import {
 	siteValues,
 	wroteNewWorkflow,
 } from "./add/site.js";
+import { lockStep } from "./lock.js";
 import {
 	descriptionStep,
 	repositoryDetails,
@@ -399,7 +400,11 @@ export async function initProject(options: InitOptions, ctx: Context) {
 	const skipped = outcomes.some(({ status }) => status.startsWith("skip"));
 	const { changed } = saved;
 	const steps: (Step | undefined)[] = [];
-	if (github) steps.push(await repositoryStep(github, changed, root));
+	if (github)
+		steps.push(
+			await repositoryStep(github, changed, root),
+			await lockStep(outcomes, root),
+		);
 	else if (readme)
 		steps.push(await descriptionStep(config, readme.tagline, changed, root));
 	const newPage = has("site") && wroteNewWorkflow(outcomes, root);

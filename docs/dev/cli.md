@@ -110,7 +110,7 @@ After a command writes files, it prints what to do next, with a blank line befor
 
 A step's commands or link go right below its text. If the step has a second part, such as another way to do it, a blank line comes before that part.
 
-`release` and `retire` also save their steps in `next-steps.md`, next to the release notes or the farewell drafts. Those steps are for one release, and neither command can run again to print them. The steps after `new`, `init`, and `add` aren't saved, because the guides for [GitHub Pages](../github-pages.md) and [publishing](../publishing.md) have them.
+`release` and `retire` also save their steps in `next-steps.md`, next to the release notes or the farewell drafts. Those steps are for one release, and neither command can run again to print them. The steps after `new`, `init`, and `add` aren't saved, because the guides for [GitHub Pages](../github-pages.md), [publishing](../publishing.md), and [locking actions](../locking-actions.md) have them.
 
 ### Help
 
@@ -155,6 +155,13 @@ For `README.md` and `site/index.md`, `check` compares only the `##` headings. It
 - **Topics:** `new`, `init`, and `add github` ask for them once, and an empty answer is saved as `[]`. The question offers the keywords in `package.json` or `pyproject.toml`, in the form GitHub accepts: `Node.js` becomes `node-js`.
 
 A project hosted anywhere else gets no gh commands.
+
+## The lockfile for actions
+
+GitHub's lockfile, `.github/workflows/actions.lock`, records the exact commit of each action that a workflow uses. Bartleby prints the commands that write it, and never runs them. `new`, `init`, `add github`, `add site`, and `update` read the lockfile to choose the step:
+
+- **No lockfile:** a command that writes a new workflow prints how to lock the actions. Locking is optional, so a command that finds the workflow already there doesn't print the step again.
+- **A lockfile that's missing an action the command wrote:** the command says to update the lockfile, which must list every action in a locked workflow. For example, `add github --force` puts Bartleby's versions of the actions back in `publish.yml`.
 
 ## Versions
 

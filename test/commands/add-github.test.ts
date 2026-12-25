@@ -48,6 +48,15 @@ describe("bartleby add github", () => {
 				"  git remote add origin https://github.com/codesue/demo.git",
 				"  git push -u origin main",
 				"",
+				"After you commit the workflows, lock each action in them to an exact version:",
+				"  gh extension install github/gh-actions-lock",
+				"  gh actions-lock",
+				"  git add .github/workflows",
+				'  git commit -m "chore: lock the actions"',
+				"",
+				"To learn more about locking actions:",
+				"  https://github.com/codesue/bartleby/blob/main/docs/locking-actions.md",
+				"",
 				"npm can't trust a workflow until the package exists, so publish the first version by hand. Then set up trusted publishing and approval:",
 				"  https://github.com/codesue/bartleby/blob/main/docs/publishing.md",
 				"",
@@ -307,10 +316,12 @@ describe("bartleby add github", () => {
 			"github",
 			"--repository",
 			"https://codeberg.org/me/demo",
+			"--registries",
+			"npm",
 		];
 		const result = await cli(args, { cwd: dir });
 		expect(result.code).toBe(0);
-		expect(result.stdout).not.toContain("gh repo");
+		expect(result.stdout).not.toMatch(/^ {2}gh /m);
 	});
 
 	it.each([

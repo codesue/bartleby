@@ -73,9 +73,9 @@ Replace `REPO` with the path to your Bartleby checkout. Don't install a developm
 - `assets/` holds `bartleby.css` and the fonts.
 - `test/` holds the tests, with snapshots of every template in `test/snapshots/`.
 - `site/` is Bartleby's own project page, and `scripts/` holds the page's widgets and records its demo.
-- `docs/` holds the setup guides for GitHub Pages and publishing, the stability policy, the voice guide, the identity, and these guides.
+- `docs/` holds the guides that Bartleby's steps link to, the stability policy, the voice guide, the identity, and these guides.
 
-The npm package ships `dist/`, `assets/`, and `templates/`. It leaves out `docs/`, `site/`, and `test/`, so `add site` and `add github` link to their setup guides on GitHub.
+The npm package ships `dist/`, `assets/`, and `templates/`. It leaves out `docs/`, `site/`, and `test/`, so the steps that Bartleby prints link to the guides on GitHub.
 
 ## Ground rules
 

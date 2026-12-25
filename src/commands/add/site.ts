@@ -45,6 +45,7 @@ import {
 import { printSteps, type Step } from "../../steps.js";
 import { render } from "../../templates.js";
 import { currentRange, PAGES_WORKFLOW } from "../../workflows.js";
+import { lockStep } from "../lock.js";
 import { repositoryDetails, repositoryStep } from "../repository.js";
 import {
 	checkIconFlags,
@@ -249,7 +250,10 @@ export async function addSite(options: AddSiteOptions, ctx: Context) {
 	if (options.dryRun) return;
 	const steps: (Step | undefined)[] = [];
 	if (github)
-		steps.push(await repositoryStep(github, settings.changed, ctx.cwd));
+		steps.push(
+			await repositoryStep(github, settings.changed, ctx.cwd),
+			await lockStep(outcomes, ctx.cwd),
+		);
 	if (wroteNewWorkflow(outcomes, ctx.cwd))
 		steps.push(report.pagesNext, report.previewPage);
 	printSteps(steps, ctx);

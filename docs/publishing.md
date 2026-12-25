@@ -10,7 +10,7 @@ bartleby add github --registries REGISTRIES
 
 Replace `REGISTRIES` with `npm`, `pypi`, or `npm,pypi`. If the project has no GitHub repository yet, `bartleby add github` also prints the command that creates one.
 
-This guide covers the setup the workflow can't do itself. Do it once, before the first release that the workflow publishes.
+This guide covers the setup the workflow can't do itself. Do it once, before the first release that the workflow publishes. To keep the workflow's actions from changing between releases, you can also [lock them](locking-actions.md).
 
 You need:
 

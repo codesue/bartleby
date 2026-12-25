@@ -67,6 +67,15 @@ describe("bartleby new", () => {
 				"  git remote add origin https://github.com/codesue/demo.git",
 				"  git push -u origin main",
 				"",
+				"After you commit the workflows, lock each action in them to an exact version:",
+				"  gh extension install github/gh-actions-lock",
+				"  gh actions-lock",
+				"  git add .github/workflows",
+				'  git commit -m "chore: lock the actions"',
+				"",
+				"To learn more about locking actions:",
+				"  https://github.com/codesue/bartleby/blob/main/docs/locking-actions.md",
+				"",
 				"Before you publish the page, change these in the repository's Settings:",
 				"  Under Pages, set Source to GitHub Actions.",
 				"  Under Environments, open github-pages and add a deployment tag rule for v*, so a version tag can publish the page.",
@@ -312,7 +321,7 @@ describe("bartleby new", () => {
 		const args = ["--repository", "https://codeberg.org/me/demo"];
 		const result = await cli(["new", "demo", ...flags, ...args], { cwd: dir });
 		expect(result.stdout).toContain("\n  git init -b main\n");
-		expect(result.stdout).not.toContain("gh repo");
+		expect(result.stdout).not.toMatch(/^ {2}gh /m);
 	});
 
 	it("quotes the directory in the cd step so a shell reads it literally", async () => {
