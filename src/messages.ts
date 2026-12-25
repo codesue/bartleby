@@ -918,6 +918,12 @@ export const checks = {
 		`${file} isn't the same as Bartleby's version.`,
 	noRange: (file: string, runs: string, range: string) =>
 		`${file} runs Bartleby ${runs}. Bartleby uses a range such as ${range}.`,
+	/** A Pages workflow that runs a script of the project's own, such as npm run site. */
+	notBartleby: (file: string) =>
+		`${file} doesn't run Bartleby itself, so check didn't compare it.`,
+	/** A Pages workflow that runs whichever Bartleby is installed, as in npx bartleby. */
+	noVersion: (file: string) =>
+		`${file} doesn't say which version of Bartleby it runs, so check didn't compare it.`,
 	emptySections: (file: string, sections: string[]) =>
 		`${file} has nothing under ${listWords(sections, "or")}.`,
 	missingSection: (file: string, heading: string) =>

@@ -121,7 +121,7 @@ Asking for help with a command Bartleby doesn't have, such as `bartleby add logo
 
 - **Problems** need a fix, such as an old version range in `pages.yml`, a missing `page_url`, versions that don't match, or no `package-lock.json` when `publish.yml` runs `npm ci`. `check` says how to fix each one, and exits with 1 if it finds any.
 - **Sections still to write** are the ones in `README.md` and `site/index.md` with nothing under their `##` heading but comments. A new project starts with a few. They never change the exit code.
-- **Differences** are allowed, such as an edited `RELEASING.md`, a `pages.yml` from an earlier Bartleby, or a README with no Usage section. They never change the exit code.
+- **Differences** are allowed, such as an edited `RELEASING.md`, a `pages.yml` from an earlier Bartleby, or a README with no Usage section. If `pages.yml` runs a script of yours, such as `npm run site`, instead of a version of Bartleby, `check` says that it didn't compare it. Differences never change the exit code.
 
 `check` also compares the values that `package.json` and `pyproject.toml` share with `bartleby.toml`. It skips a value that only one side has, and never says which side is right:
 

@@ -134,6 +134,36 @@ describe("bartleby check", () => {
 		expect(result.stdout).not.toContain("isn't the same");
 	});
 
+	it.each([
+		["npm run site", "doesn't run Bartleby itself"],
+		[
+			"npx bartleby build site",
+			"doesn't say which version of Bartleby it runs",
+		],
+	])(
+		"says it didn't compare a Pages workflow that runs %s",
+		async (command, reason) => {
+			const cwd = await project();
+			const workflow = await read(cwd, WORKFLOW);
+			await write(cwd, {
+				[WORKFLOW]: workflow.replace(/npx --yes .*/, command),
+			});
+			const result = await cli(["check"], { cwd });
+			expect(result.code).toBe(0);
+			expect(result.stdout).toBe(
+				[
+					"No problems found.",
+					"",
+					...UNWRITTEN,
+					"",
+					`Differences from Bartleby ${VERSION}:`,
+					`  ${WORKFLOW} ${reason}, so check didn't compare it.`,
+					"",
+				].join("\n"),
+			);
+		},
+	);
+
 	it("ignores Windows line endings", async () => {
 		const cwd = await project();
 		for (const file of ["RELEASING.md", WORKFLOW]) {

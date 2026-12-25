@@ -23,6 +23,7 @@ import { projectRegistries, REGISTRY_LABELS } from "../registries.js";
 import { emptySections, parsePage } from "../site.js";
 import { render } from "../templates.js";
 import {
+	activeLines,
 	currentRange,
 	otherPublishers,
 	PAGES_WORKFLOW,
@@ -136,6 +137,21 @@ async function workflowDiffers({ text, runs }: Workflow): Promise<boolean> {
 	);
 }
 
+/**
+ * Why check can't compare a Pages workflow that readWorkflow finds no version
+ * of Bartleby in. Undefined if the project has no Pages workflow.
+ */
+async function notCompared(root: string): Promise<string | undefined> {
+	const file = path.join(root, PAGES_WORKFLOW);
+	const text = await readIfExists(file, PAGES_WORKFLOW);
+	if (text === undefined) return undefined;
+	const runsBartleby = activeLines(text).some((line) =>
+		/\bbartleby build site\b/.test(line),
+	);
+	if (runsBartleby) return checks.noVersion(PAGES_WORKFLOW);
+	return checks.notBartleby(PAGES_WORKFLOW);
+}
+
 /** The README's and page's sections with nothing in them yet, a line for each file. */
 function unwrittenSections(files: Record<string, string | undefined>) {
 	const lines: string[] = [];
@@ -221,6 +237,11 @@ export async function checkProject(ctx: Context) {
 	if (workflow && page !== undefined && (await workflowDiffers(workflow))) {
 		differences.push(checks.differentFile(PAGES_WORKFLOW));
 		comparisons.push(checks.compareWorkflow(PAGES_WORKFLOW, PAGE_FILE));
+	}
+	// With no page, the workflow may publish something that isn't Bartleby's.
+	if (!workflow && page !== undefined) {
+		const reason = await notCompared(root);
+		if (reason) differences.push(reason);
 	}
 	if (workflow && !workflow.hasRange)
 		differences.push(

@@ -63,7 +63,7 @@ async function workflowFiles(root: string): Promise<string[]> {
 }
 
 /** The lines of a workflow that do something: no comments and no dry runs. */
-function activeLines(text: string): string[] {
+export function activeLines(text: string): string[] {
 	return text
 		.split("\n")
 		.filter(
