@@ -166,6 +166,17 @@ describe("bartleby check", () => {
 		expect(result.stdout).toContain(`Found 1 problem:\n  ${message}`);
 	});
 
+	it("says that url is now page_url, and not that page_url is missing", async () => {
+		const cwd = await project();
+		const toml = await read(cwd, "bartleby.toml");
+		await write(cwd, { "bartleby.toml": toml.replace("page_url", "url") });
+		const result = await cli(["check"], { cwd });
+		expect(result.code).toBe(1);
+		expect(result.stdout).toContain(
+			"Found 1 problem:\n  The url setting in bartleby.toml is now page_url.\n    Run bartleby update.\n",
+		);
+	});
+
 	it("counts another workflow that publishes to the same registry as a problem", async () => {
 		const cwd = await project();
 		await write(cwd, {

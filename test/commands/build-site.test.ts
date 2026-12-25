@@ -18,6 +18,10 @@ const settings = {
 	version: "0.1.0-dev.0",
 };
 
+/** The same settings as 0.2.0 wrote them, with url for page_url. */
+const { page_url: url, ...others } = settings;
+const oldSettings = { ...others, url };
+
 const page = `# Lantern
 
 Lantern shows the feeds you follow as one calm list, with no counts and no badges.
@@ -250,6 +254,12 @@ describe("bartleby build site", () => {
 			{},
 			{ ...settings, author: "", repository: "", page_url: "", accent: "" },
 			"Could not find author, repository, page_url, or accent in bartleby.toml: bartleby build site needs them for the project page, and never asks for settings.\nRun bartleby update in a terminal to be asked for them, or add them to bartleby.toml, then run bartleby build site again.\n",
+		],
+		[
+			"page_url still has its old name",
+			{},
+			oldSettings,
+			"Could not find page_url in bartleby.toml: the url setting is now page_url.\nRun bartleby update to rename it, then run bartleby build site again.\n",
 		],
 		[
 			"there's no page",

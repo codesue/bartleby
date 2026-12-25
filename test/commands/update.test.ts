@@ -88,6 +88,40 @@ describe("bartleby update", () => {
 		});
 	});
 
+	it("renames url, as 0.2.0 called page_url, and keeps its value, comment, and place", async () => {
+		const cwd = await project();
+		const toml = (await read(cwd, "bartleby.toml")).replace(
+			/^page_url = .*$/m,
+			"$& # Where it lives.",
+		);
+		await write(cwd, { "bartleby.toml": toml.replace("page_url", "url") });
+		const result = await cli(["update", "--no-input"], { cwd });
+		expect(result.code).toBe(0);
+		expect(result.stdout).toContain(
+			"Updated bartleby.toml (renames url to page_url)\n",
+		);
+		expect(await read(cwd, "bartleby.toml")).toBe(toml);
+	});
+
+	it("renames a setting and saves an answer in the same run", async () => {
+		const cwd = await project();
+		const toml = await read(cwd, "bartleby.toml");
+		await write(cwd, {
+			"bartleby.toml": toml
+				.replace("page_url", "url")
+				.replace(/^author_website = .*\n/m, ""),
+		});
+		const prompter = new FakePrompter({
+			"--author-website": "https://suzenfylke.com",
+		});
+		const result = await cli(["update"], { cwd, prompter });
+		expect(prompter.asked).toEqual(["--author-website"]);
+		expect(result.stdout).toContain(
+			"Updated bartleby.toml (renames url to page_url; saves author_website)\n",
+		);
+		expect(parse(await read(cwd, "bartleby.toml"))).toEqual(parse(toml));
+	});
+
 	it("asks for the registries when a file depends on them", async () => {
 		const cwd = await tempDir();
 		await write(cwd, { "RELEASING.md": "# Mine\n", "package.json": "{}\n" });

@@ -4,6 +4,10 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 
 ## Unreleased
 
+### Fixed
+
+- `bartleby update` renames `url` to `page_url` in `bartleby.toml`, and keeps its value, its comment, and its place. Before, it asked for the address again and left `url` behind. `bartleby check` and `bartleby build site` say that `url` is now `page_url`.
+
 ## 0.3.0 - 2026-12-24
 
 You can now add Bartleby to a project you already have, and check, update, or retire any project that uses it. `bartleby add github` also writes a workflow that publishes your releases to npm and PyPI.

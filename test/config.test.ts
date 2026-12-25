@@ -1,6 +1,35 @@
 import { parse } from "smol-toml";
 import { describe, expect, it } from "vitest";
-import { type Settings, updateConfig } from "../src/config.js";
+import {
+	oldNames,
+	renameSettings,
+	type Settings,
+	updateConfig,
+} from "../src/config.js";
+
+describe("renameSettings", () => {
+	/** The file's new contents once its settings have their new names. */
+	const rename = (text: string) => {
+		const config = { raw: parse(text), text };
+		return renameSettings(config, oldNames(config)).text;
+	};
+
+	it("leaves a setting in a table alone, and one that has both names", () => {
+		const inTable = 'name = "Demo"\n\n[tool]\nurl = "https://example.com"\n';
+		expect(rename(inTable)).toBe(inTable);
+		const both =
+			'url = "https://old.example"\npage_url = "https://new.example"\n';
+		expect(rename(both)).toBe(both);
+	});
+
+	it("rewrites the file when the name's line can't change on its own", () => {
+		const text = 'summary = """\nurl = this"""\nurl = "https://example.com"\n';
+		expect(parse(rename(text) ?? "")).toEqual({
+			summary: "url = this",
+			page_url: "https://example.com",
+		});
+	});
+});
 
 /** The file's new contents once `settings` are saved in `text`. */
 const save = (text: string, settings: Settings) =>
