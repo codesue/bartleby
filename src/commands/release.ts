@@ -539,7 +539,8 @@ function nextSteps(
 	}
 	if (waits) steps.push(report.githubRelease(createRelease));
 	const restored = versionFiles.files.map(({ file }) => shellQuote(file));
-	steps.push(report.bringIntoMain(bringIntoMain(version, restored), restored));
+	const commandsOnMain = bringIntoMain(version, restored);
+	steps.push(...report.bringIntoMain(commandsOnMain, restored));
 	const stagesNpm = registries.includes("npm") && workflows.npm?.stagesNpm;
 	if (stagesNpm && mayBeFirst) steps.push(report.trustNext);
 	return steps;
