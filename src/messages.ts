@@ -11,6 +11,7 @@ export const tagline = "A copy clerk for your projects.";
 const TAGLINE_LENGTH = 100;
 
 const REPOSITORY = "https://github.com/codesue/bartleby";
+const PAGES_GUIDE = `${REPOSITORY}/blob/main/docs/github-pages.md`;
 const PUBLISHING_GUIDE = `${REPOSITORY}/blob/main/docs/publishing.md`;
 
 /**
@@ -420,8 +421,11 @@ export const report = {
 			"  Under Pages, set Source to GitHub Actions.",
 			"  Under Environments, open github-pages and add a deployment tag rule for v*, so a version tag can publish the page.",
 			"  In github-pages, also add a branch rule for release/*, so you can republish the page from a release branch.",
-			`  To change them with the gh CLI instead: ${REPOSITORY}/blob/main/docs/github-pages.md`,
 		].join("\n"),
+		more: {
+			text: "To change them with the gh CLI instead:",
+			link: PAGES_GUIDE,
+		},
 	},
 	/** After new, for a project on npm. Bartleby writes no package.json, and `version` is the one it saved in bartleby.toml. */
 	packageNext: (version: string): Step => ({
@@ -497,7 +501,7 @@ export const report = {
 		byHand: string[],
 	): Step => ({
 		text: `Pushing the tag starts ${workflow}, which publishes the release to ${registry}. If the run waits for approval, approve it in the repository's Actions tab.`,
-		instead: {
+		more: {
 			text: "To publish it by hand instead, run:",
 			commands: byHand,
 		},
@@ -506,7 +510,7 @@ export const report = {
 	ciStages: (workflow: string, approve: string[], byHand: string[]): Step => ({
 		text: `Pushing the tag starts ${workflow}, which stages the release on npm. Then approve it:`,
 		commands: approve,
-		instead: {
+		more: {
 			text: "To publish it by hand instead, stage it, then approve it the same way:",
 			commands: byHand,
 		},
@@ -649,7 +653,7 @@ export const report = {
 		return {
 			text: `${lead} the repository on GitHub with the gh CLI, and push to it. To make it public, use --public instead of --private:`,
 			commands,
-			instead: {
+			more: {
 				text: "If the repository is on GitHub already, run these instead of gh repo create:",
 				commands: connect,
 			},

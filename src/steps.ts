@@ -15,17 +15,20 @@ export interface Step {
 	commands?: string[];
 	/** A page to open. */
 	link?: string;
-	/** Another way to do it, such as publishing by hand. */
-	instead?: { text: string; commands: string[] };
+	/** A second part, such as another way to do it, or where to learn more. */
+	more?: Omit<Step, "more">;
 }
 
 const STEPS_FILE = "next-steps.md";
 
-/** A step as a terminal shows it, with its commands and link indented. */
-function shown({ text, commands = [], link, instead }: Step): string {
+/**
+ * A step as a terminal shows it, with its commands and link indented, and a
+ * blank line before its second part.
+ */
+function shown({ text, commands = [], link, more }: Step): string {
 	const lines = [text, ...commands.map((command) => `  ${command}`)];
 	if (link) lines.push(`  ${link}`);
-	if (instead) lines.push(shown(instead));
+	if (more) lines.push("", shown(more));
 	return lines.join("\n");
 }
 
@@ -46,11 +49,15 @@ export async function planSteps(
 	values: { title: string; command: string; steps: Step[] },
 ): Promise<string> {
 	const file = path.resolve(plan.cwd, directory, STEPS_FILE);
-	// In the file, another way to do a step is a paragraph and commands of its own.
-	const steps = values.steps.flatMap(({ text, commands, link, instead }) => {
-		const step = { text, commands: commands ?? null, link: link ?? null };
-		return instead ? [step, { ...instead, link: null }] : [step];
-	});
+	// In the file, a step's second part looks like a step of its own.
+	const parts = values.steps.flatMap((step) =>
+		step.more ? [step, step.more] : [step],
+	);
+	const steps = parts.map(({ text, commands, link }) => ({
+		text,
+		commands: commands ?? null,
+		link: link ?? null,
+	}));
 	const contents = await render("steps/next-steps.md.njk", {
 		title: values.title,
 		printedBy: values.command,

@@ -43,6 +43,7 @@ describe("bartleby add github", () => {
 				"",
 				"Next, run git init -b main and commit your work. Then create the repository on GitHub with the gh CLI, and push to it. To make it public, use --public instead of --private:",
 				"  gh repo create codesue/demo --private --source . --push",
+				"",
 				"If the repository is on GitHub already, run these instead of gh repo create:",
 				"  git remote add origin https://github.com/codesue/demo.git",
 				"  git push -u origin main",

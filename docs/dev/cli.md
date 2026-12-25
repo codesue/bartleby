@@ -108,6 +108,8 @@ Errors about the command line itself, such as a flag the command doesn't take, f
 
 After a command writes files, it prints what to do next, with a blank line before each step. Only the first step starts with "Next". The others say when to do them, as in "After it's published, create the GitHub release".
 
+A step's commands or link go right below its text. If the step has a second part, such as another way to do it, a blank line comes before that part.
+
 `release` and `retire` also save their steps in `next-steps.md`, next to the release notes or the farewell drafts. Those steps are for one release, and neither command can run again to print them. The steps after `new`, `init`, and `add` aren't saved, because the guides for [GitHub Pages](../github-pages.md) and [publishing](../publishing.md) have them.
 
 ### Help
