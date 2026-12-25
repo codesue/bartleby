@@ -381,6 +381,14 @@ video {
 	border-radius: var(--radius-lg);
 }
 
+/* A caption is small and quiet, and starts at the text's edge. */
+figcaption {
+	margin-block: var(--space-3) 0;
+	font-size: var(--text-small);
+	font-style: italic;
+	color: var(--ink-muted);
+}
+
 /* ---------- Controls ---------- */
 
 /* Controls use the page's type, not the browser's. */
@@ -557,13 +565,10 @@ label {
 	margin-block-start: var(--space-7);
 }
 
+/* A wide figure reaches past the text's edge, so its caption is centered instead. */
 .wide figcaption {
 	max-inline-size: var(--page-width);
-	margin-block: var(--space-3) 0;
 	margin-inline: auto;
-	font-size: var(--text-small);
-	font-style: italic;
-	color: var(--ink-muted);
 	text-align: center;
 }
 
