@@ -52,7 +52,12 @@ A value a template uses but isn't given is an error, never an empty gap. HTML te
 
 `src/workflows.ts` reads which workflows in `.github/workflows/` publish to npm or PyPI. `bartleby release` uses it to say that pushing the tag starts one, and `add github`, `init`, `update`, and `check` use it to find two workflows that publish to the same registry. The workflow that `add github` writes links to the [publishing guide](../publishing.md), so keep that guide in step with the template.
 
-`src/git.ts` reads the current branch and whether a release branch exists, so `bartleby release` prints the right steps. It only reads. Outside a git repository, Bartleby works out the steps from the versions alone. For `bartleby add`, `bartleby init`, and `bartleby update`, it checks whether git could restore a file. For `bartleby retire`, it reads the branch, and whether the final release has a tag and a release branch. For the commands that print how to put a project on GitHub, it checks for an `origin` remote. The question about the repository offers the address of that remote.
+`src/git.ts` reads the project's git state, and never changes it. What it reads depends on the command:
+
+- **`release`** reads the current branch, whether a release branch exists, and which releases have tags. With no earlier release tag, the package might not be on npm yet, so the steps cover publishing it by hand. Outside a git repository, Bartleby works out the steps from the versions alone.
+- **`add`, `init`, and `update`** check whether git could restore a file.
+- **`retire`** reads the branch, and whether the final release has a tag and a release branch.
+- **Commands that print how to put a project on GitHub** check for an `origin` remote. The question about the repository offers the address of that remote.
 
 `src/github.ts` works out a project's addresses on GitHub from its repository: the page for a release, the GitHub Pages address, and the `you/project` name that gh takes. For a repository that isn't on GitHub, it returns nothing, and the command uses another link or leaves it out.
 

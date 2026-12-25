@@ -3,7 +3,6 @@ import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parse } from "smol-toml";
 import { describe, expect, it } from "vitest";
-import { report } from "../../src/messages.js";
 import { cli, FakePrompter, snapshotTree, tempDir } from "../helpers.js";
 
 const flags = [
@@ -114,7 +113,7 @@ describe("bartleby new", () => {
 			"Wrote demo/.github/workflows/publish.yml\n",
 		);
 		expect(result.stdout).toContain(
-			`\n\n${report.publishNext.text}\n  ${report.publishNext.link}\n\n`,
+			"\n\nBefore the first release, set up trusted publishing and approval for PyPI. For npm, publish the first version by hand, then do the same:\n  https://github.com/codesue/bartleby/blob/main/docs/publishing.md\n\n",
 		);
 		const workflow = await read(
 			path.join(dir, "demo"),
@@ -139,7 +138,7 @@ describe("bartleby new", () => {
 				"  git add package.json package-lock.json",
 				'  git commit -m "chore: add package.json"',
 				"",
-				report.publishNext.text,
+				"npm can't trust a workflow until the package exists, so publish the first version by hand.",
 			].join("\n"),
 		);
 		expect(await stepsFor("pypi")).not.toContain("package.json");

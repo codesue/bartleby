@@ -89,7 +89,9 @@ npm publish --access public
 
 npm asks for your two-factor code. `--access public` matters for a scoped package, such as `@you/lantern`, which npm otherwise publishes as private.
 
-If you push a tag for this version, the workflow runs and its npm job fails, because npm doesn't trust it yet. You can ignore that run. The next release goes through the workflow.
+When git has no earlier release tag, `bartleby release` prints this step too.
+
+If you push a tag for this version, the workflow runs and its npm job fails, because npm doesn't trust it yet. You can ignore the failed job. The next release goes through the workflow.
 
 ### Check the repository in package.json
 

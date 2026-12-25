@@ -405,7 +405,7 @@ export async function initProject(options: InitOptions, ctx: Context) {
 	const newPage = has("site") && wroteNewWorkflow(outcomes, root);
 	if (newPage) steps.push(report.pagesNext);
 	if (has("github") && wroteNewPublishWorkflow(outcomes, root))
-		steps.push(report.publishNext);
+		steps.push(report.publishNext(registries));
 	if (newPage) steps.push(report.previewPage);
 	if (await keepsOwnFiles(root, chosen, skipped)) steps.push(report.checkNext);
 	printSteps(steps, ctx);

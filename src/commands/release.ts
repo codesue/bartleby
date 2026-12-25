@@ -218,13 +218,15 @@ async function ciPublishers(
 /**
  * What to do after pushing the tag for a registry a workflow publishes to,
  * with the commands that publish by hand in case a release is ever cut
- * without it.
+ * without it. A package's first version on npm is always published by hand.
+ * When this might be it, `mayBeFirst`, the steps cover that too.
  */
-function ciPublishStep(
+function ciPublishSteps(
 	registry: Registry,
 	{ workflow, stagesNpm }: Publisher,
 	versionFiles: VersionFiles,
-): Step {
+	mayBeFirst: boolean,
+): Step[] {
 	const label = REGISTRY_LABELS[registry].label;
 	if (registry === "npm" && stagesNpm) {
 		const name = versionFiles.packageJson?.name;
@@ -232,17 +234,17 @@ function ciPublishStep(
 			typeof name === "string"
 				? `npm stage list ${shellQuote(name)}`
 				: "npm stage list";
-		return report.ciStages(
-			workflow,
-			[list, "npm stage approve STAGE_ID"],
-			["npm stage publish"],
-		);
+		const approve = [list, "npm stage approve STAGE_ID"];
+		if (mayBeFirst)
+			return report.ciFirstVersion(
+				workflow,
+				[npmPublishCommand(versionFiles)],
+				approve,
+			);
+		return [report.ciStages(workflow, approve, ["npm stage publish"])];
 	}
-	return report.ciPublishes(
-		workflow,
-		label,
-		publishCommands(versionFiles, [registry]),
-	);
+	const byHand = publishCommands(versionFiles, [registry]);
+	return [report.ciPublishes(workflow, label, byHand)];
 }
 
 // Releases are cut from a release branch, one for each minor version, such as
@@ -293,6 +295,18 @@ async function lastTag(
 		if (await git.hasTag(tag)) return tag;
 	}
 	return undefined;
+}
+
+/** True when git has a tag for a release other than `version`. */
+async function hasOtherRelease(
+	git: GitState,
+	version: Version,
+): Promise<boolean> {
+	const tagged = (await git.tags()).map(parseVersion);
+	return tagged.some(
+		(other) =>
+			other?.stage === "release" && compareVersions(other, version) !== 0,
+	);
 }
 
 /**
@@ -463,6 +477,8 @@ interface Released {
 	files: string[];
 	/** The release notes, relative to the project's directory. A dev version has none. */
 	notes?: string;
+	/** True when git has no tag for an earlier release, so the package might not be on npm yet. */
+	mayBeFirst: boolean;
 }
 
 /**
@@ -500,7 +516,7 @@ function nextSteps(
 	released: Released,
 	workflows: Partial<Record<Registry, Publisher>>,
 ): Step[] {
-	const { version, versionFiles, registries, notes } = released;
+	const { version, versionFiles, registries, notes, mayBeFirst } = released;
 	const commands = gitCommands(released);
 	if (version.stage !== "release") return [report.releaseNext(notes, commands)];
 	if (!notes) throw new Error("A release always has release notes.");
@@ -516,11 +532,16 @@ function nextSteps(
 	const steps = [report.releaseNext(notes, commands)];
 	for (const registry of registries) {
 		const workflow = workflows[registry];
-		if (workflow) steps.push(ciPublishStep(registry, workflow, versionFiles));
+		if (workflow)
+			steps.push(
+				...ciPublishSteps(registry, workflow, versionFiles, mayBeFirst),
+			);
 	}
 	if (waits) steps.push(report.githubRelease(createRelease));
 	const restored = versionFiles.files.map(({ file }) => shellQuote(file));
 	steps.push(report.bringIntoMain(bringIntoMain(version, restored), restored));
+	const stagesNpm = registries.includes("npm") && workflows.npm?.stagesNpm;
+	if (stagesNpm && mayBeFirst) steps.push(report.trustNext);
 	return steps;
 }
 
@@ -575,6 +596,8 @@ export async function release(
 		steps,
 		files: await editedFiles(plan),
 		notes: notes && plan.display(notes),
+		// Outside a git repository, there are no tags to go by.
+		mayBeFirst: git !== undefined && !(await hasOtherRelease(git, version)),
 	};
 	const next = nextSteps(released, workflows);
 	if (notes) {

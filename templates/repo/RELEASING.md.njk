@@ -14,8 +14,18 @@ To publish when you push a version tag, the project needs `.github/workflows/pub
 ```sh
 bartleby add github
 ```
+{% if "pypi" in registries %}
 
-Then set up trusted publishing and approval. [Set up publishing to npm and PyPI](https://github.com/codesue/bartleby/blob/main/docs/publishing.md) has the steps.
+Then set up trusted publishing and approval{% if "npm" in registries %} for PyPI{% endif %}. [Set up publishing to npm and PyPI](https://github.com/codesue/bartleby/blob/main/docs/publishing.md) has the steps.
+{% endif %}
+{% if "npm" in registries %}
+
+npm can't trust a workflow until the package exists, so we publish the first version to npm by hand. `bartleby release` prints the command. Pushing the tag still starts the workflow, and its npm job fails for that version.
+
+## After the first release
+
+Before the next release, set up trusted publishing and approval for npm. [Set up publishing to npm and PyPI](https://github.com/codesue/bartleby/blob/main/docs/publishing.md#set-up-npm) has the steps.
+{% endif %}
 {% endif %}
 
 ## List what changed

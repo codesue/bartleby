@@ -638,6 +638,58 @@ describe("bartleby release", () => {
 			},
 		);
 
+		describe("with a workflow that stages npm releases and publishes to PyPI", () => {
+			const files = {
+				"package.json": packageJson({}),
+				"pyproject.toml": pyproject,
+				".github/workflows/publish.yml":
+					"      - run: npm stage publish\n      - uses: pypa/gh-action-pypi-publish@release/v1\n",
+			};
+			const pypi =
+				"\nPushing the tag starts .github/workflows/publish.yml, which publishes the release to PyPI.";
+
+			it("before any release has a tag, says to publish npm's first version by hand", async () => {
+				const { cwd, git, read } = await gitProject(files);
+				// A candidate's tag isn't a release's.
+				git("tag", "v0.1.0-rc.0");
+				const { stdout } = await cli(["release", "0.1.0"], { cwd });
+				const publish = [
+					"Pushing the tag starts .github/workflows/publish.yml. npm can't trust a workflow until the package exists, so for a new package, the npm job fails this once.",
+					"",
+					"If the package isn't on npm yet, publish the first version by hand:",
+					"  npm publish --access public",
+					"",
+					"If the package is on npm and trusts the workflow, approve the staged release:",
+					"  npm stage list @me/demo",
+					"  npm stage approve STAGE_ID",
+				];
+				const trust = [
+					"If npm doesn't trust the workflow yet, set up trusted publishing and approval before the next release:",
+					"  https://github.com/codesue/bartleby/blob/main/docs/publishing.md",
+				];
+				expect(stdout).toContain(`\n${publish.join("\n")}\n${pypi}`);
+				expect(stdout).toContain(
+					`  bartleby release 0.2.0-dev.0\n\n${trust.join("\n")}\n\n${saved(STEPS)}`,
+				);
+				expect(stdout).not.toContain("npm stage publish");
+				const steps = await read(STEPS);
+				for (const line of [...publish, ...trust])
+					expect(steps).toContain(line.trim());
+			});
+
+			it("after a release has a tag, says to approve the staged release", async () => {
+				const { cwd, git } = await gitProject(files);
+				git("tag", "v0.0.1");
+				const { stdout } = await cli(["release", "0.1.0"], { cwd });
+				expect(stdout).toContain(
+					"\nPushing the tag starts .github/workflows/publish.yml, which stages the release on npm. Then approve it:\n",
+				);
+				expect(stdout).toContain(pypi);
+				expect(stdout).not.toContain("npm publish");
+				expect(stdout).not.toContain("trusted publishing");
+			});
+		});
+
 		it("on main after a release, commits the staged changelog section with the next dev version", async () => {
 			const { cwd, git } = await gitProject({
 				"package.json": packageJson({ version: "0.1.0-dev.3" }),

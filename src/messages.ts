@@ -2,11 +2,13 @@
 import type { Rename } from "./config.js";
 import type { DiffLine } from "./diff.js";
 import { BartlebyError, EXIT_USAGE } from "./errors.js";
+import type { Registry } from "./registries.js";
 import type { Step } from "./steps.js";
 
 export const tagline = "A copy clerk for your projects.";
 
 const REPOSITORY = "https://github.com/codesue/bartleby";
+const PUBLISHING_GUIDE = `${REPOSITORY}/blob/main/docs/publishing.md`;
 
 /**
  * An Examples section for --help: one command per line, with a comment that
@@ -417,10 +419,20 @@ export const report = {
 			'git commit -m "chore: add package.json"',
 		],
 	}),
-	/** After add github, init, or new writes the publish workflow. */
-	publishNext: {
-		text: "Before the first release, set up trusted publishing and approval:",
-		link: `${REPOSITORY}/blob/main/docs/publishing.md`,
+	/**
+	 * After add github, init, or new writes the publish workflow. PyPI can trust
+	 * a workflow before the project is there, and npm can't.
+	 */
+	publishNext: (registries: Registry[]): Step => {
+		let text =
+			"Before the first release, set up trusted publishing and approval:";
+		if (registries.includes("npm"))
+			text =
+				"npm can't trust a workflow until the package exists, so publish the first version by hand. Then set up trusted publishing and approval:";
+		if (registries.includes("npm") && registries.includes("pypi"))
+			text =
+				"Before the first release, set up trusted publishing and approval for PyPI. For npm, publish the first version by hand, then do the same:";
+		return { text, link: PUBLISHING_GUIDE };
 	},
 	/** After a command writes the page, or update changes a project that has one. */
 	previewPage: {
@@ -482,6 +494,32 @@ export const report = {
 			commands: byHand,
 		},
 	}),
+	/**
+	 * A workflow stages releases on npm, and git has no earlier release. Bartleby
+	 * can't see whether the package is on npm, so there's a step for each case.
+	 */
+	ciFirstVersion: (
+		workflow: string,
+		byHand: string[],
+		approve: string[],
+	): Step[] => [
+		{
+			text: `Pushing the tag starts ${workflow}. npm can't trust a workflow until the package exists, so for a new package, the npm job fails this once.`,
+		},
+		{
+			text: "If the package isn't on npm yet, publish the first version by hand:",
+			commands: byHand,
+		},
+		{
+			text: "If the package is on npm and trusts the workflow, approve the staged release:",
+			commands: approve,
+		},
+	],
+	/** Last, after ciFirstVersion. */
+	trustNext: {
+		text: "If npm doesn't trust the workflow yet, set up trusted publishing and approval before the next release:",
+		link: PUBLISHING_GUIDE,
+	},
 	/** After a workflow publishes the release. `command` creates the GitHub release. */
 	githubRelease: (command: string): Step => ({
 		text: "After it's published, create the GitHub release:",
