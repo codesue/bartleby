@@ -16,7 +16,7 @@ GitHub's `.gitignore` for Python ignores `site/`, because MkDocs builds into it.
 - `social-preview.png`, the picture a shared link to the page shows
 - every other file in `site/`, as it is
 
-It replaces files in `_site/` without asking, since nobody edits them. It never deletes one, so a file you remove from `site/` stays in your local `_site/` until you delete it.
+It replaces files in `_site/` without asking, since nobody edits them. It never deletes one, so a file you remove from `site/` stays in your local `_site/` until you delete it. `build site` warns which files in `_site/` it didn't write. The published page doesn't have them, because the workflow builds into an empty `_site/`.
 
 ## How the page is laid out
 

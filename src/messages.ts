@@ -244,7 +244,7 @@ export const help = {
 		description: "Build output from files you edit, such as the project page.",
 		site: {
 			description:
-				"Build the project page from site/index.md into _site/, with its styles, fonts, and favicons. Replaces what's in _site/ without asking.",
+				"Build the project page from site/index.md into _site/, with its styles, fonts, and favicons. Replaces its own files in _site/ without asking, and lists any others it finds there.",
 		},
 	},
 	release: {
@@ -825,6 +825,11 @@ export const warnings = {
 	/** A link in site/ to a directory, or to something that isn't there. */
 	linkLeftOut: (link: string) =>
 		`Warning: the page leaves out ${link}, because it's a link that doesn't lead to a file. To include what it leads to, put a copy in site/ instead.`,
+	/** Files in _site/ that build site didn't write, or wouldn't in a dry run. */
+	notInBuild: (files: string[]) => {
+		const one = files.length === 1;
+		return `Warning: ${listWords(files)} ${one ? "isn't" : "aren't"} part of this build, so ${one ? "it" : "they"} may be left from an earlier one. Bartleby never deletes a file, so delete ${one ? "it" : "them"} yourself if you don't need ${one ? "it" : "them"}.`;
+	},
 } as const;
 
 /** Something for the reader to fix, and how. */

@@ -11,6 +11,7 @@ import {
 } from "../../config.js";
 import type { Context } from "../../context.js";
 import {
+	exists,
 	HEAD_FILE,
 	PAGE_DIRECTORY,
 	PAGE_FILE,
@@ -57,15 +58,15 @@ async function readPage(root: string): Promise<string> {
 	return page;
 }
 
-/** Everything in site/ and its directories. */
-async function siteEntries(directory: string) {
+/**
+ * Everything in `directory` and the directories in it. It doesn't look inside
+ * a link. `shown` is the directory as the reader sees it, such as site/.
+ */
+async function directoryEntries(directory: string, shown: string) {
 	try {
 		return await readdir(directory, { recursive: true, withFileTypes: true });
 	} catch (error) {
-		throw errors.cannotReadFile(
-			`${PAGE_DIRECTORY}/`,
-			describeFsError(error, "read"),
-		);
+		throw errors.cannotReadFile(shown, describeFsError(error, "read"));
 	}
 }
 
@@ -80,7 +81,8 @@ const PAGE_SOURCES = [PAGE_FILE, HEAD_FILE].map((file) => path.basename(file));
 async function otherFiles(root: string, ctx: Context): Promise<string[]> {
 	const directory = path.join(root, PAGE_DIRECTORY);
 	const files: string[] = [];
-	for (const entry of await siteEntries(directory)) {
+	const entries = await directoryEntries(directory, `${PAGE_DIRECTORY}/`);
+	for (const entry of entries) {
 		const full = path.join(entry.parentPath, entry.name);
 		const file = path.relative(directory, full);
 		if (PAGE_SOURCES.includes(file)) continue;
@@ -96,6 +98,25 @@ async function otherFiles(root: string, ctx: Context): Promise<string[]> {
 /** A path relative to site/ as the reader sees it, such as site/images/shot.png. */
 function shownInSite(file: string): string {
 	return `${PAGE_DIRECTORY}/${file.split(path.sep).join("/")}`;
+}
+
+/**
+ * The files in _site/ that `plan` doesn't write, such as a copy of one since
+ * removed from site/. A link counts as a file, so nothing outside _site/ is
+ * listed. Leaves out .DS_Store, which Finder adds.
+ */
+async function notInBuild(plan: Plan, directory: string): Promise<string[]> {
+	// A dry run doesn't make _site/.
+	if (!(await exists(directory))) return [];
+	// On a Mac, Shot.png and shot.png are the same file.
+	const written = new Set(plan.files.map((file) => file.path.toLowerCase()));
+	const files: string[] = [];
+	for (const entry of await directoryEntries(directory, SITE_DIRECTORY)) {
+		if (entry.isDirectory() || entry.name === ".DS_Store") continue;
+		const file = path.join(entry.parentPath, entry.name);
+		if (!written.has(file.toLowerCase())) files.push(plan.display(file));
+	}
+	return files.sort();
 }
 
 /** The settings the page needs. */
@@ -200,7 +221,8 @@ async function planSocialPreview(
  * Builds the project page into _site/: index.html from site/index.md and
  * site/head.html, with bartleby.css, fonts.css, the fonts, the favicons, and
  * the social preview, and a copy of every other file in site/. Replaces files
- * in _site/ without asking, because nobody edits them.
+ * in _site/ without asking, because nobody edits them, and warns about any it
+ * didn't write.
  */
 export async function buildSite(options: WriteOptions, ctx: Context) {
 	const root = ctx.cwd;
@@ -278,5 +300,12 @@ export async function buildSite(options: WriteOptions, ctx: Context) {
 		plan.write(target, await readBytes(source, shown));
 	}
 
-	return runPlan(plan, { dryRun: options.dryRun, force: true }, ctx);
+	const outcomes = await runPlan(
+		plan,
+		{ dryRun: options.dryRun, force: true },
+		ctx,
+	);
+	const others = await notInBuild(plan, out);
+	if (others.length > 0) ctx.stderr.write(`${warnings.notInBuild(others)}\n`);
+	return outcomes;
 }

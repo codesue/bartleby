@@ -1,4 +1,11 @@
-import { mkdir, readFile, symlink, writeFile } from "node:fs/promises";
+import {
+	mkdir,
+	readFile,
+	rename,
+	rm,
+	symlink,
+	writeFile,
+} from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { packageVersion } from "../../src/paths.js";
@@ -233,6 +240,62 @@ describe("bartleby build site", () => {
 		expect(result.stderr).toBe(
 			"Warning: the page leaves out site/assets, because it's a link that doesn't lead to a file. To include what it leads to, put a copy in site/ instead.\n",
 		);
+	});
+
+	it("says what it would write when there's no _site/ yet, with --dry-run", async () => {
+		const dir = await project();
+		const result = await cli(["build", "site", "--dry-run"], { cwd: dir });
+		expect(result.code).toBe(0);
+		expect(result.stderr).toBe("");
+		expect(result.stdout).toBe(
+			FILES.map((file) => `Would write _site/${file} (new)\n`).join(""),
+		);
+	});
+
+	it("lists the files in _site/ that it didn't write, and leaves them there", async () => {
+		const dir = await project({ "site/old.txt": "", "site/images/a.png": "" });
+		await cli(["build", "site"], { cwd: dir });
+		await rename(
+			path.join(dir, "site/old.txt"),
+			path.join(dir, "site/new.txt"),
+		);
+		await rm(path.join(dir, "site/images"), { recursive: true });
+		const before = await snapshotTree(dir);
+
+		const warning =
+			"Warning: _site/images/a.png and _site/old.txt aren't part of this build, so they may be left from an earlier one. Bartleby never deletes a file, so delete them yourself if you don't need them.\n";
+		const dryRun = await cli(["build", "site", "--dry-run"], { cwd: dir });
+		expect(dryRun.code).toBe(0);
+		expect(dryRun.stderr).toBe(warning);
+		expect(await snapshotTree(dir)).toEqual(before);
+
+		const result = await cli(["build", "site"], { cwd: dir });
+		expect(result.code).toBe(0);
+		expect(result.stderr).toBe(warning);
+		const built = await snapshotTree(path.join(dir, "_site"));
+		expect(built.has("new.txt")).toBe(true);
+		expect(built.has("old.txt")).toBe(true);
+		expect(built.has("images/a.png")).toBe(true);
+	});
+
+	it("lists a link in _site/ without looking inside it, and leaves out .DS_Store", async () => {
+		const dir = await project({
+			"mine/notes.txt": "",
+			"_site/.DS_Store": "",
+		});
+		await symlink("../mine", path.join(dir, "_site/mine"));
+		const result = await cli(["build", "site"], { cwd: dir });
+		expect(result.code).toBe(0);
+		expect(result.stderr).toBe(
+			"Warning: _site/mine isn't part of this build, so it may be left from an earlier one. Bartleby never deletes a file, so delete it yourself if you don't need it.\n",
+		);
+	});
+
+	it("doesn't list a file whose name differs from one it wrote only in case", async () => {
+		const dir = await project({ "site/shot.png": "", "_site/Shot.png": "" });
+		const result = await cli(["build", "site"], { cwd: dir });
+		expect(result.code).toBe(0);
+		expect(result.stderr).toBe("");
 	});
 
 	it("leaves out a section with nothing in it but comments, and says so", async () => {

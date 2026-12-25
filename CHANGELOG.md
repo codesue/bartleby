@@ -13,6 +13,7 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 
 - When Bartleby asks for the project's repository, it offers the one in `package.json`, or else the one that the `origin` remote leads to, if it's on GitHub.
 - The Pages workflow that Bartleby writes says what to do when a demo has its own build step.
+- `bartleby build site` lists any files in `_site/` that it didn't write, such as a copy of one you renamed or removed from `site/`. Bartleby never deletes a file, so you delete them yourself.
 
 ### Fixed
 
