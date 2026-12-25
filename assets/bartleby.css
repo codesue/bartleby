@@ -272,8 +272,8 @@ small,
 	margin-block-start: var(--space-3);
 }
 
-/* Only lists in prose. A list with a class is a component and sets its own spacing. */
-:where(ul, ol):not([class]) > li + li {
+/* Only lists in a page's text. A menu, or a list with a class, sets its own spacing. */
+:where(.section-body :is(ul, ol):not([class]) > li + li) {
 	margin-block-start: var(--space-1);
 }
 
