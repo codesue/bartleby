@@ -269,8 +269,10 @@ export const help = {
 			"The address of the --alternative project, which the notice links to.",
 	},
 	check: {
-		description:
-			"Check a project for problems that would stop a release or the project page, such as a missing setting. Also lists sections you haven't written yet, values that don't match between the project's own files, and differences from the version of Bartleby you're running. Changes nothing. Exits with 1 if it finds a problem, so you can run it in CI.",
+		description: [
+			"Check a project for problems that would stop a release or the project page, such as a missing setting. Also lists sections you haven't written yet, values that don't match between the project's own files, and differences from the version of Bartleby you're running. Changes nothing.",
+			"Fix the problems, and keep any difference you meant. check lists differences every time. It exits with 1 only if it finds a problem, so you can run it in CI.",
+		].join("\n\n"),
 	},
 	update: {
 		description:
