@@ -102,6 +102,23 @@ describe("bartleby add site", () => {
 		);
 	});
 
+	it("warns when the social preview would cut the tagline short", async () => {
+		const tagline =
+			"A quiet place to keep every project you make, with its releases, checks, drafts, and icons, and to remember which wonderful ones you meant to finish.";
+		const args = ["add", "site", ...flags, "--tagline", tagline];
+		const warning = `Warning: the tagline is ${tagline.length} characters, so social-preview.png cuts it short.`;
+		const dir = await tempDir();
+		const dryRun = await cli([...args, "--dry-run"], { cwd: dir });
+		expect(dryRun.stderr).toBe(
+			`${warning} Use one with 100 characters or fewer.\n`,
+		);
+		const result = await cli(args, { cwd: dir });
+		expect(result.code).toBe(0);
+		expect(result.stderr).toBe(
+			`${warning} Shorten it to 100 characters or fewer in bartleby.toml, and anywhere else you use it.\n`,
+		);
+	});
+
 	it("saves the page's address with a slash at the end", async () => {
 		const dir = await tempDir();
 		const withoutSlash = flags.map((flag) =>

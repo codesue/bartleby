@@ -7,6 +7,9 @@ import type { Step } from "./steps.js";
 
 export const tagline = "A copy clerk for your projects.";
 
+/** The longest tagline to suggest, in characters. The social preview has room for a few more. */
+const TAGLINE_LENGTH = 100;
+
 const REPOSITORY = "https://github.com/codesue/bartleby";
 const PUBLISHING_GUIDE = `${REPOSITORY}/blob/main/docs/publishing.md`;
 
@@ -141,7 +144,7 @@ export const help = {
 			description:
 				"Add README.md: name, tagline, summary, install, usage, contributing, and copyright.",
 			name: "The project's name as people see it, such as Bartleby. It's the README's title.",
-			tagline: "One line that says what the project does.",
+			tagline: `One line that says what the project does, up to ${TAGLINE_LENGTH} characters.`,
 			summary:
 				"Two or three sentences: what it does, who it's for, and why you made it.",
 			author:
@@ -655,7 +658,7 @@ export const report = {
 export const questions = {
 	name: "What's the project called?",
 	tagline: "What's its tagline?",
-	taglineHint: "One line that says what it does",
+	taglineHint: `One line that says what it does, up to ${TAGLINE_LENGTH} characters`,
 	summary: "What does it do?",
 	summaryHint:
 		"Two or three sentences: what it does, who it's for, and why you made it",
@@ -790,6 +793,18 @@ export const problems = {
 		"Type a release, such as 0.4.1, or leave it empty if there's none.",
 } as const;
 
+/** What to do about a tagline that's too long for the social preview. */
+export const taglineFixes = {
+	/** In a dry run, before anything is written. */
+	dryRun: `Use one with ${TAGLINE_LENGTH} characters or fewer.`,
+	/** After a command that saves the tagline in `file`. The README may have it too. */
+	setting: (file: string) =>
+		`Shorten it to ${TAGLINE_LENGTH} characters or fewer in ${file}, and anywhere else you use it.`,
+	/** After build site, which takes the tagline from `file`. */
+	rebuild: (file: string) =>
+		`Shorten it to ${TAGLINE_LENGTH} characters or fewer in ${file}, then run bartleby build site again.`,
+} as const;
+
 /** What to do about an accent that makes the letter hard to read. */
 export const contrastFixes = {
 	/** In a dry run, before anything is written. */
@@ -813,6 +828,9 @@ export const warnings = {
 	/** `fix` is one of contrastFixes. */
 	lowContrast: (color: string, ratio: number, minimum: number, fix: string) =>
 		`Warning: ${contrastProblem(color, ratio, minimum)}. ${fix}`,
+	/** `file` is the social preview, and `fix` is one of taglineFixes. */
+	longTagline: (length: number, file: string, fix: string) =>
+		`Warning: the tagline is ${length} characters, so ${file} cuts it short. ${fix}`,
 	/** `length` and `limit` are counts of characters. */
 	longDescription: (file: string, length: number, limit: number) =>
 		`Warning: the description in ${file} is ${length} characters, over ${limit}, so search results and link previews may cut it off.`,

@@ -11,6 +11,7 @@ import type { Context } from "../../context.js";
 import type { ProjectDetails } from "../../details.js";
 import { PAGE_FILE } from "../../files.js";
 import { pageIgnoredBy, planSiteIgnore } from "../../gitignore.js";
+import { loadCharter } from "../../icon.js";
 import {
 	authorBlogFlag,
 	authorBlogValue,
@@ -23,7 +24,12 @@ import {
 	repositoryFlag,
 	repositoryValue,
 } from "../../inputs.js";
-import { contrastFixes, report, warnings } from "../../messages.js";
+import {
+	contrastFixes,
+	report,
+	taglineFixes,
+	warnings,
+} from "../../messages.js";
 import {
 	type Outcome,
 	Plan,
@@ -31,7 +37,11 @@ import {
 	type WriteOptions,
 	wroteNewFile,
 } from "../../plan.js";
-import { shownAddress } from "../../social-preview.js";
+import {
+	cutsTagline,
+	SOCIAL_PREVIEW,
+	shownAddress,
+} from "../../social-preview.js";
 import { printSteps, type Step } from "../../steps.js";
 import { render } from "../../templates.js";
 import { currentRange, PAGES_WORKFLOW } from "../../workflows.js";
@@ -101,13 +111,27 @@ export function siteNeeds(
 	};
 }
 
+/** Warns if the page's social preview cuts `tagline` short. `fix` is one of taglineFixes. */
+export async function warnLongTagline(
+	tagline: string,
+	fix: string,
+	ctx: Context,
+): Promise<void> {
+	if (!cutsTagline(await loadCharter(), tagline)) return;
+	const { length } = [...tagline];
+	ctx.stderr.write(
+		`${warnings.longTagline(length, SOCIAL_PREVIEW.file, fix)}\n`,
+	);
+}
+
 /**
  * Everything `build site` needs from bartleby.toml, and the author's blog,
  * which only a new page uses. Asks for any value that wasn't passed or saved:
  * the README values, the author's website and blog, the repository, the
  * page's address, the initial, and the accent. The questions offer what
- * `details` has. Warns about an --accent that makes the icon's letter hard to
- * read, when Bartleby can't ask about it.
+ * `details` has. Warns about a tagline that's too long for the social preview,
+ * and about an --accent that makes the icon's letter hard to read, when
+ * Bartleby can't ask about it.
  */
 export async function siteValues(
 	options: AddSiteOptions,
@@ -137,6 +161,10 @@ export async function siteValues(
 			: contrastFixes.setting(CONFIG_FILE);
 		warnLowContrast(icon.accent, fix, ctx);
 	}
+	const taglineFix = options.dryRun
+		? taglineFixes.dryRun
+		: taglineFixes.setting(CONFIG_FILE);
+	await warnLongTagline(readme.tagline, taglineFix, ctx);
 	return { readme, authorWebsite, authorBlog, repository, pageUrl, icon };
 }
 

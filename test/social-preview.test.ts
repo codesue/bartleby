@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { loadCharter } from "../src/icon.js";
 import {
+	cutsTagline,
 	missingCharacters,
 	type SocialPreviewText,
 	shownAddress,
@@ -61,6 +62,18 @@ describe("missingCharacters", () => {
 		expect(missingCharacters(charter, ["Åsa åker", "Perché è così"])).toEqual(
 			[],
 		);
+	});
+});
+
+describe("cutsTagline", () => {
+	it("is true only for a tagline that takes more than three lines", () => {
+		const fits =
+			"A quiet place to keep every project you make, with its releases, checks, drafts, and a list of icons";
+		expect(fits).toHaveLength(100);
+		expect(cutsTagline(charter, fits)).toBe(false);
+		expect(
+			cutsTagline(charter, `${fits}, and which ones you meant to finish.`),
+		).toBe(true);
 	});
 });
 

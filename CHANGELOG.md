@@ -10,6 +10,7 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 - A comment in the Pages workflow says to build a demo into a directory in `site/` that git ignores. That way, `bartleby build site` copies the demo and doesn't warn about it. In a project that already has the workflow, `bartleby check` lists it as a difference. Only comments changed, so you can keep yours.
 - `bartleby check --help` and the README say to fix the problems and keep any difference you meant.
 - `bartleby check` says when a project has no files to compare, such as one with only a `bartleby.toml`. Before, it said that the project matched Bartleby.
+- The question and help for the tagline suggest 100 characters or fewer. `bartleby new`, `init`, `add site`, and `build site` warn you when a tagline is too long for the social preview.
 - In a project with no license, a new README no longer says that the code is public, because the repository can be private. Bartleby doesn't change a README you already have, so edit its Copyright section yourself.
 
 ### Fixed

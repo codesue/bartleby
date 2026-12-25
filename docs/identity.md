@@ -53,6 +53,8 @@ Each project's icon is its initial in Charter on a rounded square of its soft ac
 
 A shared link to a project page shows a picture of the page's name, tagline, and address. It's set like the page in dark mode: light ink on the warm near-black, with the address in the project's accent. There's no icon and no byline, so the name carries it.
 
+The picture has room for three lines of tagline, so keep the tagline to 100 characters or fewer. If it doesn't fit, the picture cuts it short after a whole word, and Bartleby warns you.
+
 ## READMEs
 
 A README runs in the order a newcomer needs it: what the project does, how to install it, and how to use it. It ends with a Copyright section, or a License section if the project has a license.
