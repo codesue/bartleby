@@ -123,6 +123,8 @@ Asking for help with a command Bartleby doesn't have, such as `bartleby add logo
 - **Sections still to write** are the ones in `README.md` and `site/index.md` with nothing under their `##` heading but comments. A new project starts with a few. They never change the exit code.
 - **Differences** are allowed, such as an edited `RELEASING.md`, a `pages.yml` from an earlier Bartleby, or a README with no Usage section. If `pages.yml` runs a script of yours, such as `npm run site`, instead of a version of Bartleby, `check` says that it didn't compare it. Differences never change the exit code.
 
+`check` lists differences every time, and there's no setting to hide one. A setting would have to last through 1.x, and it could hide a change you'd want to see.
+
 `check` also compares the values that `package.json` and `pyproject.toml` share with `bartleby.toml`. It skips a value that only one side has, and never says which side is right:
 
 | The value | Compared with | If it doesn't match |
