@@ -83,10 +83,49 @@ describe("updateConfig", () => {
 		);
 	});
 
-	it("rewrites the file when a changed value spans lines", () => {
-		const text = '# Mine\nsummary = """\nTwo\nlines."""\n';
-		const saved = save(text, { summary: "One line." });
-		expect(saved).not.toContain("# Mine");
-		expect(parse(saved)).toEqual({ summary: "One line." });
+	it("changes a value that spans lines, keeping the comments around it", () => {
+		const text = [
+			"# Mine",
+			'summary = """',
+			"Two",
+			'lines."""',
+			"",
+			"# In this order",
+			"topics = [",
+			'\t"cli",',
+			'\t"docs",',
+			"]",
+			"",
+			"# The look",
+			'accent = "moss" # for now',
+			"",
+			"[tool.other]",
+			'version = "1"',
+			"",
+		].join("\n");
+		expect(save(text, { summary: "One line.", topics: ["cli"] })).toBe(
+			[
+				"# Mine",
+				'summary = "One line."',
+				"",
+				"# In this order",
+				'topics = [ "cli" ]',
+				"",
+				"# The look",
+				'accent = "moss" # for now',
+				"",
+				"[tool.other]",
+				'version = "1"',
+				"",
+			].join("\n"),
+		);
+	});
+
+	it("rewrites the file when a setting's line can't change on its own", () => {
+		const text = 'summary = """\nname = this"""\nname = "Demo"\n';
+		expect(parse(save(text, { name: "Lantern" }))).toEqual({
+			summary: "name = this",
+			name: "Lantern",
+		});
 	});
 });
