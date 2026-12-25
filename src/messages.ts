@@ -1,4 +1,5 @@
 // Every message people see. Plain and specific, no jokes; see the voice guide.
+import type { Rename } from "./config.js";
 import type { DiffLine } from "./diff.js";
 import { BartlebyError, EXIT_USAGE } from "./errors.js";
 import type { Step } from "./steps.js";
@@ -317,6 +318,12 @@ export function listWords(
 const saving = (saves: string[] | undefined) =>
 	saves?.length ? `saves ${listWords(saves)}` : "";
 
+/** "renames url to page_url; saves author", or only one of the two. */
+const settingChanges = (saves: string[], renames: Rename[]) =>
+	[...renames.map(({ from, to }) => `renames ${from} to ${to}`), saving(saves)]
+		.filter(Boolean)
+		.join("; ");
+
 const DIFF_MARKS = { kept: " ", removed: "-", added: "+" };
 
 /** A changed or unchanged line, marked and indented, such as "  + ## Usage". */
@@ -336,8 +343,8 @@ export const report = {
 	dryRun: {
 		new: (file: string, saves?: string[]) =>
 			`Would write ${file} (${["new", saving(saves)].filter(Boolean).join("; ")})`,
-		update: (file: string, saves: string[]) =>
-			`Would update ${file} (${saving(saves)})`,
+		update: (file: string, saves: string[], renames: Rename[]) =>
+			`Would update ${file} (${settingChanges(saves, renames)})`,
 		newAdds: (file: string, line: string) =>
 			`Would write ${file} (new; adds ${line})`,
 		updateAdds: (file: string, line: string) =>
@@ -362,8 +369,8 @@ export const report = {
 	done: {
 		new: (file: string, saves?: string[]) =>
 			saves?.length ? `Wrote ${file} (${saving(saves)})` : `Wrote ${file}`,
-		update: (file: string, saves: string[]) =>
-			`Updated ${file} (${saving(saves)})`,
+		update: (file: string, saves: string[], renames: Rename[]) =>
+			`Updated ${file} (${settingChanges(saves, renames)})`,
 		newAdds: (file: string, line: string) => `Wrote ${file} (adds ${line})`,
 		updateAdds: (file: string, line: string) =>
 			`Updated ${file} (adds ${line})`,
@@ -826,6 +833,10 @@ export const checks = {
 		what: `${file} has no ${listWords(keys, "or")}, and the project page needs ${keys.length === 1 ? "it" : "them"}.`,
 		fix: "Run bartleby update.",
 	}),
+	renamedSetting: (file: string, from: string, to: string): Problem => ({
+		what: `The ${from} setting in ${file} is now ${to}.`,
+		fix: "Run bartleby update.",
+	}),
 	noPage: (page: string, workflow: string): Problem => ({
 		what: `${workflow} builds the project page, but there's no ${page}.`,
 		fix: "Run bartleby add site.",
@@ -1215,6 +1226,13 @@ export const errors = {
 			`Run bartleby update in a terminal to be asked for ${it}, or add ${it} to ${file}, then run bartleby build site again.`,
 		);
 	},
+	/** From build site, for a setting that an earlier Bartleby called `from`. */
+	renamedSetting: (file: string, from: string, to: string) =>
+		new BartlebyError(
+			`Could not find ${to} in ${file}`,
+			`the ${from} setting is now ${to}`,
+			"Run bartleby update to rename it, then run bartleby build site again.",
+		),
 	/** From update. `noInput` is true when --no-input, not the lack of a terminal, kept Bartleby from asking. */
 	missingPageSettings: (file: string, keys: string[], noInput = false) => {
 		const it = keys.length === 1 ? "it" : "them";

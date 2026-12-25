@@ -66,6 +66,7 @@ Bartleby asks every question before it writes anything, so canceling leaves the 
 - It never changes `README.md`, `CHANGELOG.md`, `site/index.md`, or `LICENSE`, even with `--force`.
 - It doesn't add missing files, because you may have removed them on purpose.
 - It doesn't replace favicons, because a project may have its own.
+- It renames a setting that has a new name, such as `url`, which is now `page_url`, and doesn't ask first. The value, the comment, and the line's place stay the same. `check` and `build site` say when a setting has a new name.
 - In `pages.yml`, it changes only the version range, and doesn't ask first. `check` says if the rest differs, and `add site` compares it.
 
 `new` writes only into a directory that doesn't exist yet or is empty. A directory still counts as empty if it holds only `.git`, as in a clone of an empty repository, or `.DS_Store`. In any other directory, `new` stops and suggests `bartleby init`. And Bartleby never deletes a file.

@@ -2,6 +2,7 @@
 // then either writes them or, with --dry-run, describes them.
 import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
+import type { Rename } from "./config.js";
 import type { Context } from "./context.js";
 import { changedLines, measureChange } from "./diff.js";
 import { fileState } from "./git.js";
@@ -26,8 +27,8 @@ export type PlannedFile = {
 	contents: Contents;
 } & (
 	| { kind: "file" }
-	/** A settings file such as bartleby.toml, and the settings it saves. */
-	| { kind: "settings"; saves: string[] }
+	/** A settings file such as bartleby.toml, the settings it saves, and the ones it renames. */
+	| { kind: "settings"; saves: string[]; renames: Rename[] }
 	/** A file that only gains this line, such as _site/ in .gitignore. */
 	| { kind: "line"; adds: string }
 	/** A file that `release` or `retire` edits, such as package.json, and what the edit does, as in "sets version to 0.1.0". */
@@ -83,8 +84,19 @@ export class Plan {
 	 * Plans a settings file. Unlike write(), an existing file is updated without
 	 * asking, because it only records the answers the command was just given.
 	 */
-	update(filePath: string, contents: string, saves: string[]): this {
-		return this.add({ path: filePath, contents, kind: "settings", saves });
+	update(
+		filePath: string,
+		contents: string,
+		saves: string[],
+		renames: Rename[] = [],
+	): this {
+		return this.add({
+			path: filePath,
+			contents,
+			kind: "settings",
+			saves,
+			renames,
+		});
 	}
 
 	/**
@@ -313,7 +325,8 @@ export function describe(outcomes: Outcome[], dryRun: boolean): string[] {
 			case "update":
 				if (file.kind === "line") return lines.updateAdds(display, file.adds);
 				if (file.kind === "edit") return lines.updateEdit(display, file.edit);
-				if (file.kind === "settings") return lines.update(display, file.saves);
+				if (file.kind === "settings")
+					return lines.update(display, file.saves, file.renames);
 				// Only a plain file is replaced, never updated.
 				throw new Error(`${display} is a plain file, so it can't be updated.`);
 			case "replace":

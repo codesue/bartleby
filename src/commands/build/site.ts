@@ -3,6 +3,7 @@ import path from "node:path";
 import type { Font } from "opentype.js";
 import {
 	CONFIG_FILE,
+	oldNames,
 	type ProjectConfig,
 	readProjectConfig,
 	type TextSetting,
@@ -203,6 +204,9 @@ export async function buildSite(options: WriteOptions, ctx: Context) {
 	const source = await readPage(root);
 	const page = parsePage(source);
 	if (!page) throw errors.noSiteTitle(PAGE_FILE);
+	const [renamed] = oldNames(config);
+	if (renamed)
+		throw errors.renamedSetting(CONFIG_FILE, renamed.from, renamed.to);
 	const missing = missingPageSettings(config);
 	if (missing.length > 0) throw errors.missingSettings(CONFIG_FILE, missing);
 	// Never ask, so the Pages workflow can't stall on a question.
