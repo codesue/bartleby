@@ -19,7 +19,7 @@ Most commands that write take these three:
 - `--force` replaces changed files without asking.
 - `--no-input` never asks, even in a terminal.
 
-`build site` takes only `--dry-run`. It replaces its own output in `_site/` without asking, and it runs in CI, so it never asks a question.
+`build site` takes only `--dry-run`. It replaces its own output in `_site/` without asking, and warns about any other file there. It runs in CI, so it never asks a question.
 
 `new` and `retire` take `--dry-run` and `--no-input`, but not `--force`, because they never replace a file of yours. `new` writes only into an empty directory, and `retire` only adds its notice to files.
 
