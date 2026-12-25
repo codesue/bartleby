@@ -303,6 +303,7 @@ export function buildProgram(outerCtx: Context): Command {
 			.summary(help.summaries.release)
 			.description(help.release.description)
 			.argument("[version]", help.release.version)
+			.option("--install-globally", help.release.installGlobally)
 			.addHelpText("after", `\n${help.examples.release}`),
 	).action(async (version: string | undefined, options) => {
 		await release(version, options, ctx);

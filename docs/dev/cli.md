@@ -25,6 +25,8 @@ Most commands that write take these three:
 
 `add styles` and `add icon` also take `--out`, which names the directory to write to. They save it as `styles_directory` and `icons_directory`, and use it the next time. With no saved directory, both write to `public/` if the project has one. If it doesn't, styles go in `styles/` and icons go in `icons/`.
 
+`release` also takes `--install-globally`, for an npm package with a command, which is one with `bin` or `directories.bin` in `package.json`. It saves `install_globally = true`, and the release notes say `npm install -g`. If neither the flag nor the setting says, a release's notes say `npm install`. Bartleby then saves `false` and says how to change it, but doesn't ask. When `bartleby.toml` also holds the version, main keeps its own copy of the file after a release, so the printed command for main's next dev version includes the flag.
+
 `check` takes none of them, because it writes nothing and asks nothing.
 
 A flag that doesn't apply to a command is an error. Bartleby never quietly ignores one.

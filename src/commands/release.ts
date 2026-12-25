@@ -12,6 +12,7 @@ import {
 	unreleased,
 } from "../changelog.js";
 import {
+	booleanSetting,
 	CONFIG_FILE,
 	type ProjectConfig,
 	readProjectConfig,
@@ -47,6 +48,10 @@ import { readVersionFiles, type VersionFiles, writtenIn } from "../versions.js";
 import { type Publisher, publishers } from "../workflows.js";
 
 const OTHER = "other";
+
+export interface ReleaseOptions extends WriteOptions {
+	installGlobally?: boolean;
+}
 
 /**
  * The first dev version of `version`'s minor, such as 0.2.0-dev.0 for 0.2.0,
@@ -154,6 +159,22 @@ async function chooseVersion(
 }
 
 /**
+ * The name of the project's npm package, if it has a command. npm installs a
+ * package's commands from `bin` or `directories.bin` in package.json.
+ */
+function packageWithCommand(
+	{ packageJson }: VersionFiles,
+	registries: Registry[],
+): string | undefined {
+	if (!registries.includes("npm")) return undefined;
+	if (typeof packageJson?.name !== "string") return undefined;
+	const directories = packageJson.directories as { bin?: unknown } | undefined;
+	if (packageJson.bin === undefined && directories?.bin === undefined)
+		return undefined;
+	return packageJson.name;
+}
+
+/**
  * The commands that install this version from each registry, such as
  * npm install -g @codesue/bartleby@0.1.0. A registry whose file has no
  * package name gets none.
@@ -162,10 +183,11 @@ function installCommands(
 	{ packageJson, pyproject }: VersionFiles,
 	registries: Registry[],
 	version: Version,
+	installGlobally: boolean | undefined,
 ): string[] {
 	const commands: string[] = [];
 	if (registries.includes("npm") && typeof packageJson?.name === "string") {
-		const global = packageJson.bin === undefined ? "" : " -g";
+		const global = installGlobally ? " -g" : "";
 		const spec = `${packageJson.name}@${formatVersion(version)}`;
 		commands.push(`npm install${global} ${shellQuote(spec)}`);
 	}
@@ -357,8 +379,14 @@ function versionSteps(current: Version, version: Version): BranchSteps {
  * The commands that bring a release's changelog section into main, keeping
  * main's version files. After a minor or major release, main then moves to
  * the next minor's dev version. After a patch, it keeps its dev version.
+ * When bartleby.toml is one of the version files, main also keeps its own
+ * settings, so `installGlobally` saves that one there again.
  */
-function bringIntoMain(version: Version, versionFiles: string[]): string[] {
+function bringIntoMain(
+	version: Version,
+	versionFiles: string[],
+	installGlobally: boolean | undefined,
+): string[] {
 	const formatted = formatVersion(version);
 	const commands = [
 		"git switch main",
@@ -376,7 +404,10 @@ function bringIntoMain(version: Version, versionFiles: string[]): string[] {
 			stage: "dev",
 			number: 0,
 		};
-		commands.push(`bartleby release ${formatVersion(nextDev)}`);
+		let release = `bartleby release ${formatVersion(nextDev)}`;
+		if (installGlobally && versionFiles.includes(CONFIG_FILE))
+			release += " --install-globally";
+		commands.push(release);
 		return commands;
 	}
 	commands.push(
@@ -388,8 +419,9 @@ function bringIntoMain(version: Version, versionFiles: string[]): string[] {
 }
 
 /**
- * Plans bartleby.toml: the version if it holds one, and the registries if
- * they aren't saved yet. Plans nothing when it needs neither.
+ * Plans bartleby.toml: the version if it holds one, the registries if they
+ * aren't saved yet, and `installGlobally` if it isn't what's saved. Plans
+ * nothing when it needs none of them.
  */
 function planSettings(
 	plan: Plan,
@@ -397,20 +429,23 @@ function planSettings(
 	{ files }: VersionFiles,
 	version: Version,
 	registries: Registry[],
+	installGlobally: boolean | undefined,
 ): void {
 	const settings: Settings = {};
 	if (savedRegistries(config) === undefined) settings.registries = registries;
-	const holdsVersion = files.some(({ file }) => file === CONFIG_FILE);
-	if (holdsVersion) settings.version = formatVersion(version);
+	settings.install_globally = installGlobally;
 	const { contents, changed } = updateConfig(config, settings);
 	const target = path.join(plan.cwd, CONFIG_FILE);
-	if (holdsVersion)
+	if (files.some(({ file }) => file === CONFIG_FILE)) {
+		const formatted = formatVersion(version);
 		plan.edit(
 			target,
-			contents,
-			report.setsVersion(formatVersion(version), settings.registries),
+			updateConfig(config, { ...settings, version: formatted }).contents,
+			report.setsVersion(formatted, changed),
 		);
-	else if (settings.registries) plan.update(target, contents, changed);
+		return;
+	}
+	if (changed.length > 0) plan.update(target, contents, changed);
 }
 
 /** The release that `version` is or leads to, such as 0.2.0 for 0.2.0-rc.1. */
@@ -479,6 +514,8 @@ interface Released {
 	notes?: string;
 	/** True when git has no tag for an earlier release, so the package might not be on npm yet. */
 	mayBeFirst: boolean;
+	/** The install_globally setting, or undefined for a package with no command. */
+	installGlobally: boolean | undefined;
 }
 
 /**
@@ -516,7 +553,14 @@ function nextSteps(
 	released: Released,
 	workflows: Partial<Record<Registry, Publisher>>,
 ): Step[] {
-	const { version, versionFiles, registries, notes, mayBeFirst } = released;
+	const {
+		version,
+		versionFiles,
+		registries,
+		notes,
+		mayBeFirst,
+		installGlobally,
+	} = released;
 	const commands = gitCommands(released);
 	if (version.stage !== "release") return [report.releaseNext(notes, commands)];
 	if (!notes) throw new Error("A release always has release notes.");
@@ -539,7 +583,7 @@ function nextSteps(
 	}
 	if (waits) steps.push(report.githubRelease(createRelease));
 	const restored = versionFiles.files.map(({ file }) => shellQuote(file));
-	const commandsOnMain = bringIntoMain(version, restored);
+	const commandsOnMain = bringIntoMain(version, restored, installGlobally);
 	steps.push(...report.bringIntoMain(commandsOnMain, restored));
 	const stagesNpm = registries.includes("npm") && workflows.npm?.stagesNpm;
 	if (stagesNpm && mayBeFirst) steps.push(report.trustNext);
@@ -552,10 +596,13 @@ function nextSteps(
  * moves that under the new version in CHANGELOG.md. Then it prints the
  * steps that commit, push, and publish the version, and saves them beside the
  * release notes. A dev version has no notes, and its steps are only printed.
+ *
+ * When neither --install-globally nor bartleby.toml says how to install an
+ * npm package with a command, the notes say npm install, and Bartleby says so.
  */
 export async function release(
 	versionArg: string | undefined,
-	options: WriteOptions,
+	options: ReleaseOptions,
 	ctx: Context,
 ) {
 	const root = ctx.cwd;
@@ -564,9 +611,24 @@ export async function release(
 	if (retired !== undefined) throw errors.releaseRetired(CONFIG_FILE, retired);
 	const versionFiles = await readVersionFiles(root, config);
 	const { files, current, versionFromTag } = versionFiles;
+	const registries = await projectRegistries(config, root);
+	const packageName = packageWithCommand(versionFiles, registries);
+	if (options.installGlobally && packageName === undefined)
+		throw errors.noCommandToInstall();
 	const git = await readGit(root);
 	const version = await chooseVersion(versionArg, current, !git, ctx);
-	const registries = await projectRegistries(config, root);
+
+	let installGlobally: boolean | undefined;
+	let assumedFor: string | undefined;
+	if (packageName !== undefined) {
+		installGlobally =
+			options.installGlobally || booleanSetting(config, "install_globally");
+		// Only a release's notes say how to install it, so nothing else needs this.
+		if (installGlobally === undefined && version.stage === "release") {
+			installGlobally = false;
+			assumedFor = packageName;
+		}
+	}
 
 	const plan = new Plan(root);
 	for (const { file, contents } of files) {
@@ -578,7 +640,14 @@ export async function release(
 			report.setsVersion(writtenIn(file, version)),
 		);
 	}
-	planSettings(plan, config, versionFiles, version, registries);
+	planSettings(
+		plan,
+		config,
+		versionFiles,
+		version,
+		registries,
+		installGlobally,
+	);
 
 	const changelog = await readChangelog(root);
 	const steps = git
@@ -586,7 +655,12 @@ export async function release(
 		: versionSteps(current, version);
 	let notes: string | undefined;
 	if (version.stage !== "dev") {
-		const installs = installCommands(versionFiles, registries, version);
+		const installs = installCommands(
+			versionFiles,
+			registries,
+			version,
+			installGlobally,
+		);
 		notes = await planNotes(plan, changelog, version, installs, ctx);
 	}
 	const workflows = version.stage === "release" ? await ciPublishers(root) : {};
@@ -599,6 +673,7 @@ export async function release(
 		notes: notes && plan.display(notes),
 		// Outside a git repository, there are no tags to go by.
 		mayBeFirst: git !== undefined && !(await hasOtherRelease(git, version)),
+		installGlobally,
 	};
 	const next = nextSteps(released, workflows);
 	if (notes) {
@@ -611,10 +686,12 @@ export async function release(
 	}
 
 	await runPlan(plan, options, ctx);
+	const messages = options.dryRun ? report.dryRun : report.done;
 	if (versionFromTag) {
-		const messages = options.dryRun ? report.dryRun : report.done;
 		const tag = `v${formatVersion(version)}`;
 		ctx.stdout.write(`${messages.versionFromTag(tag)}\n`);
 	}
+	if (assumedFor !== undefined)
+		ctx.stdout.write(`\n${messages.assumesNotGlobal(assumedFor)}\n`);
 	if (!options.dryRun) printSteps(next, ctx);
 }

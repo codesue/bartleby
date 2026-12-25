@@ -256,6 +256,8 @@ export const help = {
 		description:
 			"Set a new version in the version files. A release also gets its own section in CHANGELOG.md, with everything that was under Unreleased. Releases and release candidates get release notes in .bartleby/drafts/. Prints the git, GitHub, and publish commands to run, and never runs them.",
 		version: "The new version, such as 0.1.0, 0.1.0-rc.0, or 0.2.0-dev.0.",
+		installGlobally:
+			"Say npm install -g in the release notes, for an npm package with a command. Saved as install_globally in bartleby.toml. Without it, Bartleby uses the saved setting, or else npm install.",
 	},
 	retire: {
 		description:
@@ -372,6 +374,9 @@ export const report = {
 		/** pyproject.toml declares dynamic = ["version"]. */
 		versionFromTag: (tag: string) =>
 			`Would leave pyproject.toml as it is (its version comes from the git tag ${tag})`,
+		/** Neither --install-globally nor install_globally says how to install the npm package `name`. */
+		assumesNotGlobal: (name: string) =>
+			`The release notes would say to install ${name} with npm install. If people should install it globally, pass --install-globally.`,
 	},
 	done: {
 		new: (file: string, saves?: string[]) =>
@@ -392,6 +397,9 @@ export const report = {
 			`Left ${file} as it is (it runs Bartleby ${runs}, not a range such as ${range})`,
 		versionFromTag: (tag: string) =>
 			`Left pyproject.toml as it is (its version comes from the git tag ${tag})`,
+		/** The release can't run again, so this says what to change by hand. */
+		assumesNotGlobal: (name: string) =>
+			`The release notes say to install ${name} with npm install. If people should install it globally, set install_globally = true in bartleby.toml, and add -g to the command in the release notes.`,
 	},
 	/** After you ask to see the changes, before the question comes again. */
 	changedLines: (file: string, groups: DiffLine[][]) =>
@@ -540,9 +548,12 @@ export const report = {
 	}),
 	/** What release and retire do to the steps left from an earlier run. */
 	replacesSteps: "replaces the steps from an earlier run",
-	/** What release does to a version file. `registries` is set when it also saves them, in bartleby.toml. */
-	setsVersion: (version: string, registries?: string[]) =>
-		`sets version to ${version}${registries ? " and saves registries" : ""}`,
+	/** What release does to a version file. In bartleby.toml, it can also save settings. */
+	setsVersion: (version: string, saves: string[] = []) => {
+		const sets = `sets version to ${version}`;
+		if (saves.length === 0) return sets;
+		return `${sets} and saves ${listWords(saves)}`;
+	},
 	/** What release does to CHANGELOG.md. */
 	movesUnreleased: (version: string) => `moves Unreleased under ${version}`,
 	/** What update does to the Pages workflow. `range` is such as ^0.3.0. */
@@ -1168,6 +1179,12 @@ export const errors = {
 			"it should be a list of text in quotes",
 			`Change it to ${key} = ["..."], or delete that line to be asked for it, then run the command again.`,
 		),
+	badConfigBoolean: (file: string, key: string) =>
+		new BartlebyError(
+			`Could not read ${key} from ${file}`,
+			"it should be true or false, with no quotes",
+			`Change it to ${key} = true or ${key} = false, then run the command again.`,
+		),
 	/** `known` is "MIT and Apache-2.0"; `choices` is "--license MIT or --license Apache-2.0". */
 	unknownLicense: (value: string, known: string, choices: string) =>
 		new BartlebyError(
@@ -1198,6 +1215,13 @@ export const errors = {
 			`Could not use ${flag}`,
 			"nothing you chose to add uses it",
 			`Leave out ${flag}, or also add ${choices}.`,
+			EXIT_USAGE,
+		),
+	noCommandToInstall: () =>
+		new BartlebyError(
+			"Could not use --install-globally",
+			"this project has no npm package with a command",
+			'Leave it out. If there is one, make sure that registries in bartleby.toml includes "npm" and that package.json has bin, then run the command again.',
 			EXIT_USAGE,
 		),
 	invalidRegistries: (value: string) =>

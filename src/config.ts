@@ -35,8 +35,13 @@ export type TextSetting =
 /** Settings stored as a list of text. */
 export type ListSetting = "registries" | "topics";
 
+/** Settings that are true or false. */
+export type BooleanSetting = "install_globally";
+
 export type Settings = Partial<
-	Record<TextSetting, string> & Record<ListSetting, string[]>
+	Record<TextSetting, string> &
+		Record<ListSetting, string[]> &
+		Record<BooleanSetting, boolean>
 >;
 
 /** The settings with a new name, by the name an earlier Bartleby gave them. */
@@ -91,6 +96,18 @@ export function listSetting(
 	if (value === undefined) return undefined;
 	if (!Array.isArray(value) || !value.every((item) => typeof item === "string"))
 		throw errors.badConfigList(CONFIG_FILE, key);
+	return value;
+}
+
+/** A saved true or false setting, or undefined if it's missing. */
+export function booleanSetting(
+	config: ProjectConfig,
+	key: BooleanSetting,
+): boolean | undefined {
+	const value = config.raw[key];
+	if (value === undefined) return undefined;
+	if (typeof value !== "boolean")
+		throw errors.badConfigBoolean(CONFIG_FILE, key);
 	return value;
 }
 

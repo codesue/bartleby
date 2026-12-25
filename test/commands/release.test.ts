@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { cli, FakePrompter, tempDir } from "../helpers.js";
+import { cli, FakePrompter, snapshotTree, tempDir } from "../helpers.js";
 import { markdownProblems } from "../markdown.js";
 
 const CHANGELOG = [
@@ -129,13 +129,15 @@ describe("bartleby release", () => {
 			"package.json": packageJson({ bin: { demo: "bin.js" } }),
 			"package-lock.json": lock,
 		});
-		const result = await cli(["release", "0.1.0"], { cwd });
+		const result = await cli(["release", "0.1.0", "--install-globally"], {
+			cwd,
+		});
 		expect(result).toEqual({
 			code: 0,
 			stdout: [
 				"Updated package.json (sets version to 0.1.0)",
 				"Updated package-lock.json (sets version to 0.1.0)",
-				"Wrote bartleby.toml (saves registries)",
+				"Wrote bartleby.toml (saves registries and install_globally)",
 				"Updated CHANGELOG.md (moves Unreleased under 0.1.0)",
 				`Wrote ${NOTES}`,
 				`Wrote ${STEPS}`,
@@ -234,6 +236,91 @@ describe("bartleby release", () => {
 		expect(await read(NOTES)).toContain(
 			"npm install @me/demo@0.1.0\npip install demo==0.1.0\n",
 		);
+	});
+
+	it("says npm install for a package with a command, and how to change that", async () => {
+		const { cwd, read } = await project({
+			"package.json": packageJson({ bin: "bin.js" }),
+			"bartleby.toml": 'registries = ["npm"]\n',
+		});
+		// A candidate's notes have no install command, so nothing is assumed yet.
+		const candidate = await cli(["release", "0.1.0-rc.0"], { cwd });
+		expect(candidate.stdout).not.toContain("bartleby.toml");
+		const dryRun = await cli(["release", "0.1.0", "--dry-run"], { cwd });
+		expect(dryRun.stdout).toContain(
+			"\n\nThe release notes would say to install @me/demo with npm install. If people should install it globally, pass --install-globally.\n",
+		);
+		const result = await cli(["release", "0.1.0"], { cwd });
+		expect(result.stdout).toContain(
+			"Updated bartleby.toml (saves install_globally)\n",
+		);
+		expect(result.stdout).toContain(
+			"\n\nThe release notes say to install @me/demo with npm install. If people should install it globally, set install_globally = true in bartleby.toml, and add -g to the command in the release notes.\n\nNext, ",
+		);
+		expect(await read("bartleby.toml")).toContain("install_globally = false\n");
+		expect(await read(NOTES)).toContain("\nnpm install @me/demo@0.1.0\n");
+		const later = await cli(["release", "0.1.1"], { cwd });
+		expect(later.stdout).not.toContain("globally");
+	});
+
+	it.each([
+		["bin", { bin: "bin.js" }],
+		["directories.bin", { directories: { bin: "bin" } }],
+	])(
+		"with --install-globally, saves it and says npm install -g for a command in %s",
+		async (_, fields) => {
+			const { cwd, read } = await project({
+				"package.json": packageJson(fields),
+				"bartleby.toml":
+					'registries = ["npm"]\nversion = "0.1.0-dev.0"\ninstall_globally = false\n',
+			});
+			const args = ["release", "0.1.0", "--install-globally"];
+			const result = await cli(args, { cwd });
+			expect(result.stdout).toContain(
+				"Updated bartleby.toml (sets version to 0.1.0 and saves install_globally)\n",
+			);
+			expect(result.stdout).not.toContain("If people should");
+			expect(await read("bartleby.toml")).toContain(
+				"install_globally = true\n",
+			);
+			expect(await read(NOTES)).toContain("\nnpm install -g @me/demo@0.1.0\n");
+			// Main keeps its own bartleby.toml, so it needs the flag as well.
+			expect(result.stdout).toContain(
+				"  bartleby release 0.2.0-dev.0 --install-globally\n",
+			);
+		},
+	);
+
+	it.each([
+		["no command", { "package.json": packageJson({}) }],
+		["no npm package", { "pyproject.toml": pyproject }],
+	])(
+		"refuses --install-globally in a project with %s",
+		async (_, files: Record<string, string>) => {
+			const { cwd } = await project(files);
+			const before = await snapshotTree(cwd);
+			const args = ["release", "0.1.0", "--install-globally"];
+			const result = await cli(args, { cwd });
+			expect(result.code).toBe(2);
+			expect(result.stderr).toContain(
+				"Could not use --install-globally: this project has no npm package with a command.\n",
+			);
+			expect(await snapshotTree(cwd)).toEqual(before);
+		},
+	);
+
+	it("explains an install_globally that isn't true or false, and changes nothing", async () => {
+		const { cwd } = await project({
+			"package.json": packageJson({ bin: "bin.js" }),
+			"bartleby.toml": 'install_globally = "no"\n',
+		});
+		const before = await snapshotTree(cwd);
+		const result = await cli(["release", "0.1.0"], { cwd });
+		expect(result.code).toBe(1);
+		expect(result.stderr).toContain(
+			"Could not read install_globally from bartleby.toml: it should be true or false, with no quotes.\n",
+		);
+		expect(await snapshotTree(cwd)).toEqual(before);
 	});
 
 	it.each([

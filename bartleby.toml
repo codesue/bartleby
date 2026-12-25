@@ -9,6 +9,7 @@ author_blog = "https://codesue.com"
 initial = "B"
 accent = "blue"
 registries = [ "npm" ]
+install_globally = true
 license = "MIT"
 repository = "https://github.com/codesue/bartleby"
 page_url = "https://codesue.github.io/bartleby/"
