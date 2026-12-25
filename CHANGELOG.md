@@ -9,6 +9,7 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 - For an npm project, `publish.yml` and `RELEASING.md` say to publish the first version by hand, then set up trusted publishing. In a project that already has these files, `bartleby check` lists them as differences. To get the new text, run `bartleby update`.
 - A comment in the Pages workflow says to build a demo into a directory in `site/` that git ignores. That way, `bartleby build site` copies the demo and doesn't warn about it. In a project that already has the workflow, `bartleby check` lists it as a difference. Only comments changed, so you can keep yours.
 - `bartleby check --help` and the README say to fix the problems and keep any difference you meant.
+- In a project with no license, a new README no longer says that the code is public, because the repository can be private. Bartleby doesn't change a README you already have, so edit its Copyright section yourself.
 
 ### Fixed
 
