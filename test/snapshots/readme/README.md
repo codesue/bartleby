@@ -20,4 +20,4 @@ I'm not accepting pull requests for this project. It intentionally has no licens
 
 Copyright © 2026 Suzen Fylke. All rights reserved.
 
-This project intentionally does not have a license. The code is public so you can read it, but I haven't given permission to copy, change, or redistribute it.
+This project intentionally does not have a license. You can read the code, but I haven't given permission to copy, change, or redistribute it.
