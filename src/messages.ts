@@ -134,7 +134,7 @@ export const help = {
 			"Add a README, favicons, a changelog, or other files to a project.",
 		styles: {
 			description:
-				"Add bartleby.css, the shared design tokens and base styles, and fonts.css with the web fonts it loads.",
+				"Add bartleby.css, which holds the shared design tokens and base styles, and fonts.css, which loads the web fonts.",
 			out: "Directory to write to, saved as styles_directory in bartleby.toml. Defaults to the saved directory, then public/ if there is one, then styles/.",
 		},
 		readme: {
@@ -405,9 +405,10 @@ export const report = {
 	/** After add site, init, or new writes the Pages workflow. */
 	pagesNext: {
 		text: [
-			"Before you publish the page, change two things in the repository's Settings:",
+			"Before you publish the page, change these in the repository's Settings:",
 			"  Under Pages, set Source to GitHub Actions.",
-			"  Under Environments, open github-pages and add a deployment tag rule for v*, so a version tag can publish the page, and a branch rule for release/*, so you can republish it from a release branch.",
+			"  Under Environments, open github-pages and add a deployment tag rule for v*, so a version tag can publish the page.",
+			"  In github-pages, also add a branch rule for release/*, so you can republish the page from a release branch.",
 			`  To change them with the gh CLI instead: ${REPOSITORY}/blob/main/docs/github-pages.md`,
 		].join("\n"),
 	},
@@ -467,13 +468,16 @@ export const report = {
 	 * After a release, how to bring its changelog section into main. One of
 	 * `commands` restores `versionFiles`, whose versions often conflict.
 	 */
-	bringIntoMain: (commands: string[], versionFiles: string[]): Step => {
-		let lead = "Then bring the release into main.";
-		if (versionFiles.length > 0) lead += ` ${restoreResolves(versionFiles)}`;
-		return {
-			text: `${lead} Before you commit, check CHANGELOG.md, even if it doesn't conflict, and keep main's new entries under Unreleased:`,
-			commands,
-		};
+	bringIntoMain: (commands: string[], versionFiles: string[]): Step[] => {
+		const steps: Step[] = [
+			{
+				text: "Then bring the release into main. Before you commit, check CHANGELOG.md, even without a conflict, and keep main's new entries under Unreleased:",
+				commands,
+			},
+		];
+		if (versionFiles.length > 0)
+			steps.push({ text: restoreResolves(versionFiles) });
+		return steps;
 	},
 	/** A workflow publishes the release when the tag is pushed. `byHand` publishes without it. */
 	ciPublishes: (
@@ -571,12 +575,12 @@ export const report = {
 			},
 		];
 		if (page) {
+			const { commands, from } = page;
 			let text = "Then publish the page:";
-			if (page.from) {
-				const { branch, release, settings } = page.from;
-				text = `Then publish the page from ${branch}, so its footer keeps ${release}. ${restoreResolves([settings])}`;
-			}
-			steps.push({ text, commands: page.commands });
+			if (from)
+				text = `Then publish the page from ${from.branch}, so its footer keeps ${from.release}:`;
+			steps.push({ text, commands });
+			if (from) steps.push({ text: restoreResolves([from.settings]) });
 		}
 		if (npm)
 			steps.push({

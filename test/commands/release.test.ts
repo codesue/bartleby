@@ -99,11 +99,13 @@ const next = (files: string, last: string[]) =>
 /** What release prints for bringing the release tagged `tag` into main. */
 const bring = (tag: string, versionFiles: string, last: string[]) =>
 	[
-		`Then bring the release into main. If git reports a conflict in ${versionFiles.replace(" ", " or ")}, the git restore command resolves it. Before you commit, check CHANGELOG.md, even if it doesn't conflict, and keep main's new entries under Unreleased:`,
+		"Then bring the release into main. Before you commit, check CHANGELOG.md, even without a conflict, and keep main's new entries under Unreleased:",
 		"  git switch main",
 		`  git cherry-pick --no-commit ${tag}`,
 		`  git restore --source=HEAD --staged --worktree ${versionFiles}`,
 		...last.map((command) => `  ${command}`),
+		"",
+		`If git reports a conflict in ${versionFiles.replace(" ", " or ")}, the git restore command resolves it.`,
 		"",
 	].join("\n");
 
@@ -669,7 +671,7 @@ describe("bartleby release", () => {
 				];
 				expect(stdout).toContain(`\n${publish.join("\n")}\n${pypi}`);
 				expect(stdout).toContain(
-					`  bartleby release 0.2.0-dev.0\n\n${trust.join("\n")}\n\n${saved(STEPS)}`,
+					`resolves it.\n\n${trust.join("\n")}\n\n${saved(STEPS)}`,
 				);
 				expect(stdout).not.toContain("npm stage publish");
 				const steps = await read(STEPS);

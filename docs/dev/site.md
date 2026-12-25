@@ -89,7 +89,7 @@ Then open `_site/index.html` in a browser.
 
 ### The widgets
 
-The page's words are in `site/index.md`. The HTML for the demo, The look, and the voice checker is in `scripts/widgets/`, because Markdown can break HTML that's indented or has blank lines, unless it's in a wide part. A line in `site/index.md` marks where each one goes:
+The page's words are in `site/index.md`. The HTML for the demo, The look, and the voice checker is in `scripts/widgets/`. We keep it out of the Markdown because, outside a wide part, Markdown can break HTML that's indented or has blank lines. A line in `site/index.md` marks where each one goes:
 
 ```html
 <div class="wide" data-widget="demo"></div>
