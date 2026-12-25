@@ -4,6 +4,10 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 
 ## Unreleased
 
+### Added
+
+- A project page can add to its `<head>`, such as a script or stylesheet for a demo. Put the HTML in `site/head.html`, and `bartleby build site` adds it after `bartleby.css`.
+
 ### Changed
 
 - When Bartleby asks for the project's repository, it offers the one in `package.json`, or else the one that the `origin` remote leads to, if it's on GitHub.
