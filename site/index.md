@@ -34,7 +34,7 @@ The templates are written the way I'd explain something to a colleague: say what
 
 Install it from npm. It needs Node 24 or later.
 
-<div class="cl"><pre><code id="npmline">npm install -g @codesue/bartleby</code></pre><button type="button" id="copynpm">Copy</button></div>
+<div class="cl"><pre tabindex="0"><code id="npmline">npm install -g @codesue/bartleby</code></pre><button type="button" id="copynpm">Copy</button></div>
 <ul class="cmds" id="cmds"></ul>
 <p class="small muted install-note">Add <code>--dry-run</code> to any command that writes files to see what it would write. The commands that add files leave identical ones alone and ask before replacing one you've edited. No command deletes a file.</p>
 

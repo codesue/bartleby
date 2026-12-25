@@ -29,6 +29,8 @@ The page follows one simple shape:
 - A retired project's page shows a notice under the tagline, in an `aside` with the class `retired`. `bartleby retire` writes it into `site/index.md`, right after the title.
 - With `author_blog` in `bartleby.toml`, a new page ends with a Writing section for blog posts about the project. It's in a comment, so it stays off the page until there's a post to list. Without `author_blog`, the page has no Writing section. The list has the class `writing`, which removes the bullets.
 
+A code block takes keyboard focus, so people can scroll a long line without a mouse. Bartleby changes only code blocks written in Markdown. In your own HTML, add `tabindex="0"` to a `<pre>` that can scroll. Biome warns against that attribute, so `biome.json` turns the rule off for the HTML that needs it.
+
 HTML is allowed anywhere, so a page can hold a live demo. An HTML comment on its own, such as the guidance in a new page, is left out. So is a section with nothing in it but comments, and `build site` warns which ones.
 
 Every page is marked as English, with `lang="en"`. The templates and the byline are in English, and there's no setting to change it.
