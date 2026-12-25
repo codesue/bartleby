@@ -67,6 +67,27 @@ describe("INK", () => {
 	});
 });
 
+describe("captions in bartleby.css", () => {
+	/** The declarations of the one rule with exactly this selector. */
+	const rule = (selector: string) => {
+		const rules = css.split("\n}\n").filter((text) => {
+			return text.split("\n").includes(`${selector} {`);
+		});
+		expect(rules).toHaveLength(1);
+		return rules[0]?.split(`${selector} {\n`)[1];
+	};
+
+	it("look the same in every figure, and are centered only in a wide one", () => {
+		const caption = rule("figcaption");
+		expect(caption).toContain("margin-block: var(--space-3) 0;");
+		expect(caption).toContain("font-size: var(--text-small);");
+		expect(caption).toContain("font-style: italic;");
+		expect(caption).toContain("color: var(--ink-muted);");
+		expect(caption).not.toContain("text-align");
+		expect(rule(".wide figcaption")).toContain("text-align: center;");
+	});
+});
+
 describe("text colors in bartleby.css", () => {
 	const text = ["ink", "ink-muted", ...tones.keys()];
 	const backgrounds = ["paper", "surface"];
