@@ -10,6 +10,7 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 
 ### Fixed
 
+- You can scroll a long line in a project page's code block with the keyboard in Safari.
 - `bartleby check` says when it didn't compare your Pages workflow, because the workflow runs a script of yours instead of Bartleby. Before, it could say that the project matched Bartleby.
 - `bartleby update` renames `url` to `page_url` in `bartleby.toml`, and keeps its value, its comment, and its place. Before, it asked for the address again and left `url` behind. `bartleby check` and `bartleby build site` say that `url` is now `page_url`.
 

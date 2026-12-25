@@ -23,6 +23,18 @@ describe("parsePage", () => {
 		expect(page?.intro).toEqual([{ html: kept, wide: false }]);
 	});
 
+	it("lets the keyboard reach code blocks from Markdown, and leaves a <pre> in HTML alone", () => {
+		const page = parsePage(
+			"# Demo\n\n```sh\nrun\n```\n\n    indented\n\n<pre>mine</pre>\n",
+		);
+		expect(page?.intro).toEqual([
+			{
+				html: '<pre tabindex="0"><code class="language-sh">run\n</code></pre>\n<pre tabindex="0"><code>indented\n</code></pre>\n<pre>mine</pre>',
+				wide: false,
+			},
+		]);
+	});
+
 	it("leaves out a section inside a comment", () => {
 		const page = parsePage(
 			"# Demo\n\n## Usage\n\nRun it.\n\n<!--\n## Writing\n\nPosts.\n\n<ul>\n<li>One</li>\n</ul>\n-->\n",

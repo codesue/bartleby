@@ -8,6 +8,15 @@ import { slugify } from "./slug.js";
 // HTML is allowed, so a page can hold a live demo.
 const markdown = new MarkdownIt({ html: true });
 
+// A long line in a code block scrolls. In Safari, the keyboard can scroll only
+// what it can focus, so each code block takes focus.
+for (const name of ["fence", "code_block"] as const) {
+	const render = markdown.renderer.rules[name];
+	if (!render) throw new Error(`markdown-it has no ${name} rule.`);
+	markdown.renderer.rules[name] = (...args) =>
+		render(...args).replace(/^<pre/, '<pre tabindex="0"');
+}
+
 /**
  * A run of Markdown rendered as HTML. A wide part is an HTML block whose
  * element has the class "wide", such as <figure class="wide">: it sits

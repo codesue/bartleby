@@ -28,6 +28,18 @@
 			}
 		}
 	},
+	"overrides": [
+		{
+			"includes": ["test/snapshots/site/*.html", "scripts/widgets/demo.html"],
+			"linter": {
+				"rules": {
+					"a11y": {
+						"noNoninteractiveTabindex": "off"
+					}
+				}
+			}
+		}
+	],
 	"assist": {
 		"enabled": true,
 		"actions": {
