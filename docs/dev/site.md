@@ -62,6 +62,8 @@ All the text is in the bundled Charter, so the picture comes out the same on eve
 
 `bartleby add site` writes a Pages workflow, `pages.yml`, that runs when you push a version tag such as `v0.1.0`, or when you run it from the Actions tab. It installs the newest Bartleby release in the range the project was made with, builds the page, and publishes it with GitHub Pages. Before 1.0, that range doesn't include the next minor version. To move to it, run `bartleby update`. From 1.0, the range includes every later 1.x.
 
+If a demo has its own build step, replace the workflow's `npx` line with your own steps. For example, run `npm ci`, then `npm run site`, where that script builds the demo and then runs `bartleby build site`. To give the script Bartleby, add `@codesue/bartleby` to the project's `devDependencies`. From then on, `bartleby update` doesn't set the version the workflow runs, and `bartleby check` says that it didn't compare the workflow.
+
 The workflow can't change two repository settings itself, so `add site` prints them as next steps: set the Pages source to GitHub Actions, and let version tags deploy to the github-pages environment. It also links to [Set up GitHub Pages with the gh CLI](../github-pages.md), which does the same from the command line. Keep that guide in step with the steps `add site` prints.
 
 ## Bartleby's own page

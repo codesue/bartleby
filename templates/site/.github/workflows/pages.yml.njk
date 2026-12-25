@@ -29,6 +29,9 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+      # If a demo has its own build step, replace the npx line with your own steps, such
+      # as npm ci and then npm run site, where that script builds the demo and then runs
+      # bartleby build site. bartleby check doesn't compare a workflow like that.
       - run: npx --yes @codesue/bartleby@{{ bartlebyRange }} build site
       - uses: actions/upload-pages-artifact@v5
         with:
