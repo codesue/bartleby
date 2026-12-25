@@ -4,6 +4,10 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 
 ## Unreleased
 
+### Changed
+
+- The workflow that publishes to PyPI uses version 7 of `setup-python`, and names a release of PyPI's publish action, `v1.14.3`. Before, it named a branch that moves with every release. Bartleby doesn't change the versions in a workflow you already have, so replace `release/v1` with `v1.14.3` in yours. From then on, Dependabot suggests new releases.
+
 ### Fixed
 
 - `bartleby check` and `bartleby update` leave the versions of the actions in your workflows to you and Dependabot. Before, `check` listed a version that Dependabot had moved as a difference, and `update` could move it back.

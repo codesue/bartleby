@@ -124,3 +124,5 @@ Each dependency earns its place:
 | @resvg/resvg-js | Renders the favicon and social preview PNGs from SVG, with no system libraries |
 
 For development, Biome lints and formats code, markdownlint checks Markdown, html-validate checks the built page, and Vitest runs the tests. Biome and markdownlint are pinned to exact versions, so a new rule never fails CI by surprise. Dependabot checks for updates every week. It leaves `@types/node` on the oldest Node that `engines` allows, so code that needs a newer Node fails to type-check.
+
+Dependabot doesn't read the templates. Before a minor release, compare the actions in the workflow templates with their newest releases.
