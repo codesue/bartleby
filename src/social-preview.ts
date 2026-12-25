@@ -78,7 +78,10 @@ function draw(
 	return `  <path d="${data}" fill="${fill}"/>`;
 }
 
-/** `text` shortened to fit `max` with an ellipsis, dropping a space or comma before it. */
+/**
+ * `text` shortened to fit `max` with an ellipsis, dropping a space or comma
+ * before it. It ends after a whole word, unless its first word is too wide.
+ */
 function shorten(
 	charter: Font,
 	text: string,
@@ -86,13 +89,13 @@ function shorten(
 	max: number,
 ): string {
 	const trimEnd = (value: string) => value.replace(/[\s,.;:]+$/, "");
-	let shortened = trimEnd(text);
-	while (
-		shortened &&
-		charter.getAdvanceWidth(shortened + ELLIPSIS, size) > max
-	) {
+	const fits = (value: string) =>
+		charter.getAdvanceWidth(value + ELLIPSIS, size) <= max;
+	const words = text.split(" ");
+	while (words.length > 1 && !fits(trimEnd(words.join(" ")))) words.pop();
+	let shortened = trimEnd(words.join(" "));
+	while (shortened && !fits(shortened))
 		shortened = trimEnd(Array.from(shortened).slice(0, -1).join(""));
-	}
 	return shortened + ELLIPSIS;
 }
 

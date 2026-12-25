@@ -16,6 +16,7 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 
 - For a project's first release, `bartleby release` says to publish to npm by hand. npm can't trust a workflow until the package exists, so the workflow can't stage that version. Before, the steps said to approve it anyway. `bartleby new`, `init`, and `add github` also say to publish the first version by hand.
 - Changing a setting whose value spans lines, such as a long list of topics, keeps the other comments in `bartleby.toml`. Only comments inside the old value go. Before, every comment in the file did.
+- A project page's social preview shortens a long tagline after a whole word. Before, it could stop in the middle of one.
 - In `bartleby.css`, the caption of every figure is small, italic, and muted, with space above it. Before, only a wide figure's caption was.
 
 ## 0.3.1 - 2026-12-25

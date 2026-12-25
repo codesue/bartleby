@@ -81,6 +81,15 @@ describe("socialPreviewSvg", () => {
 		expect(Math.max(...xs(svg, colors.muted))).toBeLessThanOrEqual(88 + 720);
 	});
 
+	it("shortens a long tagline after a whole word", () => {
+		const tagline = Array(30).fill("wonderful").join(" ");
+		const svg = socialPreviewSvg(charter, { ...text, tagline }, colors);
+		const lastLine = charter
+			.getPath("wonderful wonderful wonderful…", 88, 444, 38)
+			.toPathData({ decimalPlaces: 2, flipY: false });
+		expect(svg).toContain(`d="${lastLine}"`);
+	});
+
 	it("shrinks a long name to fit, and shortens one that still doesn't", () => {
 		const long = socialPreviewSvg(
 			charter,
