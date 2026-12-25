@@ -63,9 +63,17 @@ You can do the same for `npm`, but npm already waits for your approval.
 
 ## Set up npm
 
-### Commit a lockfile
+### Commit package.json and a lockfile
 
-The workflow installs your dependencies with `npm ci`, which needs a `package-lock.json`, even in a project with no dependencies. If yours doesn't have one, make it, then commit it:
+If the project has no `package.json` yet, make one with the same version as `bartleby.toml`:
+
+```sh
+npm init --init-version VERSION
+```
+
+Replace `VERSION` with the version in `bartleby.toml`, such as `0.1.0-dev.0`.
+
+The workflow installs your dependencies with `npm ci`, which needs a `package-lock.json`, even in a project with no dependencies. If yours doesn't have one, make it, then commit it with `package.json`:
 
 ```sh
 npm install --package-lock-only

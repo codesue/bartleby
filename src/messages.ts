@@ -407,6 +407,16 @@ export const report = {
 			`  To change them with the gh CLI instead: ${REPOSITORY}/blob/main/docs/github-pages.md`,
 		].join("\n"),
 	},
+	/** After new, for a project on npm. Bartleby writes no package.json, and `version` is the one it saved in bartleby.toml. */
+	packageNext: (version: string): Step => ({
+		text: "Before the first release, make a package.json with the same version as bartleby.toml, and commit it with package-lock.json. The publish workflow needs both:",
+		commands: [
+			`npm init --init-version ${version}`,
+			"npm install --package-lock-only",
+			"git add package.json package-lock.json",
+			'git commit -m "chore: add package.json"',
+		],
+	}),
 	/** After add github, init, or new writes the publish workflow. */
 	publishNext: {
 		text: "Before the first release, set up trusted publishing and approval:",
