@@ -19,6 +19,7 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 - A project page's social preview shortens a long tagline after a whole word. Before, it could stop in the middle of one.
 - In `bartleby.css`, the caption of every figure is small, italic, and muted, with space above it. Before, only a wide figure's caption was.
 - In `bartleby.css`, only lists in a page's text get space between their items. Before, every list without a class did, so the items in a menu didn't line up.
+- In `bartleby.css`, `.retired` styles only the notice that `bartleby retire` writes, so you can use that class name for something else.
 
 ## 0.3.1 - 2026-12-25
 
