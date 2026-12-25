@@ -88,6 +88,15 @@ describe("captions in bartleby.css", () => {
 	});
 });
 
+describe("lists in bartleby.css", () => {
+	it("spaces list items only in a page's text, not in a menu", () => {
+		const selectors = css.match(/^.*\bli \+ li.*$/gm);
+		expect(selectors).toEqual([
+			":where(.section-body :is(ul, ol):not([class]) > li + li) {",
+		]);
+	});
+});
+
 describe("text colors in bartleby.css", () => {
 	const text = ["ink", "ink-muted", ...tones.keys()];
 	const backgrounds = ["paper", "surface"];

@@ -18,6 +18,7 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 - Changing a setting whose value spans lines, such as a long list of topics, keeps the other comments in `bartleby.toml`. Only comments inside the old value go. Before, every comment in the file did.
 - A project page's social preview shortens a long tagline after a whole word. Before, it could stop in the middle of one.
 - In `bartleby.css`, the caption of every figure is small, italic, and muted, with space above it. Before, only a wide figure's caption was.
+- In `bartleby.css`, only lists in a page's text get space between their items. Before, every list without a class did, so the items in a menu didn't line up.
 
 ## 0.3.1 - 2026-12-25
 
