@@ -480,8 +480,11 @@ label {
 	color: var(--ink-muted);
 }
 
-/* A retired project's notice, under the page's tagline. bartleby retire writes it. */
-.retired {
+/*
+ * A retired project's notice, under the page's tagline. bartleby retire writes
+ * it as an <aside>, so a page can use the name retired for something else.
+ */
+aside.retired {
 	margin: var(--space-5) 0 var(--space-6);
 	padding: var(--space-4);
 	background: var(--surface);
@@ -489,11 +492,11 @@ label {
 	border-radius: var(--radius-md);
 }
 
-.retired p {
+aside.retired p {
 	margin: 0;
 }
 
-.retired strong {
+aside.retired strong {
 	font-weight: 600;
 }
 

@@ -88,7 +88,16 @@ describe("captions in bartleby.css", () => {
 	});
 });
 
-describe("lists in bartleby.css", () => {
+describe("a page's own names and lists in bartleby.css", () => {
+	it("styles .retired only on the aside that bartleby retire writes", () => {
+		const selectors = css.match(/^.*\.retired.*$/gm);
+		expect(selectors).toEqual([
+			"aside.retired {",
+			"aside.retired p {",
+			"aside.retired strong {",
+		]);
+	});
+
 	it("spaces list items only in a page's text, not in a menu", () => {
 		const selectors = css.match(/^.*\bli \+ li.*$/gm);
 		expect(selectors).toEqual([
