@@ -87,6 +87,16 @@ describe("text colors in bartleby.css", () => {
 	);
 });
 
+describe("--control-size", () => {
+	it("is 44px, and sets the height of buttons and fields", () => {
+		expect(css).toContain("--control-size: 44px;");
+		const heights = css.match(/min-block-size: .*;/g);
+		expect(heights).toEqual(
+			Array(2).fill("min-block-size: var(--control-size);"),
+		);
+	});
+});
+
 describe("darkColors", () => {
 	it("reads the dark theme's paper, ink, and link colors from bartleby.css", async () => {
 		const dark = await darkColors();

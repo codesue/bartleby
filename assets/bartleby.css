@@ -98,6 +98,9 @@
 	--space-7: 3rem; /* 48px */
 	--space-8: 4rem; /* 64px */
 
+	/* The least height of buttons and fields: the smallest comfortable touch target. */
+	--control-size: 44px;
+
 	/* Radii and borders */
 	--radius-sm: 4px;
 	--radius-md: 8px;
@@ -389,13 +392,13 @@ textarea {
 	color: inherit;
 }
 
-/* Buttons are at least 44px tall, the smallest comfortable touch target. */
+/* Buttons are at least --control-size tall, even with small text in them. */
 button,
 .button {
 	display: inline-flex;
 	align-items: center;
 	gap: var(--space-2);
-	min-block-size: 44px;
+	min-block-size: var(--control-size);
 	padding: 0 var(--space-4);
 	color: var(--ink);
 	text-decoration: none;
@@ -427,7 +430,7 @@ input:where([type="text"], [type="email"], [type="url"], [type="search"]),
 select,
 textarea {
 	inline-size: 100%;
-	min-block-size: 44px;
+	min-block-size: var(--control-size);
 	padding: var(--space-2) var(--space-3);
 	font-size: max(1rem, 16px);
 	background: var(--paper);
