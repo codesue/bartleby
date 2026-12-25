@@ -310,7 +310,7 @@ export async function retire(options: RetireOptions, ctx: Context) {
 		{ message: questions.name, initialValue: path.basename(root) },
 		ctx,
 	);
-	const repository = await repositoryValue(flags.repository, config, ctx);
+	const repository = await repositoryValue(flags.repository, config, root, ctx);
 	let release = flags.finalRelease;
 	if (release === undefined && changelog)
 		release = latestRelease(changelog) ?? null;

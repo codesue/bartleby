@@ -237,7 +237,12 @@ async function projectValues(
 		{ message: questions.name, initialValue: path.basename(ctx.cwd) },
 		ctx,
 	);
-	const repository = await repositoryValue(flags.repository, config, ctx);
+	const repository = await repositoryValue(
+		flags.repository,
+		config,
+		ctx.cwd,
+		ctx,
+	);
 	return { name, repository };
 }
 

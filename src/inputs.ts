@@ -8,6 +8,7 @@ import {
 	textSetting,
 } from "./config.js";
 import type { Context } from "./context.js";
+import { likelyRepository } from "./details.js";
 import type { BartlebyError } from "./errors.js";
 import { publicDirectory } from "./files.js";
 import { pagesAddress } from "./github.js";
@@ -201,11 +202,13 @@ export function repositoryFlag(value: string): string {
 /**
  * The project's repository, which drafts, retirement notices, and the version
  * on the project page link to: from --repository, then bartleby.toml, then a
- * question.
+ * question. The question offers the GitHub repository in package.json, or else
+ * the one that the origin remote leads to.
  */
 export async function repositoryValue(
 	flagValue: string | undefined,
 	config: ProjectConfig,
+	root: string,
 	ctx: Context,
 ): Promise<string> {
 	if (flagValue !== undefined) return repositoryFlag(flagValue);
@@ -215,6 +218,7 @@ export async function repositoryValue(
 		message: questions.repository,
 		flag: "--repository",
 		placeholder: questions.repositoryHint,
+		initialValue: await likelyRepository(root),
 		validate: (value) => {
 			const problem = addressProblem(value);
 			// Show a repository as the example, not a website.

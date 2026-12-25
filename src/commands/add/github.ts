@@ -145,7 +145,12 @@ export async function addGithub(options: AddGithubOptions, ctx: Context) {
 	if (options.registries !== undefined) parseRegistries(options.registries);
 	if (options.topics !== undefined) parseTopics(options.topics);
 	const license = await projectLicense(config, ctx.cwd);
-	const repository = await repositoryValue(options.repository, config, ctx);
+	const repository = await repositoryValue(
+		options.repository,
+		config,
+		ctx.cwd,
+		ctx,
+	);
 	const registries = await registriesValue(
 		options.registries,
 		config,

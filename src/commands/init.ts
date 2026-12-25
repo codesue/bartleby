@@ -357,6 +357,7 @@ export async function initProject(options: InitOptions, ctx: Context) {
 		settings.repository = await repositoryValue(
 			options.repository,
 			config,
+			root,
 			ctx,
 		);
 	const usesRegistries = has("changelog") || has("github");
