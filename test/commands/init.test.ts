@@ -127,7 +127,7 @@ describe("bartleby init", () => {
 			"\n  gh repo edit codesue/demo --description 'Does a thing.' --homepage https://suzenfylke.com/demo/ --add-topic css\n",
 		);
 		expect(result.stdout).toContain(report.pagesNext.text);
-		expect(result.stdout).toContain(report.publishNext.text);
+		expect(result.stdout).toContain(report.publishNext(["npm"]).text);
 		expect(result.stdout).not.toContain(report.checkNext.text);
 		expect(await read(cwd, "README.md")).toContain("[MIT License](LICENSE)");
 		expect(await read(cwd, "site/index.md")).toContain(

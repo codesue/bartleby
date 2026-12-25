@@ -189,7 +189,7 @@ export async function newProject(
 	steps.push(report.pagesNext);
 	// The directory was empty, so there's no package.json yet.
 	if (registries.includes("npm")) steps.push(report.packageNext(FIRST_VERSION));
-	if (registries.length > 0) steps.push(report.publishNext);
+	if (registries.length > 0) steps.push(report.publishNext(registries));
 	steps.push(report.previewPage);
 	printSteps(steps, ctx);
 }

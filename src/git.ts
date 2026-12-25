@@ -1,12 +1,12 @@
 // Reads the project's git state. For bartleby release: which branch it's on,
-// whether that branch has an upstream, whether a branch exists, and whether a
-// file is staged. For new, init, add github, and add site: whether there's an
-// origin remote. For the question about the repository: the address of that
-// remote. For bartleby retire: the branch, whether a release branch
-// exists, and whether the final release has a tag. For bartleby add, init, and
-// update: whether git could bring back a file that Bartleby is about to
-// replace. Bartleby only reads git. It never runs a command that changes
-// anything, and prints those for you instead.
+// whether that branch has an upstream, whether a branch exists, whether a
+// file is staged, and which tags there are. For new, init, add github, and
+// add site: whether there's an origin remote. For the question about the
+// repository: the address of that remote. For bartleby retire: the branch,
+// whether a release branch exists, and whether the final release has a tag.
+// For bartleby add, init, and update: whether git could bring back a file
+// that Bartleby is about to replace. Bartleby only reads git. It never runs a
+// command that changes anything, and prints those for you instead.
 import { execFile } from "node:child_process";
 import path from "node:path";
 
@@ -45,6 +45,8 @@ export interface GitState {
 	isStaged: (file: string) => Promise<boolean>;
 	/** True when the tag exists here. */
 	hasTag: (name: string) => Promise<boolean>;
+	/** The names of every tag here. */
+	tags: () => Promise<string[]>;
 }
 
 /** The git state of the repository `root` is in, or undefined if it isn't in one or git isn't installed. */
@@ -72,6 +74,11 @@ export async function readGit(root: string): Promise<GitState | undefined> {
 		isStaged: async (file) =>
 			(await git(root, ["diff", "--cached", "--quiet", "--", file])).code === 1,
 		hasTag: (name) => refExists(`refs/tags/${name}`),
+		tags: async () => {
+			const format = "--format=%(refname:strip=2)";
+			const listed = await git(root, ["for-each-ref", format, "refs/tags"]);
+			return listed.stdout.split("\n");
+		},
 	};
 }
 

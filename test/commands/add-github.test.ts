@@ -3,7 +3,6 @@ import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parse } from "smol-toml";
 import { describe, expect, it } from "vitest";
-import { report } from "../../src/messages.js";
 import { cli, FakePrompter, tempDir } from "../helpers.js";
 
 const read = (dir: string, file: string) =>
@@ -48,7 +47,7 @@ describe("bartleby add github", () => {
 				"  git remote add origin https://github.com/codesue/demo.git",
 				"  git push -u origin main",
 				"",
-				"Before the first release, set up trusted publishing and approval:",
+				"npm can't trust a workflow until the package exists, so publish the first version by hand. Then set up trusted publishing and approval:",
 				"  https://github.com/codesue/bartleby/blob/main/docs/publishing.md",
 				"",
 			].join("\n"),
@@ -77,12 +76,15 @@ describe("bartleby add github", () => {
 
 	it("says how to set up publishing only when the workflow is new", async () => {
 		const dir = await tempDir();
-		await cli([...ADD, "--registries", "pypi"], { cwd: dir });
+		const first = await cli([...ADD, "--registries", "pypi"], { cwd: dir });
+		expect(first.stdout).toContain(
+			"\nBefore the first release, set up trusted publishing and approval:\n",
+		);
 		const again = await cli(ADD, { cwd: dir });
 		expect(again.stdout).toContain(
 			"Left .github/workflows/publish.yml as it is (no changes)\n",
 		);
-		expect(again.stdout).not.toContain(report.publishNext.text);
+		expect(again.stdout).not.toContain("trusted publishing");
 	});
 
 	it("warns about another workflow that publishes to the same registry", async () => {

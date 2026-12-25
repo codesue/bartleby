@@ -25,6 +25,8 @@ In the repository's Settings:
    release/*
    ```
 
+## After the first release
+
 ### Set up publishing to npm
 
 The Publish workflow, `publish.yml`, stages each release on npm. npm's trusted publishing lets it sign in without a stored token, and adds provenance to every release from a public repository. Trusted publishing only works for a package that's already on npm, so the first version is published by hand.

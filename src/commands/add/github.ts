@@ -176,6 +176,6 @@ export async function addGithub(options: AddGithubOptions, ctx: Context) {
 	if (github)
 		steps.push(await repositoryStep(github, settings.changed, ctx.cwd));
 	if (wroteNewPublishWorkflow(outcomes, ctx.cwd))
-		steps.push(report.publishNext);
+		steps.push(report.publishNext(registries));
 	printSteps(steps, ctx);
 }

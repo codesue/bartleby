@@ -2,13 +2,22 @@
 # publishing signs in, so no token is stored in the repository or in GitHub.
 {% if "npm" in registries %}
 # npm: the release is staged, and stays private until you approve it on npm.
+# npm can't trust a workflow until the package exists, so publish the first
+# version by hand. This workflow's npm job fails for that version.
 {% endif %}
 {% if "pypi" in registries %}
 # PyPI: the run waits for a reviewer on the pypi environment. GitHub offers
 # required reviewers only for public repositories on its Free, Pro, and Team
 # plans, so from a private one, the release goes to PyPI without approval.
 {% endif %}
+{% if "npm" in registries and "pypi" in registries %}
+# Set up trusted publishing and approval, before the first release for PyPI and
+# after it for npm:
+{% elif "npm" in registries %}
+# After the first release, set up trusted publishing and approval:
+{% else %}
 # Before the first release, set up trusted publishing and approval:
+{% endif %}
 # https://github.com/codesue/bartleby/blob/main/docs/publishing.md
 name: Publish
 
