@@ -4,6 +4,8 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 
 ## Unreleased
 
+## 0.3.1 - 2026-12-25
+
 ### Added
 
 - A project page can add to its `<head>`, such as a script or stylesheet for a demo. Put the HTML in `site/head.html`, and `bartleby build site` adds it after `bartleby.css`.
