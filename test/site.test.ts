@@ -49,6 +49,48 @@ describe("parsePage", () => {
 	});
 });
 
+describe("a wide part", () => {
+	/** The page's intro, from Markdown under its title. */
+	const intro = (text: string) => parsePage(`# Demo\n\n${text}\n`)?.intro;
+	const after = { html: "<p>After.</p>", wide: false };
+
+	it.each([
+		[
+			"blank lines and indented lines",
+			'<figure class="wide">\n  <p>One.</p>\n\n    <p>Two.</p>\n\n</figure>',
+		],
+		[
+			"elements of its own kind",
+			'<div class="wide">\n<div>\n\n</div>\n\n<div></div>\n\n</div>',
+		],
+		[
+			"tags in a comment, a script, or an attribute",
+			'<div class="wide" title="</div>">\n\n<!-- </div> -->\n\n<script>\nshow("</div>");\n\n</script>\n\n</div>',
+		],
+		[
+			"a line that would be a heading",
+			'<div class="wide">\n<p>\n\n## Not a section\n\n</p>\n</div>',
+		],
+	])("runs to its closing tag, past %s", (_name, html) => {
+		expect(intro(`${html}\nAfter.`)).toEqual([{ html, wide: true }, after]);
+	});
+
+	it("ends at the first blank line when its first tag is never closed", () => {
+		expect(intro('<figure class="wide">\n\nAfter.')).toEqual([
+			{ html: '<figure class="wide">', wide: true },
+			after,
+		]);
+	});
+
+	it("ends at the first blank line when it's an image, which has no closing tag", () => {
+		const image = '<img class="wide" src="shot.png" alt="Feeds">';
+		expect(intro(`${image}\n\nAfter.`)).toEqual([
+			{ html: image, wide: true },
+			after,
+		]);
+	});
+});
+
 describe("emptySections", () => {
 	it.each([
 		["nothing", "", ["Usage"]],

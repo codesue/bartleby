@@ -17,10 +17,64 @@ for (const name of ["fence", "code_block"] as const) {
 		render(...args).replace(/^<pre/, '<pre tabindex="0"');
 }
 
+/** An HTML block whose first element has the class "wide". */
+const WIDE = /^<[a-z][\w-]*\b[^>]*\bclass\s*=\s*["'][^"']*\bwide\b/i;
+
+/**
+ * A tag, or something that can have one in it that doesn't count: a comment, or
+ * an element whose contents are only text. The groups are that element's name,
+ * the tag's slash if it's a closing tag, and the tag's name.
+ */
+const TAGS =
+	/<!--[\s\S]*?-->|<(script|style|textarea)\b[\s\S]*?<\/\1\s*>|<(\/?)([a-z][\w-]*)(?:"[^"]*"|'[^']*'|[^"'>])*>/gi;
+
+/** Where the first element in `html` ends, after its closing tag. Undefined if it's never closed. */
+function elementEnd(html: string): number | undefined {
+	const name = /^\s*<([a-z][\w-]*)/i.exec(html)?.[1]?.toLowerCase();
+	let open = 0;
+	for (const match of html.matchAll(TAGS)) {
+		const [text, , slash, tag] = match;
+		if (tag?.toLowerCase() !== name) continue;
+		open += slash ? -1 : 1;
+		if (open === 0) return match.index + text.length;
+	}
+	return undefined;
+}
+
+// markdown-it's own rule for HTML blocks, which the one below calls. The package
+// doesn't export it, so it comes from a parser with every other rule turned off.
+const htmlOnly = new MarkdownIt({ html: true });
+htmlOnly.block.ruler.enableOnly("html_block");
+const [htmlBlock] = htmlOnly.block.ruler.getRules("");
+if (!htmlBlock) throw new Error("markdown-it has no html_block rule.");
+
+// Markdown ends an HTML block at a blank line. A wide part goes on to the line
+// with its closing tag, so a demo can have blank lines and any indentation.
+markdown.block.ruler.at(
+	"html_block",
+	(state, startLine, endLine, silent) => {
+		if (!htmlBlock(state, startLine, endLine, silent)) return false;
+		const token = state.tokens.at(-1);
+		if (silent || !token || state.level > 0) return true;
+		if (!WIDE.test(token.content.trim())) return true;
+		const rest = state.getLines(startLine, endLine, state.blkIndent, true);
+		const end = elementEnd(rest);
+		if (end === undefined) return true;
+		const nextLine = startLine + rest.slice(0, end).split("\n").length;
+		if (nextLine <= state.line) return true;
+		state.line = nextLine;
+		token.map = [startLine, nextLine];
+		token.content = state.getLines(startLine, nextLine, state.blkIndent, true);
+		return true;
+	},
+	// What an HTML block can come right after, with no blank line, as in markdown-it.
+	{ alt: ["paragraph", "reference", "blockquote"] },
+);
+
 /**
  * A run of Markdown rendered as HTML. A wide part is an HTML block whose
- * element has the class "wide", such as <figure class="wide">: it sits
- * across the whole page rather than in the text column.
+ * element has the class "wide", such as <figure class="wide">, up to its
+ * closing tag: it sits across the whole page rather than in the text column.
  */
 export interface Part {
 	html: string;
@@ -49,9 +103,6 @@ export interface Page {
 function isOnlyComments(html: string): boolean {
 	return html.replace(/<!--[\s\S]*?-->/g, "").trim() === "";
 }
-
-/** An HTML block whose first element has the class "wide". */
-const WIDE = /^<[a-z][\w-]*\b[^>]*\bclass\s*=\s*["'][^"']*\bwide\b/i;
 
 const isHeading = (token: Token | undefined, tag: string) =>
 	token?.type === "heading_open" && token.tag === tag && token.level === 0;

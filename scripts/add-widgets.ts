@@ -2,8 +2,8 @@
 // npm run site runs it.
 //
 // The widgets' HTML is in scripts/widgets/, not in site/index.md, because
-// Markdown ends an HTML block at a blank line and reads indented lines after
-// it as code. In site/index.md, a line such as <div data-widget="demo"></div>
+// Markdown ends an HTML block at a blank line, unless it's a wide one, and reads
+// indented lines after it as code. In site/index.md, a line such as <div data-widget="demo"></div>
 // marks where scripts/widgets/demo.html goes.
 import { readdir, readFile, writeFile } from "node:fs/promises";
 
