@@ -206,6 +206,23 @@ describe("bartleby build site", () => {
 		expect(await read(dir, "_site/images/shot.png")).toBe("png");
 	});
 
+	it("puts site/head.html at the end of <head>, and doesn't copy it", async () => {
+		const head =
+			'<link rel="stylesheet" href="demo.css">\n<script src="demo.js" defer></script>';
+		const dir = await project(
+			{ "site/head.html": `${head}\n`, "site/demo/head.html": "Mine." },
+			{ ...settings, accent: "#e0b84c" },
+		);
+		await cli(["build", "site"], { cwd: dir });
+		const html = await read(dir, "_site/index.html");
+		expect(html).toContain(`</style>\n${head}\n</head>`);
+		expect(html.indexOf(head)).toBeGreaterThan(html.indexOf("bartleby.css"));
+		expect(await htmlProblems("index.html", html)).toEqual([]);
+		const built = await snapshotTree(path.join(dir, "_site"));
+		expect(built.has("head.html")).toBe(false);
+		expect(built.has("demo/head.html")).toBe(true);
+	});
+
 	it("copies the file a link in site/ leads to, and warns about any other link", async () => {
 		const dir = await project({ "assets/logo.svg": "<svg/>" });
 		await symlink("../assets/logo.svg", path.join(dir, "site/logo.svg"));

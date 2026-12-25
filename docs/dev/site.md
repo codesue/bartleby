@@ -4,13 +4,13 @@ Every Bartleby project can have a one-page site. You write the page in Markdown,
 
 ## What a project commits, and what's built
 
-A project commits only what someone edits: `site/index.md`, anything else in `site/` such as images or a demo script, and the Pages workflow. Everything in `_site/` is built, by the workflow when it publishes, or by you to preview. Git ignores `_site/`.
+A project commits only what someone edits: `site/index.md`, anything else in `site/` such as `head.html`, images, or a demo script, and the Pages workflow. Everything in `_site/` is built, by the workflow when it publishes, or by you to preview. Git ignores `_site/`.
 
 GitHub's `.gitignore` for Python ignores `site/`, because MkDocs builds into it. `bartleby add site` warns when a project's `.gitignore` does, since git would leave the page out.
 
 `bartleby build site` writes these into `_site/`:
 
-- `index.html`, from `site/index.md`
+- `index.html`, from `site/index.md`, and `site/head.html` if there is one
 - `bartleby.css`, `fonts.css`, and the fonts, from Bartleby's package
 - the favicons, from the project's initial and accent
 - `social-preview.png`, the picture a shared link to the page shows
@@ -34,6 +34,17 @@ A code block takes keyboard focus, so people can scroll a long line without a mo
 HTML is allowed anywhere, so a page can hold a live demo. An HTML comment on its own, such as the guidance in a new page, is left out. So is a section with nothing in it but comments, and `build site` warns which ones.
 
 Every page is marked as English, with `lang="en"`. The templates and the byline are in English, and there's no setting to change it.
+
+### Add to the page's head
+
+For a script, a stylesheet, or a tag that belongs in `<head>`, put its HTML in `site/head.html`:
+
+```html
+<link rel="stylesheet" href="demo.css">
+<script src="demo.js" defer></script>
+```
+
+`build site` puts it at the end of `<head>`, after `bartleby.css`, so its styles can override Bartleby's. It uses the file as it is, and doesn't copy it into `_site/`.
 
 ## Shared links
 

@@ -11,6 +11,7 @@ import {
 } from "../../config.js";
 import type { Context } from "../../context.js";
 import {
+	HEAD_FILE,
 	PAGE_DIRECTORY,
 	PAGE_FILE,
 	readBytes,
@@ -68,8 +69,11 @@ async function siteEntries(directory: string) {
 	}
 }
 
+/** The files in site/ that become part of index.html, so they aren't copied. */
+const PAGE_SOURCES = [PAGE_FILE, HEAD_FILE].map((file) => path.basename(file));
+
 /**
- * Every file in site/ apart from index.md, as paths relative to site/. A link
+ * Every other file in site/, as paths relative to site/. A link
  * to a file counts as that file. Warns about any other link, such as one to a
  * directory, and leaves it out.
  */
@@ -79,7 +83,7 @@ async function otherFiles(root: string, ctx: Context): Promise<string[]> {
 	for (const entry of await siteEntries(directory)) {
 		const full = path.join(entry.parentPath, entry.name);
 		const file = path.relative(directory, full);
-		if (file === path.basename(PAGE_FILE)) continue;
+		if (PAGE_SOURCES.includes(file)) continue;
 		if (entry.isFile()) files.push(file);
 		if (!entry.isSymbolicLink()) continue;
 		const target = await stat(full).catch(() => undefined);
@@ -193,10 +197,10 @@ async function planSocialPreview(
 }
 
 /**
- * Builds the project page into _site/: index.html from site/index.md, with
- * bartleby.css, fonts.css, the fonts, the favicons, and the social preview,
- * and a copy of every other file in site/. Replaces files in _site/ without
- * asking, because nobody edits them.
+ * Builds the project page into _site/: index.html from site/index.md and
+ * site/head.html, with bartleby.css, fonts.css, the fonts, the favicons, and
+ * the social preview, and a copy of every other file in site/. Replaces files
+ * in _site/ without asking, because nobody edits them.
  */
 export async function buildSite(options: WriteOptions, ctx: Context) {
 	const root = ctx.cwd;
@@ -217,6 +221,7 @@ export async function buildSite(options: WriteOptions, ctx: Context) {
 	if (empty.length > 0)
 		ctx.stderr.write(`${warnings.emptySections(PAGE_FILE, empty)}\n`);
 
+	const head = await readIfExists(path.join(root, HEAD_FILE), HEAD_FILE);
 	const version = await projectVersion(root, config);
 	const { accent } = values.icon;
 	const named = !accent.setting.startsWith("#");
@@ -235,6 +240,7 @@ export async function buildSite(options: WriteOptions, ctx: Context) {
 		authorWebsite: values.authorWebsite,
 		accentName: named ? accent.setting : null,
 		accentFill: named ? null : accent.fill,
+		head: head?.trim() || null,
 		version: version ?? null,
 		releaseLink: version ? releasePage(values.repository, version) : null,
 		bartlebyVersion: packageVersion(),
