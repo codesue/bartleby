@@ -30,8 +30,13 @@ jobs:
         with:
           node-version: 24
       # If a demo has its own build step, replace the npx line with your own steps, such
-      # as npm ci and then npm run site, where that script builds the demo and then runs
-      # bartleby build site. bartleby check doesn't compare a workflow like that.
+      # as npm ci and then npm run site. bartleby check doesn't compare a workflow that
+      # runs your script.
+      #
+      # In that script, build the demo into a directory in site/ that git ignores. Then
+      # run bartleby build site, which copies the demo into _site/. If the script has to
+      # add files to _site/ itself, delete _site/, run bartleby build site, and then add
+      # them.
       - run: npx --yes @codesue/bartleby@{{ bartlebyRange }} build site
       - uses: actions/upload-pages-artifact@v5
         with:
