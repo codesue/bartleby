@@ -130,13 +130,12 @@ function breakWord(
 	return pieces;
 }
 
-/** `text` wrapped to `max`, in up to `limit` lines. A last line that can't hold the rest ends in an ellipsis. */
-function wrap(
+/** `text` in as many lines as it takes for each to fit `max`. */
+function breakLines(
 	charter: Font,
 	text: string,
 	size: number,
 	max: number,
-	limit: number,
 ): string[] {
 	const lines: string[] = [];
 	let line = "";
@@ -152,6 +151,25 @@ function wrap(
 		lines.push(...pieces);
 	}
 	if (line) lines.push(line);
+	return lines;
+}
+
+/** True if the preview cuts `tagline` short, because it takes too many lines. */
+export function cutsTagline(charter: Font, tagline: string): boolean {
+	const text = inCharter(charter, tagline);
+	const lines = breakLines(charter, text, TAGLINE.size, TEXT_WIDTH);
+	return lines.length > TAGLINE.lines;
+}
+
+/** `text` wrapped to `max`, in up to `limit` lines. A last line that can't hold the rest ends in an ellipsis. */
+function wrap(
+	charter: Font,
+	text: string,
+	size: number,
+	max: number,
+	limit: number,
+): string[] {
+	const lines = breakLines(charter, text, size, max);
 	if (lines.length <= limit) return lines;
 
 	const kept = lines.slice(0, limit);

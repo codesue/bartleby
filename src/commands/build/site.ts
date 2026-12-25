@@ -31,6 +31,7 @@ import {
 	describeFsError,
 	errors,
 	questions,
+	taglineFixes,
 	warnings,
 } from "../../messages.js";
 import { packageVersion } from "../../paths.js";
@@ -49,6 +50,7 @@ import { renderHtml } from "../../templates.js";
 import { darkColors } from "../../tokens.js";
 import { projectVersion } from "../../versions.js";
 import { iconValues, planIcon, warnLowContrast } from "../add/icon.js";
+import { warnLongTagline } from "../add/site.js";
 import { planStyles } from "../add/styles.js";
 
 /** site/index.md, or an error that says how to write it. */
@@ -188,8 +190,8 @@ function introParts(page: Page) {
 }
 
 /**
- * Plans the social preview in `directory`, warning first about any characters
- * Charter doesn't have, which are left out.
+ * Plans the social preview in `directory`, warning first about a tagline it
+ * cuts short, and any characters Charter doesn't have, which are left out.
  */
 async function planSocialPreview(
 	plan: Plan,
@@ -199,6 +201,7 @@ async function planSocialPreview(
 	charter: Font,
 	ctx: Context,
 ): Promise<Plan> {
+	await warnLongTagline(text.tagline, taglineFixes.rebuild(CONFIG_FILE), ctx);
 	const missing = missingCharacters(charter, [
 		text.name,
 		text.tagline,

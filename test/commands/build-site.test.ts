@@ -165,6 +165,17 @@ describe("bartleby build site", () => {
 		);
 	});
 
+	it("warns when the social preview cuts the tagline short", async () => {
+		const tagline =
+			"A quiet place to keep every project you make, with its releases, checks, drafts, and icons, and to remember which wonderful ones you meant to finish.";
+		const dir = await project({}, { ...settings, tagline });
+		const result = await cli(["build", "site"], { cwd: dir });
+		expect(result.code).toBe(0);
+		expect(result.stderr).toBe(
+			`Warning: the tagline is ${tagline.length} characters, so social-preview.png cuts it short. Shorten it to 100 characters or fewer in bartleby.toml, then run bartleby build site again.\n`,
+		);
+	});
+
 	it("uses a custom hex accent for fills, and ink for links", async () => {
 		const dir = await project({}, { ...settings, accent: "#e0b84c" });
 		const result = await cli(["build", "site"], { cwd: dir });
