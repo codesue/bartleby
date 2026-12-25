@@ -249,6 +249,16 @@ export async function checkProject(ctx: Context) {
 		);
 	const readme = await readIfExists(path.join(root, README_FILE), README_FILE);
 	differences.push(...(await headingDifferences(root, readme, page, config)));
+	const found = problems.length + mismatches.length + differences.length;
+	const hasFiles =
+		plan.files.length > 0 ||
+		workflow !== undefined ||
+		page !== undefined ||
+		readme !== undefined;
+	if (found === 0 && !hasFiles) {
+		ctx.stdout.write(`${checks.noFiles(version)}\n`);
+		return;
+	}
 	const unwritten = unwrittenSections({
 		[README_FILE]: readme,
 		[PAGE_FILE]: page,

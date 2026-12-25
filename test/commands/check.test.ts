@@ -33,6 +33,21 @@ describe("bartleby check", () => {
 		expect((await cli(["check"], { cwd })).stdout).toBe(`${matches}\n`);
 	});
 
+	it("says when a project has no files to compare", async () => {
+		const cwd = await tempDir();
+		await write(cwd, { "bartleby.toml": 'name = "Demo"\n' });
+		expect(await cli(["check"], { cwd })).toEqual({
+			code: 0,
+			stdout: [
+				`No problems found. This project has no files to compare with Bartleby ${VERSION}.`,
+				"",
+				"To add some, such as a README or project page, run bartleby init.",
+				"",
+			].join("\n"),
+			stderr: "",
+		});
+	});
+
 	it("reports each problem with its fix, and exits with 1", async () => {
 		const cwd = await project("^0.1.0");
 		const toml = await read(cwd, "bartleby.toml");
