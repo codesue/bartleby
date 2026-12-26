@@ -45,6 +45,7 @@ A new project has no license unless you choose one with `--license MIT` or `--li
 
 These guides go further:
 
+- [Settings in bartleby.toml](docs/settings.md), to look up a setting or change one.
 - [Set up GitHub Pages with the gh CLI](docs/github-pages.md), to publish your project page.
 - [Set up publishing to npm and PyPI](docs/publishing.md), to publish a release when you push its tag.
 - [Lock the actions in your workflows](docs/locking-actions.md), to run the same code every time.

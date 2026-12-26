@@ -1,0 +1,120 @@
+# Settings in bartleby.toml
+
+`bartleby.toml` holds a project's settings, such as its name, links, and colors. Bartleby asks for a setting the first time it needs one, and saves your answer there. You don't have to edit the file yourself, but you can.
+
+Here's the file for a small npm package:
+
+```toml
+name = "Lantern"
+tagline = "Find your way around a new codebase."
+summary = "Lantern draws a map of a codebase. I made it because I kept getting lost."
+author = "Ada Lovelace"
+author_website = "https://example.com"
+repository = "https://github.com/you/lantern"
+page_url = "https://you.github.io/lantern/"
+initial = "L"
+accent = "teal"
+registries = ["npm"]
+topics = ["cli", "documentation"]
+```
+
+## Change a setting
+
+Edit its line in `bartleby.toml`, or pass its flag to a command that uses it. Most flags have the same name as their setting. For example, `--accent` saves `accent`:
+
+```sh
+bartleby add icon --accent plum
+```
+
+To have Bartleby ask you again, delete the setting's line.
+
+A new value doesn't change the files you already have. To update them:
+
+- **README:** edit it yourself.
+- **Project page:** build it again. The page's title and text are in `site/index.md`, so change those there.
+- **Icons:** run `bartleby add icon` again.
+- **Topics on GitHub:** run `bartleby add github --topics` with the new list, then run the command it prints.
+
+Bartleby keeps your comments, and any setting it doesn't know. The one exception is a comment inside a list, which Bartleby removes when it changes that list.
+
+## Look up a setting
+
+To build a project page, you need `tagline`, `author`, `author_website`, `repository`, `page_url`, `initial`, and `accent`. You can leave out any other setting until a command asks for it.
+
+### Project
+
+These describe the project in its README, on its page, and on GitHub.
+
+| Setting | What it's for | Value |
+| --- | --- | --- |
+| `name` | The project's name | Text |
+| `tagline` | One line that says what the project does | Text, up to 100 characters to fit the social preview |
+| `summary` | A few sentences about the project | Text |
+| `repository` | Where the code is | A full address, such as `"https://github.com/you/lantern"` |
+| `page_url` | Where the project page is | A full address, such as `"https://you.github.io/lantern/"` |
+| `topics` | The repository's topics on GitHub | A list of up to 20, or `[]` for none. Use lowercase letters, numbers, and hyphens. |
+| `license` | The license that Bartleby added | `"MIT"` or `"Apache-2.0"` |
+
+### Author
+
+These say who made the project.
+
+| Setting | What it's for | Value |
+| --- | --- | --- |
+| `author` | The name in the README, the license, and the page's footer | Text |
+| `author_website` | The link in the page's footer | A full address, such as `"https://example.com"` |
+| `author_blog` | A Writing section on a new page, for posts about the project | A full address, such as `"https://blog.example.com"` |
+
+### Icon and styles
+
+These set how the project looks, and where its icons and styles go. The `--out` flag sets each directory.
+
+| Setting | What it's for | Value |
+| --- | --- | --- |
+| `initial` | The letter on the icon | One letter, such as `"L"` |
+| `accent` | The color of the icon and the page | `"blue"`, `"coral"`, `"moss"`, `"teal"`, `"plum"`, or a hex color such as `"#8db872"` |
+| `icons_directory` | Where `bartleby add icon` writes the icons | A directory in the project, such as `"public"` |
+| `styles_directory` | Where `bartleby add styles` writes `bartleby.css` and the fonts | A directory in the project, such as `"public"` |
+
+### Releases
+
+These decide what `bartleby release` does, and what your release notes say.
+
+| Setting | What it's for | Value |
+| --- | --- | --- |
+| `version` | The version, until `package.json` or `pyproject.toml` has one | A release such as `"0.1.0"`, a candidate such as `"0.1.0-rc.0"`, or a dev version such as `"0.1.0-dev.0"` |
+| `registries` | Where you publish the project | A list of `"npm"` and `"pypi"`, or `[]` for none |
+| `install_globally` | Whether release notes say `npm install -g`, for a package that people install for its command | `true` or `false` |
+
+### Retirement
+
+`bartleby retire` saves these. Its `--date` flag sets `retired_on`. After that, `bartleby release` won't release the project.
+
+| Setting | What it's for | Value |
+| --- | --- | --- |
+| `retired_on` | The day you stopped working on the project | A date, such as `"2026-12-26"` |
+| `final_release` | The project's final release, if it had one | A version, such as `"0.4.1"` |
+| `alternative` | A project to use instead | Text |
+| `alternative_url` | Where that project is | A full address, such as `"https://example.com"` |
+
+## If another file has the same value
+
+- **Version:** `bartleby release` changes the version in `package.json`, `pyproject.toml`, and `bartleby.toml` together. If they don't match, it stops and says how to fix them.
+- **License:** Bartleby uses the `license` setting first, then the license file. If you change the license file, change or delete the setting too.
+- **Tagline, author, and topics:** `bartleby check` lists any that don't match `package.json` or `pyproject.toml`. You can keep a difference you meant.
+
+## Update an old name
+
+In 0.3.0, `url` became `page_url`. If your project still has the old name, `bartleby check` tells you. To rename it, run:
+
+```sh
+bartleby update
+```
+
+## Read the settings from a program
+
+The file is [TOML](https://toml.io/), with every setting at the top level. Any setting can be missing, and the file can have names you don't know. Look for old names too.
+
+For the version, look in `package.json` first, then `pyproject.toml`, and then `bartleby.toml`.
+
+From 1.0, each setting keeps its name and the values it accepts. The [stability policy](stability.md) has the details.

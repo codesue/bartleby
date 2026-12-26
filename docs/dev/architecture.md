@@ -44,7 +44,7 @@ A value a template uses but isn't given is an error, never an empty gap. HTML te
 
 ## Settings
 
-`src/config.ts` reads and writes `bartleby.toml`. Saving a setting keeps the file's comments, layout, and any keys Bartleby doesn't know. When you rename a setting, add its old name to `NEW_NAMES`, so `bartleby update` can rename it in people's projects.
+`src/config.ts` reads and writes `bartleby.toml`. Saving a setting keeps the file's comments, layout, and any keys Bartleby doesn't know. When you add a setting, add it to the [settings guide](../settings.md) too. When you rename one, add its old name to `NEW_NAMES`, so `bartleby update` can rename it in people's projects, and add it to the guide's section about old names.
 
 ## Versions and git
 

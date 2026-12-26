@@ -7,7 +7,7 @@ Before 1.0, any minor version can change how Bartleby works. The [changelog](../
 ## What stays the same in 1.x
 
 - **Commands and flags.** Each one keeps its name, its defaults, and what it does. Exit codes stay the same, and no command starts to need a new flag.
-- **Settings.** Each setting in `bartleby.toml` keeps its name and the values it accepts.
+- **Settings.** Each setting in `bartleby.toml` keeps its name and the values it accepts. The [settings guide](settings.md) lists them.
 - **Files.** The files Bartleby reads and writes keep their names and locations.
 - **CSS names.** The classes, custom properties, and data attributes in `bartleby.css` keep their names.
 - **Imports.** Paths such as `@codesue/bartleby/bartleby.css` keep working.
