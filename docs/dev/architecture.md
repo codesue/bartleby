@@ -77,7 +77,7 @@ The workflow that `add github` writes links to the [publishing guide](../publish
 
 When you add a command under `add`, add its plan to `existing.ts`.
 
-For `check`, `src/commands/drift.ts` compares `package.json` and `pyproject.toml` with `bartleby.toml`, and looks for the lockfile that `publish.yml` needs.
+For `check`, `src/commands/drift.ts` compares `package.json`, `pyproject.toml`, and the license file with `bartleby.toml`, and looks for the lockfile that `publish.yml` needs.
 
 ## Icons and the social preview
 

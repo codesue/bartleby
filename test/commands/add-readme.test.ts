@@ -181,6 +181,16 @@ describe("bartleby add readme", () => {
 		},
 	);
 
+	it("uses the license file when bartleby.toml names another license", async () => {
+		const dir = await tempDir();
+		await writeFile(path.join(dir, "bartleby.toml"), 'license = "MIT"\n');
+		await writeFile(path.join(dir, "COPYING"), "GNU GENERAL PUBLIC LICENSE\n");
+		await cli(["add", "readme", ...flags], { cwd: dir });
+		expect(await read(dir, "README.md")).toContain(
+			"\n## License\n\nDemo is released under the [terms in its license file](COPYING).\n",
+		);
+	});
+
 	it("explains a license it doesn't know in bartleby.toml", async () => {
 		const dir = await tempDir();
 		await writeFile(path.join(dir, "bartleby.toml"), 'license = "GPL"\n');

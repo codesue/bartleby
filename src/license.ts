@@ -119,28 +119,31 @@ export async function licenseInFile(
 	return { title: known?.title ?? UNKNOWN_TITLE, file };
 }
 
+/** The license saved in bartleby.toml, or undefined if none is saved. One that Bartleby has no text for is an error. */
+export function savedLicense(config: ProjectConfig): KnownLicense | undefined {
+	const saved = textSetting(config, "license");
+	if (saved === undefined) return undefined;
+	const license = findLicense(saved);
+	if (!license)
+		throw errors.badSavedValue(
+			CONFIG_FILE,
+			"license",
+			saved,
+			`one of ${ids().join(" or ")}`,
+		);
+	return license;
+}
+
 /**
- * The project's license: the one saved in bartleby.toml, or else the one its
- * license file has. Undefined if it has neither.
+ * The project's license: the one its license file has, or else the one saved
+ * in bartleby.toml. Undefined if it has neither.
  */
 export async function projectLicense(
 	config: ProjectConfig,
 	root: string,
 ): Promise<License | undefined> {
-	const saved = textSetting(config, "license");
-	if (saved !== undefined) {
-		const license = findLicense(saved);
-		if (!license)
-			throw errors.badSavedValue(
-				CONFIG_FILE,
-				"license",
-				saved,
-				`one of ${ids().join(" or ")}`,
-			);
-		const file = (await licenseFile(root)) ?? LICENSE_FILE;
-		return { title: license.title, file };
-	}
-	return licenseInFile(root);
+	const saved = savedLicense(config);
+	return (await licenseInFile(root)) ?? saved;
 }
 
 /** Plans LICENSE with the current year and the author. */

@@ -100,7 +100,7 @@ These decide what `bartleby release` does, and what your release notes say.
 ## If another file has the same value
 
 - **Version:** `bartleby release` changes the version in `package.json`, `pyproject.toml`, and `bartleby.toml` together. If they don't match, it stops and says how to fix them.
-- **License:** Bartleby uses the `license` setting first, then the license file. If you change the license file, change or delete the setting too.
+- **License:** Bartleby uses the license file if there is one, or else the `license` setting. If they don't match, `bartleby check` lists the difference.
 - **Tagline, author, and topics:** `bartleby check` lists any that don't match `package.json` or `pyproject.toml`. You can keep a difference you meant.
 
 ## Update an old name

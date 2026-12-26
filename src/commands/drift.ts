@@ -1,8 +1,8 @@
 // What bartleby check finds when a project's own files don't agree:
-// package.json, pyproject.toml, and bartleby.toml each hold some of the same
-// values. A version or repository that would stop a release is a problem, and
-// so is a missing lockfile. Anything else is a difference, because it can be
-// deliberate.
+// package.json, pyproject.toml, the license file, and bartleby.toml each hold
+// some of the same values. A version or repository that would stop a release is
+// a problem, and so is a missing lockfile. Anything else is a difference,
+// because it can be deliberate.
 import path from "node:path";
 import { CONFIG_FILE, type ProjectConfig, textSetting } from "../config.js";
 import { type PackageDetails, packageDetails } from "../details.js";
@@ -10,7 +10,13 @@ import { BartlebyError } from "../errors.js";
 import { exists } from "../files.js";
 import { packageRepositoryName, repositoryName } from "../github.js";
 import { savedAddress } from "../inputs.js";
-import { licenseByName, projectLicense, showsLicense } from "../license.js";
+import {
+	licenseByName,
+	licenseInFile,
+	projectLicense,
+	savedLicense,
+	showsLicense,
+} from "../license.js";
 import { checks, listWords, type Problem } from "../messages.js";
 import { savedTopics, topicsFromKeywords } from "../topics.js";
 import {
@@ -138,12 +144,12 @@ async function packageDifferences(
 			),
 		);
 
-	const saved = await projectLicense(config, root);
-	if (license && saved && !showsLicense(license, saved)) {
-		// Without a license setting, the license comes from the license file.
-		const isSetting = textSetting(config, "license") !== undefined;
-		const source = isSetting ? CONFIG_FILE : saved.file;
-		const id = licenseByName(saved.title)?.id ?? saved.title;
+	const own = await projectLicense(config, root);
+	if (license && own && !showsLicense(license, own)) {
+		// Without a license file, the license comes from bartleby.toml.
+		const inFile = await licenseInFile(root);
+		const source = inFile?.file ?? CONFIG_FILE;
+		const id = licenseByName(own.title)?.id ?? own.title;
 		lines.push(checks.differentValue("license", file, license, source, id));
 	}
 
@@ -155,15 +161,39 @@ async function packageDifferences(
 	return lines;
 }
 
+/** How the license file differs from the license setting, or undefined if they match or one is missing. */
+async function licenseDifference(
+	root: string,
+	config: ProjectConfig,
+): Promise<string | undefined> {
+	const saved = savedLicense(config);
+	const inFile = await licenseInFile(root);
+	if (!saved || !inFile || inFile.title === saved.title) return undefined;
+	const { file, title } = inFile;
+	const known = licenseByName(title);
+	if (!known)
+		return checks.otherLicense(CONFIG_FILE, saved.id, file, saved.title);
+	return checks.differentValue(
+		"license",
+		file,
+		known.id,
+		CONFIG_FILE,
+		saved.id,
+	);
+}
+
 /**
- * How package.json and pyproject.toml differ from bartleby.toml and the
- * license file. Compares only the values that both sides have.
+ * How the license file differs from bartleby.toml, and how package.json and
+ * pyproject.toml differ from both. Compares only the values that both sides
+ * have.
  */
 export async function fileDifferences(
 	root: string,
 	config: ProjectConfig,
 ): Promise<string[]> {
 	const lines: string[] = [];
+	const license = await licenseDifference(root, config);
+	if (license) lines.push(license);
 	for (const details of await packageDetails(root))
 		lines.push(...(await packageDifferences(details, root, config)));
 	return lines;

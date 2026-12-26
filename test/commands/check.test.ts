@@ -385,6 +385,36 @@ keywords = ["web fonts", "css"]
 		});
 	});
 
+	it.each([
+		[
+			"LICENSE",
+			"Apache License\nVersion 2.0, January 2004\n",
+			"LICENSE says the license is Apache-2.0, and bartleby.toml says it's MIT.",
+		],
+		[
+			"COPYING",
+			"GNU GENERAL PUBLIC LICENSE\nVersion 2, June 1991\n",
+			"bartleby.toml says the license is MIT, but COPYING doesn't look like the MIT License.",
+		],
+		["LICENSE", "MIT License\n", undefined],
+	])(
+		"compares the license setting with the license in %s: %j",
+		async (file, text, difference) => {
+			const cwd = await project();
+			const toml = await read(cwd, "bartleby.toml");
+			await write(cwd, {
+				"bartleby.toml": `${toml}license = "MIT"\n`,
+				[file]: text,
+			});
+			const result = await cli(["check"], { cwd });
+			expect(result.code).toBe(0);
+			const heading = "Differences between this project's files:\n";
+			if (difference === undefined)
+				expect(result.stdout).not.toContain(heading);
+			else expect(result.stdout).toContain(`${heading}  ${difference}\n`);
+		},
+	);
+
 	it("counts a workflow with no page to build as a problem", async () => {
 		const cwd = await project();
 		await rm(path.join(cwd, "site/index.md"));

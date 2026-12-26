@@ -1012,6 +1012,9 @@ export const checks = {
 		valueB: string,
 	) =>
 		`${fileA} says the ${what} is ${valueA}, and ${fileB} says it's ${valueB}.`,
+	/** For a license `file` that Bartleby doesn't recognize. `id` is such as MIT, and `title` is such as MIT License. */
+	otherLicense: (config: string, id: string, file: string, title: string) =>
+		`${config} says the license is ${id}, but ${file} doesn't look like the ${title}.`,
 	/** What only one of the two has. Either list can be empty, but not both. */
 	differentKeywords: (
 		file: string,

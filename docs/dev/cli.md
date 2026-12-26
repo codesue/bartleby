@@ -132,7 +132,7 @@ Asking for help with a command Bartleby doesn't have, such as `bartleby add logo
 
 A project can have a `bartleby.toml` and nothing else from Bartleby, such as one that only uses `bartleby draft`. That's not a problem, so `check` exits with 0. It says there was nothing to compare, not that the project matches Bartleby.
 
-`check` also compares the values that `package.json` and `pyproject.toml` share with `bartleby.toml`. It skips a value that only one side has, and never says which side is right:
+`check` also compares the values that `package.json`, `pyproject.toml`, and the license file share with `bartleby.toml`. It skips a value that only one side has, and never says which side is right:
 
 | The value | Compared with | If it doesn't match |
 | --- | --- | --- |
@@ -140,7 +140,8 @@ A project can have a `bartleby.toml` and nothing else from Bartleby, such as one
 | Repository, in an npm package that `publish.yml` publishes | `repository` | A problem, because npm needs it to match the GitHub repository. A missing one is a problem too. |
 | Description | `tagline` | A difference |
 | Author | `author` | A difference |
-| License | `license`, or else the license file | A difference |
+| License | The license file, or else `license` | A difference |
+| License file | `license` | A difference |
 | Keywords, in the form GitHub accepts | `topics` | A difference |
 
 For `README.md` and `site/index.md`, `check` compares only the `##` headings. It ignores extra sections, order, and capital letters. `src/headings.ts` lists the other names it recognizes for a section, such as Installation for Install.
