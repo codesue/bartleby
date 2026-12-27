@@ -273,9 +273,6 @@
 	border-top: 1px solid var(--rule);
 	background: var(--paper);
 }
-.ask[hidden] {
-	display: none;
-}
 .ask span {
 	flex: 1;
 	min-width: 14ch;

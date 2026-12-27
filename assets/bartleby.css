@@ -446,6 +446,16 @@ textarea {
 	border-radius: var(--radius-sm);
 }
 
+/* Hanken Grotesk doesn't have the dot that Safari hides a password with, so Safari would show empty boxes. A placeholder keeps the page's font. */
+input:where([type="password"]:not(:placeholder-shown)) {
+	font-family: system-ui, sans-serif;
+}
+
+/* Safari ignores a least height on a menu, so this sets its height. A list that shows several rows keeps its own. */
+select:where(:not([multiple], [size])) {
+	block-size: var(--control-size);
+}
+
 /* A field's label is small and quiet, above the field. */
 label {
 	display: block;
@@ -530,8 +540,12 @@ aside.retired strong {
 	align-items: baseline;
 }
 
-/* ~, not +, so a <style> or <script> between sections doesn't remove the gap. */
-.section ~ .section {
+/*
+ * ~, not +, so a <style> or <script> between sections doesn't remove the gap.
+ * :has() keeps the gap around an element that holds sections, such as one that
+ * a script fills in.
+ */
+:is(.section, :has(> .section)) ~ :is(.section, :has(> .section)) {
 	margin-block-start: var(--section-gap);
 }
 
@@ -621,6 +635,13 @@ aside.retired strong {
 	clip-path: inset(50%);
 	white-space: nowrap;
 }
+
+/* biome-ignore-start lint/complexity/noImportantStyles: a hidden element must stay hidden, whatever display its other rules set */
+/* Bartleby and your own styles can set display, which would show a hidden element. until-found needs to keep its display, so find-in-page can reach it. */
+[hidden]:not([hidden="until-found" i]) {
+	display: none !important;
+}
+/* biome-ignore-end lint/complexity/noImportantStyles: a hidden element must stay hidden, whatever display its other rules set */
 
 /* ---------- Motion ---------- */
 

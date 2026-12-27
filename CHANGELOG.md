@@ -20,6 +20,10 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 
 - `bartleby check` and `bartleby update` leave the versions of the actions in your workflows to you and Dependabot. Before, `check` listed a version that Dependabot had moved as a difference, and `update` could move it back.
 - If your license file and the `license` setting don't match, Bartleby uses the file, and `bartleby check` lists the difference. Before, Bartleby used the setting, so a new README could name a license you'd replaced.
+- In `bartleby.css`, `hidden` hides any element. Before, buttons, labels, tags, sections, the list of posts, and the footer stayed on the page.
+- In `bartleby.css`, a section keeps the space above it when it's inside another element, such as one that a script fills in.
+- In `bartleby.css`, a password field shows dots in Safari. Before, it showed empty boxes.
+- In `bartleby.css`, a menu is as tall as other fields in Safari. Before, it was shorter.
 
 ## 0.3.2 - 2026-12-25
 
