@@ -9,12 +9,16 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 - `bartleby release` takes `--install-globally`, for an npm package that people install for its command. The release notes then say `npm install -g`, and Bartleby saves `install_globally` in `bartleby.toml`, so you pass the flag once.
 - `bartleby new`, `init`, `add github`, and `add site` print the commands that lock the actions in your workflows, so a moved tag can't change what runs. If your project already has a lockfile for its actions, Bartleby tells you when to update it.
 - A guide to the settings in `bartleby.toml`, in `docs/settings.md`, says what each one is for, which values it can have, and how to change it.
+- `bartleby.css` covers pages people use, not only pages they read. Disabled buttons and fields fade. A toggle button with `aria-pressed="true"` gets a tint and a border. Number, password, phone, date, and time fields match text fields. Checkboxes, radio buttons, sliders, and progress bars use your accent. If your project already has the styles, run `bartleby update` to get these, then remove any rules you wrote for them.
+- `bartleby.css` has two new classes, `light-only` and `dark-only`, to show a different image in each theme. Unlike a `<picture>`, they follow `data-theme`.
+- A guide to the styles in `bartleby.css`, in `docs/styles.md`, lists every class and custom property, with examples. It also says how to put the sections of an app or a tool closer together.
 
 ### Changed
 
 - Release notes say `npm install`, not `npm install -g`, unless you've passed `--install-globally` or set `install_globally = true`. Before, any package with a command got `-g`, even one that goes in a project. If people should install yours globally, pass the flag with your next release.
 - The workflow that publishes to PyPI uses version 7 of `setup-python`, and names a release of PyPI's publish action, `v1.14.3`. Before, it named a branch that moves with every release. Bartleby doesn't change the versions in a workflow you already have, so replace `release/v1` with `v1.14.3` in yours. From then on, Dependabot suggests new releases.
 - The next steps that Bartleby prints have more space, so an alternative, such as publishing by hand, stands apart from the commands above it.
+- In `bartleby.css`, an audio player fills its container, and the text in a wide button is centered.
 
 ### Fixed
 

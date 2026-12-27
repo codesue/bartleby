@@ -1,0 +1,228 @@
+# Styles in bartleby.css
+
+`bartleby.css` gives every project the same type, colors, controls, and page layout. This guide lists what's in it, so you don't have to write a rule that's already there.
+
+A project page made with `bartleby build site` has the styles already. To add them to an app or a page of your own, run:
+
+```sh
+bartleby add styles
+```
+
+Then link both files in the page's `<head>`, before your own styles:
+
+```html
+<link rel="stylesheet" href="styles/fonts.css">
+<link rel="stylesheet" href="styles/bartleby.css">
+```
+
+Replace `styles` with the path from your page to those files, if it's different.
+
+## What you get without a class
+
+Plain HTML already has Bartleby's look, so start there:
+
+- **Text:** headings, paragraphs, lists, quotes, links, code, and tables have their type and spacing. Space goes above an element, never below.
+- **Media:** images and videos shrink to fit, and `<audio>` fills its container.
+- **Buttons and fields:** they're at least 44px tall, and fields fill their container.
+- **Accent:** checkboxes, radio buttons, sliders, and progress bars use the project's accent.
+- **States:** a disabled control fades, and a toggle button with `aria-pressed="true"` gets a tint and a border.
+- **`hidden`:** it hides any element, whatever its class.
+
+This toggle button and disabled button need no styles of their own:
+
+```html
+<button type="button" aria-pressed="true">Repeat</button>
+<button type="button" disabled>Save</button>
+```
+
+## Pick a theme and an accent
+
+Set these on `<html>`:
+
+```html
+<html lang="en" data-accent="moss" data-theme="dark">
+```
+
+| Attribute | What it does | Values |
+| --- | --- | --- |
+| `data-accent` | Picks the accent. It also works on any other element, for what's inside it. | `blue`, `coral`, `moss`, `teal`, or `plum` |
+| `data-theme` | Forces a theme. Without it, the page follows the system. | `light` or `dark` |
+
+On a page made with `bartleby build site`, the `accent` setting in `bartleby.toml` sets `data-accent` for you.
+
+## Classes
+
+### Page layout
+
+A page is one centered column. Each section has a small label beside its content, or above it on a phone:
+
+```html
+<div class="page">
+  <main>
+    <section class="section" aria-labelledby="usage">
+      <h2 class="section-label" id="usage">Usage</h2>
+      <div class="section-body">
+        <p>Paste some text, then press Play.</p>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <span>Lantern</span>
+    <span class="byline">By <a href="https://example.com">Ada Lovelace</a>.</span>
+  </footer>
+</div>
+```
+
+| Class | What it's for |
+| --- | --- |
+| `page` | The column that holds the whole page |
+| `section` | A label and its content. Sections keep their distance, even when a script puts them in an element of their own. |
+| `section-label` | The label |
+| `section-body` | The content, no wider than about 70 characters |
+| `wide` | A figure that's wider than the text. Put it in a `section`, beside `section-body` and not in it. |
+| `site-footer` | The last line of the page, with a rule above it |
+| `byline` | Who made the project, in the footer |
+
+A wide figure looks like this:
+
+```html
+<figure class="wide">
+  <img src="map.png" alt="A map of a codebase" width="1800" height="1200">
+  <figcaption>Each island is a directory.</figcaption>
+</figure>
+```
+
+### Text
+
+```html
+<p class="lead">Lantern draws a map of a codebase.</p>
+<p class="small muted">Updated on Tuesday</p>
+```
+
+| Class | What it's for |
+| --- | --- |
+| `lead` | Larger text, for an introduction |
+| `small` | Smaller text |
+| `muted` | Quieter text, such as a date |
+| `visually-hidden` | Text for screen readers, with nothing on screen |
+
+### Buttons and components
+
+```html
+<a class="button" href="guide.html">Read the guide</a>
+<button type="button" class="button-primary">Draw the map</button>
+<span class="tag">Beta</span>
+<div class="card">
+  <p>Lantern skips files that git ignores.</p>
+</div>
+```
+
+| Class | What it's for |
+| --- | --- |
+| `button` | A link that looks like a button. A `<button>` doesn't need it. |
+| `button-primary` | The main action. Add it to a `<button>`, or to a link with `button`. |
+| `tag` | A short label with an accent fill |
+| `card` | A box that stands out from the page |
+| `writing` | A list of posts, with no bullets |
+| `retired` | The notice that `bartleby retire` adds, on an `<aside>` |
+
+### Light and dark images
+
+To show one image in the light theme and another in the dark theme, add both:
+
+```html
+<img class="light-only" src="app.png" alt="Lantern's map" width="1800" height="1200" loading="lazy">
+<img class="dark-only" src="app-dark.png" alt="Lantern's map" width="1800" height="1200" loading="lazy">
+```
+
+| Class | What it's for |
+| --- | --- |
+| `light-only` | Anything that shows only in the light theme |
+| `dark-only` | Anything that shows only in the dark theme |
+
+The images follow `data-theme` when it's set, and the system when it isn't. Keep `loading="lazy"`, so the browser loads only the image it shows. Give both images the same `alt` text, because screen readers skip the hidden one.
+
+A `<picture>` with `media="(prefers-color-scheme: dark)"` follows only the system, so it can show the wrong image when `data-theme` is set. In a README, use `<picture>` anyway, because GitHub removes classes.
+
+## Custom properties
+
+Use these in your own styles, so they match the rest of the page and follow the theme:
+
+```css
+.result {
+  padding: var(--space-4);
+  color: var(--ink-muted);
+  background: var(--surface);
+  border: var(--border);
+  border-radius: var(--radius-md);
+}
+```
+
+### Change the space between sections
+
+Sections are 120px apart, or 88px on a phone. That suits a page people read. For an app or a tool, set a smaller gap on `:root`, in a stylesheet that loads after `bartleby.css`:
+
+```css
+:root {
+  --section-gap: 4rem;
+}
+```
+
+This sets the gap at every screen size, and above the footer too. On a page made with `bartleby build site`, put it in a `<style>` in `site/head.html`. Don't set it on `main`, because the footer is outside it.
+
+### Colors
+
+Each color except `--accent-ink` and the soft tones changes with the theme.
+
+| Property | What it's for |
+| --- | --- |
+| `--paper` | The page's background |
+| `--surface` | The background of a card or code block |
+| `--rule` | Thin lines and borders |
+| `--ink` | Text |
+| `--ink-muted` | Quieter text |
+| `--accent` | Links, focus rings, and other accent text and lines |
+| `--accent-soft` | Accent fills, such as a tag. Never use it for text. |
+| `--accent-ink` | Text on an accent fill |
+
+`--accent` and `--accent-soft` are the ones to use, because they follow `data-accent`. They get their values from these:
+
+| Accent | Text and lines | Fills |
+| --- | --- | --- |
+| Blue | `--blue` | `--blue-soft` |
+| Coral | `--coral` | `--coral-soft` |
+| Moss | `--moss` | `--moss-soft` |
+| Teal | `--teal` | `--teal-soft` |
+| Plum | `--plum` | `--plum-soft` |
+
+### Type
+
+| Font | Size | Line height | What it's for |
+| --- | --- | --- | --- |
+| `--font-display` | `--text-h1` | `--leading-h1` | The page's title |
+| `--font-display` | `--text-h2` | `--leading-h2` | A second-level heading |
+| `--font-display` | `--text-h3` | `--leading-h3` | A third-level heading |
+| `--font-body` | `--text-lead` | `--leading-lead` | An introduction |
+| `--font-body` | `--text-body` | `--leading-body` | Body text |
+| `--font-body` | `--text-small` | `--leading-small` | Labels and captions |
+| `--font-mono` | `--text-code` | `--leading-code` | A code block |
+
+### Space, borders, and sizes
+
+| Property | What it's for |
+| --- | --- |
+| `--space-1`, `--space-2`, `--space-3`, `--space-4` | 4px, 8px, 12px, and 16px |
+| `--space-5`, `--space-6`, `--space-7`, `--space-8` | 24px, 32px, 48px, and 64px |
+| `--border` | A thin line, such as `border: var(--border)` |
+| `--radius-sm`, `--radius-md`, `--radius-lg` | Corners of 4px, 8px, and 12px |
+| `--control-size` | The least height of a button or field, 44px |
+| `--measure` | The widest that text gets, about 70 characters |
+| `--page-width` | The width of the page's labels and text |
+| `--page-gutter` | The space at the sides of the page |
+| `--wide-width` | The widest that a `wide` figure gets |
+| `--label-width` | The width of the section labels |
+| `--section-gap` | The space between sections |
+
+## What can change
+
+From 1.0, each class, custom property, and data attribute keeps its name, but its look can shift a little. The [stability policy](stability.md) has the details.

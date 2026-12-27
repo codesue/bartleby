@@ -191,13 +191,10 @@
 	width: 18px;
 	height: 18px;
 	margin: 0;
-	accent-color: var(--accent);
 }
-.fields input:disabled {
-	opacity: 0.45;
-}
+/* The label fades as much as its disabled checkbox. */
 .ck:has(input:disabled) {
-	opacity: 0.45;
+	color: color-mix(in srgb, var(--ink) 45%, transparent);
 }
 .go {
 	display: flex;

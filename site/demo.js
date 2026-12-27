@@ -292,7 +292,6 @@
 		if (running) return;
 		const form = readForm();
 		running = true;
-		find("#run").disabled = true;
 		find("#now").textContent = "";
 		if (find("#out .l")) await printGap();
 		await printHtml(
@@ -304,7 +303,6 @@
 			else await runAddIcon(form);
 		} finally {
 			running = false;
-			find("#run").disabled = false;
 			showForm();
 		}
 	}

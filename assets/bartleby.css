@@ -7,6 +7,9 @@
  *   <html data-accent="moss">   pick an accent: blue (default), coral, moss, teal, plum
  *   <html data-theme="dark">    force a theme; leave it unset to follow the system
  *
+ * Every class and custom property, with examples:
+ * https://github.com/codesue/bartleby/blob/main/docs/styles.md
+ *
  * Fonts load separately. Charter is installed on Apple devices; elsewhere,
  * and for Hanken Grotesk and IBM Plex Mono, serve the web font files.
  *
@@ -381,6 +384,11 @@ video {
 	border-radius: var(--radius-lg);
 }
 
+/* An audio player fills its container. On their own, browsers make it 250px or 300px wide. */
+audio {
+	inline-size: 100%;
+}
+
 /* A caption is small and quiet, and starts at the text's edge. */
 figcaption {
 	margin-block: var(--space-3) 0;
@@ -405,10 +413,12 @@ button,
 .button {
 	display: inline-flex;
 	align-items: center;
+	justify-content: center;
 	gap: var(--space-2);
 	min-block-size: var(--control-size);
 	padding: 0 var(--space-4);
 	color: var(--ink);
+	text-align: center;
 	text-decoration: none;
 	background: var(--paper);
 	border: var(--border);
@@ -416,8 +426,9 @@ button,
 	cursor: pointer;
 }
 
-button:hover,
-.button:hover {
+/* A disabled button doesn't react. :where() keeps these rules as easy to override as a plain :hover. */
+button:hover:where(:not(:disabled)),
+.button:hover:where(:not(:disabled)) {
 	background: var(--surface);
 }
 
@@ -428,13 +439,38 @@ button:hover,
 }
 
 /* The primary button keeps its fill on hover, instead of turning surface like the others, and brightens a little. */
-.button-primary:hover {
+.button-primary:hover:where(:not(:disabled)) {
 	background: var(--accent-soft);
 	filter: brightness(1.05);
 }
 
-/* At 16px or more, iOS doesn't zoom in when a field gets focus. */
-input:where([type="text"], [type="email"], [type="url"], [type="search"]),
+/* A toggle button that's on has a tint and a border, so it doesn't look like the primary button. */
+button[aria-pressed="true"],
+.button[aria-pressed="true"] {
+	background: color-mix(in srgb, var(--accent-soft) 25%, var(--paper));
+	border-color: var(--accent);
+}
+
+/*
+ * Every field you type in, choose from, or pick a date in. An input with no
+ * type is a text field. At 16px or more, iOS doesn't zoom in when a field gets
+ * focus.
+ */
+input:where(
+	:not([type]),
+	[type="text"],
+	[type="email"],
+	[type="url"],
+	[type="search"],
+	[type="tel"],
+	[type="password"],
+	[type="number"],
+	[type="date"],
+	[type="datetime-local"],
+	[type="month"],
+	[type="week"],
+	[type="time"]
+),
 select,
 textarea {
 	inline-size: 100%;
@@ -446,6 +482,27 @@ textarea {
 	border-radius: var(--radius-sm);
 }
 
+/*
+ * On an iPhone, a date or time field ignores its container's width unless it
+ * gives up its native look. Browsers also add space inside these, so they need
+ * less padding to be as tall as other fields.
+ */
+input:where(
+	[type="date"],
+	[type="datetime-local"],
+	[type="month"],
+	[type="week"],
+	[type="time"]
+) {
+	padding-block: var(--space-1);
+	appearance: none;
+}
+
+/* An iPhone centers a date. This starts it where other fields start their text. */
+input::-webkit-date-and-time-value {
+	text-align: start;
+}
+
 /* Hanken Grotesk doesn't have the dot that Safari hides a password with, so Safari would show empty boxes. A placeholder keeps the page's font. */
 input:where([type="password"]:not(:placeholder-shown)) {
 	font-family: system-ui, sans-serif;
@@ -454,6 +511,18 @@ input:where([type="password"]:not(:placeholder-shown)) {
 /* Safari ignores a least height on a menu, so this sets its height. A list that shows several rows keeps its own. */
 select:where(:not([multiple], [size])) {
 	block-size: var(--control-size);
+}
+
+/* Checkboxes, radio buttons, sliders, and progress bars use the project's accent. */
+input,
+progress {
+	accent-color: var(--accent);
+}
+
+/* A disabled control fades. */
+:is(button, input, select, textarea):disabled {
+	opacity: 0.45;
+	cursor: default;
 }
 
 /* A field's label is small and quiet, above the field. */
@@ -640,6 +709,24 @@ aside.retired strong {
 /* Bartleby and your own styles can set display, which would show a hidden element. until-found needs to keep its display, so find-in-page can reach it. */
 [hidden]:not([hidden="until-found" i]) {
 	display: none !important;
+}
+
+/* A pair of images, or anything else: one for each theme. They follow data-theme if it's set, and the system if it isn't. */
+:root[data-theme="light"] .dark-only,
+:root[data-theme="dark"] .light-only {
+	display: none !important;
+}
+
+@media (prefers-color-scheme: light) {
+	:root:not([data-theme="dark"]) .dark-only {
+		display: none !important;
+	}
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme="light"]) .light-only {
+		display: none !important;
+	}
 }
 /* biome-ignore-end lint/complexity/noImportantStyles: a hidden element must stay hidden, whatever display its other rules set */
 

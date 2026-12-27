@@ -137,6 +137,8 @@ Keep the demo simple. Add no new controls or question forms. Where it needs to s
 
 - `src/tokens.ts` reads the accent colors from it for the favicons.
 - `test/tokens.test.ts` checks that each accent's text color, `--ink`, and `--ink-muted` pass WCAG AA contrast in both themes.
+- The [styles guide](../styles.md) lists every class, custom property, and data attribute. When you add one, add it there too. `test/styles.test.ts` fails until you do.
+- No test opens a browser. After you change how something looks, check it in both themes, at desktop and phone widths. Check fields on an iPhone or in the iOS Simulator too, because date fields and menus have their own rules there.
 - Biome formats the CSS, with one property per line.
 
 The roles behind the colors and type are in [Identity](../identity.md).

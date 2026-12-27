@@ -9,7 +9,7 @@ Before 1.0, any minor version can change how Bartleby works. The [changelog](../
 - **Commands and flags.** Each one keeps its name, its defaults, and what it does. Exit codes stay the same, and no command starts to need a new flag.
 - **Settings.** Each setting in `bartleby.toml` keeps its name and the values it accepts. The [settings guide](settings.md) lists them.
 - **Files.** The files Bartleby reads and writes keep their names and locations.
-- **CSS names.** The classes, custom properties, and data attributes in `bartleby.css` keep their names.
+- **CSS names.** The classes, custom properties, and data attributes in `bartleby.css` keep their names. The [styles guide](styles.md) lists them.
 - **Imports.** Paths such as `@codesue/bartleby/bartleby.css` keep working.
 - **Publishing.** The workflow stays `publish.yml`, and its environments stay `npm` and `pypi`. npm and PyPI trust them by name.
 - **Your page.** If it builds with 1.0, it builds with every later 1.x that supports your version of Node. It needs no new settings, and Bartleby adds no file that clashes with one in your `site/` directory.
