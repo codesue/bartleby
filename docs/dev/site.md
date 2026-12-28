@@ -116,7 +116,17 @@ Bartleby's page is built from this repository with the code you're working on, n
 npm run site
 ```
 
-Then open `_site/index.html` in a browser.
+To do the same and then serve the page locally:
+
+```sh
+npm run preview
+```
+
+If the HTML has a problem, the preview doesn't start. To open the page on another device on your network, such as a phone, pass `--host`:
+
+```sh
+npm run preview -- --host
+```
 
 ### The page's HTML
 

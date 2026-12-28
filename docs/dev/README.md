@@ -41,6 +41,8 @@ A few kinds of change need one more check:
   npm run site
   ```
 
+  To see the page, run `npm run preview`. [The project page](site.md#bartlebys-own-page) says how to open it on your phone.
+
 - **What `new` or `add icon` prints or writes.** Rerecord the demo on Bartleby's page:
 
   ```sh
