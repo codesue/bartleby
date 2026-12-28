@@ -71,11 +71,11 @@ Then read the diff before you commit it.
 
 ## CI
 
-CI runs on every push, on Ubuntu with Node 24:
+CI runs on every push, on Ubuntu with Node 24, the oldest version that Bartleby supports:
 
-- **Test** runs `npm run check` and `npm test`.
+- **Test** runs `npm run check` and `npm test`. It also runs them on Node 26, because a newer Node can change how Bartleby behaves.
 - **Packed install** runs `npm run test:packed` and saves the package file with the run. Then it installs that file and runs every command in scratch projects. When you add a command, add it to that step in `ci.yml`.
 - **Project page** runs `npm run site`.
 - **Release candidate** runs only on `release/*` branches. It checks that npm would publish exactly the package that Packed install tested.
 
-We don't run macOS, Windows, or other Node versions in CI, to keep runs short.
+To keep runs short, we don't run macOS, Windows, or any other version of Node in CI.

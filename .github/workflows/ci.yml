@@ -9,13 +9,20 @@ permissions:
 
 jobs:
   test:
-    name: Test
+    name: Test on Node ${{ matrix.node }}
     runs-on: ubuntu-latest
+    strategy:
+      # If one version fails, still finish the other.
+      fail-fast: false
+      matrix:
+        node: [24, 26]
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-node@v7.2.0
         with:
-          node-version: 24
+          node-version: ${{ matrix.node }}
+          # The newest release, not an older one the runner already has.
+          check-latest: true
           cache: npm
       - run: npm ci
       - run: npm run check
