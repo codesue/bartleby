@@ -64,7 +64,6 @@ These say who made the project.
 | --- | --- | --- |
 | `author` | The name in the README, the license, and the page's footer | Text |
 | `author_website` | The link in the page's footer | A full address, such as `"https://example.com"` |
-| `author_blog` | A Writing section on a new page, for posts about the project | A full address, such as `"https://blog.example.com"` |
 
 ### Icon and styles
 

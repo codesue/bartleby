@@ -25,6 +25,10 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 - In `bartleby.css`, an audio player fills its container, and the text in a wide button is centered.
 - In `bartleby.css`, the page's background color is on `html`, not `body`, so a page can dim all of the window behind a dialog in Safari. If your styles set a background on `body`, move it to `html`.
 
+### Removed
+
+- The `author_blog` setting and its flag, `--author-blog`. Every new project page now has the Writing section, in a comment, and it no longer names your blog. Leave the flag out of your commands. If `author_blog` is in your `bartleby.toml`, you can delete it. Bartleby ignores it.
+
 ### Fixed
 
 - `bartleby check` and `bartleby update` leave the versions of the actions in your workflows to you and Dependabot. Before, `check` listed a version that Dependabot had moved as a difference, and `update` could move it back.

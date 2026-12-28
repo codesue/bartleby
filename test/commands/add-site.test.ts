@@ -150,42 +150,13 @@ describe("bartleby add site", () => {
 		);
 	});
 
-	it("names the blog in the Writing section, and saves it as it was given", async () => {
+	it("has a Writing section in a comment, so the page leaves it out", async () => {
 		const dir = await tempDir();
-		const blog = "https://example.com/blog/";
-		await cli(["add", "site", ...flags, "--author-blog", blog], { cwd: dir });
-		expect(await read(dir, "site/index.md")).toContain(
-			"I write about building Demo on my blog, example.com/blog.\n",
-		);
-		expect(parse(await read(dir, "bartleby.toml")).author_blog).toBe(blog);
-		// The saved blog is used without the flag, so the page comes out the same.
-		const again = await cli(["add", "site"], { cwd: dir });
-		expect(again.stdout).toContain(
-			"Left site/index.md as it is (no changes)\n",
-		);
-	});
-
-	it("leaves out the Writing section when there's no blog, and saves none", async () => {
-		const dir = await tempDir();
-		const prompter = new FakePrompter({ "--author-blog": "" });
-		const result = await cli(["add", "site", ...flags], { cwd: dir, prompter });
-		expect(result.code).toBe(0);
-		expect(prompter.asked).toEqual(["--author-blog"]);
-		const page = await read(dir, "site/index.md");
-		expect(page).not.toContain("Writing");
-		expect(page).not.toContain("blog");
-		expect(await read(dir, "bartleby.toml")).not.toContain("author_blog");
-	});
-
-	it("explains a saved blog that isn't a full address", async () => {
-		const dir = await tempDir();
-		await writeFile(
-			path.join(dir, "bartleby.toml"),
-			'author_blog = "codesue.com"\n',
-		);
-		const saved = await cli(["add", "site", ...flags], { cwd: dir });
-		expect(saved.stderr).toMatch(
-			/^Could not use author_blog = "codesue\.com" from bartleby\.toml: /,
+		await cli(["add", "site", ...flags], { cwd: dir });
+		expect(await read(dir, "site/index.md")).toContain("<!--\n## Writing\n");
+		expect((await cli(["build", "site"], { cwd: dir })).code).toBe(0);
+		expect(await read(dir, "_site/index.html")).not.toMatch(
+			/<h2[^>]*>Writing</,
 		);
 	});
 
@@ -217,7 +188,6 @@ describe("bartleby add site", () => {
 		);
 		const prompter = new FakePrompter({
 			"--author-website": "https://suzenfylke.com",
-			"--author-blog": "",
 			"--repository": "https://github.com/codesue/demo",
 			"--page-url": "https://suzenfylke.com/demo/",
 			"--initial": "D",
@@ -227,7 +197,6 @@ describe("bartleby add site", () => {
 		expect(result.code).toBe(0);
 		expect(prompter.asked).toEqual([
 			"--author-website",
-			"--author-blog",
 			"--repository",
 			"--page-url",
 			"--initial",

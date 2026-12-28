@@ -187,7 +187,6 @@ async function headingDifferences(
 		tagline: "",
 		summary: "",
 		author: "",
-		blog: null,
 		year: 0,
 	};
 	if (readme !== undefined) {

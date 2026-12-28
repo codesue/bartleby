@@ -33,7 +33,6 @@ const PAGE_ONLY = [
 	"tagline",
 	"author",
 	"authorWebsite",
-	"authorBlog",
 	"repository",
 	"pageUrl",
 	"initial",

@@ -247,14 +247,8 @@ const samples: Record<string, Sample> = {
 		values: {
 			name: readme.name,
 			summary: readme.summary,
-			blog: "codesue.com",
 		},
 		snapshot: "site/index.md",
-	},
-	"project page without a blog": {
-		template: "site/index.md.njk",
-		values: { name: readme.name, summary: readme.summary, blog: null },
-		snapshot: "site/index-no-blog.md",
 	},
 	"Pages workflow": {
 		template: "site/.github/workflows/pages.yml.njk",

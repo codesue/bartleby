@@ -170,34 +170,6 @@ export async function authorWebsiteValue(
 	return answer.trim();
 }
 
-/** The author's blog from --author-blog. */
-export function authorBlogFlag(value: string): string {
-	return addressFlag("--author-blog", value, errors.invalidBlog);
-}
-
-/**
- * The author's blog, for a new project page's Writing section: from
- * --author-blog, then bartleby.toml, or else, in a terminal, from a question
- * that can be left empty. Null if there's none.
- */
-export async function authorBlogValue(
-	flagValue: string | undefined,
-	config: ProjectConfig,
-	ctx: Context,
-): Promise<string | null> {
-	if (flagValue !== undefined) return authorBlogFlag(flagValue);
-	const saved = savedAddress(config, "author_blog");
-	if (saved !== undefined) return saved;
-	if (!ctx.prompter.interactive) return null;
-	const answer = await ctx.prompter.text({
-		message: questions.authorBlog,
-		flag: "--author-blog",
-		placeholder: questions.authorBlogHint,
-		validate: optionalAddressProblem,
-	});
-	return answer.trim() || null;
-}
-
 /** The repository from --repository. */
 export function repositoryFlag(value: string): string {
 	return addressFlag("--repository", value, errors.invalidRepository);

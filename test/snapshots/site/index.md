@@ -21,7 +21,7 @@ Bartleby sets up new projects with the same README, styles, and favicon, so each
 <!--
 ## Writing
 
-I write about building Bartleby on my blog, codesue.com.
+I write about Bartleby as I build it.
 
 <ul class="writing">
 <li><a href="POST_URL">POST_TITLE</a></li>

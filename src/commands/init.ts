@@ -95,7 +95,6 @@ const USED_BY = {
 	summary: ["readme", "site"],
 	author: ["readme", "site"],
 	authorWebsite: ["site"],
-	authorBlog: ["site"],
 	repository: ["github", "site"],
 	pageUrl: ["site"],
 	initial: ["site"],

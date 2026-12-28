@@ -13,8 +13,6 @@ import { PAGE_FILE } from "../../files.js";
 import { pageIgnoredBy, planSiteIgnore } from "../../gitignore.js";
 import { loadCharter } from "../../icon.js";
 import {
-	authorBlogFlag,
-	authorBlogValue,
 	authorWebsiteFlag,
 	authorWebsiteValue,
 	checkMissing,
@@ -37,11 +35,7 @@ import {
 	type WriteOptions,
 	wroteNewFile,
 } from "../../plan.js";
-import {
-	cutsTagline,
-	SOCIAL_PREVIEW,
-	shownAddress,
-} from "../../social-preview.js";
+import { cutsTagline, SOCIAL_PREVIEW } from "../../social-preview.js";
 import { printSteps, type Step } from "../../steps.js";
 import { render } from "../../templates.js";
 import { currentRange, PAGES_WORKFLOW } from "../../workflows.js";
@@ -64,7 +58,6 @@ import {
 
 export interface AddSiteOptions extends ReadmeOptions, WriteOptions {
 	authorWebsite?: string;
-	authorBlog?: string;
 	repository?: string;
 	pageUrl?: string;
 	initial?: string;
@@ -74,8 +67,6 @@ export interface AddSiteOptions extends ReadmeOptions, WriteOptions {
 export interface SiteValues {
 	readme: ReadmeValues;
 	authorWebsite: string;
-	/** The address of the author's blog, or null if there's none. */
-	authorBlog: string | null;
 	/** The repository's address, such as https://github.com/you/project. */
 	repository: string;
 	/** The page's address, such as https://you.github.io/project/. */
@@ -91,13 +82,12 @@ export async function checkSiteFlags(options: AddSiteOptions): Promise<void> {
 	checkReadmeFlags(options);
 	if (options.authorWebsite !== undefined)
 		authorWebsiteFlag(options.authorWebsite);
-	if (options.authorBlog !== undefined) authorBlogFlag(options.authorBlog);
 	if (options.repository !== undefined) repositoryFlag(options.repository);
 	if (options.pageUrl !== undefined) pageUrlFlag(options.pageUrl);
 	await checkIconFlags(options);
 }
 
-/** The values siteValues needs. The author's blog isn't one, because it can be left out. */
+/** The values siteValues needs. */
 export function siteNeeds(
 	options: AddSiteOptions,
 	config: ProjectConfig,
@@ -126,13 +116,12 @@ export async function warnLongTagline(
 }
 
 /**
- * Everything `build site` needs from bartleby.toml, and the author's blog,
- * which only a new page uses. Asks for any value that wasn't passed or saved:
- * the README values, the author's website and blog, the repository, the
- * page's address, the initial, and the accent. The questions offer what
- * `details` has. Warns about a tagline that's too long for the social preview,
- * and about an --accent that makes the icon's letter hard to read, when
- * Bartleby can't ask about it.
+ * Everything `build site` needs from bartleby.toml. Asks for any value that
+ * wasn't passed or saved: the README values, the author's website, the
+ * repository, the page's address, the initial, and the accent. The questions
+ * offer what `details` has. Warns about a tagline that's too long for the
+ * social preview, and about an --accent that makes the icon's letter hard to
+ * read, when Bartleby can't ask about it.
  */
 export async function siteValues(
 	options: AddSiteOptions,
@@ -147,7 +136,6 @@ export async function siteValues(
 		config,
 		ctx,
 	);
-	const authorBlog = await authorBlogValue(options.authorBlog, config, ctx);
 	const repository = await repositoryValue(
 		options.repository,
 		config,
@@ -166,14 +154,13 @@ export async function siteValues(
 		? taglineFixes.dryRun
 		: taglineFixes.setting(CONFIG_FILE);
 	await warnLongTagline(readme.tagline, taglineFix, ctx);
-	return { readme, authorWebsite, authorBlog, repository, pageUrl, icon };
+	return { readme, authorWebsite, repository, pageUrl, icon };
 }
 
 /** The page's settings, as bartleby.toml saves them. */
 export function siteSettings({
 	readme,
 	authorWebsite,
-	authorBlog,
 	repository,
 	pageUrl,
 	icon,
@@ -181,7 +168,6 @@ export function siteSettings({
 	return {
 		...readme,
 		author_website: authorWebsite,
-		author_blog: authorBlog ?? undefined,
 		repository,
 		page_url: pageUrl,
 		initial: icon.initial,
@@ -201,20 +187,19 @@ export async function pagesWorkflow(): Promise<string> {
 }
 
 /**
- * Plans site/index.md, which starts with the name and summary and has a
- * Writing section if the author has a blog, and the Pages workflow.
+ * Plans site/index.md, which starts with the name and summary, and the Pages
+ * workflow.
  */
 export async function planSite(
 	plan: Plan,
 	root: string,
-	{ readme, authorBlog }: SiteValues,
+	{ readme }: SiteValues,
 ): Promise<Plan> {
 	const { name, summary } = readme;
-	const blog = authorBlog ? shownAddress(authorBlog) : null;
 	return plan
 		.write(
 			path.join(root, PAGE_FILE),
-			await render("site/index.md.njk", { name, summary, blog }),
+			await render("site/index.md.njk", { name, summary }),
 		)
 		.write(path.join(root, PAGES_WORKFLOW), await pagesWorkflow());
 }

@@ -306,7 +306,6 @@ describe("bartleby new", () => {
 			["demo", undefined],
 		]) {
 			const prompter = new FakePrompter({
-				"--author-blog": "",
 				"--repository": "https://github.com/codesue/demo",
 				"--registries": "",
 				"--topics": "",
@@ -342,7 +341,6 @@ describe("bartleby new", () => {
 			"--summary": "It does the thing for you.",
 			"--author": "Suzen Fylke",
 			"--author-website": "https://suzenfylke.com",
-			"--author-blog": "",
 			"--repository": "https://github.com/codesue/demo",
 			"--page-url": "https://suzenfylke.com/demo/",
 			"--initial": "D",
@@ -359,7 +357,6 @@ describe("bartleby new", () => {
 			"--summary",
 			"--author",
 			"--author-website",
-			"--author-blog",
 			"--repository",
 			"--page-url",
 			"--initial",
@@ -378,7 +375,6 @@ describe("bartleby new", () => {
 	it.each([
 		["--name", ""],
 		["--author-website", "suzenfylke.com"],
-		["--author-blog", "codesue.com"],
 		["--repository", "codesue/demo"],
 		["--page-url", "suzenfylke.com/demo"],
 		["--initial", "DD"],

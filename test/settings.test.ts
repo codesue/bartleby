@@ -15,7 +15,6 @@ const SETTINGS: Record<TextSetting | ListSetting | BooleanSetting, true> = {
 	summary: true,
 	author: true,
 	author_website: true,
-	author_blog: true,
 	initial: true,
 	accent: true,
 	license: true,

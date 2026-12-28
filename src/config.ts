@@ -18,7 +18,6 @@ export type TextSetting =
 	| "summary"
 	| "author"
 	| "author_website"
-	| "author_blog"
 	| "initial"
 	| "accent"
 	| "license"

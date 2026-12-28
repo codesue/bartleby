@@ -67,7 +67,6 @@ describe("bartleby add docs", () => {
 			"--summary": "Lantern shows the feeds you follow as one calm list.",
 			"--author": "Suzen Fylke",
 			"--author-website": "https://suzenfylke.com",
-			"--author-blog": "",
 			"--repository": "https://github.com/codesue/lantern",
 			"--page-url": "https://codesue.github.io/lantern/",
 			"--initial": "L",

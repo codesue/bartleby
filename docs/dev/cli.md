@@ -41,7 +41,7 @@ In a terminal, Bartleby asks for any value you didn't pass as a flag and haven't
 
 The question about the repository offers the one in `package.json`, or else the one that the `origin` remote leads to, if it's on GitHub. You can accept the offer or edit it. Bartleby never uses it without asking.
 
-Outside a terminal, or with `--no-input`, Bartleby never asks. A missing value is an error, unless it's one you can leave empty, such as `author_blog` or `topics`. The error names everything that's missing, so you can pass it all on the next try.
+Outside a terminal, or with `--no-input`, Bartleby never asks. A missing value is an error, unless it's one you can leave empty, such as `topics`. The error names everything that's missing, so you can pass it all on the next try.
 
 A command checks the flags you pass before it asks anything, so a typo in one doesn't cost you the answers you've typed.
 
