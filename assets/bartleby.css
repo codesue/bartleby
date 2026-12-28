@@ -165,15 +165,15 @@
 	box-sizing: border-box;
 }
 
-/* Phones keep the text size the page sets when they turn sideways. */
+/* The background is on html so a page can dim it in the scrollbar gutter. If body has a background color, Safari fills the gutter with body's color instead. */
 html {
+	background: var(--paper);
 	-webkit-text-size-adjust: 100%;
 	text-size-adjust: 100%;
 }
 
 body {
 	margin: 0;
-	background: var(--paper);
 	color: var(--ink);
 	font-family: var(--font-body);
 	font-size: var(--text-body);
