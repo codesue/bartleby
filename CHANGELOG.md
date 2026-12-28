@@ -11,6 +11,7 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 - A guide to the settings in `bartleby.toml`, in `docs/settings.md`, says what each one is for, which values it can have, and how to change it.
 - `bartleby.css` covers pages people use, not only pages they read. Disabled buttons and fields fade. A toggle button with `aria-pressed="true"` gets a tint and a border. Number, password, phone, date, and time fields match text fields. Checkboxes, radio buttons, sliders, and progress bars use your accent. If your project already has the styles, run `bartleby update` to get these, then remove any rules you wrote for them.
 - `bartleby.css` has two new classes, `light-only` and `dark-only`, to show a different image in each theme. Unlike a `<picture>`, they follow `data-theme`.
+- Each block of code on a project page has a Copy button, a small icon that turns into a check after copying. The buttons come from a new script, `copy-buttons.js`. `bartleby add styles` writes it too, so you can load it on a page of your own. If your project already has the styles, run `bartleby add styles` again to get the script.
 - A guide to the styles in `bartleby.css`, in `docs/styles.md`, lists every class and custom property, with examples. It also says how to put the sections of an app or a tool closer together.
 
 ### Changed

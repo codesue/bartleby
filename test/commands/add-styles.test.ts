@@ -19,7 +19,7 @@ const FONTS = [
 ];
 
 describe("bartleby add styles", () => {
-	it("copies bartleby.css, fonts.css, and the fonts into styles/", async () => {
+	it("copies the styles, fonts, and script into styles/", async () => {
 		const dir = await tempDir();
 		const result = await cli(["add", "styles"], { cwd: dir });
 		expect(result).toEqual({
@@ -27,6 +27,7 @@ describe("bartleby add styles", () => {
 			stdout: [
 				"Wrote styles/bartleby.css",
 				"Wrote styles/fonts.css",
+				"Wrote styles/copy-buttons.js",
 				...FONTS.map((file) => `Wrote styles/fonts/${file}`),
 				"Wrote bartleby.toml (saves styles_directory)",
 				"",
@@ -36,9 +37,10 @@ describe("bartleby add styles", () => {
 		expect(await readFile(path.join(dir, "styles/bartleby.css"))).toEqual(
 			await master(),
 		);
-		expect(await readFile(path.join(dir, "styles/fonts.css"))).toEqual(
-			await readFile(assetPath("fonts.css")),
-		);
+		for (const file of ["fonts.css", "copy-buttons.js"])
+			expect(await readFile(path.join(dir, "styles", file))).toEqual(
+				await readFile(assetPath(file)),
+			);
 		for (const file of FONTS)
 			expect(await readFile(path.join(dir, "styles/fonts", file))).toEqual(
 				await readFile(assetPath("fonts", file)),
@@ -50,7 +52,7 @@ describe("bartleby add styles", () => {
 		await mkdir(path.join(dir, "public"));
 		const result = await cli(["add", "styles"], { cwd: dir });
 		expect(result.stdout).toMatch(
-			/^Wrote public\/bartleby\.css\nWrote public\/fonts\.css\nWrote public\/fonts\//,
+			/^Wrote public\/bartleby\.css\nWrote public\/fonts\.css\nWrote public\/copy-buttons\.js\nWrote public\/fonts\//,
 		);
 	});
 

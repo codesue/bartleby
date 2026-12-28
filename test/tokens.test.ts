@@ -129,10 +129,12 @@ describe("text colors in bartleby.css", () => {
 describe("--control-size", () => {
 	it("is 44px, and sets the height of buttons and fields", () => {
 		expect(css).toContain("--control-size: 44px;");
-		const heights = css.match(/min-block-size: .*;/g);
-		expect(heights).toEqual(
-			Array(2).fill("min-block-size: var(--control-size);"),
-		);
+		// A Copy button is the exception, because it's about as tall as a line of code.
+		expect(css.match(/min-block-size: .*;/g)).toEqual([
+			"min-block-size: var(--control-size);",
+			"min-block-size: var(--control-size);",
+			"min-block-size: 0;",
+		]);
 	});
 });
 

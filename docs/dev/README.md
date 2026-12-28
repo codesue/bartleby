@@ -35,7 +35,7 @@ A few kinds of change need one more check:
   npm run test:packed
   ```
 
-- **The project page**, in `site/`, `scripts/widgets/`, `templates/site/`, or `bartleby.css`. Build the page and validate its HTML:
+- **The project page**, in `site/`, `scripts/widgets/`, `templates/site/`, `bartleby.css`, or `copy-buttons.js`. Build the page and validate its HTML:
 
   ```sh
   npm run site
@@ -70,7 +70,7 @@ Replace `REPO` with the path to your Bartleby checkout. Don't install a developm
 
 - `src/` is the CLI. Each command has its own file in `src/commands/`, and every message people see is in `src/messages.ts`.
 - `templates/` holds the files Bartleby writes, as Nunjucks templates.
-- `assets/` holds `bartleby.css` and the fonts.
+- `assets/` holds `bartleby.css`, the fonts, and `copy-buttons.js`.
 - `test/` holds the tests, with snapshots of every template in `test/snapshots/`.
 - `site/` is Bartleby's own project page, and `scripts/` holds the page's widgets and records its demo.
 - `docs/` holds the guides that Bartleby's steps link to, the settings guide, the styles guide, the stability policy, the voice guide, the identity, and these guides.

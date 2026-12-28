@@ -222,10 +222,10 @@ async function planSocialPreview(
 
 /**
  * Builds the project page into _site/: index.html from site/index.md and
- * site/head.html, with bartleby.css, fonts.css, the fonts, the favicons, and
- * the social preview, and a copy of every other file in site/. Replaces files
- * in _site/ without asking, because nobody edits them, and warns about any it
- * didn't write.
+ * site/head.html, with bartleby.css, fonts.css, the fonts, copy-buttons.js, the
+ * favicons, and the social preview, and a copy of every other file in site/.
+ * Replaces files in _site/ without asking, because nobody edits them, and warns
+ * about any it didn't write.
  */
 export async function buildSite(options: WriteOptions, ctx: Context) {
 	const root = ctx.cwd;

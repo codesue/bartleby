@@ -25,6 +25,7 @@
 		"./bartleby.css": "./assets/bartleby.css",
 		"./fonts.css": "./assets/fonts.css",
 		"./fonts/*": "./assets/fonts/*",
+		"./copy-buttons.js": "./assets/copy-buttons.js",
 		"./package.json": "./package.json"
 	},
 	"files": [

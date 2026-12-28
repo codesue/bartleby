@@ -664,9 +664,6 @@
 	find("#copycmd").addEventListener("click", (event) =>
 		copy(commandLine(readForm()), event.currentTarget),
 	);
-	find("#copynpm").addEventListener("click", (event) =>
-		copy(find("#npmline").textContent, event.currentTarget),
-	);
 
 	/** Makes a first project as the page loads, then fills in the form for another. */
 	async function start() {

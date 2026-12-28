@@ -139,7 +139,7 @@ export const help = {
 			"Add a README, favicons, a changelog, or other files to a project.",
 		styles: {
 			description:
-				"Add bartleby.css, which holds the shared design tokens and base styles, and fonts.css, which loads the web fonts.",
+				"Add the shared styles: bartleby.css for the design tokens and base styles, fonts.css for the web fonts, and copy-buttons.js for a Copy button on each block of code.",
 			out: "Directory to write to, saved as styles_directory in bartleby.toml. Defaults to the saved directory, then public/ if there is one, then styles/.",
 		},
 		readme: {
@@ -251,7 +251,7 @@ export const help = {
 		description: "Build output from files you edit, such as the project page.",
 		site: {
 			description:
-				"Build the project page from site/index.md into _site/, with its styles, fonts, and favicons. Replaces its own files in _site/ without asking, and lists any others it finds there.",
+				"Build the project page from site/index.md into _site/, with its styles, fonts, favicons, and Copy buttons. Replaces its own files in _site/ without asking, and lists any others it finds there.",
 		},
 	},
 	release: {

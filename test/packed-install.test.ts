@@ -55,6 +55,7 @@ describe("the packed package", () => {
 		const assets = [
 			"bartleby.css",
 			"fonts.css",
+			"copy-buttons.js",
 			"fonts/Charter-Regular.otf",
 			"fonts/Charter-Regular.woff2",
 			"fonts/Charter-LICENSE.txt",

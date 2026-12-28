@@ -74,7 +74,7 @@ These set how the project looks, and where its icons and styles go. The `--out` 
 | `initial` | The letter on the icon | One letter, such as `"L"` |
 | `accent` | The color of the icon and the page | `"blue"`, `"coral"`, `"moss"`, `"teal"`, `"plum"`, or a hex color such as `"#8db872"` |
 | `icons_directory` | Where `bartleby add icon` writes the icons | A directory in the project, such as `"public"` |
-| `styles_directory` | Where `bartleby add styles` writes `bartleby.css` and the fonts | A directory in the project, such as `"public"` |
+| `styles_directory` | Where `bartleby add styles` writes `bartleby.css`, the fonts, and `copy-buttons.js` | A directory in the project, such as `"public"` |
 
 ### Releases
 

@@ -126,6 +126,30 @@ A wide figure looks like this:
 | `writing` | A list of posts, with no bullets |
 | `retired` | The notice that `bartleby retire` adds, on an `<aside>` |
 
+### Copy buttons
+
+On a page made with `bartleby build site`, each block of code has a Copy button. To add the buttons to a page of your own, load the script that `bartleby add styles` writes:
+
+```html
+<script src="styles/copy-buttons.js" defer></script>
+```
+
+Replace `styles` with the path from your page to the script, if it's different.
+
+The script puts each block in a box, with its button:
+
+| Class | What it's for |
+| --- | --- |
+| `copyable` | The box around a block of code and its Copy button. The script adds it, so don't put it in your HTML. |
+
+A block of code is a `<code>` in a `<pre>`, which is what Markdown makes. Some blocks don't get a button:
+
+- **Code in a `wide` figure or demo**, because it's part of the picture.
+- **Code in a custom element**, such as `<my-demo>`, because the element may have a button of its own.
+- **Code that another script adds later**, because this one runs once, as the page loads.
+
+Without JavaScript, there are no buttons, and everything else works.
+
 ### Light and dark images
 
 To show one image in the light theme and another in the dark theme, add both:

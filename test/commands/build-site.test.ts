@@ -85,6 +85,7 @@ const FILES = [
 	"index.html",
 	"bartleby.css",
 	"fonts.css",
+	"copy-buttons.js",
 	"fonts/Charter-LICENSE.txt",
 	"fonts/Charter-Regular.woff2",
 	"fonts/HankenGrotesk-Italic.woff2",
@@ -100,7 +101,7 @@ const FILES = [
 ];
 
 describe("bartleby build site", () => {
-	it("builds the page, styles, fonts, favicons, and social preview into _site/", async () => {
+	it("builds the page, styles, fonts, script, favicons, and social preview into _site/", async () => {
 		const dir = await project();
 		const result = await cli(["build", "site"], { cwd: dir });
 		expect(result.code).toBe(0);

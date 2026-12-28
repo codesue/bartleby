@@ -11,7 +11,7 @@ GitHub's `.gitignore` for Python ignores `site/`, because MkDocs builds into it.
 `bartleby build site` writes these into `_site/`:
 
 - `index.html`, from `site/index.md`, and `site/head.html` if there is one
-- `bartleby.css`, `fonts.css`, and the fonts, from Bartleby's package
+- `bartleby.css`, `fonts.css`, the fonts, and `copy-buttons.js`, from Bartleby's package
 - the favicons, from the project's initial and accent
 - `social-preview.png`, the picture a shared link to the page shows
 - every other file in `site/`, as it is
@@ -30,6 +30,8 @@ The page follows one simple shape:
 - With `author_blog` in `bartleby.toml`, a new page ends with a Writing section for blog posts about the project. It's in a comment, so it stays off the page until there's a post to list. Without `author_blog`, the page has no Writing section. The list has the class `writing`, which removes the bullets.
 
 A code block takes keyboard focus, so people can scroll a long line without a mouse. Bartleby changes only code blocks written in Markdown. In your own HTML, add `tabindex="0"` to a `<pre>` that can scroll. Biome warns against that attribute, so `biome.json` turns the rule off for the HTML that needs it.
+
+`copy-buttons.js` puts each block of code in a box with a Copy button. It leaves out code in a wide part or in a custom element, such as a live demo's. The [styles guide](../styles.md#copy-buttons) has the rules.
 
 HTML is allowed anywhere, so a page can hold a live demo. An HTML comment on its own, such as the guidance in a new page, is left out. So is a section with nothing in it but comments, and `build site` warns which ones.
 
@@ -138,7 +140,7 @@ Keep the demo simple. Add no new controls or question forms. Where it needs to s
 - `src/tokens.ts` reads the accent colors from it for the favicons.
 - `test/tokens.test.ts` checks that each accent's text color, `--ink`, and `--ink-muted` pass WCAG AA contrast in both themes.
 - The [styles guide](../styles.md) lists every class, custom property, and data attribute. When you add one, add it there too. `test/styles.test.ts` fails until you do.
-- No test opens a browser. After you change how something looks, check it in both themes, at desktop and phone widths. Check fields on an iPhone or in the iOS Simulator too, because date fields and menus have their own rules there.
+- No test opens a browser. After you change how something looks, or change `copy-buttons.js`, check it in both themes, at desktop and phone widths. Check fields on an iPhone or in the iOS Simulator too, because date fields and menus have their own rules there.
 - Biome formats the CSS, with one property per line.
 
 The roles behind the colors and type are in [Identity](../identity.md).

@@ -25,6 +25,7 @@
  *   Tables
  *   Media
  *   Controls
+ *   Copy buttons
  *   Components
  *   Page layout
  *   Utilities
@@ -530,6 +531,71 @@ label {
 	display: block;
 	font-size: var(--text-small);
 	color: var(--ink-muted);
+}
+
+/* ---------- Copy buttons ---------- */
+
+/*
+ * copy-buttons.js puts each block of code in one of these, with its button. The
+ * box is a grid because Safari can add a scroll bar late, and a plain box
+ * doesn't grow to fit it. The text below would then touch the code.
+ */
+.copyable {
+	display: grid;
+	position: relative;
+}
+
+* + .copyable {
+	margin-block-start: var(--space-4);
+}
+
+/* In a grid, Safari puts the scroll bar in the padding, not over the space below. */
+.copyable > pre {
+	overflow-y: hidden;
+}
+
+/* The first line leaves room for the button, so a long one scrolls clear of it. */
+.copyable > pre > code {
+	display: inline-block;
+	min-inline-size: calc(var(--first-line, 0ch) + 3rem - var(--space-4));
+	vertical-align: top;
+}
+
+/* It lines up with the first line of code, so it's shorter than other buttons, and covers the end of a long line. */
+.copyable > button {
+	position: absolute;
+	inset-block-start: 1px;
+	inset-inline-end: 1px;
+	min-block-size: 0;
+	padding: var(--space-4) var(--space-4) 0 var(--space-3);
+	font-size: var(--text-code);
+	line-height: var(--leading-code);
+	color: var(--ink-muted);
+	background: var(--surface);
+	border: 0;
+	border-radius: 0 calc(var(--radius-md) - 1px) 0 0;
+}
+
+.copyable > button:hover {
+	color: var(--ink);
+}
+
+.copyable > button:focus-visible {
+	outline-offset: -2px;
+}
+
+/* As tall as a line of code, so the icon lines up with one. */
+.copyable > button > svg {
+	display: block;
+	inline-size: 1rem;
+	block-size: 1lh;
+}
+
+/* Nobody can press a button on paper. */
+@media print {
+	.copyable > button {
+		display: none;
+	}
 }
 
 /* ---------- Components ---------- */
