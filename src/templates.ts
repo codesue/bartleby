@@ -15,6 +15,9 @@ const htmlEnv = new nunjucks.Environment(null, {
 	autoescape: true,
 });
 
+// Compiled HTML templates, by name. Every docs page uses the same one.
+const htmlTemplates = new Map<string, nunjucks.Template>();
+
 /** Renders `templates/<name>` with the given values. */
 export async function render(
 	name: string,
@@ -29,6 +32,11 @@ export async function renderHtml(
 	name: string,
 	values: Record<string, unknown>,
 ): Promise<string> {
-	const source = (await readTemplate(name)).toString("utf8");
-	return htmlEnv.renderString(source, values);
+	let template = htmlTemplates.get(name);
+	if (!template) {
+		const source = (await readTemplate(name)).toString("utf8");
+		template = new nunjucks.Template(source, htmlEnv);
+		htmlTemplates.set(name, template);
+	}
+	return template.render(values);
 }
