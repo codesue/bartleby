@@ -60,7 +60,6 @@
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.12",
-		"@types/markdown-it": "^14.2.0",
 		"@types/node": "^24.19.5",
 		"@types/nunjucks": "^3.2.7",
 		"html-validate": "^11.30.0",
