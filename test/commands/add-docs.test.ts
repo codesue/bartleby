@@ -38,7 +38,7 @@ describe("bartleby add docs", () => {
 				"Wrote docs/index.md",
 				"Updated bartleby.toml (saves docs_directory)",
 				"",
-				"Next, write the first page in docs/index.md. Describe how to install Lantern and try it, then list your other pages.",
+				"Next, write the first page in docs/index.md. Describe how to install Lantern and try it, then list your other pages under Contents.",
 				"",
 				"To learn more about writing docs:",
 				"  https://github.com/codesue/bartleby/blob/main/docs/docs-site.md",

@@ -37,7 +37,7 @@ export interface Docs {
 	directory: string;
 	/** index.md's text. */
 	index: string;
-	/** The contents: index.md, then the groups it lists. */
+	/** The menu: index.md, then the groups in its Contents section. */
 	groups: DocsGroup[];
 	/** Every page in the contents, in order. */
 	pages: DocsLink[];
@@ -74,8 +74,8 @@ export async function readDocs(
 	const file = path.join(directory, "index.md");
 	const shown = path.relative(root, file).split(path.sep).join("/");
 	const index = await readIfExists(file, shown);
-	if (index === undefined) throw errors.noDocsContents(shown);
-	const groups = docsContents(index);
+	if (index === undefined) throw errors.noDocsIndex(shown);
+	const groups = docsContents(index, shown);
 	const start: DocsLink = { file: "index.md", title: "Getting started" };
 	// The first page starts the contents, above the groups.
 	if (groups[0]?.label === "") groups[0].pages.unshift(start);

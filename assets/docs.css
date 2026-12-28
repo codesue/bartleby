@@ -227,13 +227,6 @@
 	}
 }
 
-/* With the contents in view, the first page doesn't repeat them. */
-@media screen and (width >= 74rem) {
-	.docs-article [data-in-contents] {
-		display: none;
-	}
-}
-
 /* ---------- Text ---------- */
 
 .docs-text {

@@ -383,7 +383,7 @@ export const report = {
 		unchanged: (file: string) => `Would leave ${file} as it is (no changes)`,
 		/** A page in the docs directory that `index`, the docs' index.md, has no link to. */
 		notListed: (file: string, index: string) =>
-			`Would leave out ${file} (${index} doesn't list it)`,
+			`Would leave out ${file} (it isn't under Contents in ${index})`,
 		skipExists: (file: string) =>
 			`Would skip ${file} (exists; use --force to replace it)`,
 		/** In a terminal, where the real run would ask before replacing the file. */
@@ -412,7 +412,7 @@ export const report = {
 			`Replaced ${file} (${describeChange(change)})`,
 		unchanged: (file: string) => `Left ${file} as it is (no changes)`,
 		notListed: (file: string, index: string) =>
-			`Left out ${file} (${index} doesn't list it)`,
+			`Left out ${file} (it isn't under Contents in ${index})`,
 		skipExists: (file: string) =>
 			`Skipped ${file} (exists; use --force to replace it)`,
 		skipDeclined: (file: string) => `Skipped ${file} (you chose to keep it)`,
@@ -503,7 +503,7 @@ export const report = {
 	 * of its own before this one.
 	 */
 	docsNext: (file: string, name: string, newPage: boolean): Step => ({
-		text: `${newPage ? "Before you publish the docs" : "Next"}, write the first page in ${file}. Describe how to install ${name} and try it, then list your other pages.`,
+		text: `${newPage ? "Before you publish the docs" : "Next"}, write the first page in ${file}. Describe how to install ${name} and try it, then list your other pages under Contents.`,
 		more: { text: "To learn more about writing docs:", link: DOCS_GUIDE },
 	}),
 	/** After add docs. `address` leads from site/ to the first page. */
@@ -1515,11 +1515,18 @@ export const errors = {
 			"To add a page with Bartleby, run bartleby add site. To build it, run bartleby build site.",
 		),
 	/** `file` is the docs' index.md, which docs_directory in bartleby.toml says is there. */
-	noDocsContents: (file: string) =>
+	noDocsIndex: (file: string) =>
 		new BartlebyError(
 			`Could not find ${file}`,
-			"it's the contents of the docs, and docs_directory in bartleby.toml says where they are",
-			`Add ${file} with a list of links to your pages, or delete docs_directory, then run bartleby build site again.`,
+			"it's the first page of the docs, and docs_directory in bartleby.toml says where they are",
+			`Add ${file}, or delete docs_directory, then run bartleby build site again.`,
+		),
+	/** `line` is the line of `file`, the docs' index.md, with something else on it. */
+	notOnlyLink: (file: string, line: number) =>
+		new BartlebyError(
+			`Could not read the contents in ${file}`,
+			`line ${line} has something other than a link to a page`,
+			"Under Contents, use only ### headings and lists of links to your pages, such as - [Install](install.md). Put anything else in another section, then run bartleby build site again.",
 		),
 	noDocsTitle: (file: string) =>
 		new BartlebyError(

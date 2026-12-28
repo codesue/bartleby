@@ -23,15 +23,16 @@ const contents = `# Get started with Lantern
 
 Everything Lantern does.
 
-## Guides
+## Contents
+
+### Guides
 
 - [Install](install.md)
-- [Add a feed](guides/feeds.md), or two
+- [Add a feed](guides/feeds.md)
 
-## Reference
+### Reference
 
 - [Commands](commands.md)
-- [The changelog](../CHANGELOG.md)
 `;
 
 const feeds = `# Add a feed
@@ -88,7 +89,7 @@ describe("bartleby build site, with docs_directory", () => {
 		const result = await cli(["build", "site"], { cwd: dir });
 		expect(result.code).toBe(0);
 		expect(result.stderr).toBe(
-			"Left out docs/guides/draft.md (docs/index.md doesn't list it)\n",
+			"Left out docs/guides/draft.md (it isn't under Contents in docs/index.md)\n",
 		);
 
 		const docs = path.join(dir, "_site/docs");
@@ -111,7 +112,8 @@ describe("bartleby build site, with docs_directory", () => {
 
 	it("uses an index or README as its directory's page", async () => {
 		const dir = await project({
-			"docs/index.md": "# Lantern\n\n- [Guides](guides/README.md)\n",
+			"docs/index.md":
+				"# Lantern\n\n## Contents\n\n- [Guides](guides/README.md)\n",
 			"docs/guides/README.md":
 				"# Guides\n\n[Home](../index.md), or [here](README.md#guides).\n",
 		});
@@ -129,10 +131,10 @@ describe("bartleby build site, with docs_directory", () => {
 		);
 	});
 
-	it("starts the contents with index.md, and leaves out its numbered steps", async () => {
+	it("lists index.md, then the pages under Contents, in its menu", async () => {
 		const dir = await project({
 			"docs/index.md":
-				"# Get started with Lantern\n\n## Steps\n\n1. [Install](install.md) it.\n   - [Feeds](guides/feeds.md)\n\n## Reference\n\n- [Start](index.md)\n- [Commands](commands.md)\n",
+				"# Get started with Lantern\n\n## Steps\n\n- [Feeds](guides/feeds.md)\n\n## Contents\n\n- [Install](install.md)\n\n<!-- More soon. -->\n\n### Reference\n\n- [Start](index.md)\n- [`Commands`](commands.md)\n\n## More\n\nThat's all.\n",
 		});
 		const result = await cli(["build", "site"], { cwd: dir });
 		expect(result.code).toBe(0);
@@ -144,62 +146,49 @@ describe("bartleby build site, with docs_directory", () => {
 		const links = [...nav.matchAll(/<a href="([^"]*)"[^>]*>([^<]*)/g)];
 		expect(links.map(([, href, title]) => [href, title])).toEqual([
 			["./", "Getting started"],
+			["install/", "Install"],
 			["commands/", "Commands"],
 		]);
 		expect(first).toContain("<title>Get started with Lantern</title>");
 		expect(first).toContain('<a class="docs-name" href="../">');
+		// The menu has the contents, so the page leaves them out.
+		const [, article = ""] = first.split(/<\/?article\b/);
+		expect(article.match(/<h[23] id="[^"]*"/g)).toEqual([
+			'<h2 id="steps"',
+			'<h2 id="more"',
+		]);
+		expect(article).not.toContain('href="commands/"');
 
 		const commands = await read("commands/index.html");
 		expect(commands).toContain("<title>Commands · Lantern</title>");
 		expect(commands).toContain('<a class="docs-name" href="../../">');
-		expect(commands).toContain("<span>Previous</span> Getting started</a>");
-	});
-
-	it("marks the groups on the first page that only repeat the contents", async () => {
-		const groups = [
-			"## Only pages\n\n- [Install](install.md)\n- [Commands](commands.md)",
-			"## A page and more\n\n- [Add a feed](guides/feeds.md), or two",
-			"## Another file\n\n- [The changelog](../CHANGELOG.md)",
-			"## More after it\n\n- [Install](install.md)\n\nThat's all.",
-			"## Not links\n\n- Quiet",
-		];
-		const dir = await project({
-			"docs/index.md": `# Lantern\n\n${groups.join("\n\n")}\n`,
-		});
-		const result = await cli(["build", "site"], { cwd: dir });
-		expect(result.code).toBe(0);
-		const html = await readFile(
-			path.join(dir, "_site/docs/index.html"),
-			"utf8",
+		expect(commands).toContain("<span>Previous</span> Install</a>");
+		expect(await read("install/index.html")).toContain(
+			"<span>Previous</span> Getting started</a>",
 		);
-		const marked = html.match(/<(h2|ul)[^>]* data-in-contents=""/g);
-		expect(marked).toHaveLength(2);
-		expect(html).toContain('<h2 data-in-contents="" id="only-pages">');
 	});
 
 	it("leaves out comments and sections with nothing else in them, and says so", async () => {
 		const guidance = "<!-- How to install it.\n\n- [Later](later.md)\n-->";
 		const dir = await project({
-			"docs/index.md": `# Lantern\n\n${guidance}\n\n## Install\n\n${guidance}\n\n## Try *it*\n\n## Usage\n\n### From a script\n\n## Guides\n\n${guidance}\n\n- [Install](install.md)\n\n## More\n`,
+			"docs/index.md": `# Lantern\n\n${guidance}\n\n## Install\n\n${guidance}\n\n## Try *it*\n\n## Usage\n\n### From a script\n\n## Contents\n\n${guidance}\n\n- [Install](install.md)\n\n## More\n`,
 			"docs/install.md":
 				"# Install\n\n## On a Mac\n\n<!-- Soon. -->\n\n```html\n<!-- Kept -->\n```\n",
 		});
 		const result = await cli(["build", "site"], { cwd: dir });
 		expect(result.code).toBe(0);
 		expect(result.stderr).toBe(
-			"Warning: docs/index.md has nothing under Install, Try *it*, or More, so the page leaves them out. Write something there, then run bartleby build site again.\nLeft out docs/commands.md (docs/index.md doesn't list it)\nLeft out docs/guides/draft.md (docs/index.md doesn't list it)\nLeft out docs/guides/feeds.md (docs/index.md doesn't list it)\n",
+			"Warning: docs/index.md has nothing under Install, Try *it*, or More, so the page leaves them out. Write something there, then run bartleby build site again.\nLeft out docs/commands.md (it isn't under Contents in docs/index.md)\nLeft out docs/guides/draft.md (it isn't under Contents in docs/index.md)\nLeft out docs/guides/feeds.md (it isn't under Contents in docs/index.md)\n",
 		);
 		const read = (page: string) =>
 			readFile(path.join(dir, "_site/docs", page), "utf8");
 
 		const first = await read("index.html");
 		expect(first).not.toContain("<!--");
-		// The comment under Guides doesn't count, so it still only repeats the contents.
 		expect(first.match(/<h[1-6] [^>]*>/g)).toEqual([
 			'<h1 id="lantern">',
 			'<h2 id="usage">',
 			'<h3 id="from-a-script">',
-			'<h2 data-in-contents="" id="guides">',
 		]);
 
 		const install = await read("install/index.html");
@@ -275,7 +264,7 @@ Light it.
 	it("links to files with spaces and symbols in their names", async () => {
 		const dir = await project({
 			"docs/index.md":
-				"# Lantern\n\n- [C# and F#](c%23%20notes.md)\n\n[The draft](d%23.md)\n",
+				"# Lantern\n\n[The draft](d%23.md)\n\n## Contents\n\n- [C# and F#](c%23%20notes.md)\n",
 			"docs/c# notes.md": "# C#\n\nLight it.\n",
 			"docs/d#.md": "# Draft\n",
 		});
@@ -303,6 +292,35 @@ Light it.
 		expect(await htmlProblems("install", html)).toEqual([]);
 	});
 
+	it.each([
+		["text after a link", "- [Install](install.md), or two"],
+		["text with no link", "- Install"],
+		["a link to a file that isn't a page", "- [Changes](../CHANGELOG.md)"],
+		["a link to another site", "- [Away](https://example.com/a.md)"],
+		["a paragraph", "[Install](install.md)"],
+		["a numbered list", "1. [Install](install.md)"],
+		["a smaller heading", "#### Install"],
+	])("stops at %s under Contents, and says which line", async (_name, line) => {
+		const dir = await project({
+			"docs/index.md": `# Lantern\n\n## Contents\n\n### Guides\n\n- [Commands](commands.md)\n\n### More\n\n${line}\n`,
+		});
+		const result = await cli(["build", "site"], { cwd: dir });
+		expect(result.code).toBe(1);
+		expect(result.stderr).toBe(
+			"Could not read the contents in docs/index.md: line 11 has something other than a link to a page.\nUnder Contents, use only ### headings and lists of links to your pages, such as - [Install](install.md). Put anything else in another section, then run bartleby build site again.\n",
+		);
+	});
+
+	it("stops at a list inside a list under Contents", async () => {
+		const dir = await project({
+			"docs/index.md":
+				"# Lantern\n\n## Contents\n\n- [Install](install.md)\n  - [Commands](commands.md)\n",
+		});
+		const result = await cli(["build", "site"], { cwd: dir });
+		expect(result.code).toBe(1);
+		expect(result.stderr).toContain("line 6 has something other than a link");
+	});
+
 	it("copies an image once when two pages use it", async () => {
 		const image = "![Feeds](guides/images/feeds.png)";
 		const dir = await project({
@@ -318,7 +336,7 @@ Light it.
 		const dir = await project();
 		const result = await cli(["build", "site", "--dry-run"], { cwd: dir });
 		expect(result.stderr).toBe(
-			"Would leave out docs/guides/draft.md (docs/index.md doesn't list it)\n",
+			"Would leave out docs/guides/draft.md (it isn't under Contents in docs/index.md)\n",
 		);
 	});
 
@@ -351,7 +369,7 @@ Light it.
 					'docs_directory = "guides"',
 				),
 			},
-			"Could not find guides/index.md: it's the contents of the docs, and docs_directory in bartleby.toml says where they are.\nAdd guides/index.md with a list of links to your pages, or delete docs_directory, then run bartleby build site again.\n",
+			"Could not find guides/index.md: it's the first page of the docs, and docs_directory in bartleby.toml says where they are.\nAdd guides/index.md, or delete docs_directory, then run bartleby build site again.\n",
 		],
 		[
 			"a page has no title",
@@ -372,7 +390,7 @@ Light it.
 			"two pages have the same address",
 			{
 				"docs/index.md":
-					"# Lantern\n\n- [Guides](guides.md)\n- [More](guides/README.md)\n",
+					"# Lantern\n\n## Contents\n\n- [Guides](guides.md)\n- [More](guides/README.md)\n",
 				"docs/guides.md": "# Guides\n",
 				"docs/guides/README.md": "# More\n",
 			},

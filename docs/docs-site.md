@@ -12,7 +12,7 @@
 
    It writes a first page to start from, in `docs/index.md`, and saves `docs_directory = "docs"` in `bartleby.toml`. If the project has no [project page](github-pages.md), it adds that too, and asks what `bartleby add site` asks.
 
-2. Write the first page. Describe how to install your project and try it, then list your other pages:
+2. Write the first page. Describe how to install your project and try it, then list your other pages under Contents:
 
    ```md
    # Get started with Lantern
@@ -24,11 +24,13 @@
    1. Install Node 24 or later.
    2. Run `npm install -g lantern`.
 
-   ## Guides
+   ## Contents
+
+   ### Guides
 
    - [Add a feed](guides/feeds.md)
 
-   ## Reference
+   ### Reference
 
    - [Commands](commands.md)
    ```
@@ -60,15 +62,16 @@ The Pages workflow publishes the docs with the page.
 
 ## List your pages
 
-Only the pages that `docs/index.md` lists are on the site. `build site` names each one it leaves out.
+`docs/index.md` lists your other pages in a section called Contents. The site shows that section as a menu on every page, and leaves it out of the first page. On GitHub, it's a list like any other.
 
-- **To add a page,** start a bullet with a link to it. The bullets set the order of the pages, and what the contents call each one.
-- **To group pages,** put a `##` heading above their list.
-- **To write steps,** use a numbered list. It adds nothing to the contents.
+- **To add a page,** add a bullet with a link to it. The menu uses the link's text and the order of the list.
+- **To group pages,** put a `###` heading above their list.
 
-The contents start with `index.md`, which they call **Getting started** in every project. The name above them goes to the project page.
+Each bullet holds only a link to a page in `docs/`. If there's anything else under Contents, such as a sentence or a link to another site, `build site` stops and names the line.
 
-On a wide window, the first page leaves out a group that has only links to pages, because the contents are right beside it. Anything else you write there shows.
+Only the pages under Contents are on the site. `build site` names each page it leaves out.
+
+The menu starts with `index.md`, which it calls **Getting started** in every project. The name above the menu goes to the project page.
 
 ## Write a page
 
@@ -84,7 +87,7 @@ Link to a page by its Markdown file, as you would on GitHub. The project page, `
 
 | A link to | Goes to |
 | --- | --- |
-| A page that `index.md` lists, such as `commands.md#output` | That page |
+| A page under Contents in `index.md`, such as `commands.md#output` | That page |
 | The project page, `../site/index.md` | The project page |
 | Another file in `site/`, such as `../site/demo.html` | That file on the site |
 | Any other file in the project, such as `../CHANGELOG.md` | The file on GitHub |

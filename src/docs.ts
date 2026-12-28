@@ -1,10 +1,11 @@
 // Turns a project's docs into the parts of their HTML pages. index.md is the
-// contents: a page is on the site when index.md has it in a list, and the lists
-// set the order and the groups.
+// first page, and its Contents section lists the others. That section sets which
+// pages are on the site, their order, and their groups.
 
 import type { Token } from "markdown-it";
 import MarkdownIt from "markdown-it";
 import { linkToPath } from "./link-paths.js";
+import { errors } from "./messages.js";
 import {
 	changeLinks,
 	isComment,
@@ -21,7 +22,7 @@ export interface DocsLink {
 }
 
 export interface DocsGroup {
-	/** The ## heading above the list. Empty for a list with none. */
+	/** The ### heading above the list. Empty for a list with none. */
 	label: string;
 	pages: DocsLink[];
 }
@@ -53,66 +54,72 @@ function pageFile(link: Token | undefined): string | undefined {
 	return file && linkToPath(file);
 }
 
+/** Where the Contents section of index.md starts and ends, if it has one. */
+function contentsRange(tokens: Token[]) {
+	const start = tokens.findIndex(
+		(token, i) =>
+			isHeading(token, "h2") &&
+			plainText(tokens[i + 1]?.children ?? []).toLowerCase() === "contents",
+	);
+	if (start === -1) return undefined;
+	const next = tokens.findIndex(
+		(token, i) =>
+			i > start && (isHeading(token, "h1") || isHeading(token, "h2")),
+	);
+	return { start, end: next === -1 ? tokens.length : next };
+}
+
+/** How deep the text of a bullet is, in a list that isn't inside another one. */
+const BULLET_LEVEL = 3;
+
+/** The page that a bullet links to, or undefined if there's anything else in it. */
+function bulletPage(text: Token): DocsLink | undefined {
+	if (text.level !== BULLET_LEVEL) return undefined;
+	const children = text.children ?? [];
+	const file = pageFile(children[0]);
+	const end = children.findIndex((child) => child.type === "link_close");
+	if (!file || end !== children.length - 1) return undefined;
+	return { file, title: plainText(children.slice(0, end)) };
+}
+
 /**
- * The pages in index.md, in groups. A page is a link that starts a bullet and
- * goes to a Markdown file in the docs directory. Numbered lists are steps.
+ * The pages under ## Contents in index.md, in groups. Each ### heading starts a
+ * group. Fails on anything else that isn't a bullet with only a link to a page.
+ * `file` is index.md as the reader sees it, such as docs/index.md.
  */
-export function docsContents(source: string): DocsGroup[] {
-	const tokens = markdown.parse(source, {});
+export function docsContents(source: string, file: string): DocsGroup[] {
+	const all = markdown.parse(source, {});
+	const range = contentsRange(all);
+	if (!range) return [];
+	// A heading is three tokens: its start, its text, and its end.
+	const tokens = all.slice(range.start + 3, range.end);
 	let group: DocsGroup = { label: "", pages: [] };
 	const groups = [group];
 	const seen = new Set(["index.md"]);
-	/** How many numbered lists this token is in. */
-	let numbered = 0;
-	for (const [i, token] of tokens.entries()) {
-		if (token.type === "ordered_list_open") numbered++;
-		if (token.type === "ordered_list_close") numbered--;
-		if (isHeading(token, "h2")) {
+	for (let i = 0; i < tokens.length; i++) {
+		const token = tokens[i];
+		if (!token || isComment(token)) continue;
+		if (isHeading(token, "h3")) {
 			group = { label: plainText(tokens[i + 1]?.children ?? []), pages: [] };
 			groups.push(group);
+			i += 2;
+			continue;
 		}
-		// A bullet's text comes after the start of the bullet and of its paragraph.
-		const startsBullet = tokens[i - 2]?.type === "list_item_open";
-		if (!startsBullet || numbered > 0) continue;
-		const children = token.children ?? [];
-		const file = pageFile(children[0]);
-		if (!file || seen.has(file)) continue;
-		seen.add(file);
-		const end = children.findIndex((child) => child.type === "link_close");
-		const title = plainText(children.slice(0, end));
-		group.pages.push({ file, title });
+		if (/^(bullet_list|list_item|paragraph)_/.test(token.type)) continue;
+		const page = token.type === "inline" ? bulletPage(token) : undefined;
+		if (!page) throw errors.notOnlyLink(file, (token.map?.[0] ?? 0) + 1);
+		if (seen.has(page.file)) continue;
+		seen.add(page.file);
+		group.pages.push(page);
 	}
 	return groups.filter(({ pages }) => pages.length > 0);
 }
 
-/** True for the parts of a list with nothing in it but links to pages. */
-function onlyPages(token: Token): boolean {
-	if (token.type !== "inline")
-		return /^(bullet_list|list_item|paragraph)_/.test(token.type);
-	const children = token.children ?? [];
-	const end = children.findIndex((child) => child.type === "link_close");
-	return pageFile(children[0]) !== undefined && end === children.length - 1;
-}
-
-/**
- * Marks each group in index.md that only repeats the contents: a heading, and a
- * list of links to pages. docs.css hides it where the contents are in view.
- */
-function markRepeatedGroups(tokens: Token[]): void {
-	for (const [i, heading] of tokens.entries()) {
-		// A heading is three tokens: its start, its text, and its end.
-		const list = tokens[i + 3];
-		if (!isHeading(heading, "h2") || list?.type !== "bullet_list_open")
-			continue;
-		// The list ends at the next closing token that isn't inside it.
-		const end = tokens.findIndex(
-			(token, at) => at > i + 3 && token.level === 0 && token.nesting === -1,
-		);
-		const next = tokens[end + 1];
-		const ends = !next || isHeading(next, "h1") || isHeading(next, "h2");
-		if (!ends || !tokens.slice(i + 4, end).every(onlyPages)) continue;
-		for (const part of [heading, list]) part.attrSet("data-in-contents", "");
-	}
+/** Leaves out the Contents section, which the site shows as a menu. */
+function withoutContents(tokens: Token[]): Token[] {
+	const range = contentsRange(tokens);
+	if (!range) return tokens;
+	return [...tokens.slice(0, range.start), ...tokens.slice(range.end)];
 }
 
 /**
@@ -161,8 +168,9 @@ export async function parseDocsPage(
 	isIndex = false,
 ): Promise<DocsPage | undefined> {
 	const env = {};
-	const { tokens, empty } = withoutEmpty(markdown.parse(source, env));
-	if (isIndex) markRepeatedGroups(tokens);
+	const written = withoutEmpty(markdown.parse(source, env));
+	const { empty } = written;
+	const tokens = isIndex ? withoutContents(written.tokens) : written.tokens;
 	const ids = new Set<string>();
 	const page = { title: "", description: "" };
 	for (const [i, token] of tokens.entries()) {

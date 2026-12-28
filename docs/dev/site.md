@@ -53,7 +53,7 @@ For a script, a stylesheet, or a tag that belongs in `<head>`, put its HTML in `
 
 ## Docs
 
-With `docs_directory = "docs"` in `bartleby.toml`, `build site` also turns `docs/index.md` and each page it lists into HTML in `_site/docs/`. [Add a docs site](../docs-site.md) says how to write one. A project has to ask for this, because plenty of projects have a `docs/index.md` that another tool builds, such as MkDocs.
+With `docs_directory = "docs"` in `bartleby.toml`, `build site` also turns `docs/index.md`, and each page in its Contents section, into HTML in `_site/docs/`. [Add a docs site](../docs-site.md) says how to write one. A project has to ask for this, because plenty of projects have a `docs/index.md` that another tool builds, such as MkDocs.
 
 Three files make up the design:
 
@@ -61,7 +61,9 @@ Three files make up the design:
 - `assets/docs.css` holds only the layout. Its colors, fonts, sizes, and Copy buttons come from `bartleby.css`.
 - `assets/docs.js` starts a long list of contents at the page you're on. Without JavaScript, the list starts at the top, and everything else works.
 
-On a narrow window, the contents are a card over the page. It's a popover, which the browser opens and closes.
+The Contents section becomes the menu, so the first page leaves it out. `docsContents` in `src/docs.ts` reads the section, and fails on anything but `###` headings and links to pages.
+
+On a narrow window, the menu is a card over the page. It's a popover, which the browser opens and closes.
 
 A comment on its own, and a section with nothing in it but comments, are left out of the docs as they are on the project page.
 
