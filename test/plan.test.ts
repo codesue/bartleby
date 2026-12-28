@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { chmod, mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import type { Context } from "../src/context.js";
@@ -92,18 +92,15 @@ describe("Plan", () => {
 
 	it("reports the files it wrote before a write fails", async () => {
 		const dir = await tempDir();
-		const locked = path.join(dir, "locked");
-		await mkdir(locked);
-		await chmod(locked, 0o500);
 		const { ctx, lines } = context(dir);
+		// The first write makes a.txt a file, so the second can't put b.txt inside it.
 		const error = await runPlan(
-			new Plan(dir).write("a.txt", "a").write("locked/b.txt", "b"),
+			new Plan(dir).write("a.txt", "a").write("a.txt/b.txt", "b"),
 			{},
 			ctx,
 		).catch((e) => e);
-		await chmod(locked, 0o700);
 		expect(error).toBeInstanceOf(BartlebyError);
-		expect(error.message).toContain("Could not write locked/b.txt");
+		expect(error.message).toContain("Could not write a.txt/b.txt");
 		expect(lines).toEqual(["Wrote a.txt"]);
 	});
 
