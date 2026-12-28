@@ -35,7 +35,7 @@ A few tests cover every command at once, so a new command or template is held to
 - **`settings.test.ts`** checks that the settings guide lists every setting.
 - **`styles.test.ts`** checks that the styles guide lists every class, custom property, and data attribute in `bartleby.css`, and that `bartleby.css` styles the box that `copy-buttons.js` makes.
 - **`demo-data.test.ts`** fails when the demo on Bartleby's page no longer matches what `new` and `add icon` print and write. Run `npm run demo:record` to rerecord it.
-- **`own-page.test.ts`** fails when Bartleby's page is missing an element that `site/demo.js` looks up, or when its list of commands is missing one.
+- **`own-page.test.ts`** fails when Bartleby's page is missing an element that `site/demo.js` looks up, when its list of commands is missing one, or when a link in Bartleby's docs is broken.
 - **`packed-install.test.ts`** compares the package with an exact list of files, so a missing template or a stray file fails it.
 
 ## Write a test

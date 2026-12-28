@@ -45,7 +45,7 @@ When you run `bartleby check`, fix the problems it finds. Keep any difference yo
 
 A new project has no license unless you choose one with `--license MIT` or `--license Apache-2.0`. Without a license, its README says that the code is only there to read, and that you don't accept pull requests.
 
-These guides go further:
+To learn more, read these guides:
 
 - [Settings in bartleby.toml](docs/settings.md), to look up a setting or change one.
 - [Styles in bartleby.css](docs/styles.md), to look up a class or custom property.

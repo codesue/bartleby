@@ -1,5 +1,5 @@
-// Checks that Bartleby's own page has everything site/demo.js needs, and that
-// the list of commands there has every command.
+// Checks that Bartleby's own page has everything site/demo.js needs, that the
+// list of commands there has every command, and that its docs build.
 import { cp, readFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -12,7 +12,15 @@ const script = await readFile(path.join(packageRoot, "site/demo.js"), "utf8");
 describe("Bartleby's own page", () => {
 	it("gives demo.js every element it looks up by id", async () => {
 		const cwd = await tempDir();
-		for (const name of ["site", "bartleby.toml", "package.json"])
+		// The docs link to the changelog, and build site stops at a broken link.
+		const needed = [
+			"site",
+			"docs",
+			"CHANGELOG.md",
+			"bartleby.toml",
+			"package.json",
+		];
+		for (const name of needed)
 			await cp(path.join(packageRoot, name), path.join(cwd, name), {
 				recursive: true,
 			});

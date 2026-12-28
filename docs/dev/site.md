@@ -130,6 +130,10 @@ If the HTML has a problem, the preview doesn't start. To open the page on anothe
 npm run preview -- --host
 ```
 
+### Bartleby's docs
+
+The same build makes Bartleby's docs from `docs/index.md` and the guides it lists. The guides in `docs/dev/` are for changing Bartleby, so they aren't under Contents, and `build site` says that it left them out.
+
 ### The page's HTML
 
 The HTML for the demo, The look, and the voice checker is in `site/index.md`, with the page's words. `site/demo.js` finds elements by their `id`, so keep the two in step. The script also has the list of commands under Install. `test/own-page.test.ts` fails if an element or a command is missing.
