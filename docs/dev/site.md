@@ -145,6 +145,10 @@ The HTML for the demo, The look, and the voice checker is in `site/index.md`, wi
 
 The voice checker isn't wide, so Markdown ends its HTML at a blank line. Keep blank lines out of it.
 
+### The Docs section
+
+The Docs section lists the guides people look up most, not all of them. The docs menu lists the rest. Link to a guide by its Markdown file, and `build site` turns the link into its address on the site.
+
 ### The Writing section
 
 The page lists every post about Bartleby on codesue.com, newest first. We update the list by hand:
@@ -153,8 +157,8 @@ The page lists every post about Bartleby on codesue.com, newest first. We update
 
 2. On main, add the post to the top of the list in `site/index.md`:
 
-   ```html
-   <li><a href="POST_URL">POST_TITLE</a></li>
+   ```md
+   - [POST_TITLE](POST_URL)
    ```
 
    Replace `POST_URL` with the post's address and `POST_TITLE` with its title. For the first post, replace the sample line, and remove the comment marks around the section. Then commit and push the change.

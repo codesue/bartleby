@@ -6,7 +6,7 @@ Bartleby does the copying now. One command gives each project the same files, ty
 
 ## Try it
 
-Give a project a name and an accent, then run the command. The terminal shows what Bartleby would say, and the files it writes show up underneath. Run `add icon` twice, with a different accent the second time, to see how it asks before replacing anything.
+Give a project a name and an accent, then run the command. The terminal shows what Bartleby would print. Below it, you can open the files Bartleby writes. Run `add icon` twice, with a different accent the second time, to see how it asks before replacing anything.
 
 <link rel="stylesheet" href="demo.css">
 <script src="demo-data.js" defer></script>
@@ -112,7 +112,7 @@ The templates are written the way I'd explain something to a colleague: say what
 
 ## Install
 
-Install it from npm. It needs Node 24 or later.
+Bartleby can do your copying, too. Install it from npm. It needs Node 24 or later.
 
 ```sh
 npm install -g @codesue/bartleby
@@ -120,15 +120,24 @@ npm install -g @codesue/bartleby
 
 <ul class="cmds" id="cmds"></ul>
 <p class="small muted install-note">Add <code>--dry-run</code> to any command that writes files to see what it would write. The commands that add files leave identical ones alone and ask before replacing one you've edited. No command deletes a file.</p>
+<p class="small muted">Until 1.0, a new version can change how commands work, so read the <a href="https://github.com/codesue/bartleby/blob/main/CHANGELOG.md">changelog</a> before you update.</p>
+
+## Docs
+
+- [Getting started](../docs/index.md): Take a project from its first file to its first release.
+- [Settings](../docs/settings.md): Look up or change a setting in `bartleby.toml`.
+- [Styles](../docs/styles.md): Look up a color or a class in `bartleby.css`.
+- [Docs site](../docs/docs-site.md): Publish a project page and a docs site.
+- [Publishing](../docs/publishing.md): Release to npm or PyPI when you push a tag.
+
+The [source code](https://github.com/codesue/bartleby) and the [changelog](../CHANGELOG.md) are on GitHub. If you find a bug or have an idea, please [open an issue](https://github.com/codesue/bartleby/issues).
 
 <!-- When the first post about Bartleby is live, remove the comment marks around this section. List every post, newest first. -->
 
 <!--
 ## Writing
 
-I write about building Bartleby on my blog, codesue.com.
+I write about Bartleby as I build it.
 
-<ul class="writing">
-<li><a href="POST_URL">POST_TITLE</a></li>
-</ul>
+- [POST_TITLE](POST_URL)
 -->
