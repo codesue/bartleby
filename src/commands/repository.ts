@@ -129,19 +129,21 @@ export function describeStep(
 /**
  * What's left to do on GitHub for a project that already had files, whose
  * work you commit yourself. With no origin remote, that's creating the
- * repository. With one, it's setting the details, if any of the settings that
- * hold them are in `changed`, the ones the command saved.
+ * repository, after starting one in git if there's none. With one, it's setting
+ * the details, if any of the settings that hold them are in `changed`, the ones
+ * the command saved.
  */
-export async function repositoryStep(
+export async function existingProjectSteps(
 	details: RepositoryDetails,
 	changed: string[],
 	root: string,
-): Promise<Step | undefined> {
+): Promise<(Step | undefined)[]> {
 	const git = await readGit(root);
-	if (!git?.origin)
-		return createStep(details, git ? "commit" : "init and commit");
-	if (!DETAILS.some((key) => changed.includes(key))) return undefined;
-	return describeStep(details, "Next");
+	if (!git)
+		return [report.startRepository, createStep(details, "init and commit")];
+	if (!git.origin) return [createStep(details, "commit")];
+	if (!DETAILS.some((key) => changed.includes(key))) return [];
+	return [describeStep(details, "Next")];
 }
 
 /**

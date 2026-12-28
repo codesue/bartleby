@@ -529,7 +529,8 @@ export const report = {
 	},
 	/** After init, in a project that keeps files of its own. */
 	checkNext: {
-		text: "To see how this project differs from Bartleby, run bartleby check.",
+		text: "To see how this project differs from Bartleby, run:",
+		commands: ["bartleby check"],
 	},
 	/** When nothing is ticked in init. */
 	nothingChosen: "You didn't choose anything to add, so nothing was written.",
@@ -707,8 +708,17 @@ export const report = {
 		return { text, commands };
 	},
 	/**
+	 * For a project that isn't in a git repository, before createRepository. You
+	 * commit your own work, because git add . could add files that git should ignore.
+	 */
+	startRepository: {
+		text: "Next, start a git repository:",
+		commands: ["git init -b main"],
+	},
+	/**
 	 * For a project with no origin remote. `before` is what's left to do in
-	 * git first: nothing after new, which prints its own git commands.
+	 * git first: nothing after new, which prints its own git commands, or
+	 * "init and commit" when startRepository comes before this.
 	 * `connect` replaces the first of `commands` for a repository that exists.
 	 */
 	createRepository: (
@@ -718,8 +728,7 @@ export const report = {
 	): Step => {
 		let lead = "Then create";
 		if (before === "commit") lead = "Next, commit your work. Then create";
-		if (before === "init and commit")
-			lead = "Next, run git init -b main and commit your work. Then create";
+		if (before === "init and commit") lead = "Commit your work. Then create";
 		return {
 			text: `${lead} the repository on GitHub with the gh CLI, and push to it. To make it public, use --public instead of --private:`,
 			commands,

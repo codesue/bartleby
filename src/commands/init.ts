@@ -59,8 +59,8 @@ import {
 import { lockStep } from "./lock.js";
 import {
 	descriptionStep,
+	existingProjectSteps,
 	repositoryDetails,
-	repositoryStep,
 } from "./repository.js";
 
 /** What init can add, by the names --add takes. They match the add commands. */
@@ -403,7 +403,7 @@ export async function initProject(options: InitOptions, ctx: Context) {
 	const steps: (Step | undefined)[] = [];
 	if (github)
 		steps.push(
-			await repositoryStep(github, changed, root),
+			...(await existingProjectSteps(github, changed, root)),
 			await lockStep(outcomes, root),
 		);
 	else if (readme)

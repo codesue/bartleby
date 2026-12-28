@@ -94,7 +94,7 @@ describe("bartleby add docs", () => {
 		expect(await read(dir, "site/index.md")).toBe(
 			await read(other, "site/index.md"),
 		);
-		const start = site.stdout.indexOf("\nNext, run git init");
+		const start = site.stdout.indexOf("\nNext, start a git repository:");
 		const end = site.stdout.indexOf("\nTo preview the page locally");
 		expect(start).toBeGreaterThan(0);
 		expect(result.stdout).toContain(

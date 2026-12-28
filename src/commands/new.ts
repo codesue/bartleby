@@ -96,7 +96,7 @@ async function checkEmpty(root: string, shown: string): Promise<void> {
  * and set the repository's details. `github` is undefined for a project that
  * isn't on GitHub, which gets only the git steps.
  */
-async function repositorySteps(
+async function newProjectSteps(
 	root: string,
 	shown: string,
 	github: RepositoryDetails | undefined,
@@ -186,7 +186,7 @@ export async function newProject(
 	const outcomes = await runPlan(plan, { dryRun: options.dryRun }, ctx);
 	if (options.dryRun) return;
 	const github = repositoryDetails(config, values);
-	const steps = await repositorySteps(root, shown, github, ctx);
+	const steps = await newProjectSteps(root, shown, github, ctx);
 	if (github) steps.push(await lockStep(outcomes, root));
 	steps.push(report.pagesNext);
 	// The directory was empty, so there's no package.json yet.
