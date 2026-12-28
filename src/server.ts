@@ -4,6 +4,7 @@
 import { readFile, stat } from "node:fs/promises";
 import { createServer, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
+import os from "node:os";
 import path from "node:path";
 
 /** The year "Bartleby, the Scrivener" came out. */
@@ -83,35 +84,65 @@ async function answer(
 	response.end(`There's nothing at ${address}\n`);
 }
 
-/** Starts listening locally, not on the network. Rejects if the port is taken. */
-function listen(server: Server, port: number): Promise<void> {
+/** Listens on `host`, or on every address if it's undefined. Rejects if the port is taken. */
+function listen(server: Server, port: number, host?: string): Promise<void> {
 	return new Promise((resolve, reject) => {
 		server.once("error", reject);
-		server.listen(port, "localhost", () => {
+		server.listen({ port, host }, () => {
 			server.off("error", reject);
 			resolve();
 		});
 	});
 }
 
+/** Starts listening locally, and on the network too if `network` is true. */
+async function start(
+	server: Server,
+	port: number,
+	network: boolean,
+): Promise<void> {
+	await listen(server, port, "localhost");
+	if (!network) return;
+	// macOS lets a server on every address share its port with another program's
+	// on localhost, and then localhost leads to the other one. Listening there
+	// first makes sure the port is free.
+	await new Promise((resolve) => server.close(resolve));
+	await listen(server, port);
+}
+
+/** This computer's IPv4 addresses on its networks, such as 192.168.1.20. */
+function networkAddresses(): string[] {
+	return Object.values(os.networkInterfaces())
+		.flatMap((addresses) => addresses ?? [])
+		.filter(({ family, internal }) => family === "IPv4" && !internal)
+		.map(({ address }) => address);
+}
+
 /**
  * Serves the files in `directory` at `base`, such as /lantern/, as GitHub Pages
- * does. Uses any free port if `port` is taken. Runs until it's closed.
+ * does. Uses any free port if `port` is taken. Runs until it's closed. Only
+ * this computer can open `url`. With `network`, other devices on the network can
+ * open `networkUrls`, which is empty without it.
  */
 export async function serve(
 	directory: string,
 	base: string,
-	port = PORT,
-): Promise<{ server: Server; url: string }> {
+	{ port = PORT, network = false } = {},
+): Promise<{ server: Server; url: string; networkUrls: string[] }> {
 	const server = createServer((request, response) => {
 		void answer(directory, base, request.url ?? "/", response);
 	});
 	try {
-		await listen(server, port);
+		await start(server, port, network);
 	} catch (error) {
 		if ((error as NodeJS.ErrnoException).code !== "EADDRINUSE") throw error;
-		await listen(server, 0);
+		await start(server, 0, network);
 	}
 	const address = server.address() as AddressInfo;
-	return { server, url: `http://localhost:${address.port}${base}` };
+	const urlAt = (host: string) => `http://${host}:${address.port}${base}`;
+	return {
+		server,
+		url: urlAt("localhost"),
+		networkUrls: network ? networkAddresses().map(urlAt) : [],
+	};
 }

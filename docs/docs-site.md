@@ -48,6 +48,14 @@
 
    It prints a link to each. To see a change, run `bartleby build site` in another terminal, then refresh the page.
 
+   To open the site on another device on your network, such as a phone, add `--host`:
+
+   ```sh
+   bartleby preview site --host
+   ```
+
+   It also prints links for the other device. Anyone on your network can open them until you stop the server. On those links, a Copy button selects the code instead of copying it, because browsers only let a page copy over HTTPS or from `localhost`.
+
 The Pages workflow publishes the docs with the page.
 
 ## List your pages

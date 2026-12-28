@@ -277,12 +277,13 @@ export function buildProgram(outerCtx: Context): Command {
 		.commandsGroup(help.previewHeading)
 		.helpCommand(false);
 
-	// preview only reads, and has nothing to choose, so it takes no flags.
+	// preview only reads, so it takes none of the flags for writing.
 	preview
 		.command("site")
 		.description(help.preview.site.description)
-		.action(async () => {
-			await previewSite(ctx);
+		.option("--host", help.preview.site.host)
+		.action(async (options) => {
+			await previewSite(options, ctx);
 		});
 
 	const draft = program

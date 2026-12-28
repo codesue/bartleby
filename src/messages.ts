@@ -267,6 +267,7 @@ export const help = {
 		site: {
 			description:
 				"Serve the site in _site/ locally, and print a link to it. Build it first with bartleby build site.",
+			host: "Let other devices on your network, such as a phone, open the site too.",
 		},
 	},
 	release: {
@@ -514,16 +515,38 @@ export const report = {
 		commands: ["bartleby build site", "bartleby preview site"],
 	},
 	freshCopy: { text: freshCopy },
-	/** While preview site runs. `url` is the local address of what's in `directory`. */
-	preview: (directory: string, url: string, docs: boolean) => {
-		const rows = docs
-			? [`  Project page: ${url}`, `  Docs:         ${url}docs/`]
-			: [`  ${url}`];
+	/**
+	 * While preview site runs. `url` is the local address of what's in
+	 * `directory`. `networkUrls` are its addresses for other devices, with --host.
+	 */
+	preview: (
+		directory: string,
+		url: string,
+		docs: boolean,
+		networkUrls?: string[],
+	) => {
+		const rows = (address: string) =>
+			docs
+				? [`  Project page: ${address}`, `  Docs:         ${address}docs/`]
+				: [`  ${address}`];
+		const network: string[] = [];
+		if (networkUrls?.length === 0)
+			network.push(
+				"This computer isn't on a network, so other devices can't open the site.",
+				"",
+			);
+		else if (networkUrls)
+			network.push(
+				"From another device on your network, open:",
+				"",
+				...networkUrls.flatMap((address) => [...rows(address), ""]),
+			);
 		return [
 			`To see the site in ${directory}, open:`,
 			"",
-			...rows,
+			...rows(url),
 			"",
+			...network,
 			"Press Ctrl+C to stop the server.",
 		].join("\n");
 	},

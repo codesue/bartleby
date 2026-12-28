@@ -21,7 +21,7 @@ Most commands that write take these three:
 
 `build site` takes only `--dry-run`. It replaces its own output in `_site/` without asking, and warns about any other file there. It runs in CI, so it never asks a question.
 
-`preview site` takes no flags. It writes nothing, and serves whatever is in `_site/`, even if Bartleby didn't build it.
+`preview site` takes only `--host`, which lets other devices on the network open the site. Bartleby doesn't save it, so sharing the site is a choice you make each time. The command writes nothing, and serves whatever is in `_site/`, even if Bartleby didn't build it.
 
 `new` and `retire` take `--dry-run` and `--no-input`, but not `--force`, because they never replace a file of yours. `new` writes only into an empty directory, and `retire` only adds its notice to files.
 

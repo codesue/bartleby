@@ -73,7 +73,7 @@ Every link is relative, so the site works at any address. A heading's id follows
 
 ### Preview
 
-An address such as `docs/install/` needs a server, and `bartleby preview site` is one. `src/server.ts` uses the server that comes with Node, and runs only locally.
+An address such as `docs/install/` needs a server, and `bartleby preview site` is one. `src/server.ts` uses the server that comes with Node. Only your own computer can open the site, unless you pass `--host`.
 
 It serves `_site/` at the path in `page_url`, such as `/project/`, so a link that would break on GitHub Pages breaks there too. With no `page_url`, it serves the site at `/`. If its port, 1853, is taken, it uses a free one.
 
