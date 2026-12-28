@@ -14,6 +14,7 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 - `bartleby.css` covers pages people use, not only pages they read. Disabled buttons and fields fade. A toggle button with `aria-pressed="true"` gets a tint and a border. Number, password, phone, date, and time fields match text fields. Checkboxes, radio buttons, sliders, and progress bars use your accent. If your project already has the styles, run `bartleby update` to get these, then remove any rules you wrote for them.
 - `bartleby.css` has two new classes, `light-only` and `dark-only`, to show a different image in each theme. Unlike a `<picture>`, they follow `data-theme`.
 - Each block of code on a project page or docs page has a Copy button, a small icon that turns into a check after copying. The buttons come from a new script, `copy-buttons.js`. `bartleby add styles` writes it too, so you can load it on a page of your own. If your project already has the styles, run `bartleby add styles` again to get the script.
+- A new project page has two more parts to turn on: a Docs section, which lists the guides people look up most, and a paragraph that links to the code, the changelog, and issues. Both are in comments, so they stay off the page until you want them. Write the guides as a Markdown list, such as `- [Settings](../docs/settings.md): Look up a setting.`, and `bartleby build site` lines up the descriptions next to the links. For a page you already have, copy the parts from a new project.
 - A guide to the styles in `bartleby.css`, in `docs/styles.md`, lists every class and custom property, with examples. It also says how to put the sections of an app or a tool closer together.
 
 ### Changed
@@ -22,6 +23,7 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 - Release notes say `npm install`, not `npm install -g`, unless you've passed `--install-globally` or set `install_globally = true`. Before, any package with a command got `-g`, even one that goes in a project. If people should install yours globally, pass the flag with your next release.
 - The workflow that publishes to PyPI uses version 7 of `setup-python`, and names a release of PyPI's publish action, `v1.14.3`. Before, it named a branch that moves with every release. Bartleby doesn't change the versions in a workflow you already have, so replace `release/v1` with `v1.14.3` in yours. From then on, Dependabot suggests new releases.
 - The next steps that Bartleby prints have more space, so an alternative, such as publishing by hand, stands apart from the commands above it. More of the commands are on lines of their own, ready to copy.
+- In a project page's Writing section, you can list your posts in Markdown, as in `- [POST_TITLE](POST_URL)`. A list you already have in HTML still works.
 - In `bartleby.css`, an audio player fills its container, and the text in a wide button is centered.
 - In `bartleby.css`, the page's background color is on `html`, not `body`, so a page can dim all of the window behind a dialog in Safari. If your styles set a background on `body`, move it to `html`.
 

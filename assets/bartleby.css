@@ -626,6 +626,39 @@ label {
 }
 
 /*
+ * The list of guides in a page's Docs section, which build site makes from a
+ * Markdown list. Each item is a link and a <span> that describes it, side by
+ * side, or stacked on a phone.
+ */
+.link-list {
+	display: grid;
+	gap: var(--space-4);
+	padding: 0;
+	list-style: none;
+}
+
+.link-list li {
+	display: grid;
+	grid-template-columns: minmax(0, 9rem) minmax(0, 1fr);
+	gap: var(--space-4);
+}
+
+.link-list span {
+	color: var(--ink-muted);
+}
+
+.link-list + p {
+	margin-block-start: var(--space-6);
+}
+
+@media (max-width: 35rem) {
+	.link-list li {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0;
+	}
+}
+
+/*
  * A retired project's notice, under the page's tagline. bartleby retire writes
  * it as an <aside>, so a page can use the name retired for something else.
  */
@@ -645,7 +678,10 @@ aside.retired strong {
 	font-weight: 600;
 }
 
-/* The list of posts in a page's Writing section, with no bullets. */
+/*
+ * The list of posts in a page's Writing section, with no bullets. build site
+ * makes this one from a Markdown list too.
+ */
 .writing {
 	display: grid;
 	gap: var(--space-3);

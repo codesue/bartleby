@@ -135,7 +135,7 @@ describe("bartleby init", () => {
 		expect(result.stdout).not.toContain(report.checkNext.text);
 		expect(await read(cwd, "README.md")).toContain("[MIT License](LICENSE)");
 		expect(await read(cwd, "site/index.md")).toContain(
-			"I write about Demo as I build it.",
+			"The [source code](https://github.com/codesue/demo) and",
 		);
 		expect(parse(await read(cwd, "bartleby.toml"))).toEqual({
 			name: "Demo",

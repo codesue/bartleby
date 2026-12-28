@@ -35,11 +35,18 @@
    - [Commands](commands.md)
    ```
 
-3. Link to the docs from the project page. Add this to `site/index.md`:
+3. Link to the docs from the project page. In `site/index.md`, add a Docs section, or remove the comment marks around the one that's there:
 
    ```md
-   [Read the docs](../docs/index.md)
+   ## Docs
+
+   - [Getting started](../docs/index.md): Install it and try it.
+   - [GUIDE_TITLE](../docs/GUIDE.md): GUIDE_DESCRIPTION
    ```
+
+   Replace `GUIDE` with the guide's path in `docs/` without `.md`, such as `guides/feeds`, `GUIDE_TITLE` with a short title, and `GUIDE_DESCRIPTION` with what the guide helps people do.
+
+   Add a line for each guide that people look up most. On the page, the descriptions line up next to the links, without the colons.
 
 4. Preview the page and the docs locally:
 

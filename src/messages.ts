@@ -506,7 +506,7 @@ export const report = {
 	}),
 	/** After add docs. `address` leads from site/ to the first page. */
 	linkDocs: (address: string): Step => ({
-		text: `To link to the docs from the project page, add this to site/index.md:\n  [Read the docs](${address})`,
+		text: `To link to the docs from the project page, add a Docs section to site/index.md, or remove the comment marks around the one that's there:\n  ## Docs\n\n  - [Getting started](${address}): Install it and try it.`,
 	}),
 	previewDocs: {
 		text: "To preview the page and docs locally, run:",

@@ -49,6 +49,58 @@ describe("parsePage", () => {
 	});
 });
 
+describe("a list of links", () => {
+	/** The HTML of a section with this heading and text. */
+	const section = (heading: string, text: string) =>
+		parsePage(`# Demo\n\n## ${heading}\n\n${text}\n`)?.sections[0]?.parts;
+	const list = "- [Feeds](feeds.md): Add a *feed*.\n- [Settings](settings.md)";
+	const styled =
+		'<ul class="link-list">\n<li><a href="feeds.md">Feeds</a><span>Add a <em>feed</em>.</span></li>\n<li><a href="settings.md">Settings</a></li>\n</ul>';
+
+	it.each([
+		["as it is", list, styled],
+		["with a blank line between items", list.replace("\n", "\n\n"), styled],
+		[
+			"with text around it",
+			`Before.\n\n${list}\n\nAfter.`,
+			`<p>Before.</p>\n${styled}\n<p>After.</p>`,
+		],
+	])(
+		"gets the layout for guides in the Docs section, %s",
+		(_name, text, html) => {
+			expect(section("Docs", text)).toEqual([{ html, wide: false }]);
+		},
+	);
+
+	it("gets the layout for posts in the Writing section", () => {
+		const posts = "- [One](https://a.example)\n- [Two](https://b.example)";
+		const html =
+			'<ul class="writing">\n<li><a href="https://a.example">One</a></li>\n<li><a href="https://b.example">Two</a></li>\n</ul>';
+		expect(section("Writing", posts)).toEqual([{ html, wide: false }]);
+	});
+
+	it.each([
+		["in another section", "Usage", list],
+		["in a section named like a property of every object", "Constructor", list],
+		["with a description of a post", "Writing", "- [One](one.md): The first."],
+		["with an item that isn't a link", "Docs", `${list}\n- More soon`],
+		[
+			"with text after a link and no colon",
+			"Docs",
+			"- [Feeds](feeds.md) and more",
+		],
+		[
+			"with a list in it",
+			"Docs",
+			"- [Feeds](feeds.md): Add one.\n  - Remove one.",
+		],
+	])("stays an ordinary list %s", (_name, heading, text) => {
+		const [part] = section(heading, text) ?? [];
+		expect(part?.html).toMatch(/^<ul>\n/);
+		expect(part?.html).not.toContain("<span>");
+	});
+});
+
 describe("a wide part", () => {
 	/** The page's intro, from Markdown under its title. */
 	const intro = (text: string) => parsePage(`# Demo\n\n${text}\n`)?.intro;

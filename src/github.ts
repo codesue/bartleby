@@ -28,6 +28,17 @@ export function repositoryName(repository: string): string | undefined {
 	return `${github.owner}/${github.repo}`;
 }
 
+/**
+ * A GitHub repository's page, such as https://github.com/you/project, without
+ * a .git or anything else after its name. Undefined for a repository anywhere
+ * else.
+ */
+export function repositoryPage(repository: string): string | undefined {
+	const name = repositoryName(repository);
+	if (!name) return undefined;
+	return `https://github.com/${name}`;
+}
+
 /** A repository as package.json writes it: you/project, or github:you/project. */
 const SHORT_REPOSITORY = /^(?:github:)?([\w.-]+\/[\w.-]+)$/;
 

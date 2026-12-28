@@ -111,20 +111,101 @@ export const isComment = (token: Token) =>
 export const isHeading = (token: Token | undefined, tag: string) =>
 	token?.type === "heading_open" && token.tag === tag && token.level === 0;
 
-/** Groups block tokens into parts, leaving out comments. */
-function toParts(tokens: Token[], env: Record<string, unknown>): Part[] {
+/**
+ * The sections whose lists of links get their own layout, by heading in
+ * lowercase. Each list gets a class from bartleby.css.
+ */
+const LINK_LISTS = new Map([
+	["docs", "link-list"],
+	["writing", "writing"],
+]);
+
+/**
+ * One item in a list of links, as HTML. It's only a link, or in a list of
+ * guides, it can also have a colon and a description, as in
+ * [Settings](../docs/settings.md): Look up a setting. The description goes in a
+ * <span>, without the colon. Undefined for anything else.
+ */
+function linkItem(
+	tokens: Token[],
+	listClass: string,
+	env: Record<string, unknown>,
+): string | undefined {
+	const [first, inline] = tokens;
+	const children = inline?.children ?? [];
+	// More than a paragraph's three tokens is another paragraph or list.
+	if (first?.type !== "paragraph_open" || tokens.length !== 3) return undefined;
+	if (children[0]?.type !== "link_open") return undefined;
+
+	const render = (part: Token[]) =>
+		markdown.renderer.renderInline(part, markdown.options, env);
+	const end = children.findIndex((child) => child.type === "link_close") + 1;
+	const link = render(children.slice(0, end));
+	const rest = render(children.slice(end)).trim();
+	if (rest === "") return `<li>${link}</li>`;
+	if (listClass !== "link-list" || !rest.startsWith(":")) return undefined;
+	return `<li>${link}<span>${rest.slice(1).trim()}</span></li>`;
+}
+
+/**
+ * A bulleted list of links as HTML, with the class that lays it out. Undefined
+ * if linkItem can't use one of its items.
+ */
+function linkList(
+	tokens: Token[],
+	listClass: string,
+	env: Record<string, unknown>,
+): string | undefined {
+	const items: string[] = [];
+	let start = 0;
+	for (const [i, { type, level }] of tokens.entries()) {
+		if (level !== 1) continue;
+		if (type === "list_item_open") start = i + 1;
+		if (type !== "list_item_close") continue;
+		const item = linkItem(tokens.slice(start, i), listClass, env);
+		if (item === undefined) return undefined;
+		items.push(item);
+	}
+	return `<ul class="${listClass}">\n${items.join("\n")}\n</ul>\n`;
+}
+
+/**
+ * Groups block tokens into parts, leaving out comments. `listClass` is the
+ * class for a list of links in this section, if it has one. Any other list
+ * stays as it is.
+ */
+function toParts(
+	tokens: Token[],
+	env: Record<string, unknown>,
+	listClass?: string,
+): Part[] {
 	const parts: Part[] = [];
+	let html = "";
 	let run: Token[] = [];
-	const flush = () => {
-		if (run.length === 0) return;
-		parts.push({
-			html: markdown.renderer.render(run, markdown.options, env).trimEnd(),
-			wide: false,
-		});
+	const renderRun = () => {
+		html += markdown.renderer.render(run, markdown.options, env);
 		run = [];
 	};
-	for (const token of tokens) {
-		if (isComment(token)) continue;
+	const flush = () => {
+		renderRun();
+		if (html !== "") parts.push({ html: html.trimEnd(), wide: false });
+		html = "";
+	};
+	for (let i = 0; i < tokens.length; i++) {
+		const token = tokens[i];
+		if (!token || isComment(token)) continue;
+		if (listClass && token.type === "bullet_list_open" && token.level === 0) {
+			const isEnd = ({ type, level }: Token, at: number) =>
+				at > i && type === "bullet_list_close" && level === 0;
+			const end = tokens.findIndex(isEnd);
+			const list = linkList(tokens.slice(i, end + 1), listClass, env);
+			if (list !== undefined) {
+				renderRun();
+				html += list;
+				i = end;
+				continue;
+			}
+		}
 		if (token.type === "html_block" && WIDE.test(token.content.trim())) {
 			flush();
 			parts.push({ html: token.content.trimEnd(), wide: true });
@@ -281,7 +362,7 @@ export function toPage(tokens: Token[]): Page | undefined {
 			.map(({ label, tokens }) => ({
 				id: sectionId(label.text, taken),
 				label: label.html,
-				parts: toParts(tokens, env),
+				parts: toParts(tokens, env, LINK_LISTS.get(label.text.toLowerCase())),
 			}))
 			.filter(({ parts }) => parts.length > 0),
 	};

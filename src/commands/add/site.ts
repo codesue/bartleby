@@ -10,6 +10,7 @@ import {
 import type { Context } from "../../context.js";
 import type { ProjectDetails } from "../../details.js";
 import { PAGE_FILE } from "../../files.js";
+import { repositoryPage } from "../../github.js";
 import { pageIgnoredBy, planSiteIgnore } from "../../gitignore.js";
 import { loadCharter } from "../../icon.js";
 import {
@@ -188,18 +189,20 @@ export async function pagesWorkflow(): Promise<string> {
 
 /**
  * Plans site/index.md, which starts with the name and summary, and the Pages
- * workflow.
+ * workflow. Only a page for a repository on GitHub links to its code and
+ * issues.
  */
 export async function planSite(
 	plan: Plan,
 	root: string,
-	{ readme }: SiteValues,
+	{ readme, repository }: SiteValues,
 ): Promise<Plan> {
 	const { name, summary } = readme;
+	const github = repositoryPage(repository) ?? null;
 	return plan
 		.write(
 			path.join(root, PAGE_FILE),
-			await render("site/index.md.njk", { name, summary }),
+			await render("site/index.md.njk", { name, summary, github }),
 		)
 		.write(path.join(root, PAGES_WORKFLOW), await pagesWorkflow());
 }

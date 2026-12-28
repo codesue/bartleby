@@ -43,8 +43,10 @@ describe("bartleby add docs", () => {
 				"To learn more about writing docs:",
 				"  https://github.com/codesue/bartleby/blob/main/docs/docs-site.md",
 				"",
-				"To link to the docs from the project page, add this to site/index.md:",
-				"  [Read the docs](../docs/index.md)",
+				"To link to the docs from the project page, add a Docs section to site/index.md, or remove the comment marks around the one that's there:",
+				"  ## Docs",
+				"",
+				"  - [Getting started](../docs/index.md): Install it and try it.",
 				"",
 				"To preview the page and docs locally, run:",
 				"  bartleby build site",
@@ -125,7 +127,7 @@ describe("bartleby add docs", () => {
 		const result = await cli(["add", "docs"], { cwd: dir });
 		expect(result.stdout).toContain("Wrote my guides/web/index.md\n");
 		expect(result.stdout).toContain(
-			"\n  [Read the docs](../my%20guides/web/index.md)\n",
+			"\n  - [Getting started](../my%20guides/web/index.md): Install it",
 		);
 	});
 
