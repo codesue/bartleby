@@ -15,7 +15,7 @@ describe("bartleby update", () => {
 			`Updated ${WORKFLOW} (runs Bartleby ${RANGE})\n`,
 		);
 		expect(result.stdout).toMatch(
-			/\n\nNext, check what changed in Bartleby since 0\.1\.0, in case something needs your input:\n {2}https:.*\n\nTo preview the page, run bartleby build site and open _site\/index\.html\.\n\nTo get fresh copies of Bartleby's files, .*\n$/,
+			/\n\nNext, check what changed in Bartleby since 0\.1\.0, in case something needs your input:\n {2}https:.*\n\nTo preview the page locally, run:\n {2}bartleby build site\n {2}bartleby preview site\n\nTo get fresh copies of Bartleby's files, .*\n$/,
 		);
 		expect(await read(cwd, WORKFLOW)).toBe(mine.replaceAll("^0.1.0", RANGE));
 	});

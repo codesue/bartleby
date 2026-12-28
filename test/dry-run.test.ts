@@ -122,6 +122,13 @@ const commands: Record<string, Case> = {
 			".gitignore": "node_modules/\n",
 		},
 	},
+	"add docs, with a project page": {
+		args: ["add", "docs"],
+		existing: {
+			"bartleby.toml": 'name = "Demo"\nsummary = "It does the thing."\n',
+			"site/index.md": "# Demo\n",
+		},
+	},
 	"build site": {
 		args: ["build", "site"],
 		existing: {

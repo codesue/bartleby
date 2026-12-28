@@ -1,6 +1,6 @@
 # Set up GitHub Pages with the gh CLI
 
-A project made with Bartleby has a workflow that publishes its page with GitHub Pages. Before the page is first published, the repository needs two settings. `bartleby add site` prints how to change them in the repository's Settings. This guide does the same from the command line.
+A project made with Bartleby has a workflow that publishes its page with GitHub Pages. Before the page is first published, the repository needs two settings. `bartleby add site` prints how to change them in the repository's Settings. So does `bartleby add docs`, when it adds the project page. This guide does the same from the command line.
 
 You need:
 
@@ -17,7 +17,7 @@ If the project is on GitHub already, skip this step. If it isn't, commit your wo
 gh repo create OWNER/REPO --private --source . --push
 ```
 
-To make the repository public, use `--public` instead of `--private`. `bartleby new`, `bartleby init`, and `bartleby add site` print this command for your project, and one that sets the repository's description, website, and topics.
+To make the repository public, use `--public` instead of `--private`. `bartleby new`, `bartleby init`, and `bartleby add site` print this command for your project, and one that sets the repository's description, website, and topics. So does `bartleby add docs`, when it adds the project page.
 
 ## Set the source to GitHub Actions
 

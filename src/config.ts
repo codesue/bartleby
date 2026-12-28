@@ -25,6 +25,7 @@ export type TextSetting =
 	| "version"
 	| "repository"
 	| "page_url"
+	| "docs_directory"
 	| "styles_directory"
 	| "icons_directory"
 	| "retired_on"

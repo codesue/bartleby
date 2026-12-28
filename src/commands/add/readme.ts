@@ -78,6 +78,21 @@ export async function nameValue(
 	);
 }
 
+/** The project's summary, asking if it wasn't passed or saved. */
+export async function summaryValue(
+	flag: string | undefined,
+	config: ProjectConfig,
+	ctx: Context,
+): Promise<string> {
+	return textValue(
+		"summary",
+		flag,
+		textSetting(config, "summary"),
+		{ message: questions.summary, placeholder: questions.summaryHint },
+		ctx,
+	);
+}
+
 /** The name in the copyright notice or license, asking if it wasn't passed or saved. */
 export async function authorValue(
 	flag: string | undefined,
@@ -117,13 +132,7 @@ export async function readmeValues(
 		},
 		ctx,
 	);
-	const summary = await textValue(
-		"summary",
-		options.summary,
-		textSetting(config, "summary"),
-		{ message: questions.summary, placeholder: questions.summaryHint },
-		ctx,
-	);
+	const summary = await summaryValue(options.summary, config, ctx);
 	const author = await authorValue(options.author, config, ctx, details);
 	return { name, tagline, summary, author };
 }

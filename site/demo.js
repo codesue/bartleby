@@ -887,11 +887,15 @@
 		},
 		{
 			command: "bartleby add",
-			does: "Adds one thing at a time to a project you already have: styles, readme, icon, changelog, github, or site.",
+			does: "Adds one thing at a time to a project you already have: styles, readme, icon, changelog, github, site, or docs.",
 		},
 		{
-			command: "bartleby build",
-			does: "Builds the project page from site/index.md, ready to publish.",
+			command: "bartleby build site",
+			does: "Builds the project page and docs, ready to publish.",
+		},
+		{
+			command: "bartleby preview site",
+			does: "Shows the project page and docs locally, before you publish them.",
 		},
 		{
 			command: "bartleby draft",

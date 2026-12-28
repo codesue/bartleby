@@ -228,33 +228,63 @@ export function wroteNewWorkflow(outcomes: Outcome[], root: string): boolean {
 }
 
 /**
- * Writes site/index.md and the Pages workflow, adds _site/ to .gitignore,
- * and saves what `build site` needs in bartleby.toml. Warns when .gitignore
- * ignores site/, because the workflow can't build a page git leaves out.
- * Prints how to create the GitHub repository, or set its details.
+ * What a new project page needs, from the flags, bartleby.toml, or a question.
+ * Warns when .gitignore ignores site/, because the workflow can't build a page
+ * git leaves out.
  */
-export async function addSite(options: AddSiteOptions, ctx: Context) {
-	const config = await readProjectConfig(ctx.cwd);
+export async function newSiteValues(
+	options: AddSiteOptions,
+	config: ProjectConfig,
+	ctx: Context,
+): Promise<SiteValues> {
 	await checkSiteFlags(options);
 	checkMissing(siteNeeds(options, config), ctx);
 	const values = await siteValues(options, config, ctx.cwd, ctx);
-	const github = repositoryDetails(config, siteSettings(values));
-	const settings = updateConfig(config, siteSettings(values));
-	const plan = await planSite(new Plan(ctx.cwd), ctx.cwd, values);
-	await planSiteIgnore(plan, ctx.cwd);
-	plan.update(CONFIG_FILE, settings.contents, settings.changed);
 	const ignoredBy = await pageIgnoredBy(ctx.cwd);
 	if (ignoredBy.length > 0)
 		ctx.stderr.write(`${warnings.pageIgnored(ignoredBy)}\n`);
-	const outcomes = await runAddPlan(plan, options, ctx);
-	if (options.dryRun) return;
+	return values;
+}
+
+/**
+ * After a command writes the page: how to create the GitHub repository, or set
+ * its details, and how to change its settings for a new Pages workflow. `page`
+ * has the page's settings, and `changed` names the ones just saved.
+ */
+export async function siteSteps(
+	config: ProjectConfig,
+	page: Settings,
+	changed: string[],
+	outcomes: Outcome[],
+	ctx: Context,
+): Promise<(Step | undefined)[]> {
 	const steps: (Step | undefined)[] = [];
+	const github = repositoryDetails(config, page);
 	if (github)
 		steps.push(
-			await repositoryStep(github, settings.changed, ctx.cwd),
+			await repositoryStep(github, changed, ctx.cwd),
 			await lockStep(outcomes, ctx.cwd),
 		);
-	if (wroteNewWorkflow(outcomes, ctx.cwd))
-		steps.push(report.pagesNext, report.previewPage);
+	if (wroteNewWorkflow(outcomes, ctx.cwd)) steps.push(report.pagesNext);
+	return steps;
+}
+
+/**
+ * Writes site/index.md and the Pages workflow, adds _site/ to .gitignore,
+ * and saves what `build site` needs in bartleby.toml. Prints the steps to publish
+ * the page and see it.
+ */
+export async function addSite(options: AddSiteOptions, ctx: Context) {
+	const config = await readProjectConfig(ctx.cwd);
+	const values = await newSiteValues(options, config, ctx);
+	const page = siteSettings(values);
+	const settings = updateConfig(config, page);
+	const plan = await planSite(new Plan(ctx.cwd), ctx.cwd, values);
+	await planSiteIgnore(plan, ctx.cwd);
+	plan.update(CONFIG_FILE, settings.contents, settings.changed);
+	const outcomes = await runAddPlan(plan, options, ctx);
+	if (options.dryRun) return;
+	const steps = await siteSteps(config, page, settings.changed, outcomes, ctx);
+	if (wroteNewWorkflow(outcomes, ctx.cwd)) steps.push(report.previewPage);
 	printSteps(steps, ctx);
 }

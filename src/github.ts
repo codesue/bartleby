@@ -1,4 +1,5 @@
 // Addresses on GitHub, worked out from a project's repository.
+import { pathToLink } from "./link-paths.js";
 
 /**
  * The owner and name in a GitHub repository's address, such as you and
@@ -74,6 +75,22 @@ export function pagesAddress(repository: string): string | undefined {
 	// A repository named you.github.io publishes at the root.
 	if (github.repo.toLowerCase() === host) return `https://${host}/`;
 	return `https://${host}/${github.repo}/`;
+}
+
+/**
+ * The address of a file on GitHub, such as
+ * https://github.com/you/project/blob/main/LICENSE for its page, or raw/main
+ * for the file itself. Undefined for a repository anywhere else, where a file's
+ * address could take any form.
+ */
+export function fileLink(
+	repository: string,
+	file: string,
+	view: "blob" | "raw",
+): string | undefined {
+	const github = githubRepository(repository);
+	if (!github) return undefined;
+	return `https://github.com/${github.owner}/${github.repo}/${view}/main/${pathToLink(file)}`;
 }
 
 /**

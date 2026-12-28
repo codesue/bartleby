@@ -1,0 +1,159 @@
+import type { Server } from "node:http";
+import type { AddressInfo } from "node:net";
+import path from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
+import { previewSite } from "../../src/commands/preview/site.js";
+import { serve } from "../../src/server.js";
+import { cli, FakePrompter, snapshotTree, tempDir } from "../helpers.js";
+import { write } from "../project.js";
+
+const servers: Server[] = [];
+afterEach(() => {
+	for (const server of servers.splice(0)) server.close();
+});
+
+/** Writes files into a new directory, and returns its path. */
+async function directory(files: Record<string, string>): Promise<string> {
+	const dir = await tempDir();
+	await write(dir, files);
+	return dir;
+}
+
+/** Runs bartleby preview site in `cwd`, and returns what it printed and its port. */
+async function run(cwd: string) {
+	let stdout = "";
+	const server = await previewSite({
+		cwd,
+		prompter: new FakePrompter({}, false),
+		stdout: { write: (text: string) => (stdout += text) },
+		stderr: { write: () => expect.unreachable("previewSite never warns") },
+		now: new Date(2026, 11, 15),
+	});
+	servers.push(server);
+	const { port } = server.address() as AddressInfo;
+	return { stdout: stdout.replaceAll(`localhost:${port}`, "HOST"), port };
+}
+
+/** Serves the files at /lantern/, on any free port. */
+async function site(files: Record<string, string>, port = 0) {
+	const { server, url } = await serve(
+		await directory(files),
+		"/lantern/",
+		port,
+	);
+	servers.push(server);
+	return url;
+}
+
+describe("bartleby preview site", () => {
+	it("serves what's in _site/ and changes nothing, even when the page has changed since", async () => {
+		const cwd = await directory({
+			"bartleby.toml": 'page_url = "https://suzenfylke.com/lantern"\n',
+			"site/index.md": "# Lantern\n\n## Install\n",
+			"_site/index.html": "<p>Changed by a script.</p>",
+			"_site/docs/index.html": "<p>Docs</p>",
+		});
+		const before = await snapshotTree(cwd);
+		const { stdout, port } = await run(cwd);
+		expect(stdout).toBe(`To see the site in _site/, open:
+
+  Project page: http://HOST/lantern/
+  Docs:         http://HOST/lantern/docs/
+
+Press Ctrl+C to stop the server.
+`);
+		const response = await fetch(`http://localhost:${port}/lantern/`);
+		expect(await response.text()).toBe("<p>Changed by a script.</p>");
+		expect(await snapshotTree(cwd)).toEqual(before);
+	});
+
+	it("serves a site that Bartleby didn't build at /, with one link", async () => {
+		const cwd = await directory({ "_site/index.html": "<p>Page</p>" });
+		const { stdout, port } = await run(cwd);
+		expect(stdout).toBe(`To see the site in _site/, open:
+
+  http://HOST/
+
+Press Ctrl+C to stop the server.
+`);
+		const response = await fetch(`http://localhost:${port}/`);
+		expect(await response.text()).toBe("<p>Page</p>");
+	});
+
+	it("stops when there's no page in _site/, and says how to make one", async () => {
+		const cwd = await directory({ "_site/docs/index.html": "<p>Docs</p>" });
+		expect(await cli(["preview", "site"], { cwd })).toEqual({
+			code: 1,
+			stdout: "",
+			stderr:
+				"Could not find _site/index.html: bartleby preview site shows the site in _site/.\nTo add a page with Bartleby, run bartleby add site. To build it, run bartleby build site.\n",
+		});
+	});
+});
+
+describe("serve", () => {
+	const files = {
+		"index.html": "<p>Page</p>",
+		"docs/index.html": "<p>Docs</p>",
+		"docs/a b.css": "p {}",
+		"data.bin": "bytes",
+	};
+
+	it.each([
+		["", 200, "text/html; charset=utf-8", "<p>Page</p>"],
+		["?a=/b/", 200, "text/html; charset=utf-8", "<p>Page</p>"],
+		["docs/", 200, "text/html; charset=utf-8", "<p>Docs</p>"],
+		["docs/a%20b.css", 200, "text/css; charset=utf-8", "p {}"],
+		["data.bin", 200, "application/octet-stream", "bytes"],
+		["gone/", 404, "text/plain; charset=utf-8", undefined],
+		["%", 404, "text/plain; charset=utf-8", undefined],
+		["%00", 404, "text/plain; charset=utf-8", undefined],
+	])("answers /lantern/%s with %i", async (address, status, type, body) => {
+		const response = await fetch((await site(files)) + address);
+		expect(response.status).toBe(status);
+		expect(response.headers.get("content-type")).toBe(type);
+		const text = await response.text();
+		if (body !== undefined) expect(text).toBe(body);
+	});
+
+	it.each([
+		["/", "/lantern/"],
+		["/lantern", "/lantern/"],
+		["/lantern/docs", "/lantern/docs/"],
+	])("sends %s to %s, as GitHub Pages does", async (from, to) => {
+		const url = new URL(from, await site(files));
+		const response = await fetch(url, { redirect: "manual" });
+		expect(response.status).toBe(302);
+		expect(response.headers.get("location")).toBe(to);
+	});
+
+	it("serves nothing outside the directory or the page's path", async () => {
+		const dir = await directory({
+			"secret.txt": "no",
+			"_site-old/index.html": "no",
+			"_site/index.html": "yes",
+		});
+		const { server, url } = await serve(
+			path.join(dir, "_site"),
+			"/lantern/",
+			0,
+		);
+		servers.push(server);
+		for (const address of [
+			"..%2fsecret.txt",
+			"..%2f_site-old%2findex.html",
+			"/docs/",
+			"/lanterns/",
+		]) {
+			const response = await fetch(new URL(address, url));
+			expect(response.status, address).toBe(404);
+		}
+	});
+
+	it("uses another port if its own is taken", async () => {
+		const taken = Number(new URL(await site(files)).port);
+		const url = await site(files, taken);
+		expect(Number(new URL(url).port)).not.toBe(taken);
+		expect((await fetch(url)).status).toBe(200);
+	});
+});

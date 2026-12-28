@@ -21,6 +21,8 @@ Most commands that write take these three:
 
 `build site` takes only `--dry-run`. It replaces its own output in `_site/` without asking, and warns about any other file there. It runs in CI, so it never asks a question.
 
+`preview site` takes no flags. It writes nothing, and serves whatever is in `_site/`, even if Bartleby didn't build it.
+
 `new` and `retire` take `--dry-run` and `--no-input`, but not `--force`, because they never replace a file of yours. `new` writes only into an empty directory, and `retire` only adds its notice to files.
 
 `add styles` and `add icon` also take `--out`, which names the directory to write to. They save it as `styles_directory` and `icons_directory`, and use it the next time. With no saved directory, both write to `public/` if the project has one. If it doesn't, styles go in `styles/` and icons go in `icons/`.
@@ -28,6 +30,8 @@ Most commands that write take these three:
 `release` also takes `--install-globally`, for an npm package with a command, which is one with `bin` or `directories.bin` in `package.json`. It saves `install_globally = true`, and the release notes say `npm install -g`. If neither the flag nor the setting says, a release's notes say `npm install`. Bartleby then saves `false` and says how to change it, but doesn't ask. When `bartleby.toml` also holds the version, main keeps its own copy of the file after a release, so the printed command for main's next dev version includes the flag.
 
 `check` takes none of them, because it writes nothing and asks nothing.
+
+`add docs` takes the flags that `add site` takes, because it adds the project page when there isn't one. In a project with a page, it leaves the page alone and uses only `--name` and `--summary`.
 
 A flag that doesn't apply to a command is an error. Bartleby never quietly ignores one.
 
@@ -67,7 +71,7 @@ Bartleby asks every question before it writes anything, so canceling leaves the 
 
 `update` follows the same table, with a few limits:
 
-- It never changes `README.md`, `CHANGELOG.md`, `site/index.md`, or `LICENSE`, even with `--force`.
+- It never changes `README.md`, `CHANGELOG.md`, `site/index.md`, the docs, or `LICENSE`, even with `--force`.
 - It doesn't add missing files, because you may have removed them on purpose.
 - It doesn't replace favicons, because a project may have its own.
 - It renames a setting that has a new name, such as `url`, which is now `page_url`, and doesn't ask first. The value, the comment, and the line's place stay the same. `check` and `build site` say when a setting has a new name.
@@ -148,7 +152,7 @@ For `README.md` and `site/index.md`, `check` compares only the `##` headings. It
 
 ## The GitHub repository
 
-`new`, `init`, `add github`, and `add site` print the commands that put a project on GitHub. Bartleby never runs them.
+`new`, `init`, `add github`, and `add site` print the commands that put a project on GitHub. So does `add docs`, when it adds the project page. Bartleby never runs them.
 
 - **No `origin` remote:** it prints `gh repo create` on every run until there's one, with `--private` because you can make a repository public later. It asks git, not GitHub, so it works offline, and GitHub gives the same answer for a missing repository as for a private one you can't see. In case the repository exists, it also prints how to connect the directory to it.
 - **An `origin` remote:** `new` prints `gh repo edit`, and the other commands print it only when they change one of the settings it uses. It's safe to run again. To change the topics, run `add github` with `--topics`, which also removes the ones you leave out. It finds those by comparing the new topics with the ones saved in `bartleby.toml`, not with GitHub. So if you delete a topic from the file by hand, or don't run the printed command, remove that topic on GitHub yourself.
@@ -159,7 +163,7 @@ A project hosted anywhere else gets no gh commands.
 
 ## The lockfile for actions
 
-GitHub's lockfile, `.github/workflows/actions.lock`, records the exact commit of each action that a workflow uses. Bartleby prints the commands that write it, and never runs them. `new`, `init`, `add github`, `add site`, and `update` read the lockfile to choose the step:
+GitHub's lockfile, `.github/workflows/actions.lock`, records the exact commit of each action that a workflow uses. Bartleby prints the commands that write it, and never runs them. `new`, `init`, `add github`, `add site`, `add docs`, and `update` read the lockfile to choose the step:
 
 - **No lockfile:** a command that writes a new workflow prints how to lock the actions. Locking is optional, so a command that finds the workflow already there doesn't print the step again.
 - **A lockfile that's missing an action the command wrote:** the command says to update the lockfile, which must list every action in a locked workflow. For example, `add github --force` puts Bartleby's versions of the actions back in `publish.yml`.

@@ -6,7 +6,7 @@ import MarkdownIt from "markdown-it";
 import { slugify } from "./slug.js";
 
 // HTML is allowed, so a page can hold a live demo.
-const markdown = new MarkdownIt({ html: true });
+export const markdown = new MarkdownIt({ html: true });
 
 // A long line in a code block scrolls. In Safari, the keyboard can scroll only
 // what it can focus, so each code block takes focus.
@@ -104,7 +104,11 @@ function isOnlyComments(html: string): boolean {
 	return html.replace(/<!--[\s\S]*?-->/g, "").trim() === "";
 }
 
-const isHeading = (token: Token | undefined, tag: string) =>
+/** True for a comment on its own, such as the guidance in a new page. */
+export const isComment = (token: Token) =>
+	token.type === "html_block" && isOnlyComments(token.content);
+
+export const isHeading = (token: Token | undefined, tag: string) =>
 	token?.type === "heading_open" && token.tag === tag && token.level === 0;
 
 /** Groups block tokens into parts, leaving out comments. */
@@ -120,7 +124,7 @@ function toParts(tokens: Token[], env: Record<string, unknown>): Part[] {
 		run = [];
 	};
 	for (const token of tokens) {
-		if (token.type === "html_block" && isOnlyComments(token.content)) continue;
+		if (isComment(token)) continue;
 		if (token.type === "html_block" && WIDE.test(token.content.trim())) {
 			flush();
 			parts.push({ html: token.content.trimEnd(), wide: true });
@@ -183,7 +187,7 @@ export function emptySections(source: string): string[] {
 }
 
 /** A heading's words, without images, links, or other markup. */
-function plainText(tokens: Token[]): string {
+export function plainText(tokens: Token[]): string {
 	return tokens
 		.map((token) => {
 			if (token.type === "text" || token.type === "code_inline")
@@ -220,8 +224,25 @@ export function titleText(source: string): string | undefined {
  * first ## heading.
  */
 export function parsePage(source: string): Page | undefined {
+	return toPage(markdown.parse(source, {}));
+}
+
+/** Changes the address of each link and image in a page's tokens to the one `link` returns. HTML stays as it is. */
+export async function changeLinks(
+	tokens: Token[],
+	link: (url: string, isImage: boolean) => Promise<string>,
+): Promise<void> {
+	for (const child of tokens.flatMap((token) => token.children ?? [])) {
+		const isImage = child.type === "image";
+		const name = isImage ? "src" : "href";
+		const url = child.attrGet(name);
+		if (url !== null) child.attrSet(name, await link(String(url), isImage));
+	}
+}
+
+/** The same as parsePage, for a page that's already in tokens. */
+export function toPage(tokens: Token[]): Page | undefined {
 	const env: Record<string, unknown> = {};
-	const tokens = markdown.parse(source, env);
 	const inline = (token: Token | undefined) => {
 		const children = token?.children ?? [];
 		return {

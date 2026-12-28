@@ -54,6 +54,8 @@ describe("the packed package", () => {
 	it("holds exactly package.json, README.md, LICENSE, dist/, assets/, and templates/", async () => {
 		const assets = [
 			"bartleby.css",
+			"docs.css",
+			"docs.js",
 			"fonts.css",
 			"copy-buttons.js",
 			"fonts/Charter-Regular.otf",
@@ -88,6 +90,8 @@ describe("the packed package", () => {
 			"site/index.md.njk",
 			"site/.github/workflows/pages.yml.njk",
 			"site/index.html.njk",
+			"site/docs.html.njk",
+			"site/docs.md.njk",
 			"steps/next-steps.md.njk",
 		];
 		// Anything else, such as a file left in dist/ from a removed source, fails.

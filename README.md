@@ -27,7 +27,9 @@ bartleby add icon                     # add favicon.svg, favicon.png, and apple-
 bartleby add changelog                # add CHANGELOG.md and RELEASING.md
 bartleby add github                   # add issue and pull request templates, dependabot.yml, and publish.yml
 bartleby add site                     # add site/index.md and a GitHub Pages workflow
-bartleby build site                   # build the project page from site/index.md into _site/
+bartleby add docs                     # add docs/index.md, and a project page if you don't have one
+bartleby build site                   # build the project page and docs into _site/
+bartleby preview site                 # serve the site in _site/ locally
 bartleby draft post <template>        # draft a blog post: note, build, essay, release, or farewell
 bartleby draft microblog <template>   # draft a Mastodon and Bluesky post: note, release, or farewell
 bartleby draft newsletter <template>  # draft a newsletter post: note, release, or farewell
@@ -47,6 +49,7 @@ These guides go further:
 
 - [Settings in bartleby.toml](docs/settings.md), to look up a setting or change one.
 - [Styles in bartleby.css](docs/styles.md), to look up a class or custom property.
+- [Add a docs site](docs/docs-site.md), to publish your docs next to your project page.
 - [Set up GitHub Pages with the gh CLI](docs/github-pages.md), to publish your project page.
 - [Set up publishing to npm and PyPI](docs/publishing.md), to publish a release when you push its tag.
 - [Lock the actions in your workflows](docs/locking-actions.md), to run the same code every time.

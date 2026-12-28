@@ -30,11 +30,12 @@
 	},
 	"overrides": [
 		{
-			"includes": ["test/snapshots/site/*.html", "scripts/widgets/demo.html"],
+			"includes": ["test/snapshots/site/*.html"],
 			"linter": {
 				"rules": {
 					"a11y": {
-						"noNoninteractiveTabindex": "off"
+						"noNoninteractiveTabindex": "off",
+						"useSemanticElements": "off"
 					}
 				}
 			}

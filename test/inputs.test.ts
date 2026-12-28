@@ -30,6 +30,7 @@ describe("outside a terminal", () => {
 	it.each<[string, string[]]>([
 		["new demo", SITE],
 		["add site", SITE],
+		["add docs", SITE],
 		["add readme", README],
 		["add icon", ICON],
 		["add changelog", ["--name"]],

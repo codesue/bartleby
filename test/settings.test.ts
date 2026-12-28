@@ -22,6 +22,7 @@ const SETTINGS: Record<TextSetting | ListSetting | BooleanSetting, true> = {
 	version: true,
 	repository: true,
 	page_url: true,
+	docs_directory: true,
 	styles_directory: true,
 	icons_directory: true,
 	retired_on: true,

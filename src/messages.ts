@@ -12,6 +12,7 @@ const TAGLINE_LENGTH = 100;
 
 const REPOSITORY = "https://github.com/codesue/bartleby";
 const PAGES_GUIDE = `${REPOSITORY}/blob/main/docs/github-pages.md`;
+const DOCS_GUIDE = `${REPOSITORY}/blob/main/docs/docs-site.md`;
 const PUBLISHING_GUIDE = `${REPOSITORY}/blob/main/docs/publishing.md`;
 const LOCKING_GUIDE = `${REPOSITORY}/blob/main/docs/locking-actions.md`;
 
@@ -46,9 +47,10 @@ export const help = {
 	/** At the end of the help for init, update, add, and each command under add. */
 	commitFirst:
 		"Commit your work first, so you can undo any changes Bartleby makes.",
-	/** Headings for what's listed under add, build, and draft. */
+	/** Headings for what's listed under add, build, preview, and draft. */
 	addHeading: "What you can add:",
 	buildHeading: "What you can build:",
+	previewHeading: "What you can preview:",
 	formatsHeading: "Formats:",
 	templatesHeading: "Templates:",
 	/** Each command's line in bartleby --help. The command's own help says more. */
@@ -56,7 +58,8 @@ export const help = {
 		new: "Start a new project in its own directory.",
 		init: "Add Bartleby to a project you already have.",
 		add: "Add one thing, such as a README or favicons.",
-		build: "Build the project page from site/index.md.",
+		build: "Build the project page and docs into _site/.",
+		preview: "Serve the site in _site/ locally.",
 		draft: "Draft a blog post, microblog post, or newsletter.",
 		release: "Set a new version and print the release steps.",
 		retire: "Mark a project as retired.",
@@ -178,6 +181,10 @@ export const help = {
 			pageUrl:
 				"The project page's address, such as https://you.github.io/project/, not the author's website. Shared links to the page and its social preview use it.",
 		},
+		docs: {
+			description:
+				"Add a docs site: docs/index.md to edit, and docs_directory in bartleby.toml. If the project has no project page, Bartleby adds that too, and asks what add site asks.",
+		},
 		github: {
 			description:
 				"Add .github/: issue templates, a pull request template, dependabot.yml, and a workflow that publishes to the registries when you push a version tag. Prints the gh commands that create the repository, or set its description, website, and topics, and never runs them.",
@@ -251,7 +258,15 @@ export const help = {
 		description: "Build output from files you edit, such as the project page.",
 		site: {
 			description:
-				"Build the project page from site/index.md into _site/, with its styles, fonts, favicons, and Copy buttons. Replaces its own files in _site/ without asking, and lists any others it finds there.",
+				"Build the project page from site/index.md into _site/, with its styles, fonts, favicons, and Copy buttons. If the project has docs, builds those too. Replaces its own files in _site/ without asking, and lists any others it finds there.",
+		},
+	},
+	preview: {
+		description:
+			"See how something looks before you publish it, such as the site in _site/.",
+		site: {
+			description:
+				"Serve the site in _site/ locally, and print a link to it. Build it first with bartleby build site.",
 		},
 	},
 	release: {
@@ -365,6 +380,9 @@ export const report = {
 		replace: (file: string, change: Change) =>
 			`Would replace ${file} (${describeChange(change)})`,
 		unchanged: (file: string) => `Would leave ${file} as it is (no changes)`,
+		/** A page in the docs directory that `index`, the docs' index.md, has no link to. */
+		notListed: (file: string, index: string) =>
+			`Would leave out ${file} (${index} doesn't list it)`,
 		skipExists: (file: string) =>
 			`Would skip ${file} (exists; use --force to replace it)`,
 		/** In a terminal, where the real run would ask before replacing the file. */
@@ -392,6 +410,8 @@ export const report = {
 		replace: (file: string, change: Change) =>
 			`Replaced ${file} (${describeChange(change)})`,
 		unchanged: (file: string) => `Left ${file} as it is (no changes)`,
+		notListed: (file: string, index: string) =>
+			`Left out ${file} (${index} doesn't list it)`,
 		skipExists: (file: string) =>
 			`Skipped ${file} (exists; use --force to replace it)`,
 		skipDeclined: (file: string) => `Skipped ${file} (you chose to keep it)`,
@@ -474,9 +494,39 @@ export const report = {
 	},
 	/** After a command writes the page, or update changes a project that has one. */
 	previewPage: {
-		text: "To preview the page, run bartleby build site and open _site/index.html.",
+		text: "To preview the page locally, run:",
+		commands: ["bartleby build site", "bartleby preview site"],
+	},
+	/**
+	 * After add docs writes `file`, the first page. A new project page has steps
+	 * of its own before this one.
+	 */
+	docsNext: (file: string, name: string, newPage: boolean): Step => ({
+		text: `${newPage ? "Before you publish the docs" : "Next"}, write the first page in ${file}. Describe how to install ${name} and try it, then list your other pages.`,
+		more: { text: "To learn more about writing docs:", link: DOCS_GUIDE },
+	}),
+	/** After add docs. `address` leads from site/ to the first page. */
+	linkDocs: (address: string): Step => ({
+		text: `To link to the docs from the project page, add this to site/index.md:\n  [Read the docs](${address})`,
+	}),
+	previewDocs: {
+		text: "To preview the page and docs locally, run:",
+		commands: ["bartleby build site", "bartleby preview site"],
 	},
 	freshCopy: { text: freshCopy },
+	/** While preview site runs. `url` is the local address of what's in `directory`. */
+	preview: (directory: string, url: string, docs: boolean) => {
+		const rows = docs
+			? [`  Project page: ${url}`, `  Docs:         ${url}docs/`]
+			: [`  ${url}`];
+		return [
+			`To see the site in ${directory}, open:`,
+			"",
+			...rows,
+			"",
+			"Press Ctrl+C to stop the server.",
+		].join("\n");
+	},
 	/** After init, in a project that keeps files of its own. */
 	checkNext: {
 		text: "To see how this project differs from Bartleby, run bartleby check.",
@@ -1244,6 +1294,14 @@ export const errors = {
 			`Leave out ${flag}, or also add ${choices}.`,
 			EXIT_USAGE,
 		),
+	/** For add docs, in a project that has a page. */
+	pageOnlyFlag: (flag: string) =>
+		new BartlebyError(
+			`Could not use ${flag}`,
+			"only a new project page uses it, and this project has site/index.md",
+			`Leave out ${flag}. To change a saved setting, edit bartleby.toml.`,
+			EXIT_USAGE,
+		),
 	noCommandToInstall: () =>
 		new BartlebyError(
 			"Could not use --install-globally",
@@ -1416,6 +1474,40 @@ export const errors = {
 			`Could not find a # title in ${file}`,
 			"the project page takes its title from it",
 			`Start ${file} with a line such as # Lantern, then run bartleby build site again.`,
+		),
+	/** From preview site. `file` is the site's first page, in `directory`. */
+	noBuiltSite: (file: string, directory: string) =>
+		new BartlebyError(
+			`Could not find ${file}`,
+			`bartleby preview site shows the site in ${directory}`,
+			"To add a page with Bartleby, run bartleby add site. To build it, run bartleby build site.",
+		),
+	/** `file` is the docs' index.md, which docs_directory in bartleby.toml says is there. */
+	noDocsContents: (file: string) =>
+		new BartlebyError(
+			`Could not find ${file}`,
+			"it's the contents of the docs, and docs_directory in bartleby.toml says where they are",
+			`Add ${file} with a list of links to your pages, or delete docs_directory, then run bartleby build site again.`,
+		),
+	noDocsTitle: (file: string) =>
+		new BartlebyError(
+			`Could not find a # title in ${file}`,
+			"its page in the docs takes its title from it",
+			`Start ${file} with a line such as # Install, then run bartleby build site again.`,
+		),
+	/** Two pages that `index`, the docs' index.md, lists. `address` is relative to the project page's. */
+	sameAddress: (file: string, other: string, address: string, index: string) =>
+		new BartlebyError(
+			`Could not build ${file}`,
+			`${other} has the same address on the site, ${address}`,
+			`Rename one of them, or take it off the list in ${index}, then run bartleby build site again.`,
+		),
+	/** `file` is site/index.md or a page in the docs, and `link` is the address in it. */
+	brokenLink: (file: string, link: string) =>
+		new BartlebyError(
+			`Could not build the page from ${file}`,
+			`it links to ${link}, and there's no such file`,
+			"Fix the link or add the file, then run bartleby build site again.",
 		),
 	/** A file in site/ has the same name as one build site writes itself. `directory` is _site/. */
 	siteFileClash: (file: string, output: string, directory: string) =>

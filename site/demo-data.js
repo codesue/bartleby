@@ -64,7 +64,9 @@ window.BARTLEBY_DEMO = {
 					"To change them with the gh CLI instead:",
 					"  https://github.com/codesue/bartleby/blob/main/docs/github-pages.md",
 					"",
-					"To preview the page, run bartleby build site and open _site/index.html."
+					"To preview the page locally, run:",
+					"  bartleby build site",
+					"  bartleby preview site"
 				],
 				"dryRun": []
 			},
@@ -181,7 +183,9 @@ window.BARTLEBY_DEMO = {
 					"To change them with the gh CLI instead:",
 					"  https://github.com/codesue/bartleby/blob/main/docs/github-pages.md",
 					"",
-					"To preview the page, run bartleby build site and open _site/index.html."
+					"To preview the page locally, run:",
+					"  bartleby build site",
+					"  bartleby preview site"
 				],
 				"dryRun": []
 			},

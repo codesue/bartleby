@@ -75,7 +75,7 @@ The workflow that `add github` writes links to the [publishing guide](../publish
 
 `bartleby check` and `bartleby update` share `src/commands/existing.ts`. It builds the same plans as `add`, then keeps only the files the project already has. It looks for styles in `styles_directory`, and in the directories `add styles` uses by default. It also reads the project's Bartleby version from the Pages workflow, the only place that records it. `update` changes only that version in the workflow, and `check` compares the rest. In both workflows, `keepActionVersions` in `src/workflows.ts` leaves the versions of actions to the project.
 
-When you add a command under `add`, add its plan to `existing.ts`.
+When you add a command under `add`, add its plan to `existing.ts`, unless it only writes a page for people to edit, as `add docs` does.
 
 For `check`, `src/commands/drift.ts` compares `package.json`, `pyproject.toml`, and the license file with `bartleby.toml`, and looks for the lockfile that `publish.yml` needs.
 
@@ -85,12 +85,16 @@ For `check`, `src/commands/drift.ts` compares `package.json`, `pyproject.toml`, 
 
 `src/social-preview.ts` draws the social preview the same way, with its text as paths from Charter. A character Charter doesn't have is left out, so the picture never depends on the fonts a computer has installed.
 
+## Docs
+
+`src/docs.ts` turns a project's docs into the parts of their pages: the groups in `index.md`, and each page's title, headings, and HTML. It uses the Markdown parser from `src/site.ts`. `src/commands/build/docs.ts` adds the pages to the plan for `build site`, and `src/commands/build/links.ts` works out where each link goes, on the project page too. [The project page](site.md#docs) covers what it builds.
+
 ## Add a command
 
 1. Write the command in `src/commands/`. Gather its values, build a `Plan`, and end with `runPlan`, or `runAddPlan` if it can replace a file in a project you already have. `src/commands/add/styles.ts` is the shortest example.
 2. Register it in `src/cli.ts`. Wrap it in `writes()` so it takes `--dry-run`, `--force`, and `--no-input`, or in `neverReplaces()` if it has no use for `--force`.
 3. Put its help text, report lines, and errors in `src/messages.ts`. Its line in `bartleby --help` goes in `help.summaries`.
-4. Add a line for it to the Usage block in `README.md`. A test fails until you do.
+4. Add a line for it to the Usage block in `README.md`, and add it to the list in `site/demo.js`, which Bartleby's page shows. Tests fail until you do.
 5. Add tests in `test/commands/` and a case in `test/dry-run.test.ts`. If the command can't go on without a value, add a case in `test/inputs.test.ts` too. See [Testing](testing.md).
 6. Add a line under Unreleased in `CHANGELOG.md`.
 
@@ -121,7 +125,7 @@ Each dependency earns its place:
 | @clack/prompts | Asks questions in a terminal |
 | nunjucks | Renders the templates. Its syntax is Jinja's, so the templates could move to a Python tool someday |
 | smol-toml | Reads and writes `bartleby.toml` |
-| markdown-it | Turns the project page's Markdown into HTML |
+| markdown-it | Turns the Markdown in the project page and the docs into HTML |
 | opentype.js | Reads glyph outlines from the bundled Charter font |
 | @resvg/resvg-js | Renders the favicon and social preview PNGs from SVG, with no system libraries |
 

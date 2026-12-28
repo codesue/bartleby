@@ -21,6 +21,10 @@ import { lineProblem, type TextQuestion } from "./prompter.js";
  */
 export type Needs = Record<string, unknown>;
 
+/** The flag for an option: --page-url for pageUrl. */
+export const flagFor = (key: string) =>
+	`--${key.replace(/[A-Z]/g, "-$&").toLowerCase()}`;
+
 /** The flags in `needs` with no value. */
 export function missingFlags(needs: Needs): string[] {
 	return Object.keys(needs).filter((flag) => needs[flag] === undefined);

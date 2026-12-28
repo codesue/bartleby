@@ -31,6 +31,7 @@ import {
 	describeFsError,
 	errors,
 	questions,
+	report,
 	taglineFixes,
 	warnings,
 } from "../../messages.js";
@@ -38,7 +39,13 @@ import { packageVersion } from "../../paths.js";
 import { Plan, runPlan, type WriteOptions } from "../../plan.js";
 import { NonInteractivePrompter } from "../../prompter.js";
 import { formatVersion, parseVersion } from "../../semver.js";
-import { emptySections, type Page, parsePage } from "../../site.js";
+import {
+	changeLinks,
+	emptySections,
+	markdown,
+	type Page,
+	toPage,
+} from "../../site.js";
 import {
 	drawSocialPreview,
 	missingCharacters,
@@ -52,6 +59,8 @@ import { projectVersion } from "../../versions.js";
 import { iconValues, planIcon, warnLowContrast } from "../add/icon.js";
 import { warnLongTagline } from "../add/site.js";
 import { planStyles } from "../add/styles.js";
+import { docsPlaces, notListed, planDocs, readDocs } from "./docs.js";
+import { type Site, siteLink } from "./links.js";
 
 /** site/index.md, or an error that says how to write it. */
 async function readPage(root: string): Promise<string> {
@@ -95,6 +104,22 @@ async function otherFiles(root: string, ctx: Context): Promise<string[]> {
 		else ctx.stderr.write(`${warnings.linkLeftOut(shownInSite(file))}\n`);
 	}
 	return files.sort();
+}
+
+/**
+ * Where each of these files in site/ goes in _site/, by its absolute path. A
+ * directory with an index.html is a page too, such as demo/.
+ */
+function sitePlaces(root: string, files: string[]): [string, string][] {
+	return files.flatMap((file): [string, string][] => {
+		const full = path.join(root, PAGE_DIRECTORY, file);
+		const place = file.split(path.sep).join("/");
+		if (path.basename(file) !== "index.html") return [[full, place]];
+		return [
+			[full, place],
+			[path.dirname(full), place.replace(/index\.html$/, "")],
+		];
+	});
 }
 
 /** A path relative to site/ as the reader sees it, such as site/images/shot.png. */
@@ -223,7 +248,8 @@ async function planSocialPreview(
 /**
  * Builds the project page into _site/: index.html from site/index.md and
  * site/head.html, with bartleby.css, fonts.css, the fonts, copy-buttons.js, the
- * favicons, and the social preview, and a copy of every other file in site/.
+ * favicons, and the social preview, the docs if the project has any, and a copy
+ * of every other file in site/. Names each page that the docs leave out.
  * Replaces files in _site/ without asking, because nobody edits them, and warns
  * about any it didn't write.
  */
@@ -231,8 +257,9 @@ export async function buildSite(options: WriteOptions, ctx: Context) {
 	const root = ctx.cwd;
 	const config = await readProjectConfig(root);
 	const source = await readPage(root);
-	const page = parsePage(source);
-	if (!page) throw errors.noSiteTitle(PAGE_FILE);
+	const tokens = markdown.parse(source, {});
+	const title = toPage(tokens)?.title;
+	if (title === undefined) throw errors.noSiteTitle(PAGE_FILE);
 	const [renamed] = oldNames(config);
 	if (renamed)
 		throw errors.renamedSetting(CONFIG_FILE, renamed.from, renamed.to);
@@ -240,7 +267,7 @@ export async function buildSite(options: WriteOptions, ctx: Context) {
 	if (missing.length > 0) throw errors.missingSettings(CONFIG_FILE, missing);
 	// Never ask, so the Pages workflow can't stall on a question.
 	const prompter = new NonInteractivePrompter();
-	const values = await pageSettings(config, page.title, { ...ctx, prompter });
+	const values = await pageSettings(config, title, { ...ctx, prompter });
 
 	const empty = emptySections(source);
 	if (empty.length > 0)
@@ -250,29 +277,54 @@ export async function buildSite(options: WriteOptions, ctx: Context) {
 	const version = await projectVersion(root, config);
 	const { accent } = values.icon;
 	const named = !accent.setting.startsWith("#");
-	const html = await renderHtml("site/index.html.njk", {
-		page,
-		...introParts(page),
+	// What the project page and the docs have in common.
+	const shared = {
 		tagline: values.tagline,
-		url: values.pageUrl,
 		socialPreview: {
 			url: new URL(SOCIAL_PREVIEW.file, values.pageUrl).href,
 			width: SOCIAL_PREVIEW.width,
 			height: SOCIAL_PREVIEW.height,
-			alt: `${page.title}: ${values.tagline}`,
+			alt: `${title}: ${values.tagline}`,
 		},
 		author: values.author,
 		authorWebsite: values.authorWebsite,
 		accentName: named ? accent.setting : null,
 		accentFill: named ? null : accent.fill,
-		head: head?.trim() || null,
 		version: version ?? null,
 		releaseLink: version ? releasePage(values.repository, version) : null,
 		bartlebyVersion: packageVersion(),
+	};
+	const out = path.join(root, SITE_DIRECTORY);
+	const plan = new Plan(root);
+	const docs = await readDocs(root, config);
+	const files = await otherFiles(root, ctx);
+	const pageFile = path.join(root, PAGE_FILE);
+	const site: Site = {
+		plan,
+		out,
+		places: new Map([
+			[pageFile, ""],
+			...sitePlaces(root, files),
+			...(docs ? docsPlaces(docs) : []),
+		]),
+		docs: docs?.directory,
+		repository: values.repository,
+	};
+	await changeLinks(tokens, (url, isImage) =>
+		siteLink(site, pageFile, url, isImage),
+	);
+	// The same page as before, now with the links it has on the site.
+	const page = toPage(tokens);
+	if (!page) throw errors.noSiteTitle(PAGE_FILE);
+	const html = await renderHtml("site/index.html.njk", {
+		...shared,
+		page,
+		...introParts(page),
+		url: values.pageUrl,
+		head: head?.trim() || null,
 	});
 
-	const out = path.join(root, SITE_DIRECTORY);
-	const plan = new Plan(root).write(path.join(out, "index.html"), html);
+	plan.write(path.join(out, "index.html"), html);
 	await planStyles(plan, out);
 	warnLowContrast(accent, contrastFixes.rebuild(CONFIG_FILE), ctx);
 	planIcon(plan, out, values.icon);
@@ -280,7 +332,7 @@ export async function buildSite(options: WriteOptions, ctx: Context) {
 		plan,
 		out,
 		{
-			name: page.title,
+			name: title,
 			tagline: values.tagline,
 			address: shownAddress(values.pageUrl),
 		},
@@ -289,8 +341,18 @@ export async function buildSite(options: WriteOptions, ctx: Context) {
 		ctx,
 	);
 
+	if (docs) {
+		const docsValues = { ...shared, name: title, pageUrl: values.pageUrl };
+		await planDocs(docs, site, docsValues, ctx);
+		// On stderr, like a warning, in case the page was left out by mistake.
+		const lines = options.dryRun ? report.dryRun : report.done;
+		const index = plan.display(path.join(docs.directory, "index.md"));
+		for (const file of await notListed(docs))
+			ctx.stderr.write(`${lines.notListed(plan.display(file), index)}\n`);
+	}
+
 	const written = new Set(plan.files.map((file) => file.path));
-	for (const file of await otherFiles(root, ctx)) {
+	for (const file of files) {
 		const target = path.join(out, file);
 		const shown = shownInSite(file);
 		if (written.has(target))

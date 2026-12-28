@@ -2,6 +2,7 @@
 // call it directly; bin.ts calls it with the real terminal.
 import { Command, CommanderError, type ErrorOptions, Option } from "commander";
 import { addChangelog } from "./commands/add/changelog.js";
+import { addDocs } from "./commands/add/docs.js";
 import { addGithub } from "./commands/add/github.js";
 import { addIcon } from "./commands/add/icon.js";
 import { addReadme } from "./commands/add/readme.js";
@@ -18,6 +19,7 @@ import {
 } from "./commands/draft/draft.js";
 import { initProject } from "./commands/init.js";
 import { newProject } from "./commands/new.js";
+import { previewSite } from "./commands/preview/site.js";
 import { release } from "./commands/release.js";
 import { retire } from "./commands/retire.js";
 import { updateProject } from "./commands/update.js";
@@ -49,7 +51,7 @@ function neverReplaces(command: Command): Command {
 		.addOption(new Option("--no-input", help.noInput));
 }
 
-/** Adds the flags for what a README says about a project, which add readme, add site, init, and new take. */
+/** Adds the flags for what a README says about a project, which add readme, add site, add docs, init, and new take. */
 function readmeOptions(command: Command): Command {
 	return command
 		.option("--name <name>", help.add.readme.name)
@@ -58,7 +60,7 @@ function readmeOptions(command: Command): Command {
 		.option("--author <name>", help.add.readme.author);
 }
 
-/** Adds the README flags and the flags for the project page, which add site, init, and new take. */
+/** Adds the README flags and the flags for the project page, which add site, add docs, init, and new take. */
 function siteOptions(command: Command): Command {
 	return readmeOptions(command)
 		.option("--author-website <url>", help.add.site.authorWebsite)
@@ -241,6 +243,12 @@ export function buildProgram(outerCtx: Context): Command {
 		await addSite(options, ctx);
 	});
 
+	writes(
+		siteOptions(add.command("docs").description(help.add.docs.description)),
+	).action(async (options) => {
+		await addDocs(options, ctx);
+	});
+
 	for (const command of [add, ...add.commands])
 		command.addHelpText("after", `\n${help.commitFirst}`);
 
@@ -259,6 +267,22 @@ export function buildProgram(outerCtx: Context): Command {
 		.addOption(new Option("--dry-run", help.dryRun))
 		.action(async (options) => {
 			await buildSite(options, ctx);
+		});
+
+	const preview = program
+		.command("preview")
+		.summary(help.summaries.preview)
+		.description(help.preview.description)
+		.usage("<command> [options]")
+		.commandsGroup(help.previewHeading)
+		.helpCommand(false);
+
+	// preview only reads, and has nothing to choose, so it takes no flags.
+	preview
+		.command("site")
+		.description(help.preview.site.description)
+		.action(async () => {
+			await previewSite(ctx);
 		});
 
 	const draft = program

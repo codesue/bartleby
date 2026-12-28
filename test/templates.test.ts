@@ -115,6 +115,11 @@ const samples: Record<string, Sample> = {
 		values: { ...readme, license: null },
 		snapshot: "readme/README.md",
 	},
+	"first page of the docs": {
+		template: "site/docs.md.njk",
+		values: { name: readme.name, summary: readme.summary },
+		snapshot: "site/docs.md",
+	},
 	"README with a license": {
 		template: "readme/README.md.njk",
 		values: { ...readme, license: mit },

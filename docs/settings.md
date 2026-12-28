@@ -52,6 +52,7 @@ These describe the project in its README, on its page, and on GitHub.
 | `summary` | A few sentences about the project | Text |
 | `repository` | Where the code is | A full address, such as `"https://github.com/you/lantern"` |
 | `page_url` | Where the project page is | A full address, such as `"https://you.github.io/lantern/"` |
+| `docs_directory` | Where the docs are, for [a docs site](docs-site.md) next to the project page | A directory in the project, such as `"docs"` |
 | `topics` | The repository's topics on GitHub | A list of up to 20, or `[]` for none. Use lowercase letters, numbers, and hyphens. |
 | `license` | The license that Bartleby added | `"MIT"` or `"Apache-2.0"` |
 

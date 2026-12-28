@@ -71,7 +71,12 @@ jobs:
           b add changelog --no-input
           b add github --repository https://github.com/codesue/bartleby-rc-test-placeholder --registries npm --topics css,fonts --no-input
           b add site --author-website https://suzenfylke.com --repository https://github.com/codesue/bartleby-rc-test-placeholder --page-url https://codesue.github.io/bartleby-rc-test-placeholder/ --no-input
+          b add docs --no-input
           b build site
+          # preview site runs until it's stopped, so this gets a page from it first.
+          bartleby preview site &
+          curl --silent --show-error --fail --retry 5 --retry-connrefused --output /dev/null http://localhost:1853/bartleby-rc-test-placeholder/docs/
+          kill $!
           b update --no-input
           b check
 

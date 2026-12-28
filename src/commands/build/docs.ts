@@ -1,0 +1,166 @@
+import { readdir } from "node:fs/promises";
+import path from "node:path";
+import { type ProjectConfig, textSetting } from "../../config.js";
+import type { Context } from "../../context.js";
+import {
+	type DocsGroup,
+	type DocsLink,
+	type DocsPage,
+	docsContents,
+	parseDocsPage,
+} from "../../docs.js";
+import { readIfExists } from "../../files.js";
+import { pathToLink } from "../../link-paths.js";
+import { errors, warnings } from "../../messages.js";
+import { readAsset } from "../../paths.js";
+import { renderHtml } from "../../templates.js";
+import { DOCS_OUT, linkBetween, type Site, siteLink } from "./links.js";
+
+/**
+ * Where a page goes in _site/: docs/guides/install/ for guides/install.md. An
+ * index or README is its directory's page.
+ */
+const pagePlace = (file: string) =>
+	`${DOCS_OUT}${file.replace(/\.md$/i, "")}/`.replace(
+		/\/(index|README)\/$/,
+		"/",
+	);
+
+/** The values the docs share with the project page. */
+interface DocsValues {
+	pageUrl: string;
+	[value: string]: unknown;
+}
+
+export interface Docs {
+	/** The docs directory, as an absolute path. */
+	directory: string;
+	/** index.md's text. */
+	index: string;
+	/** The contents: index.md, then the groups it lists. */
+	groups: DocsGroup[];
+	/** Every page in the contents, in order. */
+	pages: DocsLink[];
+}
+
+/** Fails when two pages would have the same address, such as guides.md and guides/index.md. */
+function checkAddresses(pages: DocsLink[], directory: string): void {
+	const files = new Map<string, string>();
+	for (const { file } of pages) {
+		const place = pagePlace(file);
+		const other = files.get(place);
+		if (other !== undefined)
+			throw errors.sameAddress(
+				`${directory}/${file}`,
+				`${directory}/${other}`,
+				place,
+				`${directory}/index.md`,
+			);
+		files.set(place, file);
+	}
+}
+
+/**
+ * The project's docs, from the directory in docs_directory: index.md, and the
+ * pages it lists. Without that setting, a project has no docs.
+ */
+export async function readDocs(
+	root: string,
+	config: ProjectConfig,
+): Promise<Docs | undefined> {
+	const saved = textSetting(config, "docs_directory");
+	if (saved === undefined) return undefined;
+	const directory = path.resolve(root, saved);
+	const file = path.join(directory, "index.md");
+	const shown = path.relative(root, file).split(path.sep).join("/");
+	const index = await readIfExists(file, shown);
+	if (index === undefined) throw errors.noDocsContents(shown);
+	const groups = docsContents(index);
+	const start: DocsLink = { file: "index.md", title: "Getting started" };
+	// The first page starts the contents, above the groups.
+	if (groups[0]?.label === "") groups[0].pages.unshift(start);
+	else groups.unshift({ label: "", pages: [start] });
+	const pages = groups.flatMap((group) => group.pages);
+	checkAddresses(pages, path.posix.dirname(shown));
+	return { directory, index, groups, pages };
+}
+
+/** Where each page goes in _site/, by its file's absolute path. */
+export function docsPlaces({ directory, pages }: Docs): [string, string][] {
+	return pages.map(({ file }) => [
+		path.resolve(directory, file),
+		pagePlace(file),
+	]);
+}
+
+/** The Markdown files in the docs directory that index.md doesn't list, as absolute paths. */
+export async function notListed({ directory, pages }: Docs): Promise<string[]> {
+	const listed = new Set(
+		pages.map(({ file }) => path.resolve(directory, file)),
+	);
+	const files = await readdir(directory, { recursive: true });
+	return files
+		.filter((file) => /\.md$/i.test(file))
+		.map((file) => path.join(directory, file))
+		.filter((file) => !listed.has(file))
+		.sort();
+}
+
+/**
+ * Plans the docs in _site/: a page for index.md and one for each page it lists,
+ * with docs.css, docs.js, and the images they use. Warns about a section with
+ * nothing in it, which the page leaves out.
+ */
+export async function planDocs(
+	{ directory, index, groups, pages }: Docs,
+	site: Site,
+	values: DocsValues,
+	ctx: Context,
+): Promise<void> {
+	const { plan, out } = site;
+	const parsed: { link: DocsLink; page: DocsPage }[] = [];
+	for (const link of pages) {
+		const file = path.resolve(directory, link.file);
+		const shown = plan.display(file);
+		const isIndex = link.file === "index.md";
+		const source = isIndex ? index : await readIfExists(file, shown);
+		if (source === undefined)
+			throw errors.brokenLink(
+				plan.display(path.join(directory, "index.md")),
+				link.file,
+			);
+		const page = await parseDocsPage(
+			source,
+			(url, isImage) => siteLink(site, file, url, isImage),
+			isIndex,
+		);
+		if (!page) throw errors.noDocsTitle(shown);
+		if (page.empty.length > 0)
+			ctx.stderr.write(`${warnings.emptySections(shown, page.empty)}\n`);
+		parsed.push({ link, page });
+	}
+
+	for (const asset of ["docs.css", "docs.js"])
+		plan.write(path.join(out, DOCS_OUT, asset), await readAsset(asset));
+	for (const [i, { link, page }] of parsed.entries()) {
+		const place = pagePlace(link.file);
+		const linkTo = (to: DocsLink | undefined) =>
+			to
+				? { title: to.title, href: linkBetween(place, pagePlace(to.file)) }
+				: null;
+		const html = await renderHtml("site/docs.html.njk", {
+			...values,
+			page,
+			url: new URL(pathToLink(place), values.pageUrl).href,
+			// From this page to the docs directory, and so to the project page above it.
+			up: "../".repeat(place.split("/").length - 2),
+			groups: groups.map(({ label, pages }) => ({
+				label,
+				pages: pages.map((to) => ({ ...linkTo(to), current: to === link })),
+			})),
+			previous: linkTo(pages[i - 1]),
+			next: linkTo(pages[i + 1]),
+		});
+		plan.write(path.join(out, place, "index.html"), html);
+	}
+}

@@ -1,6 +1,6 @@
 # The project page
 
-Every Bartleby project can have a one-page site. You write the page in Markdown, and `bartleby build site` turns it into HTML in Bartleby's look. This guide covers how that works, and how Bartleby's own page and its demo are built.
+Every Bartleby project can have a one-page site, with docs next to it. You write them in Markdown, and `bartleby build site` turns them into HTML in Bartleby's look. This guide covers how that works, and how Bartleby's own page and its demo are built.
 
 ## What a project commits, and what's built
 
@@ -14,6 +14,7 @@ GitHub's `.gitignore` for Python ignores `site/`, because MkDocs builds into it.
 - `bartleby.css`, `fonts.css`, the fonts, and `copy-buttons.js`, from Bartleby's package
 - the favicons, from the project's initial and accent
 - `social-preview.png`, the picture a shared link to the page shows
+- `docs/`, if `bartleby.toml` has a `docs_directory`
 - every other file in `site/`, as it is
 
 It replaces files in `_site/` without asking, since nobody edits them. It never deletes one, so a file you remove from `site/` stays in your local `_site/` until you delete it. `build site` warns which files in `_site/` it didn't write. The published page doesn't have them, because the workflow builds into an empty `_site/`.
@@ -31,11 +32,13 @@ The page follows one simple shape:
 
 A code block takes keyboard focus, so people can scroll a long line without a mouse. Bartleby changes only code blocks written in Markdown. In your own HTML, add `tabindex="0"` to a `<pre>` that can scroll. Biome warns against that attribute, so `biome.json` turns the rule off for the HTML that needs it.
 
-`copy-buttons.js` puts each block of code in a box with a Copy button. It leaves out code in a wide part or in a custom element, such as a live demo's. The [styles guide](../styles.md#copy-buttons) has the rules.
+`copy-buttons.js` puts each block of code in a box with a Copy button, on the page and in the docs. It leaves out code in a wide part or in a custom element, such as a live demo's. The [styles guide](../styles.md#copy-buttons) has the rules.
 
 HTML is allowed anywhere, so a page can hold a live demo. An HTML comment on its own, such as the guidance in a new page, is left out. So is a section with nothing in it but comments, and `build site` warns which ones.
 
 Every page is marked as English, with `lang="en"`. The templates and the byline are in English, and there's no setting to change it.
+
+A link or image in the Markdown leads to a file in the project, so it works on GitHub too. On the site, it goes to that file's page or copy, or else to the file on GitHub. `build site` stops at a link to a file that doesn't exist. `src/commands/build/links.ts` has these rules, and the docs follow them too. HTML in a page stays as it is, so its addresses are the ones on the site.
 
 ### Add to the page's head
 
@@ -46,7 +49,33 @@ For a script, a stylesheet, or a tag that belongs in `<head>`, put its HTML in `
 <script src="demo.js" defer></script>
 ```
 
-`build site` puts it at the end of `<head>`, after `bartleby.css`, so its styles can override Bartleby's. It uses the file as it is, and doesn't copy it into `_site/`.
+`build site` puts it at the end of `<head>`, after `bartleby.css`, so its styles can override Bartleby's. It uses the file as it is, and doesn't copy it into `_site/`. The docs pages don't use it.
+
+## Docs
+
+With `docs_directory = "docs"` in `bartleby.toml`, `build site` also turns `docs/index.md` and each page it lists into HTML in `_site/docs/`. [Add a docs site](../docs-site.md) says how to write one. A project has to ask for this, because plenty of projects have a `docs/index.md` that another tool builds, such as MkDocs.
+
+Three files make up the design:
+
+- `templates/site/docs.html.njk` lays out every page.
+- `assets/docs.css` holds only the layout. Its colors, fonts, sizes, and Copy buttons come from `bartleby.css`.
+- `assets/docs.js` starts a long list of contents at the page you're on. Without JavaScript, the list starts at the top, and everything else works.
+
+On a narrow window, the contents are a card over the page. It's a popover, which the browser opens and closes.
+
+A comment on its own, and a section with nothing in it but comments, are left out of the docs as they are on the project page.
+
+### Addresses
+
+`install.md` becomes `docs/install/index.html`, so its address is `docs/install/`. That doesn't change if the project moves its docs to Astro. If two pages would have the same address, `build site` stops and names them both.
+
+Every link is relative, so the site works at any address. A heading's id follows GitHub's rules rather than `src/slug.ts`, so a link such as `settings.md#look-up-a-setting` works on GitHub and on the site. The ids in the template start with `docs-`, so they don't match a heading's.
+
+### Preview
+
+An address such as `docs/install/` needs a server, and `bartleby preview site` is one. `src/server.ts` uses the server that comes with Node, and runs only locally.
+
+It serves `_site/` at the path in `page_url`, such as `/project/`, so a link that would break on GitHub Pages breaks there too. With no `page_url`, it serves the site at `/`. If its port, 1853, is taken, it uses a free one.
 
 ## Shared links
 
@@ -75,7 +104,7 @@ Replace the workflow's `npx` line with your own steps, such as `npm ci` and then
 
 Don't build the demo into `_site/` before you run `bartleby build site`. Bartleby can't tell a demo's file from one left over from an earlier build. It would warn about the demo's files every time, even in a fresh checkout.
 
-If a script has to add files to `_site/` itself, have it delete `_site/`, run `bartleby build site`, and then add them.
+If a script has to add files to `_site/` itself, have it delete `_site/`, run `bartleby build site`, and then add them. `bartleby preview site` shows the result, because it doesn't build again.
 
 To give the script Bartleby, add `@codesue/bartleby` to the project's `devDependencies`. From then on, `bartleby update` doesn't set the version the workflow runs, and `bartleby check` says that it didn't compare the workflow.
 
@@ -89,17 +118,11 @@ npm run site
 
 Then open `_site/index.html` in a browser.
 
-### The widgets
+### The page's HTML
 
-The page's words are in `site/index.md`. The HTML for the demo, The look, and the voice checker is in `scripts/widgets/`. We keep it out of the Markdown because, outside a wide part, Markdown can break HTML that's indented or has blank lines. A line in `site/index.md` marks where each one goes:
+The HTML for the demo, The look, and the voice checker is in `site/index.md`, with the page's words. `site/demo.js` finds elements by their `id`, so keep the two in step. The script also has the list of commands under Install. `test/own-page.test.ts` fails if an element or a command is missing.
 
-```html
-<div class="wide" data-widget="demo"></div>
-```
-
-After `bartleby build site`, `npm run site` runs `scripts/add-widgets.ts`, which replaces that line with `scripts/widgets/demo.html`. It fails if a marker and the files don't match. Without this step, the page has gaps where the widgets go, so build it with `npm run site`, not `bartleby build site`.
-
-`site/demo.js` finds elements by their `id`, so keep the two in step. `test/add-widgets.test.ts` fails if one is missing.
+The voice checker isn't wide, so Markdown ends its HTML at a blank line. Keep blank lines out of it.
 
 ### The Writing section
 

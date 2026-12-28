@@ -11,7 +11,12 @@ import type { Context } from "../context.js";
 import { type NamedLicense, projectDetails } from "../details.js";
 import { exists, PAGE_DIRECTORY, PAGE_FILE, README_FILE } from "../files.js";
 import { pageIgnoredBy, planSiteIgnore } from "../gitignore.js";
-import { checkMissing, type Needs, repositoryValue } from "../inputs.js";
+import {
+	checkMissing,
+	flagFor,
+	type Needs,
+	repositoryValue,
+} from "../inputs.js";
 import {
 	type KnownLicense,
 	licenseByName,
@@ -170,10 +175,6 @@ async function chooseWhat(
 	});
 	return CHOICES.filter((choice) => answer.includes(choice));
 }
-
-/** The flag for an option: --page-url for pageUrl. */
-const flagFor = (key: string) =>
-	`--${key.replace(/[A-Z]/g, "-$&").toLowerCase()}`;
 
 /** Fails on a flag that nothing being added uses, rather than ignoring it. */
 function checkFlags(options: InitOptions, chosen: Choice[]): void {

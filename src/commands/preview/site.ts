@@ -1,0 +1,27 @@
+import type { Server } from "node:http";
+import path from "node:path";
+import { readProjectConfig } from "../../config.js";
+import type { Context } from "../../context.js";
+import { exists } from "../../files.js";
+import { SITE_DIRECTORY } from "../../gitignore.js";
+import { pageUrl, savedAddress } from "../../inputs.js";
+import { errors, report } from "../../messages.js";
+import { serve } from "../../server.js";
+
+/**
+ * Serves what's in _site/, whether Bartleby or another tool built it, at the
+ * path it'll have once it's published, or at / with no page_url saved. Builds
+ * nothing. Bartleby keeps running until the server closes, which Ctrl+C does.
+ */
+export async function previewSite(ctx: Context): Promise<Server> {
+	const directory = path.join(ctx.cwd, SITE_DIRECTORY);
+	if (!(await exists(path.join(directory, "index.html"))))
+		throw errors.noBuiltSite(`${SITE_DIRECTORY}index.html`, SITE_DIRECTORY);
+	const config = await readProjectConfig(ctx.cwd);
+	const address = savedAddress(config, "page_url");
+	const base = address ? new URL(".", pageUrl(address)).pathname : "/";
+	const hasDocs = await exists(path.join(directory, "docs", "index.html"));
+	const { server, url } = await serve(directory, base);
+	ctx.stdout.write(`${report.preview(SITE_DIRECTORY, url, hasDocs)}\n`);
+	return server;
+}

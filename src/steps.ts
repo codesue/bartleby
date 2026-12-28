@@ -12,7 +12,7 @@ import { render } from "./templates.js";
 export interface Step {
 	text: string;
 	/** The commands to run, in order. */
-	commands?: string[];
+	commands?: readonly string[];
 	/** A page to open. */
 	link?: string;
 	/** A second part, such as another way to do it, or where to learn more. */
