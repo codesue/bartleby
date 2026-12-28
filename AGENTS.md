@@ -14,7 +14,7 @@ npm test
 Run the extra checks that [docs/dev/README.md](docs/dev/README.md) lists for changes to the package, the page, or the demo. Keep these in step with the code in the same change:
 
 - the README's Usage block, when a command or its arguments change
-- `site/demo-data.js`, through `npm run demo`, when `new` or `add icon` print or write something new
+- `site/demo-data.js`, through `npm run demo:record`, when `new` or `add icon` print or write something new
 - a line under Unreleased in `CHANGELOG.md`, for a change people will notice
 - the guides in `docs/dev/`, when they no longer match
 

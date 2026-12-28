@@ -159,7 +159,7 @@ The demo on the page is a simulation in `site/demo.js`. It doesn't run Bartleby.
 `scripts/demo-data.ts` makes that recording. It runs `bartleby new` and `bartleby add icon` with sample values, then swaps the values for markers that the demo fills in with what someone types. Rerecord it after you change anything those commands print or write:
 
 ```sh
-npm run demo
+npm run demo:record
 ```
 
 `test/demo-data.test.ts` fails until you do, so the demo can't fall behind.

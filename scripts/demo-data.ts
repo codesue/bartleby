@@ -1,6 +1,6 @@
 // Records what bartleby new and bartleby add icon print and write, for the
 // Try it demo on Bartleby's own page, and writes it to site/demo-data.js.
-// Run it with: npm run demo (it builds Bartleby first).
+// Run it with: npm run demo:record (it builds Bartleby first).
 // test/demo-data.test.ts fails when site/demo-data.js is out of date.
 //
 // The commands run in a temporary directory with the demo's sample values. The
@@ -523,7 +523,7 @@ export async function demoData(run: Run): Promise<DemoData> {
 /** site/demo-data.js: the data as JSON, which demo.js reads from window.BARTLEBY_DEMO. */
 export function demoScript(data: DemoData): string {
 	return [
-		"// Written by scripts/demo-data.ts. Don't edit it: run npm run demo instead.",
+		"// Written by scripts/demo-data.ts. Don't edit it: run npm run demo:record instead.",
 		`window.BARTLEBY_DEMO = ${JSON.stringify(data, null, "\t")};`,
 		"",
 	].join("\n");

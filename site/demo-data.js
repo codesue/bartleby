@@ -1,4 +1,4 @@
-// Written by scripts/demo-data.ts. Don't edit it: run npm run demo instead.
+// Written by scripts/demo-data.ts. Don't edit it: run npm run demo:record instead.
 window.BARTLEBY_DEMO = {
 	"new": {
 		"plain": {

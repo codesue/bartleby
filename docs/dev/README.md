@@ -46,7 +46,7 @@ A few kinds of change need one more check:
 - **What `new` or `add icon` prints or writes.** Rerecord the demo on Bartleby's page:
 
   ```sh
-  npm run demo
+  npm run demo:record
   ```
 
 - **The actions in a workflow**, in `.github/workflows/`. Update the lockfile with GitHub's [gh-actions-lock](https://github.com/github/gh-actions-lock) extension:

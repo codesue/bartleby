@@ -13,7 +13,7 @@ describe("site/demo-data.js", () => {
 		const current = demoScript(await demoData(run));
 		expect(
 			current,
-			"site/demo-data.js is out of date. Run npm run demo to update it, then commit it.",
+			"site/demo-data.js is out of date. Run npm run demo:record to update it, then commit it.",
 		).toBe(committed);
 	});
 });
