@@ -33,6 +33,7 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 
 ### Fixed
 
+- `bartleby build site` leaves out a directory that a link in `site/` leads to, whichever version of Node you use. Before, on newer versions of Node 26, such as 26.15.1, it said that it left the link out, but copied the directory's files into `_site/` anyway. If your `site/` has a link like that, look for those files in `_site/` and delete them.
 - `bartleby check` and `bartleby update` leave the versions of the actions in your workflows to you and Dependabot. Before, `check` listed a version that Dependabot had moved as a difference, and `update` could move it back.
 - If your license file and the `license` setting don't match, Bartleby uses the file, and `bartleby check` lists the difference. Before, Bartleby used the setting, so a new README could name a license you'd replaced.
 - In `bartleby.css`, `hidden` hides any element. Before, buttons, labels, tags, sections, the list of posts, and the footer stayed on the page.

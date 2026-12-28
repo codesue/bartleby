@@ -252,6 +252,8 @@ describe("bartleby build site", () => {
 		expect(result.stderr).toBe(
 			"Warning: the page leaves out site/assets, because it's a link that doesn't lead to a file. To include what it leads to, put a copy in site/ instead.\n",
 		);
+		const built = await snapshotTree(path.join(dir, "_site"));
+		expect(built.has("assets/logo.svg")).toBe(false);
 	});
 
 	it("says what it would write when there's no _site/ yet, with --dry-run", async () => {

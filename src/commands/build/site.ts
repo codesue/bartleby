@@ -1,3 +1,4 @@
+import type { Dirent } from "node:fs";
 import { readdir, stat } from "node:fs/promises";
 import path from "node:path";
 import type { Font } from "opentype.js";
@@ -73,12 +74,26 @@ async function readPage(root: string): Promise<string> {
  * Everything in `directory` and the directories in it. It doesn't look inside
  * a link. `shown` is the directory as the reader sees it, such as site/.
  */
-async function directoryEntries(directory: string, shown: string) {
+async function directoryEntries(
+	directory: string,
+	shown: string,
+): Promise<Dirent[]> {
+	// Not readdir's recursive option, which looks inside links in some versions of Node.
+	const entries: Dirent[] = [];
+	const directories = [directory];
 	try {
-		return await readdir(directory, { recursive: true, withFileTypes: true });
+		// The loop also reaches the directories added along the way.
+		for (const current of directories) {
+			for (const entry of await readdir(current, { withFileTypes: true })) {
+				entries.push(entry);
+				if (entry.isDirectory())
+					directories.push(path.join(current, entry.name));
+			}
+		}
 	} catch (error) {
 		throw errors.cannotReadFile(shown, describeFsError(error, "read"));
 	}
+	return entries;
 }
 
 /** The files in site/ that become part of index.html, so they aren't copied. */
