@@ -67,6 +67,55 @@ function compareLines(before: string[], after: string[]): DiffLine[] {
 	return lines;
 }
 
+/**
+ * The fewest lines to add and remove to turn one file into the other, from
+ * Myers' O(ND) algorithm. It takes the fewest steps when little has changed.
+ */
+function fewestChanges(before: string[], after: string[]): number {
+	// A path is at x lines into before and y lines into after. Its diagonal is
+	// x - y: removing a line moves it up one, and adding a line moves it down one.
+	// reached[diagonal + offset] is the largest x any path has reached there.
+	const offset = after.length + 1;
+	const reached = new Int32Array(before.length + after.length + 3);
+	const reachedOn = (diagonal: number) => reached[diagonal + offset] ?? 0;
+
+	let lowest = 0;
+	let highest = 0;
+	for (let changes = 0; ; changes++) {
+		let nextLowest = lowest - 1;
+		let nextHighest = highest + 1;
+		for (let diagonal = lowest; diagonal <= highest; diagonal += 2) {
+			const afterAdding = reachedOn(diagonal + 1);
+			const afterRemoving = reachedOn(diagonal - 1) + 1;
+			let x: number;
+			if (diagonal === -changes) x = afterAdding;
+			else if (diagonal === changes) x = afterRemoving;
+			else x = Math.max(afterAdding, afterRemoving);
+			let y = x - diagonal;
+			// Lines that match cost nothing.
+			while (x < before.length && y < after.length && before[x] === after[y]) {
+				x++;
+				y++;
+			}
+			reached[diagonal + offset] = x;
+
+			const beforeDone = x === before.length;
+			const afterDone = y === after.length;
+			if (beforeDone && afterDone) return changes;
+			// At the end of one file, only the other's lines are left. Diagonals
+			// farther out can't be shorter, so skip them. This keeps the work
+			// within the limit when one file is much longer than the other.
+			if (afterDone) nextLowest = diagonal + 1;
+			if (beforeDone) {
+				nextHighest = diagonal - 1;
+				break;
+			}
+		}
+		lowest = nextLowest;
+		highest = nextHighest;
+	}
+}
+
 /** Lines the two files share, ignoring order. Used for very large files. */
 function sharedLineCount(a: string[], b: string[]): number {
 	const counts = new Map<string, number>();
@@ -91,11 +140,10 @@ export function measureChange(existing: Buffer, next: Buffer): Change {
 		const shared = sharedLineCount(before, after);
 		return { added: after.length - shared, removed: before.length - shared };
 	}
-	const lines = compareLines(before, after);
-	return {
-		added: lines.filter((line) => line.kind === "added").length,
-		removed: lines.filter((line) => line.kind === "removed").length,
-	};
+	// Changes are added + removed, and after.length - before.length is added - removed.
+	const changes = fewestChanges(before, after);
+	const longer = after.length - before.length;
+	return { added: (changes + longer) / 2, removed: (changes - longer) / 2 };
 }
 
 /**

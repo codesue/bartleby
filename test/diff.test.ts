@@ -12,6 +12,17 @@ describe("measureChange", () => {
 		});
 	});
 
+	it("counts changes near the top and the bottom of a long file", () => {
+		const lines = Array.from({ length: 1500 }, (_, i) => `line ${i}`);
+		const edited = [...lines];
+		edited.splice(1490, 1, "new near the bottom", "and another");
+		edited.splice(5, 1, "new near the top");
+		expect(change(lines.join("\n"), edited.join("\n"))).toEqual({
+			added: 3,
+			removed: 2,
+		});
+	});
+
 	it("ignores a final newline and Windows line endings", () => {
 		expect(change("a\nb", "a\r\nb\r\n")).toEqual({ added: 0, removed: 0 });
 	});
