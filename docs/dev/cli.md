@@ -54,6 +54,8 @@ A warning never stops a command. What Bartleby does depends on whether it can as
 - **In a terminal,** it asks before it writes something you'd probably want to change first: an accent that makes the icon's letter hard to read, a license with no license file, or unreleased changes in a project you're retiring. The default answer is No.
 - **Outside a terminal, or with `--no-input`,** it warns you and writes the files, in every command. The warning says how to fix the files after they're written, such as a command to run again with `--force`. In a dry run, it says what to change before the real run.
 
+A command that changes the name, tagline, summary, or author in `bartleby.toml` warns you if `README.md` no longer matches. It looks for the value that was in `bartleby.toml` before. If the README has that value and not the new one, the command names it in a warning, even in a terminal. It never corrects the README for you, and says nothing if it replaced the README. If a dry run can't tell whether you'd replace the README, it leaves the warning out.
+
 `build site` never asks, so it always warns. `add icon` doesn't ask about an accent that's already saved in `bartleby.toml`, so it warns about that one too.
 
 When `build site` finishes, it names each docs page it left out, with the links to that page.
@@ -151,19 +153,23 @@ In a project with a page, `check` reads `site/index.md` and the docs with the sa
 
 While the first three need a fix, `check` can't be sure which pages are on the site, so it doesn't list links to pages that aren't.
 
-`check` also compares the values that `package.json`, `pyproject.toml`, and the license file share with `bartleby.toml`. It skips a value that only one side has, and never says which side is right:
+`check` also compares the values that `README.md`, `package.json`, `pyproject.toml`, and the license file share with `bartleby.toml`. It skips a value that only one side has, and never says which side is right:
 
 | The value | Compared with | If it doesn't match |
 | --- | --- | --- |
 | Version | Each other, and `version` | A problem, because `bartleby release` stops |
 | Repository, in an npm package that `publish.yml` publishes | `repository` | A problem, because npm needs it to match the GitHub repository. A missing one is a problem too. |
 | Description | `tagline` | A difference |
+| The title of `README.md` | `name` | A difference |
+| The paragraph right under the title in `README.md` | `tagline` | A difference |
 | Author | `author` | A difference |
 | License | The license file, or else `license` | A difference |
 | License file | `license` | A difference |
 | Keywords, in the form GitHub accepts | `topics` | A difference |
 
-For `README.md` and `site/index.md`, `check` compares only the `##` headings. It ignores extra sections, order, and capital letters. `src/headings.ts` lists the other names it recognizes for a section, such as Installation for Install.
+`check` skips a title that's only a logo, or that's written in HTML. The paragraph under the title counts only if it's 100 characters or fewer, the limit for a tagline. A longer one is an introduction of its own. `check` also skips a paragraph with an image or HTML in it, such as a row of badges. It doesn't look for the summary or author, because a README can reword the summary and doesn't have to name the author.
+
+For the rest of `README.md`, and for `site/index.md`, `check` compares only the `##` headings. It ignores extra sections, order, and capital letters. `src/headings.ts` lists the other names it recognizes for a section, such as Installation for Install.
 
 ## The GitHub repository
 

@@ -1,13 +1,13 @@
 // What bartleby check finds when a project's own files don't agree:
-// package.json, pyproject.toml, the license file, and bartleby.toml each hold
-// some of the same values. A version or repository that would stop a release is
-// a problem, and so is a missing lockfile. Anything else is a difference,
-// because it can be deliberate.
+// package.json, pyproject.toml, the license file, README.md, and bartleby.toml
+// each hold some of the same values. A version or repository that would stop a
+// release is a problem, and so is a missing lockfile. Anything else is a
+// difference, because it can be deliberate.
 import path from "node:path";
 import { CONFIG_FILE, type ProjectConfig, textSetting } from "../config.js";
 import { type PackageDetails, packageDetails } from "../details.js";
 import { BartlebyError } from "../errors.js";
-import { exists } from "../files.js";
+import { exists, README_FILE, readIfExists } from "../files.js";
 import { packageRepositoryName, repositoryName } from "../github.js";
 import { savedAddress } from "../inputs.js";
 import {
@@ -17,7 +17,13 @@ import {
 	savedLicense,
 	showsLicense,
 } from "../license.js";
-import { checks, listWords, type Problem } from "../messages.js";
+import {
+	checks,
+	listWords,
+	type Problem,
+	TAGLINE_LENGTH,
+} from "../messages.js";
+import { type LineText, paragraphUnderTitle, titleText } from "../site.js";
 import { savedTopics, topicsFromKeywords } from "../topics.js";
 import {
 	projectVersion,
@@ -129,7 +135,13 @@ async function packageDifferences(
 	const tagline = textSetting(config, "tagline");
 	if (description && tagline && description !== tagline)
 		lines.push(
-			checks.differentTagline(file, description, CONFIG_FILE, tagline),
+			checks.differentTagline(
+				"description",
+				file,
+				description,
+				CONFIG_FILE,
+				tagline,
+			),
 		);
 
 	const author = textSetting(config, "author");
@@ -182,10 +194,56 @@ async function licenseDifference(
 	);
 }
 
+/** True if the README's text is `value`. It has a value as it's saved, so any Markdown in it matches too. */
+const says = ({ source, plain }: LineText, value: string) =>
+	source === value || plain === value;
+
 /**
- * How the license file differs from bartleby.toml, and how package.json and
- * pyproject.toml differ from both. Compares only the values that both sides
- * have.
+ * How the README's title differs from the name, and the line under it from the
+ * tagline. A longer paragraph there is an introduction, not a tagline, so it
+ * isn't compared.
+ */
+async function readmeDifferences(
+	root: string,
+	config: ProjectConfig,
+): Promise<string[]> {
+	const readme = await readIfExists(path.join(root, README_FILE), README_FILE);
+	if (readme === undefined) return [];
+	const lines: string[] = [];
+
+	const name = textSetting(config, "name");
+	const title = titleText(readme);
+	if (name && title && !says(title, name))
+		lines.push(
+			checks.differentValue(
+				"name",
+				README_FILE,
+				title.plain,
+				CONFIG_FILE,
+				name,
+			),
+		);
+
+	const tagline = textSetting(config, "tagline");
+	const paragraph = paragraphUnderTitle(readme);
+	if (!tagline || !paragraph || says(paragraph, tagline)) return lines;
+	if ([...paragraph.plain].length > TAGLINE_LENGTH) return lines;
+	lines.push(
+		checks.differentTagline(
+			"line under the title",
+			README_FILE,
+			paragraph.plain,
+			CONFIG_FILE,
+			tagline,
+		),
+	);
+	return lines;
+}
+
+/**
+ * How the license file and README differ from bartleby.toml, and how
+ * package.json and pyproject.toml differ from bartleby.toml and the license.
+ * Compares only the values that both sides have.
  */
 export async function fileDifferences(
 	root: string,
@@ -194,6 +252,7 @@ export async function fileDifferences(
 	const lines: string[] = [];
 	const license = await licenseDifference(root, config);
 	if (license) lines.push(license);
+	lines.push(...(await readmeDifferences(root, config)));
 	for (const details of await packageDetails(root))
 		lines.push(...(await packageDifferences(details, root, config)));
 	return lines;

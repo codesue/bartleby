@@ -520,6 +520,65 @@ keywords = ["web fonts", "css"]
 		});
 	});
 
+	describe("the README's title and the line under it", () => {
+		const HEADING = "Differences between this project's files:\n";
+		const RULES = "## Install\n\nGet it.\n";
+
+		it("are differences when they aren't the name and tagline", async () => {
+			const cwd = await project();
+			const readme = await read(cwd, "README.md");
+			await write(cwd, {
+				"README.md": readme
+					.replace("# Demo", "# ![Logo](logo.svg) Lantern")
+					.replace("Does a thing.", "Did a\n[thing](a.md)."),
+			});
+			const result = await cli(["check"], { cwd });
+			expect(result.code).toBe(0);
+			expect(result.stdout).toContain(
+				`${HEADING}  README.md says the name is Lantern, and bartleby.toml says it's Demo.\n  "Did a thing." is the line under the title in README.md, and "Does a thing." is the tagline in bartleby.toml.\n`,
+			);
+		});
+
+		it.each([
+			["a link in the title", "# [Demo](https://example.com)\n"],
+			["only a logo for a title", "# ![Lantern](logo.svg)\n"],
+			[
+				"a title in HTML",
+				"<h1>Lantern</h1>\n\nMine.\n\n# Install\n\nGet it.\n",
+			],
+			["the tagline with a link in it", "# Demo\n\nDoes a [thing](a.md).\n"],
+			["101 characters", `# Demo\n\n${"a".repeat(101)}\n`],
+			["badges", "# Demo\n\n[![CI](a.svg)](b) | [![npm](c.svg)](d)\n"],
+			["an image", "# Demo\n\n![A screenshot](a.png)\n\nMine.\n"],
+			["HTML", '# Demo\n\n<p align="center">Mine.</p>\n'],
+			["inline HTML", "# Demo\n\n<b>Mine.</b>\n"],
+			["nothing but a heading", "# Demo\n"],
+			["no title above it", "Mine.\n"],
+		])("aren't compared, or match, with %s", async (_name, start) => {
+			const cwd = await project();
+			await write(cwd, { "README.md": `${start}\n${RULES}` });
+			const result = await cli(["check"], { cwd });
+			expect(result.code).toBe(0);
+			expect(result.stdout).not.toContain(HEADING);
+		});
+
+		it("match a name and tagline with Markdown in them", async () => {
+			const cwd = await project();
+			const change = async (file: string) => {
+				const text = await read(cwd, file);
+				return text
+					.replace("Does a thing.", "Does `a` thing.")
+					.replace("Demo", "__demo__");
+			};
+			await write(cwd, {
+				"README.md": await change("README.md"),
+				"bartleby.toml": await change("bartleby.toml"),
+			});
+			const result = await cli(["check"], { cwd });
+			expect(result.stdout).not.toContain(HEADING);
+		});
+	});
+
 	it.each([
 		[
 			"LICENSE",

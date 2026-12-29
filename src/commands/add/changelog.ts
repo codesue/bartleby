@@ -11,6 +11,7 @@ import type { Context } from "../../context.js";
 import { Plan, runAddPlan, type WriteOptions } from "../../plan.js";
 import type { Registry } from "../../registries.js";
 import { render } from "../../templates.js";
+import { warnReadmeMismatch } from "../readme-mismatch.js";
 import { registriesValue } from "./github.js";
 import { nameValue } from "./readme.js";
 
@@ -60,8 +61,10 @@ export async function addChangelog(options: AddChangelogOptions, ctx: Context) {
 		root,
 		ctx,
 	);
-	const settings = updateConfig(config, { name, registries });
+	const values = { name, registries };
+	const settings = updateConfig(config, values);
 	const plan = await planChangelog(new Plan(root), root, name, registries);
 	plan.update(CONFIG_FILE, settings.contents, settings.changed);
-	return runAddPlan(plan, options, ctx);
+	const outcomes = await runAddPlan(plan, options, ctx);
+	await warnReadmeMismatch(config, values, outcomes, options, ctx);
 }

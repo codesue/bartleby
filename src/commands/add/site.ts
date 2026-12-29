@@ -41,6 +41,7 @@ import { printSteps, type Step } from "../../steps.js";
 import { render } from "../../templates.js";
 import { currentRange, PAGES_WORKFLOW } from "../../workflows.js";
 import { lockStep } from "../lock.js";
+import { warnReadmeMismatch } from "../readme-mismatch.js";
 import { existingProjectSteps, repositoryDetails } from "../repository.js";
 import {
 	checkIconFlags,
@@ -271,6 +272,7 @@ export async function addSite(options: AddSiteOptions, ctx: Context) {
 	await planSiteIgnore(plan, ctx.cwd);
 	plan.update(CONFIG_FILE, settings.contents, settings.changed);
 	const outcomes = await runAddPlan(plan, options, ctx);
+	await warnReadmeMismatch(config, page, outcomes, options, ctx);
 	if (options.dryRun) return;
 	const steps = await siteSteps(config, page, settings.changed, outcomes, ctx);
 	if (wroteNewWorkflow(outcomes, ctx.cwd)) steps.push(report.previewPage);

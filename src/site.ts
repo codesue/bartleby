@@ -314,15 +314,65 @@ function altText(tokens: Token[]): string {
 		.join(" ");
 }
 
+/** Some of a file's Markdown, on one line. */
+export interface LineText {
+	/** As the file has it. */
+	source: string;
+	/** Without images, links, or other markup. */
+	plain: string;
+}
+
+/** The text in `token`, on one line. */
+function lineText(token: Token | undefined): LineText {
+	const oneLine = (text: string) => text.replace(/\s+/g, " ").trim();
+	return {
+		source: oneLine(token?.content ?? ""),
+		plain: oneLine(plainText(token?.children ?? [])),
+	};
+}
+
 /**
- * The first # heading as plain text, without images, links, or other markup.
- * Undefined if there is none, or it has no text.
+ * Where the title starts in `tokens`: the first # heading. Undefined if there
+ * is none, or an <h1> comes before it, because then that's the title.
  */
-export function titleText(source: string): string | undefined {
+function titleStart(tokens: Token[]): number | undefined {
+	for (const [i, token] of tokens.entries()) {
+		if (isHeading(token, "h1")) return i;
+		if (token.type === "html_block" && /<h1[\s>]/i.test(token.content))
+			return undefined;
+	}
+	return undefined;
+}
+
+/**
+ * The title's text. Undefined if there's no title, or it has no text, such as
+ * one that's only a logo.
+ */
+export function titleText(source: string): LineText | undefined {
 	const tokens = markdown.parse(source, {});
-	const at = tokens.findIndex((token) => isHeading(token, "h1"));
-	if (at === -1) return undefined;
-	return plainText(tokens[at + 1]?.children ?? []) || undefined;
+	const start = titleStart(tokens);
+	if (start === undefined) return undefined;
+	const title = lineText(tokens[start + 1]);
+	return title.plain ? title : undefined;
+}
+
+/**
+ * The paragraph right under the title. Undefined if there's no title,
+ * something else is under it, or the paragraph has an image or HTML in it,
+ * such as a row of badges.
+ */
+export function paragraphUnderTitle(source: string): LineText | undefined {
+	const tokens = markdown.parse(source, {});
+	const start = titleStart(tokens);
+	if (start === undefined) return undefined;
+	// A heading is three tokens: its start, its text, and its end.
+	const under = tokens.slice(start + 3).filter((token) => !isComment(token));
+	const [first, inline] = under;
+	if (first?.type !== "paragraph_open" || !inline) return undefined;
+	const children = inline.children ?? [];
+	if (children.some(({ type }) => type === "image" || type === "html_inline"))
+		return undefined;
+	return lineText(inline);
 }
 
 /**

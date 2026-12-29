@@ -30,7 +30,7 @@ To have Bartleby ask you again, delete the setting's line.
 
 A new value doesn't change the files you already have. To update them:
 
-- **README:** edit it yourself.
+- **README:** edit it yourself. If you change the name, tagline, summary, or author with a flag, Bartleby warns you if the README no longer matches.
 - **Project page:** build it again. The page's title and text are in `site/index.md`, so change those there.
 - **Icons:** run `bartleby add icon` again.
 - **Topics on GitHub:** run `bartleby add github --topics` with the new list, then run the command it prints.
@@ -102,6 +102,7 @@ These decide what `bartleby release` does, and what your release notes say.
 - **Version:** `bartleby release` changes the version in `package.json`, `pyproject.toml`, and `bartleby.toml` together. If they don't match, it stops and says how to fix them.
 - **License:** Bartleby uses the license file if there is one, or else the `license` setting. If they don't match, `bartleby check` lists the difference.
 - **Tagline, author, and topics:** `bartleby check` lists any that don't match `package.json` or `pyproject.toml`. You can keep a difference you meant.
+- **Name and tagline in the README:** `bartleby check` compares the name with the title of `README.md`, and the tagline with the line under it. You can keep these differences too.
 
 ## Read the settings from a program
 

@@ -64,6 +64,7 @@ import {
 	wroteNewWorkflow,
 } from "./add/site.js";
 import { lockStep } from "./lock.js";
+import { warnReadmeMismatch } from "./readme-mismatch.js";
 import {
 	descriptionStep,
 	existingProjectSteps,
@@ -449,6 +450,7 @@ export async function initProject(options: InitOptions, ctx: Context) {
 	if (has("github")) await warnOtherPublishers(root, registries, ctx);
 
 	const outcomes = await runAddPlan(plan, options, ctx);
+	await warnReadmeMismatch(config, settings, outcomes, options, ctx);
 	if (named && !ctx.prompter.interactive)
 		warnNoLicenseFile(named, outcomes, options.dryRun ?? false, ctx);
 	if (options.dryRun) return;

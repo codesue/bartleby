@@ -48,6 +48,7 @@ import { lineProblem } from "../../prompter.js";
 import { slugify } from "../../slug.js";
 import { printSteps } from "../../steps.js";
 import { render } from "../../templates.js";
+import { warnReadmeMismatch } from "../readme-mismatch.js";
 import {
 	changelogSummary,
 	characterCount,
@@ -456,6 +457,8 @@ export async function draft(
 	if (inDrafts) await planBartlebyIgnore(plan, ctx.cwd);
 
 	const outcomes = await runPlan(plan, options, ctx);
+	if (project)
+		await warnReadmeMismatch(config, project, outcomes, options, ctx);
 	if (post) {
 		const length = [...post.description].length;
 		if (length > DESCRIPTION_LIMIT)

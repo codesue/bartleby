@@ -8,7 +8,7 @@ import type { Step } from "./steps.js";
 export const tagline = "A copy clerk for your projects.";
 
 /** The longest tagline to suggest, in characters. The social preview has room for a few more. */
-const TAGLINE_LENGTH = 100;
+export const TAGLINE_LENGTH = 100;
 
 const REPOSITORY = "https://github.com/codesue/bartleby";
 const PAGES_GUIDE = `${REPOSITORY}/blob/main/docs/github-pages.md`;
@@ -970,6 +970,21 @@ export const warnings = {
 	/** `length` and `limit` are counts of characters. */
 	longMicroblog: (file: string, length: number, limit: number) =>
 		`Warning: ${file} is ${length} characters, over Bluesky's limit of ${limit}. Shorten it before you post it.`,
+	/**
+	 * `values` are the ones that a command changed in `config`, but that `file`,
+	 * the README, has from before, such as tagline.
+	 */
+	readmeMismatch: (
+		file: string,
+		values: string[],
+		config: string,
+		dryRun: boolean,
+	) => {
+		const one = values.length === 1;
+		let match = one ? "doesn't match" : "don't match";
+		if (dryRun) match = "wouldn't match";
+		return `Warning: the ${listWords(values)} in ${file} ${match} ${config}. Change ${one ? "it" : "them"} in ${file} too.`;
+	},
 	/** `lines` are the ones in .gitignore that ignore site/, such as /site. */
 	pageIgnored: (lines: string[]) =>
 		`Warning: .gitignore ignores site/ with the ${lines.length === 1 ? "line" : "lines"} ${listWords(lines)}, so git leaves out site/index.md and the Pages workflow can't build the page. Remove ${lines.length === 1 ? "that line" : "those lines"}. If another tool, such as MkDocs, builds into site/, set it to build into a different directory first.`,
@@ -1095,13 +1110,14 @@ export const checks = {
 	}),
 	/** The two texts come first, because they can end with a period of their own. */
 	differentTagline: (
+		what: "description" | "line under the title",
 		file: string,
-		description: string,
+		text: string,
 		config: string,
 		tagline: string,
 	) =>
-		`"${description}" is the description in ${file}, and "${tagline}" is the tagline in ${config}.`,
-	/** `what` is author or license. */
+		`"${text}" is the ${what} in ${file}, and "${tagline}" is the tagline in ${config}.`,
+	/** `what` is name, author, or license. */
 	differentValue: (
 		what: string,
 		fileA: string,

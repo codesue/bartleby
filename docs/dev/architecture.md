@@ -46,6 +46,8 @@ A value a template uses but isn't given is an error, never an empty gap. HTML te
 
 `src/config.ts` reads and writes `bartleby.toml`. Saving a setting keeps the file's comments, layout, and any keys Bartleby doesn't know. When you add a setting, add it to the [settings guide](../settings.md) too. When you rename one before 1.0, say in the changelog how to rename it by hand. We don't keep code for old names.
 
+A command that can change the name, tagline, summary, or author calls `warnReadmeMismatch`, in `src/commands/readme-mismatch.ts`, after it writes. It warns you if the README still has the value from before.
+
 ## Versions and git
 
 `bartleby release` is the busiest command. `src/semver.ts` parses and orders versions, `src/versions.ts` reads and sets them in `package.json`, `package-lock.json`, `pyproject.toml`, and `bartleby.toml`, and `src/changelog.ts` moves Unreleased under the new version.
@@ -77,7 +79,7 @@ The workflow that `add github` writes links to the [publishing guide](../publish
 
 When you add a command under `add`, add its plan to `existing.ts`, unless it only writes a page for people to edit, as `add docs` does.
 
-For `check`, `src/commands/drift.ts` compares `package.json`, `pyproject.toml`, and the license file with `bartleby.toml`, and looks for the lockfile that `publish.yml` needs.
+For `check`, `src/commands/drift.ts` compares `README.md`, `package.json`, `pyproject.toml`, and the license file with `bartleby.toml`, and looks for the lockfile that `publish.yml` needs.
 
 ## Icons and the social preview
 

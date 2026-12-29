@@ -16,6 +16,7 @@ import { errors, report } from "../../messages.js";
 import { type Outcome, Plan, runAddPlan } from "../../plan.js";
 import { printSteps, type Step } from "../../steps.js";
 import { render } from "../../templates.js";
+import { warnReadmeMismatch } from "../readme-mismatch.js";
 import { checkReadmeFlags, nameValue, summaryValue } from "./readme.js";
 import {
 	type AddSiteOptions,
@@ -153,6 +154,7 @@ export async function addDocs(options: AddSiteOptions, ctx: Context) {
 	plan.update(CONFIG_FILE, saved.contents, saved.changed);
 
 	const outcomes = await runAddPlan(plan, options, ctx);
+	await warnReadmeMismatch(config, settings, outcomes, options, ctx);
 	if (options.dryRun) return;
 	const steps: (Step | undefined)[] = [];
 	if (!hasPage)

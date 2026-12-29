@@ -48,6 +48,7 @@ import { render, renderHtml } from "../templates.js";
 import { readPackageJson, readPyproject } from "../versions.js";
 import { PAGES_WORKFLOW } from "../workflows.js";
 import { readWorkflow } from "./existing.js";
+import { warnReadmeMismatch } from "./readme-mismatch.js";
 
 export interface RetireOptions {
 	dryRun?: boolean;
@@ -416,7 +417,9 @@ export async function retire(options: RetireOptions, ctx: Context) {
 		steps,
 	});
 
-	await runPlan(plan, { dryRun: options.dryRun }, ctx);
+	const outcomes = await runPlan(plan, { dryRun: options.dryRun }, ctx);
+	// The notice has the new name, so look at the README from before it.
+	await warnReadmeMismatch(config, { name }, outcomes, options, ctx, readme);
 	if (keepsUnreleased && !ctx.prompter.interactive)
 		ctx.stderr.write(
 			`${warnings.unreleasedKept(CHANGELOG_FILE, !options.dryRun)}\n`,

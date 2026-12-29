@@ -131,7 +131,7 @@ export async function packageDetails(root: string): Promise<PackageDetails[]> {
 export async function projectDetails(root: string): Promise<ProjectDetails> {
 	const readme = await readIfExists(path.join(root, README_FILE), README_FILE);
 	const details: ProjectDetails = {
-		name: readme === undefined ? undefined : titleText(readme),
+		name: readme === undefined ? undefined : titleText(readme)?.plain,
 	};
 	for (const found of await packageDetails(root)) {
 		const { file, license } = found;

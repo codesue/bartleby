@@ -15,6 +15,7 @@ import { questions } from "../../messages.js";
 import { Plan, runAddPlan, type WriteOptions } from "../../plan.js";
 import { printSteps } from "../../steps.js";
 import { render } from "../../templates.js";
+import { warnReadmeMismatch } from "../readme-mismatch.js";
 import { descriptionStep } from "../repository.js";
 
 export interface ReadmeOptions {
@@ -166,7 +167,8 @@ export async function addReadme(options: AddReadmeOptions, ctx: Context) {
 	const plan = new Plan(ctx.cwd)
 		.write(README_FILE, await renderReadme(values, license, ctx))
 		.update(CONFIG_FILE, settings.contents, settings.changed);
-	await runAddPlan(plan, options, ctx);
+	const outcomes = await runAddPlan(plan, options, ctx);
+	await warnReadmeMismatch(config, { ...values }, outcomes, options, ctx);
 	if (options.dryRun) return;
 	const { changed } = settings;
 	const step = await descriptionStep(config, values.tagline, changed, ctx.cwd);
