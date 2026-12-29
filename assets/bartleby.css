@@ -346,6 +346,8 @@ pre {
 	padding: var(--space-4);
 	font-size: var(--text-code);
 	line-height: var(--leading-code);
+	/* By default, a tab is eight characters wide, which leaves little room on a phone. */
+	tab-size: 2;
 	background: var(--surface);
 	border: var(--border);
 	border-radius: var(--radius-md);

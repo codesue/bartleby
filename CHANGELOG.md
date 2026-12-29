@@ -29,6 +29,7 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 - The next steps that Bartleby prints have more space, so an alternative, such as publishing by hand, stands apart from the commands above it. More of the commands are on lines of their own, ready to copy.
 - In a project page's Writing section, you can list your posts in Markdown, as in `- [POST_TITLE](POST_URL)`. A list you already have in HTML still works.
 - In `bartleby.css`, an audio player fills its container, and the text in a wide button is centered.
+- In `bartleby.css`, a tab in a block of code is two characters wide, not eight, so more of each line fits on a phone. Copied code keeps its tabs.
 - In `bartleby.css`, a short page's footer sits at the bottom of the window. Before, it could end partway up, with blank space under it. This covers a `site-footer` directly in a `page`.
 - In `bartleby.css`, the page's background color is on `html`, not `body`, so a page can dim all of the window behind a dialog in Safari. If your styles set a background on `body`, move it to `html`.
 
