@@ -76,21 +76,29 @@ async function pageProblems(
 	return problems;
 }
 
+/** What check finds in the project page and the docs. */
+interface SiteFindings {
+	problems: Problem[];
+	/** The docs' sections with nothing in them yet, a line for each page. */
+	unwritten: string[];
+	differences: string[];
+}
+
 /**
- * What's wrong with the links in the project page and the docs, found as the
- * build finds them. A broken link is a problem, and so is anything that stops
- * Bartleby from reading the docs. A link to a page in the docs directory that
- * isn't on the site is a difference.
+ * What's wrong with the docs, and with the links in them and the project page,
+ * found as the build finds them. Anything that stops the build is a problem. A
+ * link to a page in the docs directory that isn't on the site is a difference.
  */
-async function linkFindings(
+async function siteFindings(
 	root: string,
 	page: string | undefined,
 	config: ProjectConfig,
-): Promise<{ problems: Problem[]; differences: string[] }> {
-	if (page === undefined) return { problems: [], differences: [] };
+): Promise<SiteFindings> {
+	if (page === undefined)
+		return { problems: [], unwritten: [], differences: [] };
 	const repository = textSetting(config, "repository") ?? "";
 	try {
-		const { docs, docsPages, site } = await readSite(
+		const { docs, docsProblems, docsPages, site } = await readSite(
 			root,
 			config,
 			page,
@@ -98,17 +106,23 @@ async function linkFindings(
 		);
 		const untitled = docsPages.filter(({ page }) => !page.title);
 		const problems = [
+			...docsProblems.map(asProblem),
 			...untitled.map(({ shown }) => asProblem(errors.noDocsTitle(shown))),
 			...site.broken.map((link) => checks.brokenLink(link)),
 		];
-		if (!docs) return { problems, differences: [] };
+		const unwritten = docsPages
+			.filter(({ page }) => page.empty.length > 0)
+			.map(({ shown, page }) => checks.emptySections(shown, page.empty));
+		// Until the contents are fixed, a page may only seem to be missing from them.
+		if (!docs || docsProblems.length > 0)
+			return { problems, unwritten, differences: [] };
 		const differences = site.notOnSite.map((link) =>
 			checks.linkNotOnSite(link, docs.indexShown),
 		);
-		return { problems, differences };
+		return { problems, unwritten, differences };
 	} catch (error) {
 		if (!(error instanceof BartlebyError)) throw error;
-		return { problems: [asProblem(error)], differences: [] };
+		return { problems: [asProblem(error)], unwritten: [], differences: [] };
 	}
 }
 
@@ -251,8 +265,8 @@ export async function checkProject(ctx: Context) {
 	if (workflow?.isOlder)
 		problems.push(checks.oldRange(PAGES_WORKFLOW, workflow.runs, version));
 	problems.push(...(await pageProblems(root, page, workflow, config, ctx)));
-	const links = await linkFindings(root, page, config);
-	problems.push(...links.problems);
+	const site = await siteFindings(root, page, config);
+	problems.push(...site.problems);
 	problems.push(...(await publisherProblems(root)));
 	// A retired project's changelog ends with its Retired section.
 	const retired = textSetting(config, "retired_on") !== undefined;
@@ -263,7 +277,7 @@ export async function checkProject(ctx: Context) {
 	if (!retired) problems.push(...(await releaseProblems(root, config)));
 
 	const mismatches = await fileDifferences(root, config);
-	mismatches.push(...links.differences);
+	mismatches.push(...site.differences);
 
 	const files = await differingFiles(plan);
 	const differences = files.map((file) => checks.differentFile(file));
@@ -299,6 +313,7 @@ export async function checkProject(ctx: Context) {
 		[README_FILE]: readme,
 		[PAGE_FILE]: page,
 	});
+	unwritten.push(...site.unwritten);
 
 	ctx.stdout.write(
 		`${checks.report(problems, unwritten, mismatches, differences, comparisons, version)}\n`,

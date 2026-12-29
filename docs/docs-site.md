@@ -74,7 +74,7 @@ The Pages workflow publishes the docs with the page.
 - **To add a page,** add a bullet with a link to it. The menu uses the link's text and the order of the list.
 - **To group pages,** put a `###` heading above their list.
 
-Each bullet holds only a link to a page in `docs/`. If there's anything else under Contents, such as a sentence or a link to another site, `build site` stops and names the line.
+Each bullet holds only a link to a page in `docs/`. If there's anything else under Contents, such as a sentence or a link to another site, `build site` stops and names the line. `bartleby check` names every such line.
 
 Only the pages under Contents are on the site. `build site` names each page it leaves out, and lists any links to it.
 
@@ -86,7 +86,7 @@ Start each page with a `#` heading. Its first paragraph is its description in se
 
 Each block of code gets a Copy button.
 
-To leave yourself a note, write a comment on its own. It stays off the page. So does a `##` section with nothing in it but comments, and `build site` warns you which ones.
+To leave yourself a note, write a comment on its own. It stays off the page. So does a `##` section with nothing in it but comments. `build site` warns you which ones, and `bartleby check` lists them under "Still to write."
 
 ## Link to other files
 
@@ -102,15 +102,21 @@ Link to a page by its Markdown file, as you would on GitHub. The project page, `
 | A Markdown file in the docs directory that isn't under Contents | The file on GitHub. `build site` lists the link, in case you meant to add the page |
 | A file that doesn't exist | Nothing. `build site` stops after it lists every broken link |
 
-`build site` gives the file and line of each link it lists. To find the same links without building the site, run:
+`build site` gives the file and line of each link it lists. `bartleby check` lists the same links.
+
+Bartleby doesn't check the part of a link after `#`, or links to other sites.
+
+Bartleby changes and checks only links and images written in Markdown. In HTML, write the address that the page should have. `install.md` becomes `docs/install/`, so an image next to it is at `../logo.png`.
+
+## Check your docs
+
+To find problems in your docs, and what's left to write, run:
 
 ```sh
 bartleby check
 ```
 
-Bartleby doesn't check the part of a link after `#`, or links to other sites.
-
-Bartleby changes and checks only links and images written in Markdown. In HTML, write the address that the page should have. `install.md` becomes `docs/install/`, so an image next to it is at `../logo.png`.
+It builds nothing. It lists all the problems it finds at once, such as a broken link, a page with no title, or two pages with the same address, and says how to fix each one. It also lists the sections with nothing in them yet, in `index.md` and every page under Contents.
 
 ## Replace the 404 page
 

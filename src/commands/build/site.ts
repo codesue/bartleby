@@ -11,6 +11,7 @@ import {
 	textSetting,
 } from "../../config.js";
 import type { Context } from "../../context.js";
+import type { BartlebyError } from "../../errors.js";
 import {
 	exists,
 	HEAD_FILE,
@@ -281,6 +282,8 @@ export interface SiteSource {
 	files: string[];
 	leftOut: string[];
 	docs: Docs | undefined;
+	/** The errors in the docs' contents that stop the build, as in readDocs. */
+	docsProblems: BartlebyError[];
 	docsPages: ReadPage[];
 	site: Site;
 }
@@ -288,7 +291,7 @@ export interface SiteSource {
 /**
  * Reads the project page, whose Markdown is `source`, and the docs, and works
  * out where every link in them goes. Writes and prints nothing, so
- * `bartleby check` finds the same links as the build.
+ * `bartleby check` finds the same links, sections, and problems as the build.
  */
 export async function readSite(
 	root: string,
@@ -296,7 +299,7 @@ export async function readSite(
 	source: string,
 	repository: string,
 ): Promise<SiteSource> {
-	const docs = await readDocs(root, config);
+	const { docs, problems } = await readDocs(root, config);
 	const { files, leftOut } = await otherFiles(root);
 	const pageFile = path.join(root, PAGE_FILE);
 	const site: Site = {
@@ -315,7 +318,15 @@ export async function readSite(
 	const tokens = markdown.parse(source, {});
 	await changeLinks(tokens, (link) => siteLink(site, pageFile, link));
 	const docsPages = docs ? await readDocsPages(docs, site) : [];
-	return { tokens, files, leftOut, docs, docsPages, site };
+	return {
+		tokens,
+		files,
+		leftOut,
+		docs,
+		docsProblems: problems,
+		docsPages,
+		site,
+	};
 }
 
 /**
@@ -368,12 +379,10 @@ export async function buildSite(options: WriteOptions, ctx: Context) {
 	if (empty.length > 0)
 		ctx.stderr.write(`${warnings.emptySections(PAGE_FILE, empty)}\n`);
 
-	const { tokens, files, leftOut, docs, docsPages, site } = await readSite(
-		root,
-		config,
-		source,
-		values.repository,
-	);
+	const { tokens, files, leftOut, docs, docsProblems, docsPages, site } =
+		await readSite(root, config, source, values.repository);
+	const [docsProblem] = docsProblems;
+	if (docsProblem) throw docsProblem;
 	for (const file of leftOut)
 		ctx.stderr.write(`${warnings.linkLeftOut(shownInSite(file))}\n`);
 	if (site.broken.length > 0) {

@@ -5,7 +5,6 @@
 import type { Token } from "markdown-it";
 import MarkdownIt from "markdown-it";
 import { linkToPath } from "./link-paths.js";
-import { errors } from "./messages.js";
 import {
 	changeLinks,
 	isComment,
@@ -26,6 +25,12 @@ export interface DocsGroup {
 	/** The ### heading above the list. Empty for a list with none. */
 	label: string;
 	pages: DocsLink[];
+}
+
+export interface DocsContents {
+	groups: DocsGroup[];
+	/** The line, counting from 1, where each thing that isn't a ### heading or a bullet with only a link to a page starts. */
+	otherLines: number[];
 }
 
 export interface DocsPage {
@@ -85,18 +90,21 @@ function bulletPage(text: Token): DocsLink | undefined {
 
 /**
  * The pages under ## Contents in index.md, in groups. Each ### heading starts a
- * group. Fails on anything else that isn't a bullet with only a link to a page.
- * `file` is index.md as the reader sees it, such as docs/index.md.
+ * group. Notes the line of anything else that isn't a bullet with only a link to
+ * a page, and goes on to the rest.
  */
-export function docsContents(source: string, file: string): DocsGroup[] {
+export function docsContents(source: string): DocsContents {
 	const all = markdown.parse(source, {});
 	const range = contentsRange(all);
-	if (!range) return [];
+	if (!range) return { groups: [], otherLines: [] };
 	// A heading is three tokens: its start, its text, and its end.
 	const tokens = all.slice(range.start + 3, range.end);
 	let group: DocsGroup = { label: "", pages: [] };
 	const groups = [group];
 	const seen = new Set(["index.md"]);
+	const otherLines: number[] = [];
+	// The line after the last thing noted, so a table counts once, not once a row.
+	let notedTo = 0;
 	for (let i = 0; i < tokens.length; i++) {
 		const token = tokens[i];
 		if (!token || isComment(token)) continue;
@@ -108,12 +116,17 @@ export function docsContents(source: string, file: string): DocsGroup[] {
 		}
 		if (/^(bullet_list|list_item|paragraph)_/.test(token.type)) continue;
 		const page = token.type === "inline" ? bulletPage(token) : undefined;
-		if (!page) throw errors.notOnlyLink(file, (token.map?.[0] ?? 0) + 1);
+		if (!page) {
+			if (!token.map || token.map[0] < notedTo) continue;
+			otherLines.push(token.map[0] + 1);
+			notedTo = token.map[1];
+			continue;
+		}
 		if (seen.has(page.file)) continue;
 		seen.add(page.file);
 		group.pages.push(page);
 	}
-	return groups.filter(({ pages }) => pages.length > 0);
+	return { groups: groups.filter(({ pages }) => pages.length > 0), otherLines };
 }
 
 /** Leaves out the Contents section, which the site shows as a menu. */

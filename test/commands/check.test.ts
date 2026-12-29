@@ -7,11 +7,12 @@ import { project, RANGE, read, WORKFLOW, write } from "../project.js";
 
 const VERSION = packageVersion();
 
-/** What check says about a new project's README and page, which start with empty sections. */
+/** What check says about a new project's README, page, and docs, which start with empty sections. */
 const UNWRITTEN = [
 	"Still to write:",
 	"  README.md has nothing under Install or Usage.",
 	"  site/index.md has nothing under Install or Usage.",
+	"  docs/index.md has nothing under Install Demo or Try it.",
 ];
 
 describe("bartleby check", () => {
@@ -24,10 +25,13 @@ describe("bartleby check", () => {
 			stderr: "",
 		});
 
-		for (const file of ["README.md", "site/index.md"]) {
+		for (const file of ["README.md", "site/index.md", "docs/index.md"]) {
 			const text = await read(cwd, file);
 			await write(cwd, {
-				[file]: text.replace(/^## (Install|Usage)$/gm, "$&\n\nRun it."),
+				[file]: text.replace(
+					/^## (Install|Usage|Try it).*$/gm,
+					"$&\n\nRun it.",
+				),
 			});
 		}
 		expect((await cli(["check"], { cwd })).stdout).toBe(`${matches}\n`);
@@ -97,6 +101,7 @@ describe("bartleby check", () => {
 					"",
 					"Still to write:",
 					"  site/index\\.md has nothing under Install or Usage\\.",
+					"  docs/index\\.md has nothing under Install Demo or Try it\\.",
 					"",
 					"Differences from Bartleby .*:",
 					"  RELEASING\\.md isn't the same as Bartleby's version\\.",
@@ -228,6 +233,14 @@ describe("bartleby check", () => {
 			{ "docs/index.md": "# Demo\n\n## Contents\n\nSoon.\n" },
 			"Could not read the contents in docs/index.md: line 5 ",
 		],
+		[
+			"a missing docs directory",
+			{
+				"bartleby.toml":
+					'tagline = "T"\nauthor = "A"\nauthor_website = "https://example.com"\nrepository = "https://github.com/codesue/demo"\nsite_url = "https://example.com/"\ninitial = "D"\naccent = "teal"\nregistries = ["npm"]\nname = "Demo"\ndocs_directory = "guides"\n',
+			},
+			"Could not find guides/index.md: ",
+		],
 	])("counts %s as a problem", async (_name, files, message) => {
 		const cwd = await project();
 		await write(cwd, files);
@@ -272,6 +285,88 @@ describe("bartleby check", () => {
 			stderr: "",
 		});
 		expect(await snapshotTree(cwd)).toEqual(before);
+	});
+
+	it("names the same empty sections in the docs as the build", async () => {
+		const cwd = await project();
+		await write(cwd, {
+			"docs/index.md":
+				"# Demo\n\n## Try *it*\n\n## Usage\n\n### From a script\n\n## Contents\n\n- [Flags](flags.md)\n- [Setup](guides/setup.md)\n",
+			"docs/flags.md": "# Flags\n\nAll of them.\n",
+			"docs/guides/setup.md":
+				"# Setup\n\n## On a Mac\n\n<!-- Soon. -->\n\n## On Linux\n",
+			"docs/unused.md": "# Unused\n\n## Later\n",
+		});
+		const found = [
+			"docs/index.md has nothing under Try *it*",
+			"docs/guides/setup.md has nothing under On a Mac or On Linux",
+		];
+		const check = await cli(["check"], { cwd });
+		expect(check.code).toBe(0);
+		expect(check.stdout).toContain(
+			`${UNWRITTEN.slice(0, 3).join("\n")}\n${found.map((line) => `  ${line}.\n`).join("")}`,
+		);
+		expect(check.stdout).not.toContain("unused.md");
+		const build = await cli(["build", "site"], { cwd });
+		expect(build.stderr.match(/docs\/\S+ has nothing under [^,]+/g)).toEqual(
+			found,
+		);
+	});
+
+	it("goes on past a problem in the docs to everything else", async () => {
+		const cwd = await project();
+		await write(cwd, {
+			"CHANGELOG.md": "# Changelog\n",
+			"site/index.md":
+				"# Demo\n\n## Install\n\n[Setup](../docs/setup.md)\n\n## Usage\n\n[Flags](../docs/flags.md)\n",
+			"docs/index.md":
+				"# Demo\n\n## Contents\n\nSoon.\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n\n- [Flags](flags.md): All of them\n- [Guides](guides.md)\n- [More](guides/README.md)\n- [Gone](gone.md)\n",
+			"docs/flags.md": "# Flags\n",
+			"docs/guides.md": "Every guide.\n",
+			"docs/guides/README.md": "# More\n\n## Later\n",
+		});
+		const result = await cli(["check"], { cwd });
+		const contents = (line: number) => [
+			`  Could not read the contents in docs/index.md: line ${line} has something other than a link to a page.`,
+			"    Under Contents, use only ### headings and lists of links to your pages, such as - [Install](install.md). Put anything else in another section, then run bartleby build site again.",
+		];
+		expect(result).toEqual({
+			code: 1,
+			stdout: [
+				"Found 8 problems:",
+				...contents(5),
+				...contents(7),
+				...contents(11),
+				"  Could not build docs/guides/README.md: docs/guides.md has the same address on the site, docs/guides/.",
+				"    Rename one of them, or take it off the list in docs/index.md, then run bartleby build site again.",
+				"  Could not find a # title in docs/guides.md: its page in the docs takes its title from it.",
+				"    Start docs/guides.md with a line such as # Install, then run bartleby build site again.",
+				"  site/index.md links to ../docs/setup.md on line 5, and there's no such file.",
+				"    Fix the link or add the file.",
+				"  docs/index.md links to gone.md on line 14, and there's no such file.",
+				"    Fix the link or add the file.",
+				"  CHANGELOG.md has no Unreleased section, and bartleby release needs it.",
+				"    Add a ## Unreleased heading above the latest version.",
+				"",
+				"Still to write:",
+				"  README.md has nothing under Install or Usage.",
+				"  docs/guides/README.md has nothing under Later.",
+				"",
+			].join("\n"),
+			stderr: "",
+		});
+	});
+
+	it("leaves the docs alone without docs_directory", async () => {
+		const cwd = await project();
+		const toml = await read(cwd, "bartleby.toml");
+		await write(cwd, {
+			"bartleby.toml": toml.replace(/^docs_directory.*\n/m, ""),
+			"docs/index.md": "## Contents\n\nBuilt with another tool.\n",
+		});
+		const result = await cli(["check"], { cwd });
+		expect(result.code).toBe(0);
+		expect(result.stdout).not.toContain("docs/");
 	});
 
 	it("counts another workflow that publishes to the same registry as a problem", async () => {

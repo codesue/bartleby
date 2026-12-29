@@ -82,11 +82,11 @@ Three files make up the design:
 - `assets/docs.css` holds only the layout. Its colors, fonts, sizes, and Copy buttons come from `bartleby.css`.
 - `assets/docs.js` starts a long list of contents at the page you're on. Without JavaScript, the list starts at the top, and everything else works.
 
-The Contents section becomes the menu, so the first page leaves it out. `docsContents` in `src/docs.ts` reads the section, and fails on anything but `###` headings and links to pages.
+The Contents section becomes the menu, so the first page leaves it out. `docsContents` in `src/docs.ts` reads the section, and notes the line of anything but `###` headings and links to pages. `build site` stops at the first one, and `bartleby check` lists them all.
 
 On a narrow window, the menu is a card over the page. It's a popover, which the browser opens and closes.
 
-A comment on its own, and a section with nothing in it but comments, are left out of the docs as they are on the project page.
+A comment on its own, and a section with nothing in it but comments, are left out of the docs as they are on the project page. `build site` and `bartleby check` name the same sections, because both get them from `parseDocsPage`.
 
 ### Addresses
 

@@ -87,7 +87,7 @@ For `check`, `src/commands/drift.ts` compares `package.json`, `pyproject.toml`, 
 
 ## Docs
 
-`src/docs.ts` turns a project's docs into the parts of their pages: the groups in `index.md`, and each page's title, headings, and HTML. It uses the Markdown parser from `src/site.ts`. `src/commands/build/docs.ts` adds the pages to the plan for `build site`, and `src/commands/build/links.ts` works out where each link goes, on the project page too. `bartleby check` uses the same code to find broken links. [The project page](site.md#docs) covers what it builds.
+`src/docs.ts` turns a project's docs into the parts of their pages: the groups in `index.md`, and each page's title, headings, and HTML. It uses the Markdown parser from `src/site.ts`. `src/commands/build/docs.ts` adds the pages to the plan for `build site`, and `src/commands/build/links.ts` works out where each link goes, on the project page too. `bartleby check` uses the same code to find broken links, empty sections, and the problems in the docs that would stop the build. [The project page](site.md#docs) covers what it builds.
 
 ## Add a command
 

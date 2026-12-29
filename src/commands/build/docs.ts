@@ -9,6 +9,7 @@ import {
 	docsContents,
 	parseDocsPage,
 } from "../../docs.js";
+import type { BartlebyError } from "../../errors.js";
 import { readBytes, readIfExists } from "../../files.js";
 import { pathToLink } from "../../link-paths.js";
 import { errors, warnings } from "../../messages.js";
@@ -46,46 +47,60 @@ export interface Docs {
 	pages: DocsLink[];
 }
 
-/** Fails when two pages would have the same address, such as guides.md and guides/index.md. */
-function checkAddresses(pages: DocsLink[], directory: string): void {
+/** An error for each page with the same address as an earlier one, such as guides/index.md after guides.md. */
+function sameAddresses(pages: DocsLink[], directory: string): BartlebyError[] {
 	const files = new Map<string, string>();
+	const problems: BartlebyError[] = [];
 	for (const { file } of pages) {
 		const place = pagePlace(file);
 		const other = files.get(place);
-		if (other !== undefined)
-			throw errors.sameAddress(
+		if (other === undefined) {
+			files.set(place, file);
+			continue;
+		}
+		problems.push(
+			errors.sameAddress(
 				`${directory}/${file}`,
 				`${directory}/${other}`,
 				place,
 				`${directory}/index.md`,
-			);
-		files.set(place, file);
+			),
+		);
 	}
+	return problems;
 }
 
 /**
  * The project's docs, from the directory in docs_directory: index.md, and the
- * pages it lists. Without that setting, a project has no docs.
+ * pages it lists. Without that setting, a project has no docs. `problems` are
+ * the errors that stop the docs from being built, in the order to fix them.
  */
 export async function readDocs(
 	root: string,
 	config: ProjectConfig,
-): Promise<Docs | undefined> {
+): Promise<{ docs: Docs | undefined; problems: BartlebyError[] }> {
 	const saved = textSetting(config, "docs_directory");
-	if (saved === undefined) return undefined;
+	if (saved === undefined) return { docs: undefined, problems: [] };
 	const directory = path.resolve(root, saved);
 	const file = path.join(directory, "index.md");
 	const shown = path.relative(root, file).split(path.sep).join("/");
 	const index = await readIfExists(file, shown);
-	if (index === undefined) throw errors.noDocsIndex(shown);
-	const groups = docsContents(index, shown);
+	if (index === undefined)
+		return { docs: undefined, problems: [errors.noDocsIndex(shown)] };
+	const { groups, otherLines } = docsContents(index);
 	const start: DocsLink = { file: "index.md", title: "Getting started" };
 	// The first page starts the contents, above the groups.
 	if (groups[0]?.label === "") groups[0].pages.unshift(start);
 	else groups.unshift({ label: "", pages: [start] });
 	const pages = groups.flatMap((group) => group.pages);
-	checkAddresses(pages, path.posix.dirname(shown));
-	return { directory, index, indexShown: shown, groups, pages };
+	const problems = [
+		...otherLines.map((line) => errors.notOnlyLink(shown, line)),
+		...sameAddresses(pages, path.posix.dirname(shown)),
+	];
+	return {
+		docs: { directory, index, indexShown: shown, groups, pages },
+		problems,
+	};
 }
 
 /** Where each page goes in _site/, by its file's absolute path. */

@@ -132,15 +132,24 @@ Asking for help with a command Bartleby doesn't have, such as `bartleby add logo
 
 `check` sorts what it finds into three groups:
 
-- **Problems** need a fix, such as an old version range in `pages.yml`, a missing `site_url`, a broken link, versions that don't match, or no `package-lock.json` when `publish.yml` runs `npm ci`. `check` says how to fix each one, and exits with 1 if it finds any.
-- **Sections still to write** are the ones in `README.md` and `site/index.md` with nothing under their `##` heading but comments. A new project starts with a few. They never change the exit code.
+- **Problems** need a fix, such as an old version range in `pages.yml`, a missing `site_url`, a broken link, a docs page with no title, versions that don't match, or no `package-lock.json` when `publish.yml` runs `npm ci`. `check` says how to fix each one, and exits with 1 if it finds any.
+- **Sections still to write** are the ones in `README.md`, `site/index.md`, and the docs with nothing under their `##` heading but comments. A new project starts with a few. They never change the exit code.
 - **Differences** are allowed, such as an edited `RELEASING.md`, a `pages.yml` from an earlier Bartleby, a README with no Usage section, or a link to a docs page that isn't on the site. If `pages.yml` runs a script of yours, such as `npm run site`, instead of a version of Bartleby, `check` says that it didn't compare it. A different version of an action, such as one that Dependabot moved, isn't a difference. Differences never change the exit code.
 
 `check` lists differences every time, and there's no setting to hide one. A setting would have to last through 1.x, and it could hide a change you'd want to see.
 
 A project can have a `bartleby.toml` and nothing else from Bartleby, such as one that only uses `bartleby draft`. That's not a problem, so `check` exits with 0. It says there was nothing to compare, not that the project matches Bartleby.
 
-In a project with a page, `check` reads the links in `site/index.md` and the docs with the same code as `build site`, but builds nothing. If it can't read the docs, such as when `index.md` is missing, that's a problem too. It doesn't list a page that's left out of the docs unless something links to it.
+In a project with a page, `check` reads `site/index.md` and the docs with the same code as `build site`, but builds nothing. In the docs, it reads `index.md` and every page under Contents, so both commands find the same broken links and name the same empty sections. It doesn't list a page that's left out of the docs unless something links to it.
+
+`build site` stops at the first of these problems in the docs, and `check` lists them all:
+
+- `index.md` is missing.
+- Contents has something other than `###` headings and links to pages.
+- Two pages have the same address.
+- A page has no title.
+
+While the first three need a fix, `check` can't be sure which pages are on the site, so it doesn't list links to pages that aren't.
 
 `check` also compares the values that `package.json`, `pyproject.toml`, and the license file share with `bartleby.toml`. It skips a value that only one side has, and never says which side is right:
 
