@@ -59,12 +59,10 @@ import {
 import { SOCIAL_PREVIEW } from "../../social-preview.js";
 import { renderHtml } from "../../templates.js";
 import { projectVersion } from "../../versions.js";
-import { iconValues, lowContrastWarning, planIcon } from "../add/icon.js";
-import {
-	planSocialPreview,
-	socialPreviewWarnings,
-} from "../add/social-preview.js";
+import { iconValues, lowContrastWarning } from "../add/icon.js";
+import { socialPreviewWarnings } from "../add/social-preview.js";
 import { planStyles } from "../add/styles.js";
+import { planIcon, planSocialPreview } from "../project-files.js";
 import {
 	type Docs,
 	docsPlaces,

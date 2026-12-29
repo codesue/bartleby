@@ -1,26 +1,22 @@
 import path from "node:path";
 import {
-	CONFIG_FILE,
 	type ProjectConfig,
 	readProjectConfig,
 	textSetting,
-	updateConfig,
 } from "../../config.js";
 import type { Context } from "../../context.js";
 import { projectDetails } from "../../details.js";
 import { checkMissing, projectOffers, repositoryValue } from "../../inputs.js";
-import { type License, projectLicense } from "../../license.js";
+import { projectLicense } from "../../license.js";
 import { questions, report, warnings } from "../../messages.js";
 import {
 	type Outcome,
 	Plan,
-	runAddPlan,
 	type WriteOptions,
 	wroteNewFile,
 } from "../../plan.js";
 import {
 	detectRegistries,
-	ecosystems,
 	parseRegistries,
 	REGISTRIES,
 	REGISTRY_LABELS,
@@ -29,10 +25,11 @@ import {
 	sortRegistries,
 } from "../../registries.js";
 import { printSteps, type Step } from "../../steps.js";
-import { render } from "../../templates.js";
 import { parseTopics, topicsValue } from "../../topics.js";
 import { otherPublishers, PUBLISH_WORKFLOW } from "../../workflows.js";
+import { changeSettings } from "../change-settings.js";
 import { lockStep } from "../lock.js";
+import { planGithub } from "../project-files.js";
 import { existingProjectSteps, repositoryDetails } from "../repository.js";
 
 export interface AddGithubOptions extends WriteOptions {
@@ -69,43 +66,6 @@ export async function registriesValue(
 		initialValues: detected,
 	});
 	return sortRegistries(answer);
-}
-
-/** The files `add github` writes, in .github/. */
-export const GITHUB_FILES = [
-	"ISSUE_TEMPLATE/bug.md",
-	"ISSUE_TEMPLATE/idea.md",
-	"PULL_REQUEST_TEMPLATE.md",
-	"dependabot.yml",
-];
-
-/**
- * Plans the issue templates, the pull request template, and dependabot.yml
- * in `root`/.github, and the workflow that publishes to `registries`, if
- * there are any.
- */
-export async function planGithub(
-	plan: Plan,
-	root: string,
-	registries: Registry[],
-	license: License | undefined,
-): Promise<Plan> {
-	const github = path.join(root, ".github");
-	const values = {
-		license: license ?? null,
-		ecosystems: ecosystems(registries),
-	};
-	for (const file of GITHUB_FILES)
-		plan.write(
-			path.join(github, file),
-			await render(`repo/.github/${file}.njk`, values),
-		);
-	if (registries.length > 0)
-		plan.write(
-			path.join(root, PUBLISH_WORKFLOW),
-			await render(`repo/${PUBLISH_WORKFLOW}.njk`, { registries }),
-		);
-	return plan;
 }
 
 /**
@@ -169,21 +129,25 @@ export async function addGithub(options: AddGithubOptions, ctx: Context) {
 	const topics = await topicsValue(options.topics, config, ctx, keywords);
 	const values = { repository, registries, topics };
 	const github = repositoryDetails(config, values);
-	const settings = updateConfig(config, values);
-	const plan = await planGithub(
-		new Plan(ctx.cwd),
-		ctx.cwd,
-		registries,
-		license,
+	const { outcomes, changed } = await changeSettings(
+		config,
+		values,
+		async (from, quiet) =>
+			planGithub(
+				new Plan(ctx.cwd),
+				ctx.cwd,
+				await registriesValue(undefined, from, ctx.cwd, quiet),
+				license,
+			),
+		options,
+		ctx,
 	);
-	plan.update(CONFIG_FILE, settings.contents, settings.changed);
 	await warnOtherPublishers(ctx.cwd, registries, ctx);
-	const outcomes = await runAddPlan(plan, options, ctx);
 	if (options.dryRun) return;
 	const steps: (Step | undefined)[] = [];
 	if (github)
 		steps.push(
-			...(await existingProjectSteps(github, settings.changed, ctx.cwd)),
+			...(await existingProjectSteps(github, changed, ctx.cwd)),
 			await lockStep(outcomes, ctx.cwd),
 		);
 	if (wroteNewPublishWorkflow(outcomes, ctx.cwd))

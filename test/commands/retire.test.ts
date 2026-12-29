@@ -38,6 +38,11 @@ const NOTICE =
 /** A project made with new, published to npm as @me/demo, whose final release is 0.4.1. */
 async function released() {
 	const cwd = await project();
+	for (const file of ["bartleby.toml", "site/index.md"]) {
+		const text = await read(cwd, file);
+		const saved = "https://github.com/codesue/demo";
+		await write(cwd, { [file]: text.replaceAll(saved, REPOSITORY) });
+	}
 	await write(cwd, {
 		"CHANGELOG.md": CHANGELOG,
 		"package.json": '{\n\t"name": "@me/demo",\n\t"version": "0.5.0-dev.0"\n}\n',
@@ -79,7 +84,7 @@ describe("bartleby retire", () => {
 				"Updated README.md (adds the retirement notice)",
 				"Updated site/index.md (adds the retirement notice)",
 				"Updated CHANGELOG.md (adds a Retired section)",
-				"Updated bartleby.toml (saves repository, retired_on, and final_release)",
+				"Updated bartleby.toml (saves retired_on and final_release)",
 				"Wrote .bartleby/drafts/farewell/next-steps.md",
 				"Wrote .bartleby/.gitignore",
 				"",

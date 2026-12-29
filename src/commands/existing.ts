@@ -16,9 +16,9 @@ import {
 	PAGES_WORKFLOW,
 	PUBLISH_WORKFLOW,
 } from "../workflows.js";
-import { changelogName, planChangelog } from "./add/changelog.js";
-import { planGithub } from "./add/github.js";
+import { changelogName } from "./add/changelog.js";
 import { planStyles } from "./add/styles.js";
+import { planChangelog, planGithub, RELEASING_FILE } from "./project-files.js";
 
 /**
  * Where add styles writes when bartleby.toml doesn't say: public/, styles/, or
@@ -28,7 +28,7 @@ const STYLES_DIRECTORIES = ["public", "styles", "."];
 
 /** The files whose text depends on the project's registries. */
 const REGISTRY_FILES = [
-	"RELEASING.md",
+	RELEASING_FILE,
 	".github/dependabot.yml",
 	PUBLISH_WORKFLOW,
 ];

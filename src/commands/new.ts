@@ -7,7 +7,7 @@ import {
 	updateConfig,
 } from "../config.js";
 import type { Context } from "../context.js";
-import { exists, README_FILE } from "../files.js";
+import { exists } from "../files.js";
 import { readGit } from "../git.js";
 import {
 	checkMissing,
@@ -31,15 +31,8 @@ import { printSteps, type Step } from "../steps.js";
 import { render } from "../templates.js";
 import { parseTopics, topicsValue } from "../topics.js";
 import { FIRST_VERSION } from "../versions.js";
-import { planChangelog } from "./add/changelog.js";
-import {
-	type DocsValues,
-	docsDirectory,
-	docsSteps,
-	planDocs,
-} from "./add/docs.js";
-import { planGithub, registriesValue } from "./add/github.js";
-import { renderReadme } from "./add/readme.js";
+import { type DocsValues, docsSteps } from "./add/docs.js";
+import { registriesValue } from "./add/github.js";
 import {
 	type AddSiteOptions,
 	checkSiteFlags,
@@ -49,6 +42,13 @@ import {
 	siteValues,
 } from "./add/site.js";
 import { publishSteps } from "./pages.js";
+import {
+	docsDirectory,
+	planChangelog,
+	planDocs,
+	planGithub,
+	planReadme,
+} from "./project-files.js";
 import {
 	createStep,
 	describeStep,
@@ -193,10 +193,7 @@ export async function newProject(
 	);
 	const topics = await topicsValue(options.topics, config, ctx);
 
-	plan.write(
-		path.join(root, README_FILE),
-		await renderReadme(readme, license, ctx),
-	);
+	await planReadme(plan, root, readme, license, ctx);
 	await planChangelog(plan, root, readme.name, registries);
 	if (license) await planLicense(plan, root, license, readme.author, ctx);
 	// Before the page, so the files in .github/ stay together in what it prints.

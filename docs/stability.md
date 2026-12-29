@@ -6,7 +6,7 @@ Before 1.0, any minor version can change how Bartleby works. The [changelog](../
 
 ## What stays the same in 1.x
 
-- **Commands and flags.** Each one keeps its name, its defaults, and what it does. Exit codes stay the same, and no command starts to need a new flag.
+- **Commands and flags.** Each one keeps its name, its defaults, and what it does. [Exit codes](#exit-codes) stay the same, and no command starts to need a new flag.
 - **Settings.** Each setting in `bartleby.toml` keeps its name and the values it accepts. The [settings guide](settings.md) lists them.
 - **Warning names.** Each name you can put in `ignored_warnings` keeps working and keeps its meaning. The settings guide lists them [under Ignore a warning](settings.md#ignore-a-warning).
 - **Files.** The files Bartleby reads and writes keep their names and locations.
@@ -16,16 +16,25 @@ Before 1.0, any minor version can change how Bartleby works. The [changelog](../
 - **Your page.** If it builds with 1.0, it builds with every later 1.x that supports your version of Node. It needs no new settings, and Bartleby adds no file that clashes with one in your `site/` directory.
 - **Node.** Every 1.x runs on Node 24 until Node ends support for it in April 2028. After that, a later 1.x might require a newer version.
 
+### Exit codes
+
+| Code | What it means |
+| --- | --- |
+| `0` | The command finished. It might have warned you, or skipped a file. |
+| `1` | The command stopped, or `bartleby check` found a problem. The error says why, and what to do next. |
+| `2` | The command line is wrong, such as an unknown flag, a missing value, or one that Bartleby can't use. |
+
 ## What can change in any release
 
 - **Wording.** This covers messages, help, templates, and the commands Bartleby prints.
 - **The look.** The colors, sizes, and spacing in `bartleby.css` can change.
 - **Additions.** We can add commands, flags, optional settings, templates, CSS names, and warning names.
+- **What counts as an edit.** Bartleby can't tell a file from an earlier version from one you've edited. If a template changes, a command that changes a setting can stop at that file. For `RELEASING.md` and the files in `.github/`, run `bartleby update` first.
 - **What `bartleby check` finds.** A later version can report a problem that an earlier one missed. If a later version treats something you ignore as a problem, `check` lists it with the other problems.
 
 ## What this means for you
 
-- **In a script,** rely on exit codes, not on the text Bartleby prints.
+- **In a script,** rely on [exit codes](#exit-codes), not on the text Bartleby prints.
 - **In CI,** `bartleby check` can start to fail after Bartleby updates. A new problem is always something that would stop a release or prevent your page from being published.
 - **On your page,** the look can shift a little when you publish. The Pages workflow installs the newest 1.x each time it runs.
 

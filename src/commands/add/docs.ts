@@ -1,11 +1,9 @@
 import path from "node:path";
 import {
-	CONFIG_FILE,
 	type ProjectConfig,
 	readProjectConfig,
 	type Settings,
 	textSetting,
-	updateConfig,
 } from "../../config.js";
 import type { Context } from "../../context.js";
 import { exists, PAGE_DIRECTORY, PAGE_FILE } from "../../files.js";
@@ -18,10 +16,10 @@ import {
 } from "../../inputs.js";
 import { pathToLink } from "../../link-paths.js";
 import { errors, report } from "../../messages.js";
-import { type Outcome, Plan, runAddPlan } from "../../plan.js";
+import { type Outcome, Plan } from "../../plan.js";
 import { printSteps, type Step } from "../../steps.js";
-import { render } from "../../templates.js";
-import { warnReadmeMismatch } from "../readme-mismatch.js";
+import { changeSettings } from "../change-settings.js";
+import { docsDirectory, firstDocsPage, planDocs } from "../project-files.js";
 import { checkReadmeFlags, nameValue, summaryValue } from "./readme.js";
 import {
 	type AddSiteOptions,
@@ -29,10 +27,8 @@ import {
 	planSite,
 	siteSettings,
 	siteSteps,
+	siteValues,
 } from "./site.js";
-
-/** Where the docs go in a project that hasn't saved docs_directory. */
-const DOCS_DIRECTORY = "docs";
 
 /** The flags that only a new project page uses. The docs use the others, --name and --summary. */
 const PAGE_ONLY = [
@@ -60,21 +56,24 @@ export interface DocsValues {
 	summary: string;
 }
 
-/** Where the project's docs are, or where they'd go. */
-export function docsDirectory(config: ProjectConfig): string {
-	return textSetting(config, "docs_directory") ?? DOCS_DIRECTORY;
-}
-
-/** The first page of the docs, in the project in `root`. */
-function firstPage(root: string, directory: string): string {
-	return path.resolve(root, directory, "index.md");
-}
-
 /** The values the first page of the docs needs. */
 function docsNeeds(options: AddSiteOptions, config: ProjectConfig): Needs {
 	return {
 		"--name": options.name ?? textSetting(config, "name"),
 		"--summary": options.summary ?? textSetting(config, "summary"),
+	};
+}
+
+/** What the first page of the docs needs, asking for a value that wasn't passed or saved. */
+async function docsValues(
+	options: AddSiteOptions,
+	config: ProjectConfig,
+	ctx: Context,
+): Promise<DocsValues> {
+	return {
+		directory: docsDirectory(config),
+		name: await nameValue(options.name, config, ctx.cwd, ctx),
+		summary: await summaryValue(options.summary, config, ctx),
 	};
 }
 
@@ -84,16 +83,6 @@ function wrote(outcomes: Outcome[], file: string): boolean {
 		({ file: planned, status }) =>
 			planned.path === file && (status === "new" || status === "replace"),
 	);
-}
-
-/** Plans the first page of the docs. */
-export async function planDocs(
-	plan: Plan,
-	root: string,
-	{ directory, name, summary }: DocsValues,
-): Promise<void> {
-	const page = await render("site/docs.md.njk", { name, summary });
-	plan.write(firstPage(root, directory), page);
 }
 
 /**
@@ -108,7 +97,7 @@ export function docsSteps(
 	outcomes: Outcome[],
 	isFirst: boolean,
 ): Step[] {
-	const file = firstPage(root, directory);
+	const file = firstDocsPage(root, directory);
 	const relative = (from: string) =>
 		path.relative(from, file).split(path.sep).join("/");
 	const steps: Step[] = [];
@@ -130,11 +119,8 @@ export function docsSteps(
  */
 export async function addDocs(options: AddSiteOptions, ctx: Context) {
 	const config = await readProjectConfig(ctx.cwd);
-	const directory = docsDirectory(config);
-	const plan = new Plan(ctx.cwd);
-
 	const hasPage = await exists(path.join(ctx.cwd, PAGE_FILE));
-	let values: { name: string; summary: string };
+	let docs: DocsValues;
 	let page: Settings = {};
 	let address = "";
 	if (hasPage) {
@@ -144,35 +130,41 @@ export async function addDocs(options: AddSiteOptions, ctx: Context) {
 			ctx,
 			projectOffers(options, config, ctx.cwd),
 		);
-		const name = await nameValue(options.name, config, ctx.cwd, ctx);
-		values = {
-			name,
-			summary: await summaryValue(options.summary, config, ctx),
-		};
+		docs = await docsValues(options, config, ctx);
 	} else {
 		const site = await newSiteValues(options, config, ctx);
-		values = site.readme;
+		const { name, summary } = site.readme;
+		docs = { directory: docsDirectory(config), name, summary };
 		page = siteSettings(site);
 		address = site.siteUrl;
-		await planSite(plan, ctx.cwd, site);
 	}
-	const { name, summary } = values;
-	const docs: DocsValues = { directory, name, summary };
-	await planDocs(plan, ctx.cwd, docs);
-	if (!hasPage) await planSiteIgnore(plan, ctx.cwd);
-	const settings = { ...page, name, summary, docs_directory: directory };
-	const saved = updateConfig(config, settings);
-	plan.update(CONFIG_FILE, saved.contents, saved.changed);
 
-	const outcomes = await runAddPlan(plan, options, ctx);
-	await warnReadmeMismatch(config, settings, outcomes, options, ctx);
+	const { directory, name, summary } = docs;
+	const { outcomes, changed } = await changeSettings(
+		config,
+		{ ...page, name, summary, docs_directory: directory },
+		async (from, quiet) => {
+			const plan = new Plan(ctx.cwd);
+			if (!hasPage)
+				await planSite(
+					plan,
+					ctx.cwd,
+					await siteValues({}, from, ctx.cwd, quiet),
+				);
+			await planDocs(plan, ctx.cwd, await docsValues({}, from, quiet));
+			if (!hasPage) await planSiteIgnore(plan, ctx.cwd);
+			return plan;
+		},
+		options,
+		ctx,
+	);
 	if (options.dryRun) return;
 	const steps: (Step | undefined)[] = [];
 	if (!hasPage)
 		steps.push(
-			...(await siteSteps(config, page, address, saved.changed, outcomes, ctx)),
+			...(await siteSteps(config, page, address, changed, outcomes, ctx)),
 		);
 	const isFirst = !steps.some(Boolean);
-	steps.push(...docsSteps(ctx.cwd, docs, saved.changed, outcomes, isFirst));
+	steps.push(...docsSteps(ctx.cwd, docs, changed, outcomes, isFirst));
 	printSteps(steps, ctx);
 }

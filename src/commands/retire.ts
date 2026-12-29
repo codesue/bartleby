@@ -57,7 +57,7 @@ import { render, renderHtml } from "../templates.js";
 import { readPackageJson, readPyproject } from "../versions.js";
 import { PAGES_WORKFLOW } from "../workflows.js";
 import { readWorkflow } from "./existing.js";
-import { warnReadmeMismatch } from "./readme-mismatch.js";
+import { findLeftBehind, warnLeftBehind } from "./left-behind.js";
 
 export interface RetireOptions {
 	dryRun?: boolean;
@@ -476,7 +476,7 @@ export async function retire(options: RetireOptions, ctx: Context) {
 	const config = await readProjectConfig(root);
 	const git = await checkCanRetire(root, config);
 	const files = await readNoticeFiles(root);
-	const { readme, page, changelog } = files;
+	const { page, changelog } = files;
 	const keepsUnreleased = changelog !== undefined && listsUnreleased(changelog);
 	if (keepsUnreleased && ctx.prompter.interactive) {
 		if (!(await retireAnyway(ctx))) {
@@ -528,13 +528,14 @@ export async function retire(options: RetireOptions, ctx: Context) {
 		steps,
 	});
 
-	const outcomes = await runPlan(
+	const leftBehind = await findLeftBehind(
+		config,
+		{ name, repository },
 		plan,
-		{ dryRun: options.dryRun, startAgain: "undo" },
 		ctx,
 	);
-	// The notice has the new name, so look at the README from before it.
-	await warnReadmeMismatch(config, { name }, outcomes, options, ctx, readme);
+	await runPlan(plan, { dryRun: options.dryRun, startAgain: "undo" }, ctx);
+	warnLeftBehind(leftBehind, options, ctx);
 	if (keepsUnreleased && !ctx.prompter.interactive)
 		ctx.stderr.write(
 			`${warnings.unreleasedKept(CHANGELOG_FILE, !options.dryRun)}\n`,

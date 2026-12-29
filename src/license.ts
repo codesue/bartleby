@@ -146,6 +146,14 @@ export async function projectLicense(
 	return (await licenseInFile(root)) ?? saved;
 }
 
+/** `contents`, with the year in its copyright notice as `existing` has it. The year is when you started, so a new year isn't an edit. */
+export function keepYear(contents: string, existing: string): string {
+	const notice = /^(Copyright (?:©|\(c\)) )(\d{4})\b/m;
+	const year = notice.exec(existing)?.[2];
+	if (year === undefined) return contents;
+	return contents.replace(notice, `$1${year}`);
+}
+
 /** Plans LICENSE with the current year and the author. */
 export async function planLicense(
 	plan: Plan,
@@ -157,5 +165,6 @@ export async function planLicense(
 	return plan.write(
 		path.join(root, license.file),
 		await render(license.template, { year: ctx.now.getFullYear(), author }),
+		keepYear,
 	);
 }

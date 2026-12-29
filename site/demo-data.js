@@ -332,9 +332,9 @@ window.BARTLEBY_DEMO = {
 					"Replaced icons/apple-touch-icon.png (changes its contents)"
 				],
 				"kept": [
-					"Skipped icons/favicon.svg (you chose to keep it)",
-					"Skipped icons/favicon.png (you chose to keep it)",
-					"Skipped icons/apple-touch-icon.png (you chose to keep it)"
+					"Nothing was written, because changing the initial also changes icons/favicon.svg, which you kept.",
+					"Nothing was written, because changing the initial also changes icons/favicon.png, which you kept.",
+					"Nothing was written, because changing the initial also changes icons/apple-touch-icon.png, which you kept."
 				],
 				"dryRun": [
 					"Would ask before replacing icons/favicon.svg (adds 1 line and removes 1 line)",
@@ -354,9 +354,9 @@ window.BARTLEBY_DEMO = {
 					"Replaced icons/apple-touch-icon.png (changes its contents)"
 				],
 				"kept": [
-					"Skipped icons/favicon.svg (you chose to keep it)",
-					"Skipped icons/favicon.png (you chose to keep it)",
-					"Skipped icons/apple-touch-icon.png (you chose to keep it)"
+					"Nothing was written, because changing the accent also changes icons/favicon.svg, which you kept.",
+					"Nothing was written, because changing the accent also changes icons/favicon.png, which you kept.",
+					"Nothing was written, because changing the accent also changes icons/apple-touch-icon.png, which you kept."
 				],
 				"dryRun": [
 					"Would ask before replacing icons/favicon.svg (adds 1 line and removes 1 line)",
@@ -376,9 +376,9 @@ window.BARTLEBY_DEMO = {
 					"Replaced icons/apple-touch-icon.png (changes its contents)"
 				],
 				"kept": [
-					"Skipped icons/favicon.svg (you chose to keep it)",
-					"Skipped icons/favicon.png (you chose to keep it)",
-					"Skipped icons/apple-touch-icon.png (you chose to keep it)"
+					"Nothing was written, because changing the initial and accent also changes icons/favicon.svg, which you kept.",
+					"Nothing was written, because changing the initial and accent also changes icons/favicon.png, which you kept.",
+					"Nothing was written, because changing the initial and accent also changes icons/apple-touch-icon.png, which you kept."
 				],
 				"dryRun": [
 					"Would ask before replacing icons/favicon.svg (adds 2 lines and removes 2 lines)",

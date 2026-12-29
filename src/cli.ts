@@ -31,6 +31,7 @@ import {
 	EXIT_ERROR,
 	EXIT_OK,
 	EXIT_USAGE,
+	KeptFileError,
 	ProblemsFoundError,
 } from "./errors.js";
 import { errors, help, listWords, report } from "./messages.js";
@@ -443,6 +444,11 @@ export async function run(argv: string[], ctx: Context): Promise<number> {
 			return error.exitCode;
 		}
 		if (error instanceof ProblemsFoundError) return EXIT_ERROR;
+		if (error instanceof KeptFileError) {
+			const { settings, file, toEdit } = error;
+			ctx.stdout.write(`${report.keptFile(settings, file, toEdit)}\n`);
+			return EXIT_OK;
+		}
 		if (error instanceof CanceledError) {
 			ctx.stderr.write(`${report.canceled}\n`);
 			return EXIT_ERROR;

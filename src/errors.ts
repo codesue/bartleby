@@ -31,6 +31,24 @@ export class CanceledError extends Error {
 	}
 }
 
+/**
+ * Thrown when someone keeps a file that has to change with a setting. Nothing
+ * has been written at that point.
+ */
+export class KeptFileError extends Error {
+	constructor(
+		/** The settings that would have changed. */
+		readonly settings: string[],
+		/** The file they kept. */
+		readonly file: string,
+		/** The files to change by hand to keep the edits in it. Empty if it has none. */
+		readonly toEdit: string[],
+	) {
+		super("Kept a file");
+		this.name = "KeptFileError";
+	}
+}
+
 /** Thrown when bartleby check has reported problems, so the exit code is 1. There's nothing left to print. */
 export class ProblemsFoundError extends Error {
 	constructor() {

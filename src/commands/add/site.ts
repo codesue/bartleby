@@ -5,12 +5,9 @@ import {
 	readProjectConfig,
 	type Settings,
 	textSetting,
-	updateConfig,
 } from "../../config.js";
 import type { Context } from "../../context.js";
 import { offeredDetails, type ProjectDetails } from "../../details.js";
-import { PAGE_FILE } from "../../files.js";
-import { repositoryPage } from "../../github.js";
 import { pageIgnoredBy, planSiteIgnore } from "../../gitignore.js";
 import { loadCharter } from "../../icon.js";
 import {
@@ -30,16 +27,12 @@ import {
 	taglineFixes,
 	warnings,
 } from "../../messages.js";
-import {
-	type Outcome,
-	Plan,
-	runAddPlan,
-	type WriteOptions,
-} from "../../plan.js";
+import { type Outcome, Plan, type WriteOptions } from "../../plan.js";
 import { cutsTagline, SOCIAL_PREVIEW } from "../../social-preview.js";
 import { printSteps, type Step } from "../../steps.js";
 import { render } from "../../templates.js";
 import { currentRange, PAGES_WORKFLOW } from "../../workflows.js";
+import { changeSettings } from "../change-settings.js";
 import {
 	deletedWorkflow,
 	publishSteps,
@@ -47,7 +40,7 @@ import {
 	restoreStep,
 	wroteNewWorkflow,
 } from "../pages.js";
-import { warnReadmeMismatch } from "../readme-mismatch.js";
+import { planPage } from "../project-files.js";
 import { existingProjectSteps, repositoryDetails } from "../repository.js";
 import {
 	checkIconFlags,
@@ -192,23 +185,14 @@ export async function pagesWorkflow(): Promise<string> {
 	});
 }
 
-/**
- * Plans site/index.md, which starts with the name and summary, and the Pages
- * workflow, unless `leavesOutWorkflow`. Only a page for a repository on GitHub
- * links to its code and issues.
- */
+/** Plans site/index.md and the Pages workflow, unless `leavesOutWorkflow`. */
 export async function planSite(
 	plan: Plan,
 	root: string,
 	{ readme, repository }: SiteValues,
 	leavesOutWorkflow = false,
 ): Promise<Plan> {
-	const { name, summary } = readme;
-	const github = repositoryPage(repository) ?? null;
-	plan.write(
-		path.join(root, PAGE_FILE),
-		await render("site/index.md.njk", { name, summary, github }),
-	);
+	await planPage(plan, root, { ...readme, repository });
 	if (!leavesOutWorkflow)
 		plan.write(path.join(root, PAGES_WORKFLOW), await pagesWorkflow());
 	return plan;
@@ -278,20 +262,27 @@ export async function addSite(options: AddSiteOptions, ctx: Context) {
 	const config = await readProjectConfig(ctx.cwd);
 	const values = await newSiteValues(options, config, ctx);
 	const page = siteSettings(values);
-	const settings = updateConfig(config, page);
 	const leavesOut = await deletedWorkflow(config, values.siteUrl, ctx.cwd);
-	const plan = await planSite(new Plan(ctx.cwd), ctx.cwd, values, leavesOut);
-	await planSiteIgnore(plan, ctx.cwd);
-	plan.update(CONFIG_FILE, settings.contents, settings.changed);
-	const outcomes = await runAddPlan(plan, options, ctx);
+	const { outcomes, changed } = await changeSettings(
+		config,
+		page,
+		async (from, quiet) => {
+			const saved = await siteValues({}, from, ctx.cwd, quiet);
+			const plan = new Plan(ctx.cwd);
+			await planSite(plan, ctx.cwd, saved, leavesOut);
+			await planSiteIgnore(plan, ctx.cwd);
+			return plan;
+		},
+		options,
+		ctx,
+	);
 	if (leavesOut) reportLeftOut(options.dryRun ?? false, ctx);
-	await warnReadmeMismatch(config, page, outcomes, options, ctx);
 	if (options.dryRun) return;
 	const steps = await siteSteps(
 		config,
 		page,
 		values.siteUrl,
-		settings.changed,
+		changed,
 		outcomes,
 		ctx,
 	);

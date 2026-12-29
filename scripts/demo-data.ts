@@ -60,19 +60,25 @@ const README_LABELS: Record<string, string> = {
 	Usage: "the smallest real example",
 };
 
-/** Answers every yes-or-no question with `answer`, and records the questions. */
+/**
+ * Answers every yes-or-no question with `answer`, except a question about the
+ * file `keeps`, which is always No. Records the questions.
+ */
 class Answers implements Prompter {
 	readonly interactive = true;
 	readonly asked: string[] = [];
 	readonly answer: boolean;
+	readonly keeps: string | undefined;
 
-	constructor(answer: boolean) {
+	constructor(answer: boolean, keeps?: string) {
 		this.answer = answer;
+		this.keeps = keeps;
 	}
 
 	async choose(question: { message: string }) {
 		this.asked.push(question.message);
-		return this.answer ? "yes" : "no";
+		const isKept = question.message.startsWith(`${this.keeps} `);
+		return this.answer && !isKept ? "yes" : "no";
 	}
 
 	text(question: { flag: string }): Promise<never> {
@@ -139,6 +145,7 @@ export interface DemoData {
 			{
 				questions: string[];
 				replaced: string[];
+				/** What it says if you keep each file, which stops the command. */
 				kept: string[];
 				dryRun: string[];
 			}
@@ -171,11 +178,15 @@ async function bartleby(
 	run: Run,
 	argv: string[],
 	cwd: string,
-	{ answer = false, code = 0 } = {},
+	{
+		answer = false,
+		keeps,
+		code = 0,
+	}: { answer?: boolean; keeps?: string; code?: number } = {},
 ): Promise<Output> {
 	let stdout = "";
 	let stderr = "";
-	const prompter = new Answers(answer);
+	const prompter = new Answers(answer, keeps);
 	const ctx: Context = {
 		cwd,
 		prompter,
@@ -425,18 +436,21 @@ export async function demoData(run: Run): Promise<DemoData> {
 			const project = await fresh();
 			await bartleby(run, VARIANTS.none, project);
 			const dry = await bartleby(run, [...argv, "--dry-run"], project);
-			const kept = await bartleby(run, argv, project);
+			const kept: string[] = [];
+			for (const keeps of paths) {
+				const options = { answer: true, keeps };
+				kept.push(...(await bartleby(run, argv, project, options)).stdout);
+			}
 			const replaced = await bartleby(run, argv, project, { answer: true });
-			// The run that kept the icons saved the settings, so its line says what changed.
 			laterConfig[variant] = {
-				done: kept.stdout.slice(-1),
+				done: replaced.stdout.slice(-1),
 				dryRun: dry.stdout.slice(-1),
 			};
 			const icons = (output: Output) => output.stdout.slice(0, paths.length);
 			replace[variant] = {
 				questions: replaced.asked,
 				replaced: icons(replaced),
-				kept: icons(kept),
+				kept,
 				dryRun: icons(dry),
 			};
 		}

@@ -1,15 +1,13 @@
-import path from "node:path";
 import type { Font } from "opentype.js";
 import {
 	CONFIG_FILE,
 	type ProjectConfig,
 	readProjectConfig,
 	textSetting,
-	updateConfig,
 } from "../../config.js";
 import type { Context } from "../../context.js";
 import { likelyInitial, likelyName } from "../../details.js";
-import { drawIcon, loadCharter, toInitial } from "../../icon.js";
+import { loadCharter, toInitial } from "../../icon.js";
 import {
 	checkMissing,
 	directoryValue,
@@ -24,7 +22,7 @@ import {
 	questions,
 	warnings,
 } from "../../messages.js";
-import { Plan, runAddPlan, type WriteOptions } from "../../plan.js";
+import { Plan, type WriteOptions } from "../../plan.js";
 import {
 	type Accent,
 	accentTones,
@@ -34,6 +32,8 @@ import {
 	normalizeHex,
 	resolveAccent,
 } from "../../tokens.js";
+import { changeSettings } from "../change-settings.js";
+import { planIcon } from "../project-files.js";
 
 export interface AddIconOptions extends WriteOptions {
 	initial?: string;
@@ -269,19 +269,6 @@ export async function iconValues(
 	return { initial, ...chosen, font };
 }
 
-/** Plans the three favicon files in `directory`. */
-export function planIcon(
-	plan: Plan,
-	directory: string,
-	{ initial, accent, font }: IconValues,
-): Plan {
-	const icon = drawIcon(font, initial, accent.fill);
-	return plan
-		.write(path.join(directory, "favicon.svg"), icon.svg)
-		.write(path.join(directory, "favicon.png"), icon.faviconPng)
-		.write(path.join(directory, "apple-touch-icon.png"), icon.appleTouchPng);
-}
-
 /**
  * Writes the favicon files for a project's initial and accent, and saves both,
  * and where the files are, in bartleby.toml so running it again asks nothing.
@@ -304,23 +291,24 @@ export async function addIcon(options: AddIconOptions, ctx: Context) {
 	);
 	const name = textSetting(config, "name") ?? likelyName(ctx.cwd)?.value ?? "";
 	const values = await iconValues(options, config, name, ctx);
-	const settings = updateConfig(config, {
-		initial: values.initial,
-		accent: values.accent.setting,
-		icons_directory: directory,
-	});
-	if (!values.keptLowContrast) {
-		// The rerun needs no --out, because bartleby.toml has the directory by
-		// then.
-		const fix = options.dryRun
-			? contrastFixes.flag
-			: contrastFixes.replaceIcons("bartleby add icon --accent moss --force");
-		warnLowContrast(values.accent, fix, ctx);
-	}
-	const plan = planIcon(new Plan(ctx.cwd), directory, values).update(
-		CONFIG_FILE,
-		settings.contents,
-		settings.changed,
+	await changeSettings(
+		config,
+		{
+			initial: values.initial,
+			accent: values.accent.setting,
+			icons_directory: directory,
+		},
+		async (from, quiet) => {
+			const saved = await iconValues({}, from, name, quiet);
+			return planIcon(new Plan(ctx.cwd), directory, saved);
+		},
+		options,
+		ctx,
 	);
-	return runAddPlan(plan, options, ctx);
+	if (values.keptLowContrast) return;
+	// The rerun needs no --out, because bartleby.toml has the directory by then.
+	const fix = options.dryRun
+		? contrastFixes.flag
+		: contrastFixes.replaceIcons("bartleby add icon --accent moss --force");
+	warnLowContrast(values.accent, fix, ctx);
 }

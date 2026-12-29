@@ -111,6 +111,15 @@ export const report = {
 			groups.map((lines) => lines.map(diffLine).join("\n")).join("\n  ...\n"),
 		].join("\n"),
 	canceled: "Canceled. Nothing was written.",
+	/**
+	 * `file` has to change with `settings`. If it has edits, `toEdit` are all
+	 * the files that do.
+	 */
+	keptFile: (settings: string[], file: string, toEdit: string[]) => {
+		const kept = `Nothing was written, because changing the ${listWords(settings)} also changes ${file}, which you kept.`;
+		if (toEdit.length === 0) return kept;
+		return `${kept} To keep your edits, change ${listWords([...toEdit, "bartleby.toml"])} by hand.`;
+	},
 	/** After a post is written to .bartleby/drafts/. */
 	draftNext:
 		"Next, write the post, then move it into your site and set draft to false to publish it.",

@@ -54,6 +54,18 @@ export const contrastFixes = {
 		`For a clearer icon, pick a lighter accent in ${file}, such as accent = "moss", then run bartleby build site again.`,
 } as const;
 
+/** What to do about files with an old value. `one` is true for a single file. */
+const leftBehindFixes = {
+	byHand: (one: boolean) => `change ${one ? "it" : "them"} by hand`,
+	update: () => "run bartleby update",
+	icon: () => "run bartleby add icon --force",
+	socialPreview: () => "run bartleby add social-preview --force",
+	/** The project doesn't need them anymore. */
+	delete: (one: boolean) => `delete ${one ? "it" : "them"}`,
+} as const;
+
+export type LeftBehindFix = keyof typeof leftBehindFixes;
+
 /**
  * Printed to stderr. Bartleby still writes the files, so the advice has to
  * work after they're written, except in a dry run.
@@ -71,20 +83,19 @@ export const warnings = {
 	/** `length` and `limit` are counts of characters. */
 	longMicroblog: (file: string, length: number, limit: number) =>
 		`Warning: ${file} is ${length} characters, over Bluesky's limit of ${limit}. Shorten it before you post it.`,
-	/**
-	 * `values` are the ones that a command changed in `config`, but that `file`,
-	 * the README, has from before, such as tagline.
-	 */
-	readmeMismatch: (
-		file: string,
-		values: string[],
-		config: string,
+	/** `files` are the ones that a command leaves with an old value of `settings`, by what to do about them. */
+	leftBehind: (
+		settings: string[],
+		files: Map<LeftBehindFix, string[]>,
 		dryRun: boolean,
 	) => {
-		const one = values.length === 1;
-		let match = one ? "doesn't match" : "don't match";
-		if (dryRun) match = "wouldn't match";
-		return `Warning: the ${listWords(values)} in ${file} ${match} ${config}. Change ${one ? "it" : "them"} in ${file} too.`;
+		const one = [...files.values()].flat().length === 1;
+		const lead = `Warning: ${one ? "this file" : "these files"} ${dryRun ? "would" : "might"} still have the old ${listWords(settings, "or")}:`;
+		const lines = [...files].map(
+			([fix, names]) =>
+				`  ${listWords(names)}: ${leftBehindFixes[fix](names.length === 1)}`,
+		);
+		return [lead, ...lines].join("\n");
 	},
 	/** `lines` are the ones in .gitignore that ignore site/, such as /site. */
 	pageIgnored: (lines: string[]) =>

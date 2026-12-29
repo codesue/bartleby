@@ -4,7 +4,8 @@ import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import type { Context } from "./context.js";
 import { changedLines, measureChange } from "./diff.js";
-import { checkCanWrite, writeWholeFile } from "./files.js";
+import { KeptFileError } from "./errors.js";
+import { checkCanWrite, exists, writeWholeFile } from "./files.js";
 import { fileState } from "./git.js";
 import {
 	type Change,
@@ -19,22 +20,52 @@ import {
 export type Contents = string | Uint8Array;
 
 /**
- * A file the plan writes. Only a plain file is replaced after asking; the
- * other kinds change an existing file without asking, and say how.
+ * `contents`, with the parts that change without anyone editing the file, such
+ * as an action's version, as `existing` has them.
  */
-export type PlannedFile = {
+export type Keep = (contents: string, existing: string) => string;
+
+interface BaseFile {
 	/** Absolute path. */
 	path: string;
 	contents: Contents;
-} & (
-	| { kind: "file" }
-	/** A settings file such as bartleby.toml, and the settings it saves. */
-	| { kind: "settings"; saves: string[] }
-	/** A file that only gains this line, such as _site/ in .gitignore. */
-	| { kind: "line"; adds: string }
-	/** A file that `release` or `retire` edits, such as package.json, and what the edit does, as in "sets version to 0.1.0". */
-	| { kind: "edit"; edit: string }
-);
+}
+
+/** A file that Bartleby writes all of. */
+export interface PlainFile extends BaseFile {
+	kind: "file";
+	keep?: Keep;
+	/**
+	 * What Bartleby would write with the settings from before the command
+	 * changes them, or null if they don't call for the file. Missing when no
+	 * saved setting changes.
+	 */
+	before?: Contents | null;
+}
+
+/** A settings file such as bartleby.toml, and the settings it saves. */
+interface SettingsFile extends BaseFile {
+	kind: "settings";
+	saves: string[];
+}
+
+/** A file that only gains this line, such as _site/ in .gitignore. */
+interface LineFile extends BaseFile {
+	kind: "line";
+	adds: string;
+}
+
+/** A file that `release` or `retire` edits, such as package.json, and what the edit does, as in "sets version to 0.1.0". */
+interface EditedFile extends BaseFile {
+	kind: "edit";
+	edit: string;
+}
+
+/**
+ * A file the plan writes. Only a plain file is replaced after asking; the
+ * other kinds change an existing file without asking, and say how.
+ */
+export type PlannedFile = PlainFile | SettingsFile | LineFile | EditedFile;
 
 type ConflictStatus = "replace" | "ask" | "skipExists" | "skipDeclined";
 
@@ -86,11 +117,32 @@ export function displayPath(cwd: string, absolute: string): string {
 
 export class Plan {
 	readonly files: PlannedFile[] = [];
+	/** The saved settings that the command changes. */
+	changes: string[] = [];
+	/** The files, as absolute paths, that the settings call for until they change. */
+	notNeeded: string[] = [];
 
 	constructor(readonly cwd: string) {}
 
-	write(filePath: string, contents: Contents): this {
-		return this.add({ path: filePath, contents, kind: "file" });
+	write(filePath: string, contents: Contents, keep?: Keep): this {
+		return this.add({ path: filePath, contents, kind: "file", keep });
+	}
+
+	/**
+	 * Compares this plan with `before`, the same command's plan from the
+	 * settings before it changes `changes`. Then carrying out the plan can tell a
+	 * file someone edited from one that only has old values.
+	 */
+	compareWith(before: Plan, changes: string[]): this {
+		this.changes = changes;
+		const earlier = new Map(before.files.map((file) => [file.path, file]));
+		for (const file of this.files) {
+			if (file.kind === "file")
+				file.before = earlier.get(file.path)?.contents ?? null;
+			earlier.delete(file.path);
+		}
+		this.notNeeded = [...earlier.keys()];
+		return this;
 	}
 
 	/**
@@ -197,8 +249,41 @@ export async function editedFiles(plan: Plan): Promise<string[]> {
 	return edited;
 }
 
+/** How a plain file on disk compares with what Bartleby writes before and after a setting changes. */
+export interface Comparison {
+	/** True when a setting that changes would change this file. */
+	usesChange: boolean;
+	/** False only when the file is what Bartleby wrote before the change, so replacing it loses nothing. */
+	isEdited: boolean;
+}
+
+/** `contents` as Bartleby would write them over `existing`, with what `file` keeps from it. */
+export function kept(
+	file: PlainFile,
+	contents: Contents,
+	existing: Buffer,
+): Buffer {
+	if (!file.keep) return toBuffer(contents);
+	return toBuffer(file.keep(String(contents), existing.toString("utf8")));
+}
+
+/** Compares a plain file with what's on disk, `existing`. */
+export function compareWithBefore(
+	file: PlainFile,
+	existing: Buffer,
+): Comparison {
+	if (file.before === undefined) return { usesChange: false, isEdited: true };
+	// The settings didn't call for this file until now, so it's someone's own.
+	if (file.before === null) return { usesChange: true, isEdited: true };
+	const before = kept(file, file.before, existing);
+	return {
+		usesChange: !before.equals(kept(file, file.contents, existing)),
+		isEdited: !before.equals(existing),
+	};
+}
+
 /** A plain file that differs from what Bartleby would write. */
-interface Conflict {
+interface Conflict extends Comparison {
 	file: PlannedFile;
 	display: string;
 	existing: Buffer;
@@ -254,23 +339,64 @@ async function askToReplace(
 	}
 }
 
-/** Compares a planned file with what's on disk. A plain file that differs is a conflict. */
+/**
+ * Compares a planned file with what's on disk. A plain file that differs is a
+ * conflict. With --force, it's replaced whole, so there's nothing to keep.
+ */
 async function compareFile(
 	plan: Plan,
 	file: PlannedFile,
+	force: boolean,
 ): Promise<Outcome | Conflict> {
 	const display = plan.display(file.path);
 	const existing = await readExisting(plan, file);
 	if (existing === undefined) return { file, display, status: "new" };
-	const next = toBuffer(file.contents);
+	let next = toBuffer(file.contents);
+	if (file.kind === "file" && !force)
+		next = kept(file, file.contents, existing);
 	if (existing.equals(next)) return { file, display, status: "unchanged" };
 	if (file.kind !== "file") return { file, display, status: "update" };
-	const change = measureChange(existing, next);
-	return { file, display, existing, change };
+	return {
+		file: { ...file, contents: next },
+		display,
+		existing,
+		change: measureChange(existing, next),
+		...compareWithBefore(file, existing),
+	};
 }
 
 function isConflict(item: Outcome | Conflict): item is Conflict {
 	return !("status" in item);
+}
+
+/**
+ * Fails when the settings can't change without leaving a file behind: one the
+ * project wouldn't need anymore, or one with edits that the change would
+ * replace. In a terminal, the second kind is a question instead.
+ */
+async function checkCanChange(
+	plan: Plan,
+	conflicts: Conflict[],
+	options: PlanOptions,
+	ctx: Context,
+): Promise<void> {
+	const toDelete: string[] = [];
+	for (const file of plan.notNeeded)
+		if (await exists(file)) toDelete.push(plan.display(file));
+	if (toDelete.length > 0) throw errors.deleteFirst(plan.changes, toDelete);
+
+	if (options.force || ctx.prompter.interactive) return;
+	const using = conflicts.filter(({ usesChange }) => usesChange);
+	const edited = conflicts.filter(({ isEdited }) => isEdited);
+	const inTheWay = using.filter(({ isEdited }) => isEdited);
+	if (inTheWay.length === 0) return;
+	const names = (files: Conflict[]) => files.map(({ display }) => display);
+	throw errors.wouldLoseEdits(
+		plan.changes,
+		names(inTheWay),
+		names(using),
+		names(edited),
+	);
 }
 
 /** What happens to a file that differs, asking in a terminal unless --force or --dry-run was passed. */
@@ -280,7 +406,8 @@ async function settleConflict(
 	ctx: Context,
 ): Promise<ConflictStatus> {
 	if (options.force) return "replace";
-	if (!ctx.prompter.interactive) return "skipExists";
+	if (!ctx.prompter.interactive)
+		return conflict.isEdited ? "skipExists" : "replace";
 	if (options.dryRun) return "ask";
 	if (await askToReplace(conflict, ctx)) return "replace";
 	return "skipDeclined";
@@ -290,6 +417,10 @@ async function settleConflict(
  * Works out what would happen to each file. In a terminal, asks before
  * replacing a file unless --force was passed; with --dry-run it only says
  * it would ask. Writes nothing.
+ *
+ * When the command changes a saved setting, every file that uses it changes
+ * too, or nothing does. Outside a terminal, a file with edits in the way is an
+ * error. In a terminal, keeping one stops the command.
  */
 export async function decide(
 	plan: Plan,
@@ -297,12 +428,16 @@ export async function decide(
 	ctx: Context,
 ): Promise<Outcome[]> {
 	const found: (Outcome | Conflict)[] = [];
-	for (const file of plan.files) found.push(await compareFile(plan, file));
+	for (const file of plan.files)
+		found.push(await compareFile(plan, file, options.force ?? false));
+	const conflicts = found.filter(isConflict);
+	await checkCanChange(plan, conflicts, options, ctx);
 
 	const mayReplace = options.force || ctx.prompter.interactive;
 	if (options.warnBeforeReplacing && mayReplace) {
 		const replacingNow = Boolean(options.force && !options.dryRun);
-		await warnAboutGit(found.filter(isConflict), replacingNow, ctx);
+		const edited = conflicts.filter(({ isEdited }) => isEdited);
+		await warnAboutGit(edited, replacingNow, ctx);
 	}
 
 	const outcomes: Outcome[] = [];
@@ -313,6 +448,11 @@ export async function decide(
 		}
 		const { file, display, change } = item;
 		const status = await settleConflict(item, options, ctx);
+		if (status === "skipDeclined" && item.usesChange) {
+			const using = conflicts.filter(({ usesChange }) => usesChange);
+			const toEdit = item.isEdited ? using.map(({ display }) => display) : [];
+			throw new KeptFileError(plan.changes, display, toEdit);
+		}
 		outcomes.push({ file, display, status, change });
 	}
 	return outcomes;

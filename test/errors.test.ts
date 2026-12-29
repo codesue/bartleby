@@ -7,6 +7,8 @@ const LISTS: Record<string, unknown[]> = {
 	missingValues: [["VALUE"]],
 	missingSettings: ["VALUE", ["VALUE"]],
 	missingPageSettings: ["VALUE", ["VALUE"]],
+	wouldLoseEdits: [["VALUE"], ["VALUE"], ["VALUE"], ["VALUE"]],
+	deleteFirst: [["VALUE"], ["VALUE"]],
 	brokenLinks: [[{ file: "VALUE", line: 1, url: "VALUE", to: "VALUE" }]],
 };
 

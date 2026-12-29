@@ -1,9 +1,7 @@
 import {
-	CONFIG_FILE,
 	type ProjectConfig,
 	readProjectConfig,
 	textSetting,
-	updateConfig,
 } from "../../config.js";
 import type { Context } from "../../context.js";
 import {
@@ -11,7 +9,6 @@ import {
 	offeredDetails,
 	type ProjectDetails,
 } from "../../details.js";
-import { README_FILE } from "../../files.js";
 import {
 	checkMissing,
 	lineFlag,
@@ -19,12 +16,12 @@ import {
 	projectOffers,
 	textValue,
 } from "../../inputs.js";
-import { type License, projectLicense } from "../../license.js";
+import { projectLicense } from "../../license.js";
 import { questions } from "../../messages.js";
-import { Plan, runAddPlan, type WriteOptions } from "../../plan.js";
+import { Plan, type WriteOptions } from "../../plan.js";
 import { printSteps } from "../../steps.js";
-import { render } from "../../templates.js";
-import { warnReadmeMismatch } from "../readme-mismatch.js";
+import { changeSettings } from "../change-settings.js";
+import { planReadme } from "../project-files.js";
 import { detailsStep } from "../repository.js";
 
 export interface ReadmeOptions {
@@ -157,19 +154,6 @@ export async function readmeValues(
 	return { name, tagline, summary, author };
 }
 
-/** README.md, ending with a License section if the project has one, else Copyright. */
-export function renderReadme(
-	values: ReadmeValues,
-	license: License | undefined,
-	ctx: Context,
-): Promise<string> {
-	return render("readme/README.md.njk", {
-		...values,
-		license: license ?? null,
-		year: ctx.now.getFullYear(),
-	});
-}
-
 /**
  * Writes README.md from the name, tagline, summary, and author, and saves
  * them in bartleby.toml so running it again asks nothing. Prints how to set
@@ -187,20 +171,18 @@ export async function addReadme(options: AddReadmeOptions, ctx: Context) {
 	);
 	const license = await projectLicense(config, ctx.cwd);
 	const values = await readmeValues(options, config, ctx.cwd, ctx, details);
-	const settings = updateConfig(config, { ...values });
-	const plan = new Plan(ctx.cwd)
-		.write(README_FILE, await renderReadme(values, license, ctx))
-		.update(CONFIG_FILE, settings.contents, settings.changed);
-	const outcomes = await runAddPlan(plan, options, ctx);
-	await warnReadmeMismatch(config, { ...values }, outcomes, options, ctx);
+	const { changed } = await changeSettings(
+		config,
+		{ ...values },
+		async (from, quiet) => {
+			const saved = await readmeValues({}, from, ctx.cwd, quiet);
+			return planReadme(new Plan(ctx.cwd), ctx.cwd, saved, license, ctx);
+		},
+		options,
+		ctx,
+	);
 	if (options.dryRun) return;
 	const { tagline } = values;
-	const step = await detailsStep(
-		config,
-		{ tagline },
-		settings.changed,
-		"Next",
-		ctx.cwd,
-	);
+	const step = await detailsStep(config, { tagline }, changed, "Next", ctx.cwd);
 	printSteps([step], ctx);
 }

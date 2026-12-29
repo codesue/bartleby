@@ -1,11 +1,9 @@
 import path from "node:path";
 import { CHANGELOG_FILE } from "../changelog.js";
 import {
-	CONFIG_FILE,
 	type ProjectConfig,
 	readProjectConfig,
 	type Settings,
-	updateConfig,
 } from "../config.js";
 import type { Context } from "../context.js";
 import {
@@ -24,7 +22,6 @@ import {
 } from "../inputs.js";
 import {
 	type KnownLicense,
-	type License,
 	licenseByName,
 	licenseFromFlag,
 	licenseInFile,
@@ -32,21 +29,13 @@ import {
 	projectLicense,
 } from "../license.js";
 import { errors, listWords, questions, report, warnings } from "../messages.js";
-import { type Outcome, Plan, runAddPlan, type WriteOptions } from "../plan.js";
+import { type Outcome, Plan, type WriteOptions } from "../plan.js";
 import { parseRegistries, type Registry } from "../registries.js";
 import { printSteps, type Step } from "../steps.js";
 import { parseTopics, topicsValue } from "../topics.js";
 import { PAGES_WORKFLOW } from "../workflows.js";
-import { planChangelog } from "./add/changelog.js";
+import { type DocsValues, docsSteps } from "./add/docs.js";
 import {
-	type DocsValues,
-	docsDirectory,
-	docsSteps,
-	planDocs,
-} from "./add/docs.js";
-import {
-	GITHUB_FILES,
-	planGithub,
 	registriesValue,
 	warnOtherPublishers,
 	wroteNewPublishWorkflow,
@@ -56,7 +45,6 @@ import {
 	nameValue,
 	type ReadmeValues,
 	readmeValues,
-	renderReadme,
 	summaryValue,
 } from "./add/readme.js";
 import {
@@ -68,6 +56,7 @@ import {
 	siteSettings,
 	siteValues,
 } from "./add/site.js";
+import { changeSettings } from "./change-settings.js";
 import { lockStep } from "./lock.js";
 import {
 	deletedWorkflow,
@@ -76,7 +65,15 @@ import {
 	restoreStep,
 	wroteNewWorkflow,
 } from "./pages.js";
-import { warnReadmeMismatch } from "./readme-mismatch.js";
+import {
+	docsDirectory,
+	GITHUB_FILES,
+	planChangelog,
+	planDocs,
+	planGithub,
+	planReadme,
+	RELEASING_FILE,
+} from "./project-files.js";
 import {
 	detailsStep,
 	existingProjectSteps,
@@ -94,7 +91,7 @@ type Choice = (typeof CHOICES)[number];
  */
 const FILES: Record<Choice, string[]> = {
 	readme: [README_FILE],
-	changelog: [CHANGELOG_FILE, "RELEASING.md"],
+	changelog: [CHANGELOG_FILE, RELEASING_FILE],
 	github: GITHUB_FILES.map((file) => `.github/${file}`),
 	site: [PAGE_FILE, PAGES_WORKFLOW],
 	docs: [],
@@ -389,8 +386,6 @@ async function warnPageIgnored(root: string, ctx: Context): Promise<void> {
 }
 
 interface Licenses {
-	/** The license that the new files say the project has. */
-	license: License | undefined;
 	/** The one from --license or the question, which bartleby.toml saves. */
 	added: KnownLicense | undefined;
 	/** The one to write LICENSE for, when the project has no license file. */
@@ -425,7 +420,7 @@ async function chooseLicenses(
 	}
 	let toWrite: KnownLicense | undefined;
 	if (!(await licenseInFile(root))) toWrite = added;
-	return { license: added ?? existing, added, toWrite, named };
+	return { added, toWrite, named };
 }
 
 /** What init is adding, and the project it's adding it to. */
@@ -512,38 +507,41 @@ async function initValues(adding: Adding, ctx: Context): Promise<InitValues> {
 	return values;
 }
 
-interface InitPlan {
-	plan: Plan;
-	/** The settings that change in bartleby.toml. */
-	changed: string[];
-	/** True if someone deleted the Pages workflow, so the plan leaves it out. */
-	leavesOut: boolean;
-}
-
-/** Plans everything init writes, with bartleby.toml last. */
+/**
+ * Plans everything init writes except bartleby.toml. `leavesOutWorkflow` is
+ * true if someone deleted the Pages workflow.
+ */
 async function planInit(
-	{ root, config, chosen, licenses }: Adding,
-	{ settings, readme, site, docs, registries }: InitValues,
+	adding: Adding,
+	leavesOutWorkflow: boolean,
 	ctx: Context,
-): Promise<InitPlan> {
-	const { license, toWrite } = licenses;
+): Promise<Plan> {
+	const { root, config, chosen, licenses } = adding;
+	const values = await initValues(adding, ctx);
+	const { settings, readme, site, docs, registries } = values;
+	const license = await projectLicense(config, root);
 	const plan = new Plan(root);
 	if (chosen.includes("readme") && readme)
-		plan.write(README_FILE, await renderReadme(readme, license, ctx));
+		await planReadme(plan, root, readme, license, ctx);
 	if (chosen.includes("changelog"))
 		await planChangelog(plan, root, settings.name ?? "", registries);
-	if (toWrite)
-		await planLicense(plan, root, toWrite, settings.author ?? "", ctx);
-	const leavesOut =
-		site !== undefined && (await deletedWorkflow(config, site.siteUrl, root));
-	if (site) await planSite(plan, root, site, leavesOut);
+	if (licenses.toWrite)
+		await planLicense(plan, root, licenses.toWrite, settings.author ?? "", ctx);
+	if (site) await planSite(plan, root, site, leavesOutWorkflow);
 	if (docs) await planDocs(plan, root, docs);
 	if (chosen.includes("github"))
 		await planGithub(plan, root, registries, license);
 	if (site) await planSiteIgnore(plan, root);
-	const { contents, changed } = updateConfig(config, settings);
-	plan.update(CONFIG_FILE, contents, changed);
-	return { plan, changed, leavesOut };
+	return plan;
+}
+
+/** What init did. */
+interface InitResult {
+	/** The settings that are new or changed in bartleby.toml. */
+	changed: string[];
+	/** True if someone deleted the Pages workflow, so init left it out. */
+	leavesOut: boolean;
+	outcomes: Outcome[];
 }
 
 /**
@@ -555,8 +553,7 @@ async function initSteps(
 	{ root, config, chosen }: Adding,
 	{ readme, site, docs, registries }: InitValues,
 	github: RepositoryDetails | undefined,
-	{ changed, leavesOut }: InitPlan,
-	outcomes: Outcome[],
+	{ changed, leavesOut, outcomes }: InitResult,
 ): Promise<(Step | undefined)[]> {
 	const steps: (Step | undefined)[] = [];
 	if (github)
@@ -633,15 +630,28 @@ export async function initProject(options: InitOptions, ctx: Context) {
 	const { settings, registries } = values;
 	const github =
 		addsGithub || addsSite ? repositoryDetails(config, settings) : undefined;
-	const planned = await planInit(adding, values, ctx);
+	const { site } = values;
+	const leavesOut =
+		site !== undefined && (await deletedWorkflow(config, site.siteUrl, root));
+	const { outcomes, changed } = await changeSettings(
+		config,
+		settings,
+		(from, quiet) =>
+			planInit(
+				{ ...adding, config: from, options: {}, details: {} },
+				leavesOut,
+				quiet,
+			),
+		options,
+		ctx,
+	);
 	if (addsGithub) await warnOtherPublishers(root, registries, ctx);
 
 	const dryRun = options.dryRun ?? false;
-	const outcomes = await runAddPlan(planned.plan, options, ctx);
-	if (planned.leavesOut) reportLeftOut(dryRun, ctx);
-	await warnReadmeMismatch(config, settings, outcomes, options, ctx);
+	if (leavesOut) reportLeftOut(dryRun, ctx);
 	if (licenses.named && !ctx.prompter.interactive)
 		warnNoLicenseFile(licenses.named, outcomes, dryRun, ctx);
 	if (dryRun) return;
-	printSteps(await initSteps(adding, values, github, planned, outcomes), ctx);
+	const result = { changed, leavesOut, outcomes };
+	printSteps(await initSteps(adding, values, github, result), ctx);
 }

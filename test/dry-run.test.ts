@@ -10,6 +10,8 @@ interface Case {
 	args: string[];
 	/** Files to create before running, to cover skips and replacements. */
 	existing?: Record<string, string>;
+	/** The exit code of both runs, if it isn't 0. */
+	code?: number;
 }
 
 const readme = [
@@ -61,6 +63,7 @@ const commands: Record<string, Case> = {
 	"add readme": { args: readme },
 	"add readme with changed settings": {
 		args: readme,
+		code: 1,
 		existing: {
 			"README.md": "# Mine\n",
 			"bartleby.toml": 'name = "Old"\n',
@@ -322,7 +325,7 @@ const listed = (stdout: string, pattern: RegExp) =>
 
 describe.each(Object.entries(commands))(
 	"bartleby %s",
-	(_name, { args, existing = {} }) => {
+	(_name, { args, existing = {}, code = 0 }) => {
 		it("changes nothing with --dry-run, and lists what the real run writes", async () => {
 			const dir = await tempDir();
 			for (const [file, contents] of Object.entries(existing)) {
@@ -332,12 +335,12 @@ describe.each(Object.entries(commands))(
 
 			const before = await snapshotTree(dir);
 			const dry = await cli([...args, "--dry-run"], { cwd: dir });
-			expect(dry.code).toBe(0);
+			expect(dry.code).toBe(code);
 			expect(dry.stdout).not.toContain("Next");
 			expect(await snapshotTree(dir)).toEqual(before);
 
 			const real = await cli(args, { cwd: dir });
-			expect(real.code).toBe(0);
+			expect(real.code).toBe(code);
 			const after = await snapshotTree(dir);
 			const changed = [...after.keys()]
 				.filter((file) => after.get(file) !== before.get(file))

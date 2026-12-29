@@ -14,6 +14,7 @@ import {
 	CONFIG_FILE,
 	type ProjectConfig,
 	readProjectConfig,
+	type Settings,
 	textSetting,
 	updateConfig,
 } from "../../config.js";
@@ -50,7 +51,7 @@ import { lineProblem } from "../../prompter.js";
 import { slugify } from "../../slug.js";
 import { printSteps } from "../../steps.js";
 import { render } from "../../templates.js";
-import { warnReadmeMismatch } from "../readme-mismatch.js";
+import { findLeftBehind, warnLeftBehind } from "../left-behind.js";
 import {
 	changelogSummary,
 	characterCount,
@@ -524,20 +525,18 @@ export async function draft(
 
 	const plan = new Plan(ctx.cwd).write(file, contents);
 	const project = values.release ?? values.farewell;
-	if (project) {
-		const settings = updateConfig(config, {
-			name: project.name,
-			repository: project.repository,
-		});
-		if (settings.changed.length > 0)
-			plan.update(CONFIG_FILE, settings.contents, settings.changed);
-	}
+	const settings: Settings = {
+		name: project?.name,
+		repository: project?.repository,
+	};
+	const { contents: saved, changed } = updateConfig(config, settings);
+	if (changed.length > 0) plan.update(CONFIG_FILE, saved, changed);
 	const inDrafts = isInside(path.resolve(ctx.cwd, DRAFTS_DIRECTORY), file);
 	if (inDrafts) await planBartlebyIgnore(plan, ctx.cwd);
 
+	const leftBehind = await findLeftBehind(config, settings, plan, ctx);
 	const outcomes = await runPlan(plan, options, ctx);
-	if (project)
-		await warnReadmeMismatch(config, project, outcomes, options, ctx);
+	warnLeftBehind(leftBehind, options, ctx);
 	warnTooLong(format, plan.display(file), values.post, contents, ctx);
 	const written = outcomes.some(
 		(outcome) =>

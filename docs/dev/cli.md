@@ -77,7 +77,7 @@ A warning never stops a command. What Bartleby does depends on whether it can as
 - **In a terminal,** it asks before it writes something you'd probably want to change first: an accent that makes the icon's letter hard to read, a license with no license file, or unreleased changes in a project you're retiring. The default answer is No.
 - **Outside a terminal, or with `--no-input`,** it warns you and writes the files, in every command. The warning says how to fix the files after they're written, such as a command to run again with `--force`. In a dry run, it says what to change before the real run.
 
-A command that changes the name, tagline, summary, or author in `bartleby.toml` warns you if `README.md` no longer matches. It looks for the value that was in `bartleby.toml` before. If the README has that value and not the new one, the command names it in a warning, even in a terminal. It never corrects the README for you, and says nothing if it replaced the README. If a dry run can't tell whether you'd replace the README, it leaves the warning out.
+A command that changes a saved setting warns you about [files that still have the old value](#files-with-the-old-value), even in a terminal.
 
 `build site` never asks, so it always warns. `add icon` doesn't ask about an accent that's already saved in `bartleby.toml`, so it warns about that one too.
 
@@ -105,6 +105,8 @@ A broken link isn't a warning. `build site` lists every broken link in the proje
 | Differs, outside a terminal | Skips it, and suggests `--force` |
 | Differs, with `--force` | Replaces it |
 
+This is different for a file that uses a setting the command changes. [When a setting changes](#when-a-setting-changes) has the rule.
+
 `add`, `init`, and `update` warn you when git couldn't restore a file they're about to replace, because it has uncommitted changes or isn't in a git repository. With `--force`, they warn you and replace it anyway. That warning doesn't tell you to commit first, because by then it's too late.
 
 Bartleby asks every question before it writes anything, so canceling leaves the project as it was. `bartleby.toml`, a line added to `.gitignore`, and the version files that `release` sets change without asking, because changing them is what you asked for. So does `next-steps.md`, because the steps from an earlier run would be wrong.
@@ -121,6 +123,41 @@ Bartleby asks every question before it writes anything, so canceling leaves the 
 
 `new` writes only into a directory that doesn't exist yet or is empty. A directory still counts as empty if it holds only `.git`, as in a clone of an empty repository, or `.DS_Store`. In any other directory, `new` stops and suggests `bartleby init`. And Bartleby never deletes a file.
 
+## When a setting changes
+
+When `init` or an `add` command changes a saved setting, `bartleby.toml` and the command's files change together, or nothing does. For example, `add github --registries npm,pypi` changes `dependabot.yml` and `publish.yml` too. Otherwise, a script could save the new registries, skip `publish.yml`, and never say that the project doesn't publish to PyPI.
+
+What Bartleby does with a file that uses the setting depends on whether someone has edited it:
+
+| The file | In a terminal | Outside a terminal | With `--force` |
+| --- | --- | --- | --- |
+| Is what Bartleby wrote for the old value | Asks first | Replaces it | Replaces it |
+| Has edits | Asks first | Stops, and exits with 1 | Replaces it |
+| Isn't needed with the new value, as `publish.yml` isn't with `--registries none` | Stops, and exits with 1 | Stops, and exits with 1 | Stops, and exits with 1 |
+
+- **If you keep a file in a terminal,** the command stops there, says that it wrote nothing, and exits with 0. You got what you asked for.
+- **The error says how to go on.** It lists every file to change by hand, and what `--force` would discard.
+- **A file that doesn't use the setting** follows the rule for [a file that already exists](#when-a-file-already-exists). An edited issue template never stops a change to the registries.
+- **An action's version and the copyright year don't count as edits.** Dependabot moves the first, and the second is when the project started. Without `--force`, Bartleby keeps both.
+- **A setting saved for the first time isn't a change,** because no file has an older value. Neither is a value that's already in `bartleby.toml`. If you edit that file yourself, a command that you run later skips the files that differ, as usual.
+- **A file from an earlier Bartleby can look edited,** if its template has changed since. Bartleby stops then too, rather than risk your edits.
+
+A dry run says the same thing as the real run, with the same exit code.
+
+### Files with the old value
+
+Other files can have the old value too, because a different command writes them. After the change, the command lists the ones that Bartleby knows about, with what to do about each:
+
+```text
+Warning: these files might still have the old name:
+  README.md and site/index.md: change them by hand
+  RELEASING.md: run bartleby update
+```
+
+`draft` and `retire` can change the name and repository, so they give this warning too.
+
+A file that nobody edited is always listed. In one with edits, Bartleby looks for the old value, such as the name, or for the lines that would change, such as the ones about a registry. It can be wrong, so the warning says "might". Bartleby leaves out a picture that it didn't draw, because it can't tell what the picture shows.
+
 ## When a write fails
 
 A failed write never leaves a project in a state that's hard to understand:
@@ -129,7 +166,7 @@ A failed write never leaves a project in a state that's hard to understand:
 - **A file is never half written.** Bartleby writes a copy next to the file, then puts the copy in the file's place. If that fails, it removes its copy.
 - **The error says how to start again.** If the disk fills up partway, the error names the files that changed. For most commands, running the same command again does the rest. `release` and `retire` can't run on a project they've already changed, so their error says to undo the changes first. `new` needs an empty directory, so its error says to delete the files.
 
-A command that changes a setting writes `bartleby.toml` last. Until then, the setting has its old value, so the command knows what's left to do.
+`init` and the `add` commands write `bartleby.toml` last. Until then, it has the old settings, so running the command again can tell what's left to do.
 
 ## Adding Bartleby to a project
 

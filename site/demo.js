@@ -437,31 +437,27 @@
 			return;
 		}
 
-		const replaced = await askToReplaceIcons(recorded);
+		if (!(await askToReplaceIcons(recorded))) return;
 		await saveSettings(form, accent);
-		// The first file is favicon.svg, which the demo draws every icon from.
-		if (replaced[0])
-			project.icon = { initial: form.initial, color: accent.soft };
+		project.icon = { initial: form.initial, color: accent.soft };
 		openFile = ICON_FILES[0];
 		showFiles();
 	}
 
 	/**
-	 * Asks about every icon file, then prints what happened to each. Returns the
-	 * answers, in the order of ICON_FILES: true for a file that's replaced.
+	 * Asks about each icon file, then prints that it replaced them. Keeping one
+	 * stops the command, and nothing changes. Returns true if it replaced them.
 	 */
 	async function askToReplaceIcons(recorded) {
-		const answers = [];
-		for (const question of recorded.questions)
-			answers.push(await ask(question));
-		clearStates();
-		for (const [index, path] of ICON_FILES.entries()) {
-			const replaced = answers[index];
-			const lines = replaced ? recorded.replaced : recorded.kept;
-			await printReport([lines[index]]);
-			if (replaced) setState(path, "changed");
+		for (const [index, question] of recorded.questions.entries()) {
+			if (await ask(question)) continue;
+			await printReport([recorded.kept[index]]);
+			return false;
 		}
-		return answers;
+		clearStates();
+		await printReport(recorded.replaced);
+		for (const path of ICON_FILES) setState(path, "changed");
+		return true;
 	}
 
 	/** The name demo-data.js gives this change: both, initial, accent, or none. */

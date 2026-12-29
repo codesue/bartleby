@@ -22,6 +22,7 @@ export {
 export {
 	contrastFixes,
 	ignoredCount,
+	type LeftBehindFix,
 	taglineFixes,
 	warnings,
 	withName,

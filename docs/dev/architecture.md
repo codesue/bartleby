@@ -8,14 +8,14 @@ Take `bartleby add readme`, in `src/commands/add/readme.ts`:
 
 1. **`src/cli.ts` reads the flags.** It defines every command with commander and calls the command's function with the flags and a context. It also rewords commander's own errors, such as the one for an unknown flag, to match Bartleby's.
 2. **The command gathers values.** Each value comes from its flag first, then from `bartleby.toml`, then from a question. `src/inputs.ts` has the helpers. Outside a terminal, `checkMissing` reports every missing value at once, with the answers that the questions would have offered. `projectOffers` lists those, and gets each one from the same function in `src/details.ts` as the question does.
-3. **The command builds a plan.** A `Plan`, from `src/plan.ts`, lists each file and the contents Bartleby would write there. Nothing has touched the disk yet.
+3. **The command builds a plan.** A `Plan`, from `src/plan.ts`, lists each file and the contents Bartleby would write there. Nothing has touched the disk yet. `init` and most `add` commands leave this step and the next one to `changeSettings`, [which also saves the settings](#settings).
 4. **`runPlan` carries it out.** It compares each planned file with what's on disk, asks before replacing a changed file, checks that it can write every file, then writes them. `add`, `init`, and `update` call `runAddPlan`, which also warns you when git couldn't restore a file. With `--dry-run`, it describes them instead. If your command can't run again after a write fails partway, pass `startAgain`, so [the error says what to do](cli.md#when-a-write-fails).
 
 Because every write goes through a plan, the dry run can't drift from the real run, and every command is tested the same way.
 
 A plan knows four kinds of file:
 
-- `write`: an ordinary file. Bartleby asks before replacing one that differs.
+- `write`: an ordinary file. Bartleby asks before replacing one that differs. If part of the file can change without anyone editing it, such as an action's version, pass a function that keeps that part.
 - `update`: `bartleby.toml`. It records the answers you gave, so it changes without asking.
 - `addLine`: a file that gains one line, such as `_site/` in `.gitignore`.
 - `edit`: a targeted change that `bartleby release` or `bartleby retire` makes, such as the version in `package.json` or the notice in `README.md`. It's also for `next-steps.md`, which only Bartleby writes.
@@ -58,7 +58,13 @@ A value a template uses but isn't given is an error, never an empty gap. HTML te
 
 `src/config.ts` reads and writes `bartleby.toml`. Saving a setting keeps the file's comments, layout, and any keys Bartleby doesn't know. When you add a setting, add it to the [settings guide](../settings.md) too. When you rename one before 1.0, say in the changelog how to rename it by hand. We don't keep code for old names.
 
-A command that can change the name, tagline, summary, or author calls `warnReadmeMismatch`, in `src/commands/readme-mismatch.ts`, after it writes. It warns you if the README still has the value from before.
+A command that writes files from settings calls `changeSettings`, in `src/commands/change-settings.ts`, so that [the files and the settings change together](cli.md#when-a-setting-changes). Pass it the new settings and a function that plans the files from a set of settings:
+
+1. **`planChange`, in `compare-settings.ts`, calls your function twice,** with the new settings and with the ones from before. If a file differs between the two plans, it uses a setting that changes. If the file on disk matches the older plan, nobody has edited it. That way, Bartleby needs no copy of what it wrote. Your function can't ask or warn about anything, so get each value from the settings it's given.
+2. **`findLeftBehind`, in `left-behind.ts`, does the same for every other file** that Bartleby writes from settings, to find the ones that would still have an old value. `draft` and `retire` call it too.
+3. **`runPlan` writes the files,** with `bartleby.toml` last, or stops before it writes any.
+
+`src/commands/project-files.ts` has the function that plans each of these files, because the commands and `findLeftBehind` share them. When a new file uses a setting, plan it there, and add it to `planEverything` in `left-behind.ts`.
 
 ## Versions and git
 
@@ -103,7 +109,7 @@ For `check`, `src/commands/drift.ts` compares `README.md`, `package.json`, `pypr
 
 `src/icon.ts` draws the favicon. It reads the initial's outline from the bundled Charter font with opentype.js and writes it into the SVG as a path, so the icon needs no installed fonts. resvg renders the PNGs from that same SVG. `src/tokens.ts` reads the accent colors from `bartleby.css`, so the CSS stays the only place they're defined.
 
-`src/social-preview.ts` draws the social preview the same way, with its text as paths from Charter. A character Charter doesn't have is left out, so the picture never depends on the fonts a computer has installed. `build site` and `add social-preview` both use the plan in `src/commands/add/social-preview.ts`, so they draw the same picture.
+`src/social-preview.ts` draws the social preview the same way, with its text as paths from Charter. A character Charter doesn't have is left out, so the picture never depends on the fonts a computer has installed. `build site` and `add social-preview` both use the plan in `src/commands/project-files.ts`, so they draw the same picture.
 
 ## Docs
 
@@ -111,7 +117,7 @@ For `check`, `src/commands/drift.ts` compares `README.md`, `package.json`, `pypr
 
 ## Add a command
 
-1. Write the command in `src/commands/`. Gather its values, build a `Plan`, and end with `runPlan`, or `runAddPlan` if it can replace a file in a project you already have. `src/commands/add/styles.ts` is the shortest example.
+1. Write the command in `src/commands/`. Gather its values, build a `Plan`, and end with `runPlan`, or `runAddPlan` if it can replace a file in a project you already have. `src/commands/add/styles.ts` is the shortest example. If the command's files use settings, end with [`changeSettings`](#settings) instead, as `src/commands/add/changelog.ts` does.
 2. Register it in `src/cli.ts`. Wrap it in `writes()` so it takes `--dry-run`, `--force`, and `--no-input`, or in `neverReplaces()` if it has no use for `--force`.
 3. Put its help text, report lines, and errors in [the files for each kind](#messages-and-errors) in `src/messages/`. Its line in `bartleby --help` goes in `help.summaries`, in `help.ts`.
 4. Add a line for it to the Usage block in `README.md`, and add it to the list in `site/demo.js`, which Bartleby's page shows. Tests fail until you do.

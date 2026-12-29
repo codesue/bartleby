@@ -28,16 +28,36 @@ bartleby add icon --accent plum
 
 To have Bartleby ask you again, delete the setting's line.
 
-A new value doesn't change the files you already have. To update them:
-
-- **README:** edit it yourself. If you change the name, tagline, summary, or author with a flag, Bartleby warns you if the README no longer matches.
-- **Project page:** build it again. The page's title and text are in `site/index.md`, so change those there.
-- **Site address:** change it with `bartleby add site --site-url`, which prints what else to do.
-- **Icons:** run `bartleby add icon` again.
-- **Social preview:** if you added one with `bartleby add social-preview`, run that again. `bartleby build site` draws its own each time.
-- **Topics on GitHub:** run `bartleby add github --topics` with the new list, then run the command it prints.
-
 Bartleby keeps your comments, and any setting it doesn't know. The one exception is a comment inside a list, which Bartleby removes when it changes that list.
+
+### If you use a flag
+
+The command changes `bartleby.toml` and its files together. In the example, that's the icons. If you've edited one of the files, what happens depends on where you run the command:
+
+- **In a terminal,** Bartleby asks before it replaces a file. If you keep one that uses the setting, nothing changes.
+- **In a script, or with `--no-input`,** Bartleby stops with an error, and nothing changes. The error names the files to change yourself. To replace them and lose your edits, add `--force`.
+
+Files from other commands can have the old value too. Bartleby lists them, and says what to do about each one:
+
+```text
+Warning: these files might still have the old name:
+  README.md and site/index.md: change them by hand
+  RELEASING.md: run bartleby update
+```
+
+To change the site's address, use `bartleby add site --site-url`. It also prints the steps to move the site.
+
+To change the topics on GitHub, use `bartleby add github --topics` with the new list, then run the command it prints.
+
+### If you edit bartleby.toml
+
+The files you already have don't change. To update them:
+
+- **README, changelog, and first docs page:** edit them yourself.
+- **Project page:** the title and text are in `site/index.md`, so change them there. For anything else, such as the accent, build the page again.
+- **`RELEASING.md` and the files in `.github/`:** run `bartleby update`.
+- **Icons:** run `bartleby add icon --force`.
+- **Social preview:** if you added one with `bartleby add social-preview`, run that again with `--force`. `bartleby build site` draws its own each time.
 
 ## Look up a setting
 

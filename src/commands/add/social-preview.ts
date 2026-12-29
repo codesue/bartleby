@@ -4,7 +4,6 @@ import {
 	type ProjectConfig,
 	readProjectConfig,
 	textSetting,
-	updateConfig,
 } from "../../config.js";
 import type { Context } from "../../context.js";
 import { offeredDetails, type ProjectDetails } from "../../details.js";
@@ -25,22 +24,12 @@ import {
 	taglineFixes,
 	warnings,
 } from "../../messages.js";
-import {
-	Plan,
-	runAddPlan,
-	type WriteOptions,
-	wroteNewFile,
-} from "../../plan.js";
-import {
-	drawSocialPreview,
-	missingCharacters,
-	SOCIAL_PREVIEW,
-	type SocialPreviewText,
-	shownAddress,
-} from "../../social-preview.js";
+import { Plan, type WriteOptions, wroteNewFile } from "../../plan.js";
+import { missingCharacters, SOCIAL_PREVIEW } from "../../social-preview.js";
 import { printSteps } from "../../steps.js";
-import { type Accent, darkColors } from "../../tokens.js";
-import { warnReadmeMismatch } from "../readme-mismatch.js";
+import type { Accent } from "../../tokens.js";
+import { changeSettings } from "../change-settings.js";
+import { planSocialPreview, previewText } from "../project-files.js";
 import { detailsStep } from "../repository.js";
 import { checkIconFlags, chooseAccent, warnLowContrast } from "./icon.js";
 import { nameValue, taglineValue } from "./readme.js";
@@ -67,12 +56,6 @@ export interface SocialPreview {
 	accent: Accent;
 }
 
-/** The text on the picture. */
-function previewText(preview: SocialPreview): SocialPreviewText {
-	const { name, tagline, siteUrl } = preview;
-	return { name, tagline, address: shownAddress(siteUrl) };
-}
-
 /**
  * The warnings about a tagline that the picture cuts short, and about any
  * characters Charter doesn't have, which are left out. `taglineFix` is one of
@@ -93,22 +76,6 @@ export async function socialPreviewWarnings(
 		found.push({ name: "missing-characters", text });
 	}
 	return found;
-}
-
-/** Plans social-preview.png in `directory`. */
-export async function planSocialPreview(
-	plan: Plan,
-	directory: string,
-	preview: SocialPreview,
-): Promise<Plan> {
-	const colors = await darkColors();
-	// A custom accent's links use ink on the page, so they do here too.
-	const link = colors.links.get(preview.accent.setting) ?? colors.ink;
-	const png = drawSocialPreview(await loadCharter(), previewText(preview), {
-		...colors,
-		link,
-	});
-	return plan.write(path.join(directory, SOCIAL_PREVIEW.file), png);
 }
 
 /** Fails on a flag the command can't use, so nothing is asked first. */
@@ -186,15 +153,22 @@ export async function addSocialPreview(
 
 	const { name, tagline, siteUrl, accent } = preview;
 	const saved = { name, tagline, site_url: siteUrl };
-	const settings = updateConfig(config, {
-		...saved,
-		accent: accent.setting,
-		social_preview_directory: directory,
-	});
-	const plan = await planSocialPreview(new Plan(ctx.cwd), directory, preview);
-	plan.update(CONFIG_FILE, settings.contents, settings.changed);
-	const outcomes = await runAddPlan(plan, options, ctx);
-	await warnReadmeMismatch(config, saved, outcomes, options, ctx);
+	const { outcomes, changed } = await changeSettings(
+		config,
+		{
+			...saved,
+			accent: accent.setting,
+			social_preview_directory: directory,
+		},
+		async (from, quiet) =>
+			planSocialPreview(
+				new Plan(ctx.cwd),
+				directory,
+				await socialPreviewValues({}, from, {}, quiet),
+			),
+		options,
+		ctx,
+	);
 	if (options.dryRun) return;
 
 	const file = path.resolve(ctx.cwd, directory, SOCIAL_PREVIEW.file);
@@ -202,7 +176,7 @@ export async function addSocialPreview(
 	const github = await detailsStep(
 		config,
 		saved,
-		settings.changed,
+		changed,
 		isNew ? "Then" : "Next",
 		ctx.cwd,
 	);

@@ -247,6 +247,32 @@ export const errors = {
 			"Use a title with at least one letter or digit.",
 			EXIT_USAGE,
 		),
+	/**
+	 * `edited` are the files with edits that changing `settings` would replace,
+	 * and `using` are all the files that would change with them. `discarded` are
+	 * the files with edits that --force replaces.
+	 */
+	wouldLoseEdits: (
+		settings: string[],
+		edited: string[],
+		using: string[],
+		discarded: string[],
+	) =>
+		new BartlebyError(
+			`Could not change ${listWords(settings)}`,
+			`replacing ${listWords(edited)} could lose your edits`,
+			[
+				`Nothing was written. To keep your edits, change ${listWords([...using, "bartleby.toml"])} by hand.`,
+				`Or run the command again with --force, which discards everything you wrote in ${listWords(discarded)}.`,
+			].join("\n"),
+		),
+	/** `files` are the ones that Bartleby wrote for the old values of `settings`. */
+	deleteFirst: (settings: string[], files: string[]) =>
+		new BartlebyError(
+			`Could not change ${listWords(settings)}`,
+			`the project wouldn't need ${listWords(files)} anymore, and Bartleby never deletes a file`,
+			`Nothing was written. Delete ${listWords(files)}, then run the command again.`,
+		),
 	pathIsDirectory: (file: string) =>
 		new BartlebyError(
 			`Could not write ${file}`,
