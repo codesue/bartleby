@@ -286,13 +286,17 @@ interface Differences {
 async function plannedDifferences(
 	plan: Plan,
 	ignored: IgnoredWarnings,
+	inTerminal: boolean,
 ): Promise<Differences> {
 	const files = await differingFiles(plan);
 	const differences = ignored.keep(
 		files.map((file) => checks.differentFile(file)),
 	);
 	if (differences.length === 0) return { differences, comparisons: [] };
-	const compare = checks.compareFiles(differences.map(({ file }) => file));
+	const compare = checks.compareFiles(
+		differences.map(({ file }) => file),
+		inTerminal,
+	);
 	return { differences, comparisons: [compare] };
 }
 
@@ -302,6 +306,7 @@ async function workflowDifferences(
 	workflow: Workflow | undefined,
 	page: string | undefined,
 	ignored: IgnoredWarnings,
+	inTerminal: boolean,
 ): Promise<Differences> {
 	if (!workflow) {
 		// With no page, the workflow may publish something that isn't Bartleby's.
@@ -316,7 +321,9 @@ async function workflowDifferences(
 	if (page !== undefined && (await workflowDiffers(workflow))) {
 		differences.push(...ignored.keep([checks.differentFile(PAGES_WORKFLOW)]));
 		if (differences.length > 0)
-			comparisons.push(checks.compareWorkflow(PAGES_WORKFLOW, PAGE_FILE));
+			comparisons.push(
+				checks.compareWorkflow(PAGES_WORKFLOW, PAGE_FILE, inTerminal),
+			);
 	}
 	if (!workflow.hasRange)
 		differences.push(
@@ -352,8 +359,15 @@ export async function checkProject(ctx: Context) {
 		...(await fileDifferences(root, config)),
 		...site.differences,
 	]);
-	const planned = await plannedDifferences(plan, ignored);
-	const pages = await workflowDifferences(root, workflow, page, ignored);
+	const inTerminal = ctx.prompter.interactive;
+	const planned = await plannedDifferences(plan, ignored, inTerminal);
+	const pages = await workflowDifferences(
+		root,
+		workflow,
+		page,
+		ignored,
+		inTerminal,
+	);
 	const readme = await readIfExists(path.join(root, README_FILE), README_FILE);
 	const differences = [
 		...planned.differences,

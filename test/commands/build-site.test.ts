@@ -318,6 +318,15 @@ describe("bartleby build site", () => {
 		);
 	});
 
+	it("doesn't show the changed lines of a built page with --dry-run", async () => {
+		const dir = await project({ "_site/index.html": "<p>Edited.</p>\n" });
+		const result = await cli(["build", "site", "--dry-run"], { cwd: dir });
+		expect(result.stdout).toMatch(
+			/^Would replace _site\/index\.html \(.*\)\nWould write /,
+		);
+		expect(result.stdout).not.toContain("Edited.");
+	});
+
 	it("lists the files in _site/ that it didn't write, and leaves them there", async () => {
 		const dir = await project({ "site/old.txt": "", "site/images/a.png": "" });
 		await cli(["build", "site"], { cwd: dir });

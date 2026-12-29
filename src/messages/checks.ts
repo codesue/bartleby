@@ -169,12 +169,23 @@ export const checks = {
 		file,
 		text: `${file} has a section called ${called}. Bartleby calls it ${heading}.`,
 	}),
-	/** How to see the differences in files that update can replace. */
-	compareFiles: (files: string[]) =>
-		`To compare ${listWords(files)} with Bartleby's ${files.length === 1 ? "version" : "versions"}, run bartleby update.`,
+	/**
+	 * How to see the differences in files that update can replace. In a
+	 * terminal, update offers to show them. Outside one, only a dry run with
+	 * --force does.
+	 */
+	compareFiles: (files: string[], inTerminal: boolean) => {
+		const compare = `To compare ${listWords(files)} with Bartleby's ${files.length === 1 ? "version" : "versions"}, run bartleby update`;
+		if (inTerminal) return `${compare}.`;
+		return `${compare} --dry-run --force. The --dry-run flag keeps your files as they are. Without it, --force replaces every file that differs.`;
+	},
 	/** update changes only the version in the Pages workflow, so add site compares it. */
-	compareWorkflow: (workflow: string, page: string) =>
-		`To compare ${workflow} with Bartleby's version, run bartleby add site. When it asks about ${page}, pick No to keep yours.`,
+	compareWorkflow: (workflow: string, page: string, inTerminal: boolean) => {
+		const compare = `To compare ${workflow} with Bartleby's version, run bartleby add site`;
+		if (inTerminal)
+			return `${compare}. When it asks about ${page}, pick No to keep yours.`;
+		return `${compare} --dry-run --force. It compares ${page} too. The --dry-run flag keeps your files as they are. Without it, --force replaces both.`;
+	},
 	/** For a project with little more than a bartleby.toml. */
 	noFiles: (version: string) =>
 		[

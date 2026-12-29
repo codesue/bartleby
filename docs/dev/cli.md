@@ -105,6 +105,8 @@ A broken link isn't a warning. `build site` lists every broken link in the proje
 | Differs, outside a terminal | Skips it, and suggests `--force` |
 | Differs, with `--force` | Replaces it |
 
+To see the changes outside a terminal, use `--dry-run` with `--force`. Under each file it would replace, Bartleby lists the lines that would change, as "Show the changes" does in a terminal. The `--dry-run` flag is what keeps the files safe: without it, `--force` replaces them. A binary file, such as a font, has no lines to show, and neither does a very large one. `build site` never lists the lines, because nobody edits the pages it builds.
+
 This is different for a file that uses a setting the command changes. [When a setting changes](#when-a-setting-changes) has the rule.
 
 `add`, `init`, and `update` warn you when git couldn't restore a file they're about to replace, because it has uncommitted changes or isn't in a git repository. With `--force`, they warn you and replace it anyway. That warning doesn't tell you to commit first, because by then it's too late.
@@ -220,6 +222,15 @@ Asking for help with a command Bartleby doesn't have, such as `bartleby add logo
 - **Problems** need a fix, such as an old version range in `pages.yml`, a missing `site_url`, a broken link, a docs page with no title, versions that don't match, or no `package-lock.json` when `publish.yml` runs `npm ci`. `check` says how to fix each one, and exits with 1 if it finds any.
 - **Sections still to write** are the ones in `README.md`, `site/index.md`, and the docs with nothing under their `##` heading but comments. A new project starts with a few. They never change the exit code.
 - **Differences** are allowed, such as an edited `RELEASING.md`, a `pages.yml` from an earlier Bartleby, a README with no Usage section, or a link to a docs page that isn't on the site. If `pages.yml` runs a script of yours, such as `npm run site`, instead of a version of Bartleby, `check` says that it didn't compare it. A different version of an action, such as one that Dependabot moved, isn't a difference. Differences never change the exit code.
+
+When a file isn't the same as Bartleby's version, `check` says which command compares them. It gives no advice for a file that the project ignores:
+
+| The file | In a terminal | Outside a terminal |
+| --- | --- | --- |
+| `pages.yml` | `bartleby add site` | `bartleby add site --dry-run --force` |
+| Any other | `bartleby update` | `bartleby update --dry-run --force` |
+
+In a terminal, those commands ask first and offer to show the changes. Outside one, they'd skip the file without `--force`. That advice also says that `--dry-run` keeps the files as they are.
 
 `check` lists every difference unless [the project ignores it](#warnings-a-project-can-ignore). It never says that a project matches Bartleby if it ignored a difference.
 

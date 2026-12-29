@@ -516,7 +516,7 @@ export async function buildSite(options: WriteOptions, ctx: Context) {
 
 	const outcomes = await runPlan(
 		plan,
-		{ dryRun: options.dryRun, force: true },
+		{ dryRun: options.dryRun, force: true, hideChangedLines: true },
 		ctx,
 	);
 	if (docs)

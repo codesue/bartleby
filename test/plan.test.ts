@@ -71,17 +71,31 @@ describe("Plan", () => {
 		await expect(readFile(path.join(dir, "new.txt"))).rejects.toThrow();
 	});
 
-	it("says it would replace with --dry-run and --force", async () => {
+	it("shows the lines it would change with --dry-run and --force", async () => {
 		const dir = await tempDir();
-		await writeFile(path.join(dir, "old.txt"), "old");
+		await writeFile(path.join(dir, "old.txt"), "same\nold\n");
+		await writeFile(path.join(dir, "x.bin"), "\0old");
 		const { ctx, lines } = context(dir);
 		await runPlan(
-			new Plan(dir).write("old.txt", "old\nnew"),
+			new Plan(dir)
+				.write("old.txt", "same\nnew\n")
+				.write("x.bin", "\0new")
+				.write("new.txt", "new"),
 			{ dryRun: true, force: true },
 			ctx,
 		);
-		expect(lines).toEqual(["Would replace old.txt (adds 1 line)"]);
-		expect(await readFile(path.join(dir, "old.txt"), "utf8")).toBe("old");
+		expect(lines).toEqual([
+			"Would replace old.txt (adds 1 line and removes 1 line)",
+			"Replacing old.txt removes the lines marked - and adds the lines marked +:",
+			"    same",
+			"  - old",
+			"  + new",
+			"Would replace x.bin (changes its contents)",
+			"Would write new.txt (new)",
+		]);
+		expect(await readFile(path.join(dir, "old.txt"), "utf8")).toBe(
+			"same\nold\n",
+		);
 	});
 
 	it("with --dry-run in a terminal, says it would ask, and asks nothing", async () => {

@@ -82,6 +82,8 @@ export type Outcome = {
 	| {
 			status: ConflictStatus;
 			change: Change;
+			/** What's on disk before the command replaces it. */
+			existing: Buffer;
 	  }
 );
 
@@ -95,6 +97,8 @@ export interface PlanOptions extends WriteOptions {
 	warnBeforeReplacing?: boolean;
 	/** How to start again after a write fails partway. By default, running the command again does the rest. */
 	startAgain?: StartAgain;
+	/** Leave out the changed lines that --dry-run and --force show, for files that nobody edits, such as built pages. */
+	hideChangedLines?: boolean;
 }
 
 /** True when `file` is `directory` or inside it, on any drive or system. */
@@ -316,26 +320,37 @@ async function warnAboutGit(
 		ctx.stderr.write(`${warnings.neverCommitted(untracked, replacingNow)}\n`);
 }
 
+/** The lines that replacing a file would change, or undefined when there are none to show, as in a binary file. */
+function describeChangedLines(
+	file: PlannedFile,
+	display: string,
+	existing: Buffer,
+): string | undefined {
+	const groups = changedLines(existing, toBuffer(file.contents));
+	if (!groups) return undefined;
+	return report.changedLines(display, groups);
+}
+
 /** Asks whether to replace a file, showing what would change as often as asked. */
 async function askToReplace(
 	{ file, display, existing, change }: Conflict,
 	ctx: Context,
 ): Promise<boolean> {
-	const groups = changedLines(existing, toBuffer(file.contents));
+	const lines = describeChangedLines(file, display, existing);
 	const { no, yes, show } = questions.replaceChoices;
 	const options: { value: string; label: string }[] = [
 		{ value: "no", label: no },
 		{ value: "yes", label: yes },
 	];
-	if (groups) options.push({ value: "show", label: show });
+	if (lines) options.push({ value: "show", label: show });
 	while (true) {
 		const answer = await ctx.prompter.choose({
 			message: questions.replace(display, change),
 			options,
 			initialValue: "no",
 		});
-		if (answer !== "show" || !groups) return answer === "yes";
-		ctx.stdout.write(`${report.changedLines(display, groups)}\n`);
+		if (answer !== "show" || !lines) return answer === "yes";
+		ctx.stdout.write(`${lines}\n`);
 	}
 }
 
@@ -446,14 +461,14 @@ export async function decide(
 			outcomes.push(item);
 			continue;
 		}
-		const { file, display, change } = item;
+		const { file, display, change, existing } = item;
 		const status = await settleConflict(item, options, ctx);
 		if (status === "skipDeclined" && item.usesChange) {
 			const using = conflicts.filter(({ usesChange }) => usesChange);
 			const toEdit = item.isEdited ? using.map(({ display }) => display) : [];
 			throw new KeptFileError(plan.changes, display, toEdit);
 		}
-		outcomes.push({ file, display, status, change });
+		outcomes.push({ file, display, status, change, existing });
 	}
 	return outcomes;
 }
@@ -529,6 +544,9 @@ async function checkAllCanBeWritten(outcomes: Outcome[]): Promise<void> {
  * Decides, then writes each file unless --dry-run and prints its line
  * before the next, so a failed write leaves a true record of what came before.
  * Before the first write, it checks that every file can be written.
+ *
+ * With --dry-run and --force, it also shows the lines that each replacement
+ * would change, because outside a terminal there's no question that offers to.
  */
 export async function runPlan(
 	plan: Plan,
@@ -538,6 +556,8 @@ export async function runPlan(
 	const dryRun = options.dryRun ?? false;
 	const outcomes = await decide(plan, options, ctx);
 	const lines = describe(outcomes, dryRun);
+	const showsChangedLines =
+		dryRun && options.force && !options.hideChangedLines;
 	if (!dryRun) await checkAllCanBeWritten(outcomes);
 	const written: string[] = [];
 	for (const [index, outcome] of outcomes.entries()) {
@@ -552,6 +572,11 @@ export async function runPlan(
 			written.push(display);
 		}
 		ctx.stdout.write(`${lines[index]}\n`);
+		if (showsChangedLines && outcome.status === "replace") {
+			const { file, display, existing } = outcome;
+			const changed = describeChangedLines(file, display, existing);
+			if (changed) ctx.stdout.write(`${changed}\n`);
+		}
 	}
 	return outcomes;
 }

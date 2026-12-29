@@ -104,7 +104,7 @@ export const report = {
 		assumesNotGlobal: (name: string) =>
 			`The release notes say to install ${name} with npm install. If people should install it globally, set install_globally = true in bartleby.toml, and add -g to the command in the release notes.`,
 	},
-	/** After you ask to see the changes, before the question comes again. */
+	/** After you ask to see the changes, before the question comes again. Also under each file that a dry run with --force would replace. */
 	changedLines: (file: string, groups: DiffLine[][]) =>
 		[
 			`Replacing ${file} removes the lines marked - and adds the lines marked +:`,

@@ -109,7 +109,7 @@ describe("bartleby check", () => {
 					"  README\\.md has a section called Installation\\. Bartleby calls it Install\\. \\[renamed-section\\]",
 					"  README\\.md has no Contributing section\\. \\[missing-section\\]",
 					"",
-					"To compare RELEASING\\.md with Bartleby's version, run bartleby update\\.\n$",
+					"To compare RELEASING\\.md with Bartleby's version, run bartleby update --dry-run --force\\. The --dry-run flag keeps your files as they are\\. Without it, --force replaces every file that differs\\.\n$",
 				].join("\n"),
 			),
 		);
@@ -136,10 +136,47 @@ describe("bartleby check", () => {
 				`Differences from Bartleby ${VERSION}:`,
 				`  ${WORKFLOW} isn't the same as Bartleby's version. [file-diverged]`,
 				"",
-				`To compare ${WORKFLOW} with Bartleby's version, run bartleby add site. When it asks about site/index.md, pick No to keep yours.`,
+				`To compare ${WORKFLOW} with Bartleby's version, run bartleby add site --dry-run --force. It compares site/index.md too. The --dry-run flag keeps your files as they are. Without it, --force replaces both.`,
 				"",
 			].join("\n"),
 		);
+	});
+
+	it("in a terminal, suggests the commands that ask before they replace a file", async () => {
+		const cwd = await project();
+		await write(cwd, {
+			"RELEASING.md": "# Mine\n",
+			[WORKFLOW]: `${await read(cwd, WORKFLOW)}# Mine.\n`,
+		});
+		const { stdout } = await cli(["check"], {
+			cwd,
+			prompter: new FakePrompter(),
+		});
+		expect(stdout).toMatch(
+			/, run bartleby update\.\n\nTo compare \S+ with Bartleby's version, run bartleby add site\. When it asks about site\/index\.md, pick No to keep yours\.\n$/,
+		);
+	});
+
+	it("outside a terminal, suggests commands that show the differences and change nothing", async () => {
+		const cwd = await project();
+		await write(cwd, {
+			"RELEASING.md": `${await read(cwd, "RELEASING.md")}My step.\n`,
+			[WORKFLOW]: `${await read(cwd, WORKFLOW)}# My comment.\n`,
+		});
+		const before = await snapshotTree(cwd);
+		const { stdout } = await cli(["check"], { cwd });
+		const suggested = [...stdout.matchAll(/run bartleby ([^.]+)\./g)];
+		const shown: string[] = [];
+		for (const [, command = ""] of suggested) {
+			const result = await cli(command.split(" "), { cwd });
+			expect(result.code).toBe(0);
+			shown.push(...result.stdout.split("\n"));
+		}
+		expect(shown.filter((line) => /^ {2}[-+] /.test(line))).toEqual([
+			"  - My step.",
+			"  - # My comment.",
+		]);
+		expect(await snapshotTree(cwd)).toEqual(before);
 	});
 
 	it("compares the rest of a Pages workflow that stays on one version", async () => {
