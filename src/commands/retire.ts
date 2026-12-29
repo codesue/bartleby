@@ -19,7 +19,7 @@ import {
 	updateConfig,
 } from "../config.js";
 import type { Context } from "../context.js";
-import { PAGE_FILE, README_FILE, readIfExists } from "../files.js";
+import { exists, PAGE_FILE, README_FILE, readIfExists } from "../files.js";
 import { type GitState, readGit } from "../git.js";
 import { releaseLink } from "../github.js";
 import { FAREWELL_DIRECTORY } from "../gitignore.js";
@@ -262,8 +262,9 @@ function addNotice(text: string, notice: string, tagline?: string): string {
 /**
  * Adds the retirement notice to README.md and site/index.md, adds a Retired
  * section to CHANGELOG.md, and saves the date, the final release, and the
- * alternative in bartleby.toml. Then prints the steps that publish the page
- * and archive the repository, and saves them beside the farewell drafts.
+ * alternative in bartleby.toml. Then prints the steps that publish the page,
+ * on GitHub Pages or another host, and archive the repository, and saves them
+ * beside the farewell drafts.
  */
 export async function retire(options: RetireOptions, ctx: Context) {
 	const root = ctx.cwd;
@@ -382,26 +383,35 @@ export async function retire(options: RetireOptions, ctx: Context) {
 			"bartleby draft newsletter farewell",
 		],
 	};
-	if (page !== undefined && workflow) {
+	// The workflow may run the project's own script, which readWorkflow leaves out.
+	const usesPages = await exists(path.join(root, PAGES_WORKFLOW));
+	// With no address saved, Bartleby can't have built the site for another host.
+	const hasAddress = textSetting(config, "site_url") !== undefined;
+	if (page !== undefined && (usesPages || hasAddress)) {
 		const workflowFile = path.basename(PAGES_WORKFLOW);
+		const run = (ref: string) =>
+			usesPages ? `gh workflow run ${workflowFile} --ref ${ref}` : undefined;
 		const version = release ? parseVersion(release) : undefined;
 		const branch = version && releaseBranch(version);
 		if (git && branch && release && (await git.hasBranch(branch)))
 			// The page needs only the notice. bartleby.toml can hold the version,
 			// which differs on main, so the branch keeps its own.
 			next.page = {
-				from: { branch, release, settings: CONFIG_FILE },
-				commands: [
-					`git switch ${branch}`,
-					"git cherry-pick --no-commit main",
-					`git restore --source=HEAD --staged --worktree ${CONFIG_FILE}`,
-					commit,
-					"git push",
-					`gh workflow run ${workflowFile} --ref ${branch}`,
-				],
+				run: run(branch),
+				from: {
+					branch,
+					release,
+					settings: CONFIG_FILE,
+					commands: [
+						`git switch ${branch}`,
+						"git cherry-pick --no-commit main",
+						`git restore --source=HEAD --staged --worktree ${CONFIG_FILE}`,
+						commit,
+						"git push",
+					],
+				},
 			};
-		else
-			next.page = { commands: [`gh workflow run ${workflowFile} --ref main`] };
+		else next.page = { run: run("main") };
 	}
 	// Only a release was ever published.
 	if (release && published.npm) {

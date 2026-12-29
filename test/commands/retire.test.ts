@@ -1,4 +1,6 @@
 import { execFileSync } from "node:child_process";
+import { rm } from "node:fs/promises";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { cli, FakePrompter, snapshotTree, tempDir } from "../helpers.js";
 import { htmlProblems } from "../html.js";
@@ -348,6 +350,69 @@ describe("bartleby retire", () => {
 				"",
 			].join("\n"),
 		);
+	});
+
+	it("says to publish the page on the site's host when there's no Pages workflow", async () => {
+		const cwd = await released();
+		await rm(path.join(cwd, WORKFLOW));
+		const { stdout } = await cli(RETIRE, { cwd });
+		expect(stdout).toContain(
+			[
+				"Then publish the page on the site's host. If you upload the site yourself, build it first:",
+				"  bartleby build site",
+				"",
+			].join("\n"),
+		);
+		expect(stdout).toContain(
+			"When the page shows the notice, archive the repository so that it becomes read-only:\n  gh repo archive\n",
+		);
+		expect(stdout).not.toContain("gh workflow run");
+	});
+
+	it("puts the notice on the release branch when there's no Pages workflow", async () => {
+		const cwd = await released();
+		await rm(path.join(cwd, WORKFLOW));
+		commitAll(cwd);
+		git(cwd, "tag", "v0.4.1");
+		git(cwd, "branch", "release/0.4");
+		const { stdout } = await cli(RETIRE, { cwd });
+		expect(stdout).toContain(
+			[
+				"Then put the notice on release/0.4, so the page's footer keeps 0.4.1:",
+				"  git switch release/0.4",
+				"  git cherry-pick --no-commit main",
+				"  git restore --source=HEAD --staged --worktree bartleby.toml",
+				"  git commit -m 'docs: retire Demo'",
+				"  git push",
+				"",
+				"If git reports a conflict in bartleby.toml, the git restore command resolves it.",
+				"",
+				"Then publish the page on the site's host. If you upload the site yourself, build it first:",
+				"  bartleby build site",
+				"",
+			].join("\n"),
+		);
+	});
+
+	it("runs a Pages workflow that builds the page with the project's own script", async () => {
+		const cwd = await released();
+		await write(cwd, { [WORKFLOW]: "steps:\n  - run: npm run site\n" });
+		const { stdout } = await cli(RETIRE, { cwd });
+		expect(stdout).toContain(
+			"Then publish the page:\n  gh workflow run pages.yml --ref main\n",
+		);
+	});
+
+	it("says nothing about publishing a page with no address saved and no Pages workflow", async () => {
+		const cwd = await tempDir();
+		await write(cwd, { "site/index.md": "# Demo\n" });
+		const { code, stdout } = await cli(
+			[...RETIRE, "--name", "Demo", "--final-release", "none"],
+			{ cwd },
+		);
+		expect(code).toBe(0);
+		expect(stdout).not.toContain("build site");
+		expect(stdout).toContain("Then archive the repository");
 	});
 
 	it("links to the package instead of a release when the repository isn't on GitHub", async () => {

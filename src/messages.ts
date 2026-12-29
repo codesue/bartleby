@@ -673,16 +673,22 @@ export const report = {
 	npmDeprecation: (name: string, release: string) =>
 		`${name} is retired. Its final release is ${release}.`,
 	/**
-	 * After retire. `page` publishes the page. When there's a release branch,
-	 * `page.from` names it and its release, and `settings`, a file that can
-	 * conflict and that one of the commands restores. `pypi` is the project's
-	 * settings page.
+	 * After retire. `page.run` runs the Pages workflow, or is undefined for a
+	 * site on another host. When there's a release branch, `page.from` names it
+	 * and its release, with the commands that put the notice there, and
+	 * `settings`, a file that can conflict and that one of them restores.
+	 * `pypi` is the project's settings page.
 	 */
 	retireNext: (retired: {
 		commit: string[];
 		page?: {
-			commands: string[];
-			from?: { branch: string; release: string; settings: string };
+			run?: string;
+			from?: {
+				branch: string;
+				release: string;
+				settings: string;
+				commands: string[];
+			};
 		};
 		npm?: string;
 		pypi?: string;
@@ -697,12 +703,24 @@ export const report = {
 			},
 		];
 		if (page) {
-			const { commands, from } = page;
-			let text = "Then publish the page:";
-			if (from)
-				text = `Then publish the page from ${from.branch}, so its footer keeps ${from.release}:`;
-			steps.push({ text, commands });
-			if (from) steps.push({ text: restoreResolves([from.settings]) });
+			const { run, from } = page;
+			if (from) {
+				const { branch, release, settings, commands } = from;
+				steps.push({
+					text: run
+						? `Then publish the page from ${branch}, so its footer keeps ${release}:`
+						: `Then put the notice on ${branch}, so the page's footer keeps ${release}:`,
+					commands: run ? [...commands, run] : commands,
+				});
+				steps.push({ text: restoreResolves([settings]) });
+			} else if (run) {
+				steps.push({ text: "Then publish the page:", commands: [run] });
+			}
+			if (!run)
+				steps.push({
+					text: "Then publish the page on the site's host. If you upload the site yourself, build it first:",
+					commands: ["bartleby build site"],
+				});
 		}
 		if (npm)
 			steps.push({
