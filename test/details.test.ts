@@ -17,9 +17,12 @@ describe("projectDetails", () => {
 			}),
 		});
 		expect(await projectDetails(root)).toEqual({
-			name: "Io repl",
-			description: "A mini Python REPL for the browser",
-			author: "Ada Lovelace",
+			name: { value: "Io repl", from: "README.md" },
+			description: {
+				value: "A mini Python REPL for the browser",
+				from: "package.json",
+			},
+			author: { value: "Ada Lovelace", from: "package.json" },
 			license: { file: "package.json", name: "MIT" },
 			keywords: ["Python", "repl"],
 		});
@@ -37,9 +40,12 @@ classifiers = ["Topic :: Utilities", "License :: OSI Approved :: MIT License"]
 `,
 		});
 		expect(await projectDetails(root)).toEqual({
-			name: "clementine",
-			description: "A sweet little Python package",
-			author: "Ada Lovelace",
+			name: { value: "clementine", from: "pyproject.toml" },
+			description: {
+				value: "A sweet little Python package",
+				from: "pyproject.toml",
+			},
+			author: { value: "Ada Lovelace", from: "pyproject.toml" },
 			license: { file: "pyproject.toml", name: "MIT License" },
 			keywords: ["fruit"],
 		});
@@ -58,6 +64,8 @@ classifiers = ["Topic :: Utilities", "License :: OSI Approved :: MIT License"]
 			}),
 		});
 		const details = await projectDetails(root);
-		expect(details).toEqual({ name: "demo" });
+		expect(details).toEqual({
+			name: { value: "demo", from: "package.json" },
+		});
 	});
 });

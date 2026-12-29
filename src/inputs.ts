@@ -8,11 +8,23 @@ import {
 	textSetting,
 } from "./config.js";
 import type { Context } from "./context.js";
-import { likelyRepository } from "./details.js";
-import type { BartlebyError } from "./errors.js";
+import {
+	likelyInitial,
+	likelyName,
+	likelyRepository,
+	likelySiteUrl,
+	type ProjectDetails,
+	type Suggestion,
+} from "./details.js";
+import { BartlebyError } from "./errors.js";
 import { publicDirectory } from "./files.js";
-import { pagesAddress } from "./github.js";
-import { errors, problems, questions, webAddress } from "./messages.js";
+import {
+	errors,
+	problems,
+	questions,
+	suggestions,
+	webAddress,
+} from "./messages.js";
 import { lineProblem, type TextQuestion } from "./prompter.js";
 
 /**
@@ -20,6 +32,20 @@ import { lineProblem, type TextQuestion } from "./prompter.js";
  * the flag or bartleby.toml gives it, or undefined if neither does.
  */
 export type Needs = Record<string, unknown>;
+
+/**
+ * How to work out what the question for each flag offers. A flag whose question
+ * offers nothing isn't here.
+ */
+export type Offers = Record<
+	string,
+	() => Suggestion | undefined | Promise<Suggestion | undefined>
+>;
+
+/** A flag with a value to suggest for it. */
+export interface SuggestedFlag extends Suggestion {
+	flag: string;
+}
 
 /** The flag for an option: --site-url for siteUrl. */
 export const flagFor = (key: string) =>
@@ -31,14 +57,82 @@ export function missingFlags(needs: Needs): string[] {
 }
 
 /**
- * Outside a terminal, fails on every missing value in `needs` at once, so
- * nobody has to run the command again to find the next one.
+ * What the questions about the project offer, for a project in `root`. A
+ * question can offer something based on an earlier answer, such as the first
+ * letter of the name. If that answer is missing too, this goes by what its own
+ * question offers. `root` is undefined when `new` has no path yet.
  */
-export function checkMissing(needs: Needs, ctx: Context): void {
+export function projectOffers(
+	options: { name?: string; repository?: string },
+	config: ProjectConfig,
+	root: string | undefined,
+	details: ProjectDetails = {},
+): Offers {
+	const name = () =>
+		root === undefined ? undefined : likelyName(root, details);
+	const repository = async () =>
+		root === undefined ? undefined : likelyRepository(root);
+	return {
+		"--name": name,
+		"--tagline": () => details.description,
+		"--author": () => details.author,
+		"--repository": repository,
+		"--site-url": async () => {
+			const known = options.repository ?? savedAddress(config, "repository");
+			const address = known ?? (await repository())?.value;
+			return address === undefined ? undefined : likelySiteUrl(address);
+		},
+		"--initial": () => {
+			const known = options.name ?? textSetting(config, "name");
+			if (known !== undefined) return likelyInitial(known);
+			const offered = name();
+			if (!offered) return undefined;
+			if (details.name) return likelyInitial(offered.value);
+			return likelyInitial(offered.value, offered.from);
+		},
+	};
+}
+
+/**
+ * What the questions for the `missing` flags would offer. Leaves out one that
+ * comes from a file with a problem, so that problem doesn't hide the error
+ * about the missing values.
+ */
+export async function suggestedFlags(
+	missing: string[],
+	offers: Offers,
+): Promise<SuggestedFlag[]> {
+	const found: SuggestedFlag[] = [];
+	for (const flag of missing) {
+		try {
+			const suggestion = await offers[flag]?.();
+			if (suggestion) found.push({ flag, ...suggestion });
+		} catch (error) {
+			if (!(error instanceof BartlebyError)) throw error;
+		}
+	}
+	return found;
+}
+
+/**
+ * Outside a terminal, fails on every missing value in `needs` at once, so
+ * nobody has to run the command again to find the next one. The error lists
+ * what the questions would have offered, but never uses it.
+ */
+export async function checkMissing(
+	needs: Needs,
+	ctx: Context,
+	offers: Offers = {},
+): Promise<void> {
 	if (ctx.prompter.interactive) return;
 	const missing = missingFlags(needs);
-	if (missing.length > 0)
-		throw errors.missingValues(missing, ctx.prompter.noInput);
+	if (missing.length === 0) return;
+	const suggested = await suggestedFlags(missing, offers);
+	throw errors.missingValues(
+		missing,
+		ctx.prompter.noInput,
+		suggestions.flags(suggested),
+	);
 }
 
 /** A flag's value, trimmed. Empty or multi-line values are errors. */
@@ -194,7 +288,7 @@ export async function repositoryValue(
 		message: questions.repository,
 		flag: "--repository",
 		placeholder: questions.repositoryHint,
-		initialValue: await likelyRepository(root),
+		initialValue: (await likelyRepository(root))?.value,
 		validate: (value) => {
 			const problem = addressProblem(value);
 			// Show a repository as the example, not a website.
@@ -247,7 +341,7 @@ export async function siteUrlValue(
 		message: questions.siteUrl,
 		flag: "--site-url",
 		placeholder: questions.siteUrlHint,
-		initialValue: pagesAddress(repository),
+		initialValue: likelySiteUrl(repository)?.value,
 		validate: addressProblem,
 	});
 	return siteUrl(answer);

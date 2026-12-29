@@ -1,14 +1,27 @@
 // What an existing project's files say about it: its name, description,
 // author, license, and keywords. `init` offers these as answers, `add github`
 // offers the keywords, and `check` compares them with bartleby.toml. The
-// question about the repository offers the one in package.json, or else the
-// origin remote. They only read the files and git.
+// functions that start with "likely" work out what a question offers, and so
+// what the error suggests when Bartleby can't ask. They only read the files
+// and git.
 import path from "node:path";
 import { exists, README_FILE, readIfExists } from "./files.js";
 import { readGit } from "./git.js";
-import { nameFromAddress, packageRepositoryName } from "./github.js";
+import {
+	nameFromAddress,
+	packageRepositoryName,
+	pagesAddress,
+} from "./github.js";
+import { loadCharter, toInitial } from "./icon.js";
 import { titleText } from "./site.js";
 import { readPackageJson, readPyproject } from "./versions.js";
+
+/** An answer that a question offers. */
+export interface Suggestion {
+	value: string;
+	/** Where it came from, as it reads after "from", such as package.json. */
+	from: string;
+}
 
 /** The license a project's package.json or pyproject.toml names. */
 export interface NamedLicense {
@@ -19,10 +32,10 @@ export interface NamedLicense {
 }
 
 export interface ProjectDetails {
-	name?: string;
-	description?: string;
+	name?: Suggestion;
+	description?: Suggestion;
 	/** The author's name, without the email address. */
-	author?: string;
+	author?: Suggestion;
 	license?: NamedLicense;
 	/** The package's keywords, as its file writes them. */
 	keywords?: string[];
@@ -123,6 +136,14 @@ export async function packageDetails(root: string): Promise<PackageDetails[]> {
 	return found;
 }
 
+/** A value and where it came from, or undefined if there's no value. */
+function suggestion(
+	value: string | undefined,
+	from: string,
+): Suggestion | undefined {
+	return value === undefined ? undefined : { value, from };
+}
+
 /**
  * Reads what the project's files say about it. package.json comes before
  * pyproject.toml, and the README's title comes before a package's name, which
@@ -130,14 +151,13 @@ export async function packageDetails(root: string): Promise<PackageDetails[]> {
  */
 export async function projectDetails(root: string): Promise<ProjectDetails> {
 	const readme = await readIfExists(path.join(root, README_FILE), README_FILE);
-	const details: ProjectDetails = {
-		name: readme === undefined ? undefined : titleText(readme)?.plain,
-	};
+	const title = readme === undefined ? undefined : titleText(readme)?.plain;
+	const details: ProjectDetails = { name: suggestion(title, README_FILE) };
 	for (const found of await packageDetails(root)) {
 		const { file, license } = found;
-		details.name ??= found.name;
-		details.description ??= found.description;
-		details.author ??= found.authors[0];
+		details.name ??= suggestion(found.name, file);
+		details.description ??= suggestion(found.description, file);
+		details.author ??= suggestion(found.authors[0], file);
 		if (license) details.license ??= { file, name: license };
 		details.keywords ??= found.keywords;
 	}
@@ -159,10 +179,41 @@ async function originName(root: string): Promise<string | undefined> {
  */
 export async function likelyRepository(
 	root: string,
-): Promise<string | undefined> {
+): Promise<Suggestion | undefined> {
+	const address = (name: string) => `https://github.com/${name}`;
 	const manifest = (await readPackageJson(root))?.data;
-	const name =
-		packageRepositoryName(manifest?.repository).name ??
-		(await originName(root));
-	return name && `https://github.com/${name}`;
+	const { name } = packageRepositoryName(manifest?.repository);
+	if (name) return { value: address(name), from: "package.json" };
+	const origin = await originName(root);
+	if (origin) return { value: address(origin), from: "the origin remote" };
+	return undefined;
+}
+
+/** The project's name: the one in `details`, or else the name of `root`, its directory. */
+export function likelyName(
+	root: string,
+	details: ProjectDetails = {},
+): Suggestion | undefined {
+	if (details.name) return details.name;
+	return suggestion(line(path.basename(root)), "the directory's name");
+}
+
+/** The site's address on GitHub Pages, if `repository` is on GitHub. */
+export function likelySiteUrl(repository: string): Suggestion | undefined {
+	return suggestion(pagesAddress(repository), "the repository's address");
+}
+
+/**
+ * The first letter of `name`, as a capital. Undefined if Charter doesn't have
+ * it, because Bartleby couldn't draw the icon. `nameFrom` says which name it
+ * is.
+ */
+export async function likelyInitial(
+	name: string,
+	nameFrom = "the name",
+): Promise<Suggestion | undefined> {
+	const letter = name.normalize("NFC").match(/\p{L}/u)?.[0];
+	const initial = letter && toInitial(letter);
+	if (!initial || !(await loadCharter()).hasChar(initial)) return undefined;
+	return { value: initial, from: `the first letter of ${nameFrom}` };
 }

@@ -43,6 +43,24 @@ The question about the repository offers the one in `package.json`, or else the 
 
 Outside a terminal, or with `--no-input`, Bartleby never asks. A missing value is an error, unless it's one you can leave empty, such as `topics`. The error names everything that's missing, so you can pass it all on the next try.
 
+After that, the error lists the answers that the questions would have offered, each ready to paste, with where it came from:
+
+```text
+Missing values for --name, --tagline, --summary, and --author: --no-input turns off questions.
+Pass each one with a value, or leave out --no-input to be asked for them.
+
+Bartleby suggests:
+  --name Moth (from README.md)
+  --tagline 'A moth tracker.' (from package.json)
+  --author 'Ada Lovelace' (from package.json)
+```
+
+- **Bartleby never uses a suggestion on its own.** The command still stops, with the same exit code. Some suggestions are weak, such as the directory's name, so each one says where it came from.
+- **The error and the question can't differ,** because one function works out the answer for both. If a question offers nothing, the error suggests nothing. The question about the accent starts on the first one in every project, so that doesn't count as an offer.
+- **One suggestion can build on another.** The GitHub Pages address comes from the repository, and the initial comes from the name. If you change the first, change the second too.
+- **A file with a problem doesn't hide the error.** If a suggestion comes from a `package.json` that isn't valid, Bartleby leaves the suggestion out.
+- **`release` suggests versions,** and `update` suggests lines for `bartleby.toml`, because it has no flags for settings.
+
 A command checks the flags you pass before it asks anything, so a typo in one doesn't cost you the answers you've typed.
 
 A dry run still asks its questions. It only skips the writing.

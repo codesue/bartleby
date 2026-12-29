@@ -8,6 +8,7 @@ import {
 	updateConfig,
 } from "../../config.js";
 import type { Context } from "../../context.js";
+import { checkMissing, projectOffers } from "../../inputs.js";
 import { Plan, runAddPlan, type WriteOptions } from "../../plan.js";
 import type { Registry } from "../../registries.js";
 import { render } from "../../templates.js";
@@ -54,6 +55,11 @@ export async function planChangelog(
 export async function addChangelog(options: AddChangelogOptions, ctx: Context) {
 	const root = ctx.cwd;
 	const config = await readProjectConfig(root);
+	await checkMissing(
+		{ "--name": options.name ?? textSetting(config, "name") },
+		ctx,
+		projectOffers(options, config, root),
+	);
 	const name = await nameValue(options.name, config, root, ctx);
 	const registries = await registriesValue(
 		options.registries,

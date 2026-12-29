@@ -18,6 +18,7 @@ import {
 	authorWebsiteValue,
 	checkMissing,
 	type Needs,
+	projectOffers,
 	repositoryFlag,
 	repositoryValue,
 	siteUrlFlag,
@@ -224,7 +225,11 @@ export async function newSiteValues(
 	ctx: Context,
 ): Promise<SiteValues> {
 	await checkSiteFlags(options);
-	checkMissing(siteNeeds(options, config), ctx);
+	await checkMissing(
+		siteNeeds(options, config),
+		ctx,
+		projectOffers(options, config, ctx.cwd),
+	);
 	const values = await siteValues(options, config, ctx.cwd, ctx);
 	const ignoredBy = await pageIgnoredBy(ctx.cwd);
 	if (ignoredBy.length > 0)

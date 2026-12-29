@@ -18,6 +18,7 @@ import {
 	updateConfig,
 } from "../../config.js";
 import type { Context } from "../../context.js";
+import { likelyName } from "../../details.js";
 import { releaseLink } from "../../github.js";
 import {
 	DRAFTS_DIRECTORY,
@@ -31,6 +32,7 @@ import {
 	localDate,
 	type Needs,
 	parseDate,
+	projectOffers,
 	repositoryFlag,
 	repositoryValue,
 	textValue,
@@ -235,7 +237,7 @@ async function projectValues(
 		"name",
 		flags.name,
 		textSetting(config, "name"),
-		{ message: questions.name, initialValue: path.basename(ctx.cwd) },
+		{ message: questions.name, initialValue: likelyName(ctx.cwd)?.value },
 		ctx,
 	);
 	const repository = await repositoryValue(
@@ -388,7 +390,12 @@ export async function draft(
 	// No flag makes up for a missing changelog, so this comes before the flags.
 	let changelog: Changelog | undefined;
 	if (template === "release") changelog = await changelogToDraft(flags, ctx);
-	checkMissing(draftNeeds(format, template, flags, config), ctx);
+	const latest = changelog && latestRelease(changelog);
+	await checkMissing(draftNeeds(format, template, flags, config), ctx, {
+		...projectOffers(flags, config, ctx.cwd),
+		"--release-version": () =>
+			latest ? { value: latest, from: CHANGELOG_FILE } : undefined,
+	});
 	const release = changelog
 		? await releaseValues(changelog, flags, config, ctx)
 		: undefined;

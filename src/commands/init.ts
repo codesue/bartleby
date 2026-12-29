@@ -15,6 +15,7 @@ import {
 	checkMissing,
 	flagFor,
 	type Needs,
+	projectOffers,
 	repositoryValue,
 } from "../inputs.js";
 import {
@@ -208,6 +209,12 @@ async function chooseWhat(
 			options.push({ value, label: `${label} (${reason})` });
 		}
 	}
+	await checkMissing({ "--add": undefined }, ctx, {
+		"--add": () => {
+			if (ticked.length === 0) return undefined;
+			return { value: ticked.join(","), from: "what the project is missing" };
+		},
+	});
 	const answer = await ctx.prompter.multiselect<Choice>({
 		message: questions.add,
 		flag: "--add",
@@ -388,7 +395,11 @@ export async function initProject(options: InitOptions, ctx: Context) {
 	let licenseToWrite: KnownLicense | undefined;
 	if (!(await licenseInFile(root))) licenseToWrite = newLicense;
 	const addsLicense = licenseToWrite !== undefined;
-	checkMissing(initNeeds(options, config, chosen, addsLicense), ctx);
+	await checkMissing(
+		initNeeds(options, config, chosen, addsLicense),
+		ctx,
+		projectOffers(options, config, root, details),
+	);
 
 	const settings: Settings = {};
 	let readme: ReadmeValues | undefined;

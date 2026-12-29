@@ -19,6 +19,7 @@ import {
 	updateConfig,
 } from "../config.js";
 import type { Context } from "../context.js";
+import { likelyName } from "../details.js";
 import { exists, PAGE_FILE, README_FILE, readIfExists } from "../files.js";
 import { type GitState, readGit } from "../git.js";
 import { releaseLink } from "../github.js";
@@ -31,6 +32,7 @@ import {
 	type Needs,
 	optionalAddressProblem,
 	parseDate,
+	projectOffers,
 	repositoryFlag,
 	repositoryValue,
 	savedAddress,
@@ -304,12 +306,12 @@ export async function retire(options: RetireOptions, ctx: Context) {
 	};
 	// The changelog says which release was the last.
 	if (!changelog) needs["--final-release"] = flags.finalRelease;
-	checkMissing(needs, ctx);
+	await checkMissing(needs, ctx, projectOffers(options, config, root));
 	const name = await textValue(
 		"name",
 		options.name,
 		textSetting(config, "name"),
-		{ message: questions.name, initialValue: path.basename(root) },
+		{ message: questions.name, initialValue: likelyName(root)?.value },
 		ctx,
 	);
 	const repository = await repositoryValue(flags.repository, config, root, ctx);

@@ -104,8 +104,8 @@ describe("bartleby update", () => {
 
 	it.each([
 		["package.json", "github:codesue/lantern", "codesue/fork"],
-		["origin when package.json has none", undefined, "codesue/lantern"],
-	])("offers the repository from %s", async (_name, repository, origin) => {
+		["the origin remote", undefined, "codesue/lantern"],
+	])("offers the repository from %s", async (from, repository, origin) => {
 		const cwd = await project();
 		const git = (...args: string[]) => execFileSync("git", args, { cwd });
 		git("init", "--quiet");
@@ -116,6 +116,10 @@ describe("bartleby update", () => {
 			"bartleby.toml": toml.replace(/^repository = .*\n/m, ""),
 		});
 		const address = "https://github.com/codesue/lantern";
+		const piped = await cli(["update"], { cwd });
+		expect(piped.stderr).toContain(
+			`  repository = "${address}" (from ${from})\n`,
+		);
 		const prompter = new FakePrompter({ "--repository": address });
 		await cli(["update"], { cwd, prompter });
 		expect(prompter.asked).toEqual(["--repository"]);
@@ -162,7 +166,7 @@ describe("bartleby update", () => {
 			const result = await cli(["update"], { cwd });
 			expect(result.code).toBe(2);
 			expect(result.stderr).toBe(
-				`Could not find ${listed} in bartleby.toml: the project page needs ${it}, and Bartleby only asks questions when it runs in a terminal.\nRun bartleby update in a terminal to be asked for ${it}, or add ${it} to bartleby.toml first.\n`,
+				`Could not find ${listed} in bartleby.toml: the project page needs ${it}, and Bartleby only asks questions when it runs in a terminal.\nRun bartleby update in a terminal to be asked for ${it}, or add ${it} to bartleby.toml first.\n\nBartleby suggests:\n  site_url = "https://codesue.github.io/demo/" (from the repository's address)\n`,
 			);
 			expect(await snapshotTree(cwd)).toEqual(before);
 		},

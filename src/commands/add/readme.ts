@@ -1,4 +1,3 @@
-import path from "node:path";
 import {
 	CONFIG_FILE,
 	type ProjectConfig,
@@ -7,9 +6,15 @@ import {
 	updateConfig,
 } from "../../config.js";
 import type { Context } from "../../context.js";
-import type { ProjectDetails } from "../../details.js";
+import { likelyName, type ProjectDetails } from "../../details.js";
 import { README_FILE } from "../../files.js";
-import { checkMissing, lineFlag, type Needs, textValue } from "../../inputs.js";
+import {
+	checkMissing,
+	lineFlag,
+	type Needs,
+	projectOffers,
+	textValue,
+} from "../../inputs.js";
 import { type License, projectLicense } from "../../license.js";
 import { questions } from "../../messages.js";
 import { Plan, runAddPlan, type WriteOptions } from "../../plan.js";
@@ -73,7 +78,7 @@ export async function nameValue(
 		textSetting(config, "name"),
 		{
 			message: questions.name,
-			initialValue: details.name ?? path.basename(root),
+			initialValue: likelyName(root, details)?.value,
 		},
 		ctx,
 	);
@@ -105,7 +110,7 @@ export async function authorValue(
 		"author",
 		flag,
 		textSetting(config, "author"),
-		{ message: questions.author, initialValue: details.author },
+		{ message: questions.author, initialValue: details.author?.value },
 		ctx,
 	);
 }
@@ -129,7 +134,7 @@ export async function readmeValues(
 		{
 			message: questions.tagline,
 			placeholder: questions.taglineHint,
-			initialValue: details.description,
+			initialValue: details.description?.value,
 		},
 		ctx,
 	);
@@ -160,7 +165,11 @@ export async function addReadme(options: AddReadmeOptions, ctx: Context) {
 	const config = await readProjectConfig(ctx.cwd);
 	// Check the flags before asking anything.
 	checkReadmeFlags(options);
-	checkMissing(readmeNeeds(options, config), ctx);
+	await checkMissing(
+		readmeNeeds(options, config),
+		ctx,
+		projectOffers(options, config, ctx.cwd),
+	);
 	const license = await projectLicense(config, ctx.cwd);
 	const values = await readmeValues(options, config, ctx.cwd, ctx);
 	const settings = updateConfig(config, { ...values });

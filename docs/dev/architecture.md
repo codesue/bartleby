@@ -7,7 +7,7 @@ Every Bartleby command does the same thing in the same order: it gathers values,
 Take `bartleby add readme`, in `src/commands/add/readme.ts`:
 
 1. **`src/cli.ts` reads the flags.** It defines every command with commander and calls the command's function with the flags and a context. It also rewords commander's own errors, such as the one for an unknown flag, to match Bartleby's.
-2. **The command gathers values.** Each value comes from its flag first, then from `bartleby.toml`, then from a question. `src/inputs.ts` has the helpers. Outside a terminal, `checkMissing` reports every missing value at once.
+2. **The command gathers values.** Each value comes from its flag first, then from `bartleby.toml`, then from a question. `src/inputs.ts` has the helpers. Outside a terminal, `checkMissing` reports every missing value at once, with the answers that the questions would have offered. `projectOffers` lists those, and gets each one from the same function in `src/details.ts` as the question does.
 3. **The command builds a plan.** A `Plan`, from `src/plan.ts`, lists each file and the contents Bartleby would write there. Nothing has touched the disk yet.
 4. **`runPlan` carries it out.** It compares each planned file with what's on disk, asks before replacing a changed file, then writes the files. `add`, `init`, and `update` call `runAddPlan`, which also warns you when git couldn't restore a file. With `--dry-run`, it describes them instead.
 
@@ -73,7 +73,7 @@ The workflow that `add github` writes links to the [publishing guide](../publish
 
 ## Adding Bartleby to a project
 
-`bartleby init`, in `src/commands/init.ts`, puts the plans of several `add` commands into one, so one dry run covers them all. `src/details.ts` reads the project's README, `package.json`, and `pyproject.toml`, and the questions offer what it finds.
+`bartleby init`, in `src/commands/init.ts`, puts the plans of several `add` commands into one, so one dry run covers them all. `src/details.ts` reads the project's README, `package.json`, and `pyproject.toml`, and the questions offer what it finds. Its functions that start with `likely` work out the other answers that questions offer, such as the site's address.
 
 ## Checking and updating a project
 

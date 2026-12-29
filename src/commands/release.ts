@@ -24,7 +24,13 @@ import type { Context } from "../context.js";
 import { type GitState, readGit } from "../git.js";
 import { DRAFTS_DIRECTORY } from "../gitignore.js";
 import { localDate } from "../inputs.js";
-import { errors, problems, questions, report } from "../messages.js";
+import {
+	errors,
+	problems,
+	questions,
+	report,
+	suggestions,
+} from "../messages.js";
 import { editedFiles, Plan, runPlan, type WriteOptions } from "../plan.js";
 import {
 	projectRegistries,
@@ -155,6 +161,8 @@ async function chooseVersion(
 		"version",
 		"bartleby release 0.1.0",
 		ctx.prompter.noInput,
+		[],
+		suggestions.versions(nextVersions(current)),
 	);
 }
 

@@ -3,11 +3,12 @@ import {
 	CONFIG_FILE,
 	type ProjectConfig,
 	readProjectConfig,
+	textSetting,
 	updateConfig,
 } from "../../config.js";
 import type { Context } from "../../context.js";
 import { projectDetails } from "../../details.js";
-import { repositoryValue } from "../../inputs.js";
+import { checkMissing, projectOffers, repositoryValue } from "../../inputs.js";
 import { type License, projectLicense } from "../../license.js";
 import { questions, report, warnings } from "../../messages.js";
 import {
@@ -146,6 +147,12 @@ export async function addGithub(options: AddGithubOptions, ctx: Context) {
 	if (options.registries !== undefined) parseRegistries(options.registries);
 	if (options.topics !== undefined) parseTopics(options.topics);
 	const license = await projectLicense(config, ctx.cwd);
+	const saved = textSetting(config, "repository");
+	await checkMissing(
+		{ "--repository": options.repository ?? saved },
+		ctx,
+		projectOffers(options, config, ctx.cwd),
+	);
 	const repository = await repositoryValue(
 		options.repository,
 		config,

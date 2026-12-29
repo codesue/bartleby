@@ -1,9 +1,13 @@
 // Every message people see. Plain and specific, no jokes; see the voice guide.
+import { stringify } from "smol-toml";
 import type { FoundLink } from "./commands/build/links.js";
 import type { DiffLine } from "./diff.js";
 import { BartlebyError, EXIT_USAGE } from "./errors.js";
 import type { FileWarning, NamedWarning, WarningName } from "./ignored.js";
+import type { SuggestedFlag } from "./inputs.js";
 import type { Registry } from "./registries.js";
+import { formatVersion, type NextVersion } from "./semver.js";
+import { shellQuote } from "./shell.js";
 import type { Step } from "./steps.js";
 
 export const tagline = "A copy clerk for your projects.";
@@ -1363,6 +1367,46 @@ const noQuestions = {
 	withNoInput: "--no-input turns off questions",
 };
 
+/**
+ * What Bartleby would have offered if it could ask, for the end of an error:
+ * each value, ready to paste, and a note on where it came from. Empty when
+ * there's nothing to suggest.
+ */
+function suggestionList(values: [value: string, note: string][]): string {
+	if (values.length === 0) return "";
+	const lines = values.map(([value, note]) => `  ${value} (${note})`);
+	return `\n\nBartleby suggests:\n${lines.join("\n")}`;
+}
+
+/** The suggestions at the end of an error about something that's missing. */
+export const suggestions = {
+	/** Such as --name Lantern (from README.md). */
+	flags: (suggested: SuggestedFlag[]) =>
+		suggestionList(
+			suggested.map(({ flag, value, from }) => [
+				`${flag} ${shellQuote(value)}`,
+				`from ${from}`,
+			]),
+		),
+	/** Lines for bartleby.toml, such as initial = "L" (from the first letter of the name). */
+	settings: (suggested: SuggestedFlag[]) =>
+		suggestionList(
+			suggested.map(({ flag, value, from }) => {
+				const key = flag.slice(2).replaceAll("-", "_");
+				return [stringify({ [key]: value }).trim(), `from ${from}`];
+			}),
+		),
+	/** Such as 0.2.1 (patch: fixes only). */
+	versions: (versions: NextVersion[]) =>
+		suggestionList(
+			versions.map(({ kind, version }) => {
+				const hint = questions.versionHints[kind];
+				const note = hint.charAt(0).toLowerCase() + hint.slice(1);
+				return [formatVersion(version), note];
+			}),
+		),
+};
+
 export const errors = {
 	invalidValue: (flag: string, problem: "empty" | "multiline") =>
 		new BartlebyError(
@@ -1385,12 +1429,13 @@ export const errors = {
 			"it should be text in quotes",
 			`Change it to ${key} = "...", or delete that line to be asked for it, then run the command again.`,
 		),
-	/** `flags` are the ones that are missing a value as well. */
+	/** `flags` are the ones that are missing a value as well. `suggested` is one of suggestions. */
 	missingArgument: (
 		argument: string,
 		example: string,
 		noInput = false,
 		flags: string[] = [],
+		suggested = "",
 	) => {
 		let what = `Missing the ${argument}`;
 		let pass = `Pass it after the command, as in ${example}`;
@@ -1403,8 +1448,8 @@ export const errors = {
 			what,
 			noInput ? noQuestions.withNoInput : noQuestions.outsideTerminal,
 			noInput
-				? `${pass}, or leave out --no-input to be asked for ${flags.length > 0 ? "them" : "it"}.`
-				: `${pass}, or run the command in a terminal.`,
+				? `${pass}, or leave out --no-input to be asked for ${flags.length > 0 ? "them" : "it"}.${suggested}`
+				: `${pass}, or run the command in a terminal.${suggested}`,
 			EXIT_USAGE,
 		);
 	},
@@ -1533,8 +1578,8 @@ export const errors = {
 			`it should be ${expected}`,
 			`Fix that line of ${file}, or delete it to be asked again, then run the command again.`,
 		),
-	/** `noInput` is true when --no-input, not the lack of a terminal, kept Bartleby from asking. */
-	missingValues: (flags: string[], noInput = false) => {
+	/** `noInput` is true when --no-input, not the lack of a terminal, kept Bartleby from asking. `suggested` is one of suggestions. */
+	missingValues: (flags: string[], noInput = false, suggested = "") => {
 		const one = flags.length === 1;
 		const pass = one
 			? `Pass ${flags[0]} with a value`
@@ -1545,8 +1590,8 @@ export const errors = {
 				: `Missing values for ${listWords(flags)}`,
 			noInput ? noQuestions.withNoInput : noQuestions.outsideTerminal,
 			noInput
-				? `${pass}, or leave out --no-input to be asked for ${one ? "it" : "them"}.`
-				: `${pass}, or run the command in a terminal.`,
+				? `${pass}, or leave out --no-input to be asked for ${one ? "it" : "them"}.${suggested}`
+				: `${pass}, or run the command in a terminal.${suggested}`,
 			EXIT_USAGE,
 		);
 	},
@@ -1611,15 +1656,20 @@ export const errors = {
 			`Run bartleby update in a terminal to be asked for ${it}, or add ${it} to ${file}, then run bartleby build site again.`,
 		);
 	},
-	/** From update. `noInput` is true when --no-input, not the lack of a terminal, kept Bartleby from asking. */
-	missingPageSettings: (file: string, keys: string[], noInput = false) => {
+	/** From update. `noInput` is true when --no-input, not the lack of a terminal, kept Bartleby from asking. `suggested` is one of suggestions. */
+	missingPageSettings: (
+		file: string,
+		keys: string[],
+		noInput = false,
+		suggested = "",
+	) => {
 		const it = keys.length === 1 ? "it" : "them";
 		return new BartlebyError(
 			`Could not find ${listWords(keys, "or")} in ${file}`,
 			`the project page needs ${it}, and ${noInput ? noQuestions.withNoInput : noQuestions.outsideTerminal}`,
 			noInput
-				? `Leave out --no-input to be asked for ${it}, or add ${it} to ${file} first.`
-				: `Run bartleby update in a terminal to be asked for ${it}, or add ${it} to ${file} first.`,
+				? `Leave out --no-input to be asked for ${it}, or add ${it} to ${file} first.${suggested}`
+				: `Run bartleby update in a terminal to be asked for ${it}, or add ${it} to ${file} first.${suggested}`,
 			EXIT_USAGE,
 		);
 	},

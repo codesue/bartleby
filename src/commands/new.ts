@@ -9,9 +9,21 @@ import {
 import type { Context } from "../context.js";
 import { exists, README_FILE } from "../files.js";
 import { readGit } from "../git.js";
-import { checkMissing, missingFlags, type Needs } from "../inputs.js";
+import {
+	checkMissing,
+	missingFlags,
+	type Needs,
+	projectOffers,
+	suggestedFlags,
+} from "../inputs.js";
 import { licenseFromFlag, planLicense } from "../license.js";
-import { errors, problems, questions, report } from "../messages.js";
+import {
+	errors,
+	problems,
+	questions,
+	report,
+	suggestions,
+} from "../messages.js";
 import { Plan, runPlan } from "../plan.js";
 import { parseRegistries } from "../registries.js";
 import { shellQuote } from "../shell.js";
@@ -58,6 +70,8 @@ export interface NewOptions extends Omit<AddSiteOptions, "force"> {
 async function chooseDirectory(
 	argument: string | undefined,
 	needs: Needs,
+	options: NewOptions,
+	config: ProjectConfig,
 	ctx: Context,
 ): Promise<string> {
 	if (argument !== undefined) {
@@ -65,13 +79,17 @@ async function chooseDirectory(
 		if (!argument.trim()) throw errors.invalidPath(argument);
 		return argument;
 	}
-	if (!ctx.prompter.interactive)
+	if (!ctx.prompter.interactive) {
+		const missing = missingFlags(needs);
+		const offers = projectOffers(options, config, undefined);
 		throw errors.missingArgument(
 			"path",
 			"bartleby new demo",
 			ctx.prompter.noInput,
-			missingFlags(needs),
+			missing,
+			suggestions.flags(await suggestedFlags(missing, offers)),
 		);
+	}
 	return ctx.prompter.text({
 		message: questions.path,
 		flag: "path",
@@ -147,13 +165,19 @@ export async function newProject(
 
 	const config: ProjectConfig = { raw: {} };
 	const needs = siteNeeds(options, config);
-	const directory = await chooseDirectory(directoryArgument, needs, ctx);
+	const directory = await chooseDirectory(
+		directoryArgument,
+		needs,
+		options,
+		config,
+		ctx,
+	);
 	const root = path.resolve(ctx.cwd, directory);
 	const plan = new Plan(ctx.cwd);
 	const shown = plan.display(root);
 	await checkEmpty(root, shown);
 
-	checkMissing(needs, ctx);
+	await checkMissing(needs, ctx, projectOffers(options, config, root));
 	const site = await siteValues(options, config, root, ctx);
 	const { readme } = site;
 	const docs: DocsValues = {

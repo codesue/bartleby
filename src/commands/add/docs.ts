@@ -10,7 +10,12 @@ import {
 import type { Context } from "../../context.js";
 import { exists, PAGE_DIRECTORY, PAGE_FILE } from "../../files.js";
 import { planSiteIgnore } from "../../gitignore.js";
-import { checkMissing, flagFor, type Needs } from "../../inputs.js";
+import {
+	checkMissing,
+	flagFor,
+	type Needs,
+	projectOffers,
+} from "../../inputs.js";
 import { pathToLink } from "../../link-paths.js";
 import { errors, report } from "../../messages.js";
 import { type Outcome, Plan, runAddPlan } from "../../plan.js";
@@ -134,7 +139,11 @@ export async function addDocs(options: AddSiteOptions, ctx: Context) {
 	let address = "";
 	if (hasPage) {
 		checkDocsFlags(options);
-		checkMissing(docsNeeds(options, config), ctx);
+		await checkMissing(
+			docsNeeds(options, config),
+			ctx,
+			projectOffers(options, config, ctx.cwd),
+		);
 		const name = await nameValue(options.name, config, ctx.cwd, ctx);
 		values = {
 			name,

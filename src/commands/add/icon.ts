@@ -8,8 +8,14 @@ import {
 	updateConfig,
 } from "../../config.js";
 import type { Context } from "../../context.js";
+import { likelyInitial, likelyName } from "../../details.js";
 import { drawIcon, loadCharter, toInitial } from "../../icon.js";
-import { checkMissing, directoryValue, type Needs } from "../../inputs.js";
+import {
+	checkMissing,
+	directoryValue,
+	type Needs,
+	projectOffers,
+} from "../../inputs.js";
 import {
 	contrastFixes,
 	errors,
@@ -116,7 +122,7 @@ async function resolveInitial(
 	const answer = await ctx.prompter.text({
 		message: questions.initial,
 		flag: "--initial",
-		initialValue: name.match(/\p{L}/u)?.[0]?.toUpperCase(),
+		initialValue: (await likelyInitial(name))?.value,
 		validate: (value) => {
 			const checked = checkInitial(font, value);
 			return "problem" in checked ? problems[checked.problem] : undefined;
@@ -283,7 +289,11 @@ export async function addIcon(options: AddIconOptions, ctx: Context) {
 	const config = await readProjectConfig(ctx.cwd);
 	// Check the flags before asking anything.
 	await checkIconFlags(options);
-	checkMissing(iconNeeds(options, config), ctx);
+	await checkMissing(
+		iconNeeds(options, config),
+		ctx,
+		projectOffers({}, config, ctx.cwd),
+	);
 	const directory = await directoryValue(
 		"icons_directory",
 		options.out,
@@ -291,7 +301,7 @@ export async function addIcon(options: AddIconOptions, ctx: Context) {
 		ctx.cwd,
 		"icons",
 	);
-	const name = textSetting(config, "name") ?? path.basename(ctx.cwd);
+	const name = textSetting(config, "name") ?? likelyName(ctx.cwd)?.value ?? "";
 	const values = await iconValues(options, config, name, ctx);
 	const settings = updateConfig(config, {
 		initial: values.initial,

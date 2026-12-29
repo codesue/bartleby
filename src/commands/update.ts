@@ -4,11 +4,14 @@ import {
 	type ProjectConfig,
 	readProjectConfig,
 	type Settings,
+	textSetting,
 	updateConfig,
 } from "../config.js";
 import type { Context } from "../context.js";
+import { likelyName } from "../details.js";
 import { PAGE_FILE, readIfExists } from "../files.js";
-import { errors, report } from "../messages.js";
+import { projectOffers, suggestedFlags } from "../inputs.js";
+import { errors, report, suggestions } from "../messages.js";
 import { runAddPlan, type WriteOptions } from "../plan.js";
 import { detectRegistries, savedRegistries } from "../registries.js";
 import { parsePage } from "../site.js";
@@ -18,7 +21,6 @@ import {
 	PAGES_WORKFLOW,
 	publishWorkflowRegistries,
 } from "../workflows.js";
-import { changelogName } from "./add/changelog.js";
 import { registriesValue, warnOtherPublishers } from "./add/github.js";
 import { missingPageSettings, pageSettings } from "./build/site.js";
 import {
@@ -50,9 +52,19 @@ async function missingSettings(
 ): Promise<Settings> {
 	const { interactive, noInput } = ctx.prompter;
 	const missing = missingPageSettings(config);
-	if (!interactive && missing.length > 0)
-		throw errors.missingPageSettings(CONFIG_FILE, missing, noInput);
-	const title = parsePage(page)?.title ?? changelogName(config);
+	const saved = textSetting(config, "name");
+	const title =
+		parsePage(page)?.title ?? saved ?? likelyName(ctx.cwd)?.value ?? "";
+	if (!interactive && missing.length > 0) {
+		const flags = missing.map((key) => `--${key.replaceAll("_", "-")}`);
+		const offers = projectOffers({ name: title }, config, ctx.cwd);
+		throw errors.missingPageSettings(
+			CONFIG_FILE,
+			missing,
+			noInput,
+			suggestions.settings(await suggestedFlags(flags, offers)),
+		);
+	}
 	const values = await pageSettings(config, title, ctx);
 	const settings: Settings = {
 		tagline: values.tagline,
