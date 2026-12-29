@@ -4,7 +4,7 @@ Bartleby's website is its project page, with a live demo, and its docs. `bartleb
 
 ## Build and preview
 
-The website is built from this repository with the code you're working on, not from npm. Bartleby's `pages.yml` runs the same build as CI. Build the website and check the HTML of its page:
+The website is built from this repository with the code you're working on, not from npm. Bartleby's `pages.yml` runs the same build as CI. Build the website and check the HTML of the project page, the 404 page, and every docs page:
 
 ```sh
 npm run site

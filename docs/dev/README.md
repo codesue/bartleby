@@ -35,7 +35,7 @@ A few kinds of change need one more check:
   npm run test:packed
   ```
 
-- **The project page**, in `site/`, `templates/site/`, `bartleby.css`, or `copy-buttons.js`. Build the page and validate its HTML:
+- **The project page**, in `site/`, `templates/site/`, `bartleby.css`, or `copy-buttons.js`. Build the page and the docs, and validate their HTML:
 
   ```sh
   npm run site
