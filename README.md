@@ -24,6 +24,7 @@ bartleby init                         # add Bartleby to a project you already ha
 bartleby add styles                   # add bartleby.css, fonts.css, fonts/, and copy-buttons.js
 bartleby add readme                   # add README.md
 bartleby add icon                     # add favicon.svg, favicon.png, and apple-touch-icon.png
+bartleby add social-preview           # add social-preview.png, for a site that Bartleby doesn't build
 bartleby add changelog                # add CHANGELOG.md and RELEASING.md
 bartleby add github                   # add issue and pull request templates, dependabot.yml, and publish.yml
 bartleby add site                     # add site/index.md and a GitHub Pages workflow

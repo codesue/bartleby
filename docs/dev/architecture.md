@@ -91,7 +91,7 @@ The workflow that `add github` writes links to the [publishing guide](../publish
 
 `bartleby check` and `bartleby update` share `src/commands/existing.ts`. It builds the same plans as `add`, then keeps only the files the project already has. It looks for styles in `styles_directory`, and in the directories `add styles` uses by default. It also reads the project's Bartleby version from the Pages workflow, the only place that records it. `update` changes only that version in the workflow, and `check` compares the rest. In both workflows, `keepActionVersions` in `src/workflows.ts` leaves the versions of actions to the project.
 
-When you add a command under `add`, add its plan to `existing.ts`, unless it only writes a page for people to edit, as `add docs` does.
+When you add a command under `add`, add its plan to `existing.ts`, unless it only writes a page for people to edit, as `add docs` does, or a picture that a project may replace with its own, as `add icon` and `add social-preview` do.
 
 For `check`, `src/commands/drift.ts` compares `README.md`, `package.json`, `pyproject.toml`, and the license file with `bartleby.toml`, and looks for the lockfile that `publish.yml` needs.
 
@@ -103,7 +103,7 @@ For `check`, `src/commands/drift.ts` compares `README.md`, `package.json`, `pypr
 
 `src/icon.ts` draws the favicon. It reads the initial's outline from the bundled Charter font with opentype.js and writes it into the SVG as a path, so the icon needs no installed fonts. resvg renders the PNGs from that same SVG. `src/tokens.ts` reads the accent colors from `bartleby.css`, so the CSS stays the only place they're defined.
 
-`src/social-preview.ts` draws the social preview the same way, with its text as paths from Charter. A character Charter doesn't have is left out, so the picture never depends on the fonts a computer has installed.
+`src/social-preview.ts` draws the social preview the same way, with its text as paths from Charter. A character Charter doesn't have is left out, so the picture never depends on the fonts a computer has installed. `build site` and `add social-preview` both use the plan in `src/commands/add/social-preview.ts`, so they draw the same picture.
 
 ## Docs
 

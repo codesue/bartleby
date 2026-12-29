@@ -27,6 +27,7 @@ export type TextSetting =
 	| "docs_directory"
 	| "styles_directory"
 	| "icons_directory"
+	| "social_preview_directory"
 	| "retired_on"
 	| "final_release"
 	| "alternative"

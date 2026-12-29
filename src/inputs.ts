@@ -168,11 +168,12 @@ export async function textValue(
 }
 
 /**
- * Where `add styles` or `add icon` writes, relative to the project: from
- * --out, then bartleby.toml, or else public/ if there is one, or `fallback`.
+ * Where `add styles`, `add icon`, or `add social-preview` writes, relative to
+ * the project: from --out, then bartleby.toml, or else public/ if there is one,
+ * or `fallback`.
  */
 export async function directoryValue(
-	key: "styles_directory" | "icons_directory",
+	key: "styles_directory" | "icons_directory" | "social_preview_directory",
 	flagValue: string | undefined,
 	config: ProjectConfig,
 	root: string,
@@ -327,22 +328,27 @@ export function siteUrlFlag(value: string): string {
 /**
  * The site's address, for the page's canonical link and social preview:
  * from --site-url, then bartleby.toml, then a question. The question offers the
- * GitHub Pages address when `repository` is on GitHub.
+ * GitHub Pages address when `repository` is on GitHub. Without `repository`, it
+ * goes by the one that's saved, or else the one that the project's files name.
  */
 export async function siteUrlValue(
 	flagValue: string | undefined,
 	config: ProjectConfig,
 	ctx: Context,
-	repository: string,
+	repository?: string,
 ): Promise<string> {
 	if (flagValue !== undefined) return siteUrlFlag(flagValue);
 	const saved = savedAddress(config, "site_url");
 	if (saved !== undefined) return siteUrl(saved);
+	const address =
+		repository ??
+		savedAddress(config, "repository") ??
+		(await likelyRepository(ctx.cwd))?.value;
 	const answer = await ctx.prompter.text({
 		message: questions.siteUrl,
 		flag: "--site-url",
 		placeholder: questions.siteUrlHint,
-		initialValue: likelySiteUrl(repository)?.value,
+		initialValue: address && likelySiteUrl(address)?.value,
 		validate: addressProblem,
 	});
 	return siteUrl(answer);

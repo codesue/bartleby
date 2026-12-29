@@ -25,7 +25,7 @@ import { Plan, runAddPlan, type WriteOptions } from "../../plan.js";
 import { printSteps } from "../../steps.js";
 import { render } from "../../templates.js";
 import { warnReadmeMismatch } from "../readme-mismatch.js";
-import { descriptionStep } from "../repository.js";
+import { detailsStep } from "../repository.js";
 
 export interface ReadmeOptions {
 	name?: string;
@@ -88,6 +88,26 @@ export async function nameValue(
 	);
 }
 
+/** The project's tagline, asking if it wasn't passed or saved. The question offers the description in `details`. */
+export async function taglineValue(
+	flag: string | undefined,
+	config: ProjectConfig,
+	ctx: Context,
+	details: ProjectDetails = {},
+): Promise<string> {
+	return textValue(
+		"tagline",
+		flag,
+		textSetting(config, "tagline"),
+		{
+			message: questions.tagline,
+			placeholder: questions.taglineHint,
+			initialValue: details.description?.value,
+		},
+		ctx,
+	);
+}
+
 /** The project's summary, asking if it wasn't passed or saved. */
 export async function summaryValue(
 	flag: string | undefined,
@@ -131,17 +151,7 @@ export async function readmeValues(
 	details: ProjectDetails = {},
 ): Promise<ReadmeValues> {
 	const name = await nameValue(options.name, config, root, ctx, details);
-	const tagline = await textValue(
-		"tagline",
-		options.tagline,
-		textSetting(config, "tagline"),
-		{
-			message: questions.tagline,
-			placeholder: questions.taglineHint,
-			initialValue: details.description?.value,
-		},
-		ctx,
-	);
+	const tagline = await taglineValue(options.tagline, config, ctx, details);
 	const summary = await summaryValue(options.summary, config, ctx);
 	const author = await authorValue(options.author, config, ctx, details);
 	return { name, tagline, summary, author };
@@ -184,7 +194,13 @@ export async function addReadme(options: AddReadmeOptions, ctx: Context) {
 	const outcomes = await runAddPlan(plan, options, ctx);
 	await warnReadmeMismatch(config, { ...values }, outcomes, options, ctx);
 	if (options.dryRun) return;
-	const { changed } = settings;
-	const step = await descriptionStep(config, values.tagline, changed, ctx.cwd);
+	const { tagline } = values;
+	const step = await detailsStep(
+		config,
+		{ tagline },
+		settings.changed,
+		"Next",
+		ctx.cwd,
+	);
 	printSteps([step], ctx);
 }

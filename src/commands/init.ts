@@ -78,7 +78,7 @@ import {
 } from "./pages.js";
 import { warnReadmeMismatch } from "./readme-mismatch.js";
 import {
-	descriptionStep,
+	detailsStep,
 	existingProjectSteps,
 	type RepositoryDetails,
 	repositoryDetails,
@@ -562,7 +562,15 @@ async function initSteps(
 	if (github)
 		steps.push(...(await existingProjectSteps(github, changed, root)));
 	else if (readme)
-		steps.push(await descriptionStep(config, readme.tagline, changed, root));
+		steps.push(
+			await detailsStep(
+				config,
+				{ tagline: readme.tagline },
+				changed,
+				"Next",
+				root,
+			),
+		);
 	const isOnGithub = github !== undefined;
 	if (site)
 		steps.push(

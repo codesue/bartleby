@@ -906,7 +906,7 @@
 		},
 		{
 			command: "bartleby add",
-			does: "Adds one thing at a time to a project you already have: styles, readme, icon, changelog, github, site, or docs.",
+			does: "Adds one thing at a time to a project you already have: styles, readme, icon, social-preview, changelog, github, site, or docs.",
 		},
 		{
 			command: "bartleby build site",

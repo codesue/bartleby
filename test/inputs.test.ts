@@ -35,6 +35,7 @@ describe("outside a terminal", () => {
 		["add docs", SITE],
 		["add readme", README],
 		["add icon", ICON],
+		["add social-preview", ["--name", "--tagline", "--site-url", "--accent"]],
 		["add changelog", ["--name"]],
 		["add github", ["--repository"]],
 		["init --add readme,github", [...README, "--repository"]],
@@ -189,6 +190,20 @@ describe("what an error suggests when Bartleby can't ask", () => {
 			files: { "bartleby.toml": 'name = "Io"\n' },
 			offers: { "--initial": "I" },
 			lines: ["--initial I (from the first letter of the name)"],
+		},
+		{
+			args: ["add", "social-preview"],
+			files: { "README.md": "# Io\n", "package.json": PACKAGE },
+			offers: {
+				"--name": "Io",
+				"--tagline": "Ada's moth tracker.",
+				"--site-url": "https://ada.github.io/tracker/",
+			},
+			lines: [
+				"--name Io (from README.md)",
+				"--tagline 'Ada'\\''s moth tracker.' (from package.json)",
+				"--site-url https://ada.github.io/tracker/ (from the repository's address)",
+			],
 		},
 		{
 			args: ["add", "changelog"],

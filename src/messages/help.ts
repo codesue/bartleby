@@ -88,6 +88,10 @@ export const help = {
 			],
 			["bartleby add icon --out static", "into static/"],
 		]),
+		socialPreview: examples([
+			["bartleby add social-preview", "from bartleby.toml"],
+			["bartleby add social-preview --out static", "into static/"],
+		]),
 		post: examples([
 			["bartleby draft post note", "asks for the title"],
 			["bartleby draft post essay --out ~/blog/posts", "into your blog"],
@@ -144,6 +148,16 @@ export const help = {
 			accent:
 				"An accent name (blue, coral, moss, teal, or plum) or a hex color such as 8db872.",
 			out: "Directory to write to, saved as icons_directory in bartleby.toml. Defaults to the saved directory, then public/ if there is one, then icons/.",
+		},
+		socialPreview: {
+			description:
+				"Add social-preview.png, the picture that a shared link to your site shows, for a site that Bartleby doesn't build. It has the project's name, tagline, and address. A page made with bartleby build site already has one.",
+			name: "The project's name as people see it, such as Bartleby.",
+			siteUrl:
+				"The site's address, such as https://you.github.io/project/, not the author's website. The picture shows it.",
+			accent:
+				"An accent name (blue, coral, moss, teal, or plum) or a hex color such as 8db872. A named accent colors the address.",
+			out: "Directory to write to, saved as social_preview_directory in bartleby.toml. Defaults to the saved directory, then public/ if there is one, then images/.",
 		},
 		changelog: {
 			description:

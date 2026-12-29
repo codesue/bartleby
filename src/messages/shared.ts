@@ -11,6 +11,7 @@ export const DOCS_GUIDE = `${REPOSITORY}/blob/main/docs/docs-site.md`;
 export const PUBLISHING_GUIDE = `${REPOSITORY}/blob/main/docs/publishing.md`;
 export const LOCKING_GUIDE = `${REPOSITORY}/blob/main/docs/locking-actions.md`;
 export const SETTINGS_GUIDE = `${REPOSITORY}/blob/main/docs/settings.md`;
+export const SOCIAL_PREVIEW_GUIDE = `${REPOSITORY}/blob/main/docs/identity.md#the-social-preview`;
 export const OTHER_HOSTS_GUIDE = `${REPOSITORY}/blob/main/docs/dev/other-hosts.md`;
 
 /** In update's help, and after it changes a project. */

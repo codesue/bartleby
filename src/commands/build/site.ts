@@ -2,7 +2,6 @@ import type { Dirent } from "node:fs";
 import { readdir, stat } from "node:fs/promises";
 import path from "node:path";
 import type { Token } from "markdown-it";
-import type { Font } from "opentype.js";
 import {
 	CONFIG_FILE,
 	type ProjectConfig,
@@ -57,18 +56,14 @@ import {
 	parsePage,
 	toPage,
 } from "../../site.js";
-import {
-	drawSocialPreview,
-	missingCharacters,
-	SOCIAL_PREVIEW,
-	type SocialPreviewText,
-	shownAddress,
-} from "../../social-preview.js";
+import { SOCIAL_PREVIEW } from "../../social-preview.js";
 import { renderHtml } from "../../templates.js";
-import { darkColors } from "../../tokens.js";
 import { projectVersion } from "../../versions.js";
 import { iconValues, lowContrastWarning, planIcon } from "../add/icon.js";
-import { longTaglineWarning } from "../add/site.js";
+import {
+	planSocialPreview,
+	socialPreviewWarnings,
+} from "../add/social-preview.js";
 import { planStyles } from "../add/styles.js";
 import {
 	type Docs,
@@ -265,43 +260,6 @@ function reportIgnored(ignored: IgnoredWarnings, ctx: Context): void {
 	if (summary) ctx.stderr.write(`${summary}\n`);
 }
 
-/**
- * Plans the social preview in `directory`, warning first about a tagline it
- * cuts short, and any characters Charter doesn't have, which are left out.
- */
-async function planSocialPreview(
-	plan: Plan,
-	directory: string,
-	text: SocialPreviewText,
-	link: { accent: string; named: boolean },
-	charter: Font,
-	ignored: IgnoredWarnings,
-	ctx: Context,
-): Promise<Plan> {
-	const longTagline = await longTaglineWarning(
-		text.tagline,
-		taglineFixes.rebuild(CONFIG_FILE),
-	);
-	if (longTagline)
-		warn({ name: "long-tagline", text: longTagline }, ignored, ctx);
-	const missing = missingCharacters(charter, [
-		text.name,
-		text.tagline,
-		text.address,
-	]);
-	if (missing.length > 0) {
-		const text = warnings.charactersLeftOut(SOCIAL_PREVIEW.file, missing);
-		warn({ name: "missing-characters", text }, ignored, ctx);
-	}
-
-	// A custom accent's links use ink on the page, so they do here too.
-	const colors = await darkColors();
-	let linkColor = colors.ink;
-	if (link.named) linkColor = colors.links.get(link.accent) ?? colors.ink;
-	const png = drawSocialPreview(charter, text, { ...colors, link: linkColor });
-	return plan.write(path.join(directory, SOCIAL_PREVIEW.file), png);
-}
-
 /** What a site is built from. */
 export interface SiteSource {
 	/** The project page, with the links it has on the site. */
@@ -475,7 +433,7 @@ async function planImages(
 	ignored: IgnoredWarnings,
 	ctx: Context,
 ): Promise<void> {
-	const { accent, font } = icon;
+	const { accent } = icon;
 	const lowContrast = lowContrastWarning(
 		accent,
 		contrastFixes.rebuild(CONFIG_FILE),
@@ -483,16 +441,11 @@ async function planImages(
 	if (lowContrast)
 		warn({ name: "low-contrast", text: lowContrast }, ignored, ctx);
 	planIcon(plan, out, icon);
-	const named = isNamed(accent.setting);
-	await planSocialPreview(
-		plan,
-		out,
-		{ name: title, tagline, address: shownAddress(siteUrl) },
-		{ accent: accent.setting, named },
-		font,
-		ignored,
-		ctx,
-	);
+	const preview = { name: title, tagline, siteUrl, accent };
+	const fix = taglineFixes.rebuild(CONFIG_FILE);
+	for (const warning of await socialPreviewWarnings(preview, fix))
+		warn(warning, ignored, ctx);
+	await planSocialPreview(plan, out, preview);
 }
 
 /** Plans a copy of each of these files in site/. Fails on one with the name of a file the build writes. */

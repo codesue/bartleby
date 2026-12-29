@@ -25,6 +25,7 @@ const SETTINGS: Record<TextSetting | ListSetting | BooleanSetting, true> = {
 	docs_directory: true,
 	styles_directory: true,
 	icons_directory: true,
+	social_preview_directory: true,
 	retired_on: true,
 	final_release: true,
 	alternative: true,

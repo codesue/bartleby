@@ -47,6 +47,7 @@ describe("the warning for a README that doesn't match bartleby.toml", () => {
 	it.each([
 		["add readme", NEW_TAGLINE, {}, "tagline"],
 		["add site", NEW_TAGLINE, {}, "tagline"],
+		["add social-preview", NEW_TAGLINE, {}, "tagline"],
 		["add docs", NEW_TAGLINE, {}, "tagline"],
 		["add changelog", ["--name", "Wick"], {}, "name"],
 		["draft microblog farewell", ["--name", "Wick"], {}, "name"],

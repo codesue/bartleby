@@ -34,6 +34,7 @@ A new value doesn't change the files you already have. To update them:
 - **Project page:** build it again. The page's title and text are in `site/index.md`, so change those there.
 - **Site address:** change it with `bartleby add site --site-url`, which prints what else to do.
 - **Icons:** run `bartleby add icon` again.
+- **Social preview:** if you added one with `bartleby add social-preview`, run that again. `bartleby build site` draws its own each time.
 - **Topics on GitHub:** run `bartleby add github --topics` with the new list, then run the command it prints.
 
 Bartleby keeps your comments, and any setting it doesn't know. The one exception is a comment inside a list, which Bartleby removes when it changes that list.
@@ -68,13 +69,14 @@ These say who made the project.
 
 ### Icon and styles
 
-These set how the project looks, and where its icons and styles go. The `--out` flag sets each directory.
+These set how the project looks, and where its icons, styles, and social preview go. The `--out` flag sets each directory.
 
 | Setting | What it's for | Value |
 | --- | --- | --- |
 | `initial` | The letter on the icon | One letter, such as `"L"` |
 | `accent` | The color of the icon and the page | `"blue"`, `"coral"`, `"moss"`, `"teal"`, `"plum"`, or a hex color such as `"#8db872"` |
 | `icons_directory` | Where `bartleby add icon` writes the icons | A directory in the project, such as `"public"` |
+| `social_preview_directory` | Where `bartleby add social-preview` writes the picture | A directory in the project, such as `"public"` |
 | `styles_directory` | Where `bartleby add styles` writes `bartleby.css`, the fonts, and `copy-buttons.js` | A directory in the project, such as `"public"` |
 
 ### Releases

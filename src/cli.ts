@@ -7,6 +7,7 @@ import { addGithub } from "./commands/add/github.js";
 import { addIcon } from "./commands/add/icon.js";
 import { addReadme } from "./commands/add/readme.js";
 import { addSite } from "./commands/add/site.js";
+import { addSocialPreview } from "./commands/add/social-preview.js";
 import { addStyles } from "./commands/add/styles.js";
 import { buildSite } from "./commands/build/site.js";
 import { checkProject } from "./commands/check.js";
@@ -213,6 +214,20 @@ export function buildProgram(outerCtx: Context): Command {
 			.addHelpText("after", `\n${help.examples.icon}`),
 	).action(async (options) => {
 		await addIcon(options, ctx);
+	});
+
+	writes(
+		add
+			.command("social-preview")
+			.description(help.add.socialPreview.description)
+			.option("--name <name>", help.add.socialPreview.name)
+			.option("--tagline <text>", help.add.readme.tagline)
+			.option("--site-url <url>", help.add.socialPreview.siteUrl)
+			.option("--accent <name-or-hex>", help.add.socialPreview.accent)
+			.option("--out <dir>", help.add.socialPreview.out)
+			.addHelpText("after", `\n${help.examples.socialPreview}`),
+	).action(async (options) => {
+		await addSocialPreview(options, ctx);
 	});
 
 	writes(

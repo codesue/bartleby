@@ -14,6 +14,7 @@ import {
 	PAGES_GUIDE,
 	PUBLISHING_GUIDE,
 	REPOSITORY,
+	SOCIAL_PREVIEW_GUIDE,
 } from "./shared.js";
 
 const saving = (saves: string[] | undefined) =>
@@ -206,6 +207,11 @@ export const report = {
 	previewPage: {
 		text: "To preview the page locally, run:",
 		commands: ["bartleby build site", "bartleby preview site"],
+	},
+	/** After add social-preview writes the picture for the first time. */
+	usePicture: {
+		text: "Next, add the picture to the <head> of your pages. The guide has the tags:",
+		link: SOCIAL_PREVIEW_GUIDE,
 	},
 	/**
 	 * After add docs, init, or new writes `file`, the first page. `isFirst` is

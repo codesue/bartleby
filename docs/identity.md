@@ -55,6 +55,29 @@ A shared link to a project page shows a picture of the page's name, tagline, and
 
 The picture has room for three lines of tagline, so keep the tagline to 100 characters or fewer. If it doesn't fit, the picture cuts it short after a whole word, and Bartleby warns you.
 
+A page made with `bartleby build site` already has its picture. If you build your site with something else, such as Astro, add the picture yourself:
+
+1. Draw it:
+
+   ```sh
+   bartleby add social-preview
+   ```
+
+2. Put these tags in the `<head>` of each page:
+
+   ```html
+   <meta property="og:image" content="PICTURE_URL">
+   <meta property="og:image:width" content="1200">
+   <meta property="og:image:height" content="630">
+   <meta property="og:image:alt" content="ALT_TEXT">
+   <meta name="twitter:card" content="summary_large_image">
+   ```
+
+   Replace the following:
+
+   - `PICTURE_URL`: the picture's full address, such as `https://you.github.io/lantern/social-preview.png`
+   - `ALT_TEXT`: what the picture says, such as `Lantern: Find your way around a new codebase.`
+
 ## READMEs
 
 A README runs in the order a newcomer needs it: what the project does, how to install it, and how to use it. It ends with a Copyright section, or a License section if the project has a license.

@@ -58,7 +58,7 @@ describe("bartleby", () => {
 				code: 2,
 				stdout: "",
 				stderr:
-					"Could not run bartleby add scrivener: scrivener isn't one of styles, readme, icon, changelog, github, site, or docs.\nPick one of those.\n",
+					"Could not run bartleby add scrivener: scrivener isn't one of styles, readme, icon, social-preview, changelog, github, site, or docs.\nPick one of those.\n",
 			});
 		},
 	);
@@ -83,7 +83,7 @@ describe("bartleby", () => {
 		[
 			"the commands it has",
 			["add", "scrivener"],
-			"Could not run bartleby add scrivener: scrivener isn't one of styles, readme, icon, changelog, github, site, or docs.\n",
+			"Could not run bartleby add scrivener: scrivener isn't one of styles, readme, icon, social-preview, changelog, github, site, or docs.\n",
 		],
 		[
 			"how to pass a value",

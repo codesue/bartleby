@@ -26,7 +26,7 @@ Most commands that write take these three:
 
 `new` and `retire` take `--dry-run` and `--no-input`, but not `--force`, because they never replace a file of yours. `new` writes only into an empty directory, and `retire` only adds its notice to files.
 
-`add styles` and `add icon` also take `--out`, which names the directory to write to. They save it as `styles_directory` and `icons_directory`, and use it the next time. With no saved directory, both write to `public/` if the project has one. If it doesn't, styles go in `styles/` and icons go in `icons/`.
+`add styles`, `add icon`, and `add social-preview` also take `--out`, which names the directory to write to. They save it as `styles_directory`, `icons_directory`, and `social_preview_directory`, and use it the next time. With no saved directory, they write to `public/` if the project has one. If it doesn't, styles go in `styles/`, icons go in `icons/`, and the social preview goes in `images/`.
 
 `release` also takes `--install-globally`, for an npm package with a command, which is one with `bin` or `directories.bin` in `package.json`. It saves `install_globally = true`, and the release notes say `npm install -g`. If neither the flag nor the setting says, a release's notes say `npm install`. Bartleby then saves `false` and says how to change it, but doesn't ask. When `bartleby.toml` also holds the version, main keeps its own copy of the file after a release, so the printed command for main's next dev version includes the flag.
 
@@ -87,7 +87,7 @@ Some warnings from `build site`, and every difference from `check`, end with a n
 
 - **A name means that you can ignore the message.** Give a message a name only if it describes something people do on purpose, such as leaving a page out of the docs. When in doubt, leave the name out: we can add one in any release, but can't remove one before 2.0.
 - **A problem has no name,** because it can stop a release or the site. Neither does a warning about what a command is doing now, such as replacing a file that git can't restore, or about something left to do, such as an empty section.
-- **Only `build site` and `check` use the list.** `add icon` and `add site` still warn about an accent or tagline, with no name, because that's about the files they're writing.
+- **Only `build site` and `check` use the list.** `add icon`, `add social-preview`, and `add site` still warn about an accent or tagline, with no name, because that's about the files they're writing.
 - **Bartleby always says how many warnings it ignored,** so nobody hides one and forgets it.
 - **An item that Bartleby can't use is a warning, not an error.** It hides nothing, and it might be a name from a later Bartleby.
 - **There's no flag.** No command needs the setting, and `check` never writes files, so it couldn't save one.
@@ -111,7 +111,7 @@ Bartleby asks every question before it writes anything, so canceling leaves the 
 
 - It never changes `README.md`, `CHANGELOG.md`, `site/index.md`, the docs, or `LICENSE`, even with `--force`.
 - It doesn't add missing files, because you may have removed them on purpose.
-- It doesn't replace favicons, because a project may have its own.
+- It doesn't replace favicons or the social preview, because a project may have its own.
 - In `publish.yml`, it keeps the versions of the actions, even with `--force`, because Dependabot moves them. `add github --force` replaces them with Bartleby's.
 - In `pages.yml`, it changes only the version range, and doesn't ask first. `check` says if the rest differs, and `add site` compares it.
 

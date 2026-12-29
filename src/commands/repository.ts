@@ -1,7 +1,7 @@
 // The next steps for a project's GitHub repository, which new, init,
 // add github, and add site print: create the repository if the project has no
 // origin remote, or else set its description, website, and topics. add readme
-// prints how to set the description. Bartleby asks git, not GitHub, whether
+// and add social-preview print how to set only what they change. Bartleby asks git, not GitHub, whether
 // there's a repository, so it needs no network.
 import {
 	listSetting,
@@ -147,20 +147,24 @@ export async function existingProjectSteps(
 }
 
 /**
- * How to set the repository's description, for a command that saves the
- * tagline and nothing else that's on GitHub. Undefined if the tagline didn't
- * change, or if the project has no origin remote.
+ * How to set the repository's description and website, for a command that saves
+ * the tagline or the site's address and doesn't set up the repository. Covers
+ * only the ones in `changed`. Undefined if neither changed, or if the project
+ * has no origin remote.
  */
-export async function descriptionStep(
+export async function detailsStep(
 	config: ProjectConfig,
-	tagline: string,
+	{ tagline, site_url }: Settings,
 	changed: string[],
+	lead: "Next" | "Then",
 	root: string,
 ): Promise<Step | undefined> {
-	if (!changed.includes("tagline")) return undefined;
+	const description = changed.includes("tagline") ? tagline : undefined;
+	const website = changed.includes("site_url") ? site_url : undefined;
+	if (!description && !website) return undefined;
 	const name = savedName(config, {});
 	if (!name) return undefined;
 	const git = await readGit(root);
 	if (!git?.origin) return undefined;
-	return describeStep({ name, description: tagline }, "Next");
+	return describeStep({ name, description, website }, lead);
 }

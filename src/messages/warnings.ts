@@ -31,6 +31,9 @@ export const taglineFixes = {
 	/** After a command that saves the tagline in `file`. The README may have it too. */
 	setting: (file: string) =>
 		`Shorten it to ${TAGLINE_LENGTH} characters or fewer in ${file}, and anywhere else you use it.`,
+	/** After add social-preview, which saves the tagline in `file`. */
+	replacePicture: (file: string) =>
+		`Shorten it to ${TAGLINE_LENGTH} characters or fewer in ${file}, then run bartleby add social-preview --force.`,
 	/** After build site, which takes the tagline from `file`. */
 	rebuild: (file: string) =>
 		`Shorten it to ${TAGLINE_LENGTH} characters or fewer in ${file}, then run bartleby build site again.`,

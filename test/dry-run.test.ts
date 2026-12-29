@@ -74,6 +74,20 @@ const commands: Record<string, Case> = {
 		},
 	},
 	"add icon": { args: ["add", "icon", "--initial", "B", "--accent", "blue"] },
+	"add social-preview, saving the project's settings": {
+		args: [
+			"add",
+			"social-preview",
+			"--name",
+			"Demo",
+			"--tagline",
+			"Does a thing.",
+			"--site-url",
+			"https://suzenfylke.com/demo/",
+			"--accent",
+			"teal",
+		],
+	},
 	"add changelog": { args: ["add", "changelog", "--name", "Demo"] },
 	"add github": { args: [...github, "--registries", "npm,pypi"] },
 	"add github with detected registries over an edited file": {

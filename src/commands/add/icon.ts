@@ -134,7 +134,7 @@ async function resolveInitial(
 }
 
 /** The accent from --accent, then from bartleby.toml, then from a question. */
-async function chooseAccent(
+export async function chooseAccent(
 	flag: string | undefined,
 	config: ProjectConfig,
 	ctx: Context,
