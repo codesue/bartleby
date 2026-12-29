@@ -43,7 +43,7 @@ npm install -g lantern
 
 Run \`lantern add\` with a feed's address, then \`lantern\` to read.
 
-<figure class="wide"><img src="shot.png" alt="Lantern's list of feeds" width="800" height="400"><figcaption>The list of feeds.</figcaption></figure>
+<figure class="wide-figure"><img src="shot.png" alt="Lantern's list of feeds" width="800" height="400"><figcaption>The list of feeds.</figcaption></figure>
 
 ### Options
 

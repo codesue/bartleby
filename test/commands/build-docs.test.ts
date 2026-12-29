@@ -392,7 +392,7 @@ link](a.md), then ![an image](b.png)
 
     > And [f][later]
 
-<figure class="wide">
+<figure class="wide-figure">
 
 [Not a link](g.md)
 

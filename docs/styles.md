@@ -79,14 +79,14 @@ A page is one centered column. Each section has a small label beside its content
 | `section` | A label and its content. Sections keep their distance, even when a script puts them in an element of their own. |
 | `section-label` | The label |
 | `section-body` | The content, no wider than about 70 characters |
-| `wide` | A figure that's wider than the text. Put it in a `section`, beside `section-body` and not in it. |
+| `wide-figure` | A figure or demo that's wider than the text. Put it in a `section`, beside `section-body` and not in it. |
 | `site-footer` | The last line of the page, with a rule above it. Directly in `page`, it sits at the bottom of the window when the page is short. |
 | `byline` | Who made the project, in the footer |
 
 A wide figure looks like this:
 
 ```html
-<figure class="wide">
+<figure class="wide-figure">
   <img src="map.png" alt="A map of a codebase" width="1800" height="1200">
   <figcaption>Each island is a directory.</figcaption>
 </figure>
@@ -145,7 +145,7 @@ The script puts each block in a box, with its button:
 
 A block of code is a `<code>` in a `<pre>`, which is what Markdown makes. Some blocks don't get a button:
 
-- **Code in a `wide` figure or demo**, because it's part of the picture.
+- **Code in a `wide-figure`**, because it's part of the picture.
 - **Code in a custom element**, such as `<my-demo>`, because the element may have a button of its own.
 - **Code that another script adds later**, because this one runs once, as the page loads.
 
@@ -244,7 +244,7 @@ Each color except `--accent-ink` and the soft tones changes with the theme.
 | `--measure` | The widest that text gets, about 70 characters |
 | `--page-width` | The width of the page's labels and text |
 | `--page-gutter` | The space at the sides of the page |
-| `--wide-width` | The widest that a `wide` figure gets |
+| `--wide-figure-width` | The widest that a `wide-figure` gets |
 | `--label-width` | The width of the section labels |
 | `--section-gap` | The space between sections |
 

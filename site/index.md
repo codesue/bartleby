@@ -12,7 +12,7 @@ Give a project a name and an accent, then run the command. The terminal shows wh
 <script src="demo-data.js" defer></script>
 <script src="demo.js" defer></script>
 
-<figure class="wide" id="demo">
+<figure class="wide-figure" id="demo">
   <div class="frame">
     <form id="flags" class="ctrl" autocomplete="off">
       <fieldset class="tabs">
@@ -69,7 +69,7 @@ Give a project a name and an accent, then run the command. The terminal shows wh
 
 Every project gets the same paper-and-ink base, the same three typefaces, and a byline at the bottom of the site. Only the accent and the icon's letter change.
 
-<figure class="wide" id="look">
+<figure class="wide-figure" id="look">
   <div class="panel" id="look-panel">
     <div class="top">
       <p class="lbl">Base</p>

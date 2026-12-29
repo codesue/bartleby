@@ -26,7 +26,7 @@ The page follows one simple shape:
 
 - The `#` heading becomes the title, with the tagline from `bartleby.toml` under it.
 - Each `##` heading starts a section, with its heading as a small label beside the text.
-- An HTML block with the class `wide`, such as `<figure class="wide">`, spans the whole page. That's where demos go. It runs to its closing tag, past any blank lines. Everything in it is HTML, so Bartleby leaves Markdown in it as you typed it.
+- An HTML block with the class `wide-figure`, such as `<figure class="wide-figure">`, spans the whole page. That's where demos go. It runs to its closing tag, past any blank lines. Everything in it is HTML, so Bartleby leaves Markdown in it as you typed it.
 - The footer shows the project's name, its version, and the byline. The version links to its release in `repository`, from `bartleby.toml`. A dev version or release candidate has no GitHub release, so it isn't a link, and neither is the version of a project that isn't on GitHub.
 - A retired project's page shows a notice under the tagline, in an `aside` with the class `retired`. `bartleby retire` writes it into `site/index.md`, right after the title.
 - A new page ends with three parts in comments, which stay off the page until someone removes the comment marks:
@@ -38,7 +38,7 @@ The Docs and Writing lists get their layout only in sections with those names. I
 
 A code block takes keyboard focus, so people can scroll a long line without a mouse. Bartleby changes only code blocks written in Markdown. In your own HTML, add `tabindex="0"` to a `<pre>` that can scroll. Biome warns against that attribute, so `biome.json` turns the rule off for the HTML that needs it.
 
-`copy-buttons.js` puts each block of code in a box with a Copy button, on the page and in the docs. It leaves out code in a wide part or in a custom element, such as a live demo's. The [styles guide](../styles.md#copy-buttons) has the rules.
+`copy-buttons.js` puts each block of code in a box with a Copy button, on the page and in the docs. It leaves out code in a wide figure or in a custom element, such as a live demo's. The [styles guide](../styles.md#copy-buttons) has the rules.
 
 HTML is allowed anywhere, so a page can hold a live demo. An HTML comment on its own, such as the guidance in a new page, is left out. So is a section with nothing in it but comments, and `build site` warns which ones.
 

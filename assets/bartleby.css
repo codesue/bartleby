@@ -118,7 +118,7 @@
 	 */
 	--page-width: 55rem; /* 880px */
 	--page-gutter: max(6vw, 1.25rem);
-	--wide-width: 70rem; /* 1120px */
+	--wide-figure-width: 70rem; /* 1120px */
 	--label-width: 8.5rem; /* 136px */
 	--section-gap: 7.5rem; /* 120px, and 88px on phones */
 }
@@ -744,11 +744,11 @@ aside.retired strong {
 }
 
 /*
- * A figure wider than the text, up to --wide-width, centered on the page.
+ * A figure wider than the text, up to --wide-figure-width, centered on the page.
  * --fit is that width, or the screen less its gutters if that's narrower.
  */
-.wide {
-	--fit: min(var(--wide-width), 100vw - 2 * var(--page-gutter));
+.wide-figure {
+	--fit: min(var(--wide-figure-width), 100vw - 2 * var(--page-gutter));
 	grid-column: 1 / -1;
 	inline-size: var(--fit);
 	margin-block: var(--space-7) 0;
@@ -756,12 +756,12 @@ aside.retired strong {
 }
 
 /* Text after a wide figure gets the same space as the figure has above it. */
-.wide + .section-body {
+.wide-figure + .section-body {
 	margin-block-start: var(--space-7);
 }
 
 /* A wide figure reaches past the text's edge, so its caption is centered instead. */
-.wide figcaption {
+.wide-figure figcaption {
 	max-inline-size: var(--page-width);
 	margin-inline: auto;
 	text-align: center;
@@ -806,8 +806,8 @@ aside.retired strong {
 		grid-column: 1;
 	}
 
-	.wide,
-	.wide + .section-body {
+	.wide-figure,
+	.wide-figure + .section-body {
 		margin-block-start: var(--space-5);
 	}
 }

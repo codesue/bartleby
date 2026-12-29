@@ -79,7 +79,7 @@ describe("captions in bartleby.css", () => {
 		expect(caption).toContain("font-style: italic;");
 		expect(caption).toContain("color: var(--ink-muted);");
 		expect(caption).not.toContain("text-align");
-		expect(rule(".wide figcaption")).toContain("text-align: center;");
+		expect(rule(".wide-figure figcaption")).toContain("text-align: center;");
 	});
 });
 

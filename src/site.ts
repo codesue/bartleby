@@ -17,8 +17,9 @@ for (const name of ["fence", "code_block"] as const) {
 		render(...args).replace(/^<pre/, '<pre tabindex="0"');
 }
 
-/** An HTML block whose first element has the class "wide". */
-const WIDE = /^<[a-z][\w-]*\b[^>]*\bclass\s*=\s*["'][^"']*\bwide\b/i;
+/** An HTML block whose first element has the class "wide-figure", on its own or among others. */
+const WIDE =
+	/^<[a-z][\w-]*\b[^>]*\bclass\s*=\s*(["'])(?:[^"']*\s)?wide-figure(?:\s[^"']*)?\1/i;
 
 /**
  * A tag, or something that can have one in it that doesn't count: a comment, or
@@ -98,8 +99,8 @@ for (const [name, type] of [
 
 /**
  * A run of Markdown rendered as HTML. A wide part is an HTML block whose
- * element has the class "wide", such as <figure class="wide">, up to its
- * closing tag: it sits across the whole page rather than in the text column.
+ * element has the class "wide-figure", such as <figure class="wide-figure">, up
+ * to its closing tag: it sits across the whole page rather than in the text column.
  */
 export interface Part {
 	html: string;

@@ -28,6 +28,7 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 - The workflow that publishes to PyPI uses version 7 of `setup-python`, and names a release of PyPI's publish action, `v1.14.3`. Before, it named a branch that moves with every release. Bartleby doesn't change the versions in a workflow you already have, so replace `release/v1` with `v1.14.3` in yours. From then on, Dependabot suggests new releases.
 - The next steps that Bartleby prints have more space, so an alternative, such as publishing by hand, stands apart from the commands above it. More of the commands are on lines of their own, ready to copy.
 - In a project page's Writing section, you can list your posts in Markdown, as in `- [POST_TITLE](POST_URL)`. A list you already have in HTML still works.
+- The `wide` class, for a figure or demo that's wider than the text, is now `wide-figure`, and `--wide-width` is now `--wide-figure-width`, so the names say what they're for. In a project you already have, rename both in `site/` and in your own styles. If you miss one, the page still builds, but the figure is only as wide as the text.
 - In `bartleby.css`, an audio player fills its container, and the text in a wide button is centered.
 - In `bartleby.css`, a tab in a block of code is two characters wide, not eight, so more of each line fits on a phone. Copied code keeps its tabs.
 - In `bartleby.css`, a short page's footer sits at the bottom of the window. Before, it could end partway up, with blank space under it. This covers a `site-footer` directly in a `page`.

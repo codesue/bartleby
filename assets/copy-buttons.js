@@ -66,10 +66,11 @@
 		box.append(pre, button);
 	}
 
-	// A wide part is a figure or a demo, so its code is part of the picture.
+	// Code in a wide figure is part of the picture.
 	for (const code of document.querySelectorAll("pre > code")) {
 		const pre = code.parentElement;
-		if (pre.closest(".wide, .copyable") || isInCustomElement(pre)) continue;
+		if (pre.closest(".wide-figure, .copyable") || isInCustomElement(pre))
+			continue;
 		addButton(pre);
 	}
 })();

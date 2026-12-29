@@ -109,33 +109,43 @@ describe("a wide part", () => {
 	it.each([
 		[
 			"blank lines and indented lines",
-			'<figure class="wide">\n  <p>One.</p>\n\n    <p>Two.</p>\n\n</figure>',
+			'<figure class="wide-figure">\n  <p>One.</p>\n\n    <p>Two.</p>\n\n</figure>',
 		],
 		[
 			"elements of its own kind",
-			'<div class="wide">\n<div>\n\n</div>\n\n<div></div>\n\n</div>',
+			'<div class="wide-figure">\n<div>\n\n</div>\n\n<div></div>\n\n</div>',
 		],
 		[
 			"tags in a comment, a script, or an attribute",
-			'<div class="wide" title="</div>">\n\n<!-- </div> -->\n\n<script>\nshow("</div>");\n\n</script>\n\n</div>',
+			'<div class="wide-figure" title="</div>">\n\n<!-- </div> -->\n\n<script>\nshow("</div>");\n\n</script>\n\n</div>',
 		],
 		[
 			"a line that would be a heading",
-			'<div class="wide">\n<p>\n\n## Not a section\n\n</p>\n</div>',
+			'<div class="wide-figure">\n<p>\n\n## Not a section\n\n</p>\n</div>',
 		],
 	])("runs to its closing tag, past %s", (_name, html) => {
 		expect(intro(`${html}\nAfter.`)).toEqual([{ html, wide: true }, after]);
 	});
 
+	it("can have other classes too", () => {
+		const html = '<div class="demo wide-figure dark">\n\n</div>';
+		expect(intro(html)).toEqual([{ html, wide: true }]);
+	});
+
+	it("isn't an element whose class only contains the name", () => {
+		const html = '<div class="wide-figure-note">One.</div>';
+		expect(intro(html)).toEqual([{ html, wide: false }]);
+	});
+
 	it("ends at the first blank line when its first tag is never closed", () => {
-		expect(intro('<figure class="wide">\n\nAfter.')).toEqual([
-			{ html: '<figure class="wide">', wide: true },
+		expect(intro('<figure class="wide-figure">\n\nAfter.')).toEqual([
+			{ html: '<figure class="wide-figure">', wide: true },
 			after,
 		]);
 	});
 
 	it("ends at the first blank line when it's an image, which has no closing tag", () => {
-		const image = '<img class="wide" src="shot.png" alt="Feeds">';
+		const image = '<img class="wide-figure" src="shot.png" alt="Feeds">';
 		expect(intro(`${image}\n\nAfter.`)).toEqual([
 			{ html: image, wide: true },
 			after,
