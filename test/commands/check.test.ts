@@ -215,12 +215,63 @@ describe("bartleby check", () => {
 			},
 			'Could not use author_website = "example" from bartleby.toml: it should be',
 		],
+		[
+			"a docs page with no title",
+			{
+				"docs/index.md": "# Demo\n\n## Contents\n\n- [Flags](flags.md)\n",
+				"docs/flags.md": "All of them.\n",
+			},
+			"Could not find a # title in docs/flags.md: ",
+		],
+		[
+			"docs with contents it can't read",
+			{ "docs/index.md": "# Demo\n\n## Contents\n\nSoon.\n" },
+			"Could not read the contents in docs/index.md: line 5 ",
+		],
 	])("counts %s as a problem", async (_name, files, message) => {
 		const cwd = await project();
 		await write(cwd, files);
 		const result = await cli(["check"], { cwd });
 		expect(result.code).toBe(1);
 		expect(result.stdout).toContain(`Found 1 problem:\n  ${message}`);
+	});
+
+	it("lists every broken link as a problem, and links to pages that aren't on the site as differences", async () => {
+		const cwd = await project();
+		await write(cwd, {
+			"site/index.md":
+				"# Demo\n\n## Install\n\n[Setup](../docs/setup.md)\n\n## Usage\n\n[A draft](../docs/draft.md) and [changes](../CHANGELOG.md)\n",
+			"docs/index.md":
+				"# Demo\n\n![A lamp](lamp.png)\n\n## Contents\n\n- [Flags](flags.md)\n- [Gone](gone.md)\n",
+			"docs/lamp.png": "png",
+			"docs/flags.md": "# Flags\n\n[All](all.md) and [a draft](draft.md#two)\n",
+			"docs/draft.md": "# Draft\n",
+			"docs/unused.md": "# Unused\n",
+		});
+		const before = await snapshotTree(cwd);
+		const result = await cli(["check"], { cwd });
+		expect(result).toEqual({
+			code: 1,
+			stdout: [
+				"Found 3 problems:",
+				"  site/index.md links to ../docs/setup.md on line 5, and there's no such file.",
+				"    Fix the link or add the file.",
+				"  docs/index.md links to gone.md on line 8, and there's no such file.",
+				"    Fix the link or add the file.",
+				"  docs/flags.md links to all.md on line 3, and there's no such file.",
+				"    Fix the link or add the file.",
+				"",
+				"Still to write:",
+				"  README.md has nothing under Install or Usage.",
+				"",
+				"Differences between this project's files:",
+				"  site/index.md links to ../docs/draft.md on line 9. That page isn't under Contents in docs/index.md, so the link goes to the repository.",
+				"  docs/flags.md links to draft.md#two on line 3. That page isn't under Contents in docs/index.md, so the link goes to the repository.",
+				"",
+			].join("\n"),
+			stderr: "",
+		});
+		expect(await snapshotTree(cwd)).toEqual(before);
 	});
 
 	it("counts another workflow that publishes to the same registry as a problem", async () => {

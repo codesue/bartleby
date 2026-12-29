@@ -9,10 +9,11 @@ import {
 	docsContents,
 	parseDocsPage,
 } from "../../docs.js";
-import { readIfExists } from "../../files.js";
+import { readBytes, readIfExists } from "../../files.js";
 import { pathToLink } from "../../link-paths.js";
 import { errors, warnings } from "../../messages.js";
 import { readAsset } from "../../paths.js";
+import { displayPath, type Plan } from "../../plan.js";
 import { renderHtml } from "../../templates.js";
 import { DOCS_OUT, linkBetween, type Site, siteLink } from "./links.js";
 
@@ -37,6 +38,8 @@ export interface Docs {
 	directory: string;
 	/** index.md's text. */
 	index: string;
+	/** index.md as the reader sees it, such as docs/index.md. */
+	indexShown: string;
 	/** The menu: index.md, then the groups in its Contents section. */
 	groups: DocsGroup[];
 	/** Every page in the contents, in order. */
@@ -82,7 +85,7 @@ export async function readDocs(
 	else groups.unshift({ label: "", pages: [start] });
 	const pages = groups.flatMap((group) => group.pages);
 	checkAddresses(pages, path.posix.dirname(shown));
-	return { directory, index, groups, pages };
+	return { directory, index, indexShown: shown, groups, pages };
 }
 
 /** Where each page goes in _site/, by its file's absolute path. */
@@ -91,6 +94,40 @@ export function docsPlaces({ directory, pages }: Docs): [string, string][] {
 		path.resolve(directory, file),
 		pagePlace(file),
 	]);
+}
+
+/** A page in the contents, ready for its layout. */
+export interface ReadPage {
+	link: DocsLink;
+	/** The page's file as the reader sees it, such as docs/install.md. */
+	shown: string;
+	page: DocsPage;
+}
+
+/**
+ * Reads index.md and each page it lists, and works out where their links go.
+ * Leaves out a page that doesn't exist, because siteLink notes the link to it in
+ * index.md.
+ */
+export async function readDocsPages(
+	{ directory, index, pages }: Docs,
+	site: Site,
+): Promise<ReadPage[]> {
+	const read: ReadPage[] = [];
+	for (const link of pages) {
+		const file = path.resolve(directory, link.file);
+		const shown = displayPath(site.root, file);
+		const isIndex = link.file === "index.md";
+		const source = isIndex ? index : await readIfExists(file, shown);
+		if (source === undefined) continue;
+		const page = await parseDocsPage(
+			source,
+			(found) => siteLink(site, file, found),
+			isIndex,
+		);
+		read.push({ link, shown, page });
+	}
+	return read;
 }
 
 /** The Markdown files in the docs directory that index.md doesn't list, as absolute paths. */
@@ -107,42 +144,33 @@ export async function notListed({ directory, pages }: Docs): Promise<string[]> {
 }
 
 /**
- * Plans the docs in _site/: a page for index.md and one for each page it lists,
- * with docs.css, docs.js, and the images they use. Warns about a section with
- * nothing in it, which the page leaves out.
+ * Plans the docs in `out`, which is _site/: each of these pages, with docs.css,
+ * docs.js, and the images they use. Warns about a section with nothing in it,
+ * which the page leaves out.
  */
 export async function planDocs(
-	{ directory, index, groups, pages }: Docs,
-	site: Site,
+	plan: Plan,
+	out: string,
+	{ groups, pages }: Docs,
+	read: ReadPage[],
+	{ images }: Site,
 	values: DocsValues,
 	ctx: Context,
 ): Promise<void> {
-	const { plan, out } = site;
-	const parsed: { link: DocsLink; page: DocsPage }[] = [];
-	for (const link of pages) {
-		const file = path.resolve(directory, link.file);
-		const shown = plan.display(file);
-		const isIndex = link.file === "index.md";
-		const source = isIndex ? index : await readIfExists(file, shown);
-		if (source === undefined)
-			throw errors.brokenLink(
-				plan.display(path.join(directory, "index.md")),
-				link.file,
-			);
-		const page = await parseDocsPage(
-			source,
-			(url, isImage) => siteLink(site, file, url, isImage),
-			isIndex,
-		);
-		if (!page) throw errors.noDocsTitle(shown);
+	for (const { shown, page } of read) {
+		if (!page.title) throw errors.noDocsTitle(shown);
 		if (page.empty.length > 0)
 			ctx.stderr.write(`${warnings.emptySections(shown, page.empty)}\n`);
-		parsed.push({ link, page });
 	}
 
+	for (const [image, place] of images)
+		plan.write(
+			path.join(out, place),
+			await readBytes(image, plan.display(image)),
+		);
 	for (const asset of ["docs.css", "docs.js"])
 		plan.write(path.join(out, DOCS_OUT, asset), await readAsset(asset));
-	for (const [i, { link, page }] of parsed.entries()) {
+	for (const [i, { link, page }] of read.entries()) {
 		const place = pagePlace(link.file);
 		const linkTo = (to: DocsLink | undefined) =>
 			to

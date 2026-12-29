@@ -1,6 +1,7 @@
 import type { Dirent } from "node:fs";
 import { readdir, stat } from "node:fs/promises";
 import path from "node:path";
+import type { Token } from "markdown-it";
 import type { Font } from "opentype.js";
 import {
 	CONFIG_FILE,
@@ -38,7 +39,7 @@ import {
 	warnings,
 } from "../../messages.js";
 import { packageVersion } from "../../paths.js";
-import { Plan, runPlan, type WriteOptions } from "../../plan.js";
+import { displayPath, Plan, runPlan, type WriteOptions } from "../../plan.js";
 import { NonInteractivePrompter } from "../../prompter.js";
 import { formatVersion, parseVersion } from "../../semver.js";
 import {
@@ -46,6 +47,7 @@ import {
 	emptySections,
 	markdown,
 	type Page,
+	parsePage,
 	toPage,
 } from "../../site.js";
 import {
@@ -61,7 +63,15 @@ import { projectVersion } from "../../versions.js";
 import { iconValues, planIcon, warnLowContrast } from "../add/icon.js";
 import { warnLongTagline } from "../add/site.js";
 import { planStyles } from "../add/styles.js";
-import { docsPlaces, notListed, planDocs, readDocs } from "./docs.js";
+import {
+	type Docs,
+	docsPlaces,
+	notListed,
+	planDocs,
+	type ReadPage,
+	readDocs,
+	readDocsPages,
+} from "./docs.js";
 import { type Site, siteLink } from "./links.js";
 
 /** site/index.md, or an error that says how to write it. */
@@ -101,13 +111,15 @@ async function directoryEntries(
 const PAGE_SOURCES = [PAGE_FILE, HEAD_FILE].map((file) => path.basename(file));
 
 /**
- * Every other file in site/, as paths relative to site/. A link
- * to a file counts as that file. Warns about any other link, such as one to a
- * directory, and leaves it out.
+ * Every other file in site/, as paths relative to site/. A link to a file
+ * counts as that file. `leftOut` is any other link, such as one to a directory.
  */
-async function otherFiles(root: string, ctx: Context): Promise<string[]> {
+async function otherFiles(
+	root: string,
+): Promise<{ files: string[]; leftOut: string[] }> {
 	const directory = path.join(root, PAGE_DIRECTORY);
 	const files: string[] = [];
+	const leftOut: string[] = [];
 	const entries = await directoryEntries(directory, `${PAGE_DIRECTORY}/`);
 	for (const entry of entries) {
 		const full = path.join(entry.parentPath, entry.name);
@@ -117,9 +129,9 @@ async function otherFiles(root: string, ctx: Context): Promise<string[]> {
 		if (!entry.isSymbolicLink()) continue;
 		const target = await stat(full).catch(() => undefined);
 		if (target?.isFile()) files.push(file);
-		else ctx.stderr.write(`${warnings.linkLeftOut(shownInSite(file))}\n`);
+		else leftOut.push(file);
 	}
-	return files.sort();
+	return { files: files.sort(), leftOut };
 }
 
 /**
@@ -261,12 +273,82 @@ async function planSocialPreview(
 	return plan.write(path.join(directory, SOCIAL_PREVIEW.file), png);
 }
 
+/** What a site is built from. */
+export interface SiteSource {
+	/** The project page, with the links it has on the site. */
+	tokens: Token[];
+	/** The other files in site/, and the links there that the site leaves out, as in otherFiles. */
+	files: string[];
+	leftOut: string[];
+	docs: Docs | undefined;
+	docsPages: ReadPage[];
+	site: Site;
+}
+
+/**
+ * Reads the project page, whose Markdown is `source`, and the docs, and works
+ * out where every link in them goes. Writes and prints nothing, so
+ * `bartleby check` finds the same links as the build.
+ */
+export async function readSite(
+	root: string,
+	config: ProjectConfig,
+	source: string,
+	repository: string,
+): Promise<SiteSource> {
+	const docs = await readDocs(root, config);
+	const { files, leftOut } = await otherFiles(root);
+	const pageFile = path.join(root, PAGE_FILE);
+	const site: Site = {
+		root,
+		places: new Map([
+			[pageFile, ""],
+			...sitePlaces(root, files),
+			...(docs ? docsPlaces(docs) : []),
+		]),
+		docs: docs?.directory,
+		repository,
+		images: new Map(),
+		broken: [],
+		notOnSite: [],
+	};
+	const tokens = markdown.parse(source, {});
+	await changeLinks(tokens, (link) => siteLink(site, pageFile, link));
+	const docsPages = docs ? await readDocsPages(docs, site) : [];
+	return { tokens, files, leftOut, docs, docsPages, site };
+}
+
+/**
+ * Names each page that the docs leave out, with the links to it. On stderr,
+ * like a warning, in case the page was left out by mistake.
+ */
+async function reportLeftOut(
+	docs: Docs,
+	{ root, notOnSite }: Site,
+	dryRun: boolean,
+	ctx: Context,
+): Promise<void> {
+	const lines = dryRun ? report.dryRun : report.done;
+	const found = await notListed(docs);
+	const files = new Set([
+		...found.map((file) => displayPath(root, file)),
+		// A link can lead to a page that notListed doesn't find, such as one in a
+		// linked directory.
+		...notOnSite.map(({ to }) => to),
+	]);
+	for (const file of files) {
+		const links = notOnSite.filter(({ to }) => to === file);
+		ctx.stderr.write(`${lines.notListed(file, docs.indexShown, links)}\n`);
+	}
+}
+
 /**
  * Builds the project page into _site/: index.html from site/index.md and
  * site/head.html, with bartleby.css, fonts.css, the fonts, copy-buttons.js, the
  * favicons, and the social preview, a 404.html unless site/ has one, the docs if
- * the project has any, and a copy of every other file in site/. Names each page
- * that the docs leave out.
+ * the project has any, and a copy of every other file in site/. At the end,
+ * names each page that the docs leave out, with the links to it. Stops if any
+ * links are broken, after it has found them all.
  * Replaces files in _site/ without asking, because nobody edits them, and warns
  * about any it didn't write.
  */
@@ -274,8 +356,7 @@ export async function buildSite(options: WriteOptions, ctx: Context) {
 	const root = ctx.cwd;
 	const config = await readProjectConfig(root);
 	const source = await readPage(root);
-	const tokens = markdown.parse(source, {});
-	const title = toPage(tokens)?.title;
+	const title = parsePage(source)?.title;
 	if (title === undefined) throw errors.noSiteTitle(PAGE_FILE);
 	const missing = missingPageSettings(config);
 	if (missing.length > 0) throw errors.missingSettings(CONFIG_FILE, missing);
@@ -286,6 +367,20 @@ export async function buildSite(options: WriteOptions, ctx: Context) {
 	const empty = emptySections(source);
 	if (empty.length > 0)
 		ctx.stderr.write(`${warnings.emptySections(PAGE_FILE, empty)}\n`);
+
+	const { tokens, files, leftOut, docs, docsPages, site } = await readSite(
+		root,
+		config,
+		source,
+		values.repository,
+	);
+	for (const file of leftOut)
+		ctx.stderr.write(`${warnings.linkLeftOut(shownInSite(file))}\n`);
+	if (site.broken.length > 0) {
+		// Nothing gets written, so this says what the build would leave out.
+		if (docs) await reportLeftOut(docs, site, true, ctx);
+		throw errors.brokenLinks(site.broken);
+	}
 
 	const head = await readIfExists(path.join(root, HEAD_FILE), HEAD_FILE);
 	const version = await projectVersion(root, config);
@@ -310,23 +405,6 @@ export async function buildSite(options: WriteOptions, ctx: Context) {
 	};
 	const out = path.join(root, SITE_DIRECTORY);
 	const plan = new Plan(root);
-	const docs = await readDocs(root, config);
-	const files = await otherFiles(root, ctx);
-	const pageFile = path.join(root, PAGE_FILE);
-	const site: Site = {
-		plan,
-		out,
-		places: new Map([
-			[pageFile, ""],
-			...sitePlaces(root, files),
-			...(docs ? docsPlaces(docs) : []),
-		]),
-		docs: docs?.directory,
-		repository: values.repository,
-	};
-	await changeLinks(tokens, (url, isImage) =>
-		siteLink(site, pageFile, url, isImage),
-	);
 	// The same page as before, now with the links it has on the site.
 	const page = toPage(tokens);
 	if (!page) throw errors.noSiteTitle(PAGE_FILE);
@@ -367,12 +445,7 @@ export async function buildSite(options: WriteOptions, ctx: Context) {
 
 	if (docs) {
 		const docsValues = { ...shared, name: title, siteUrl: values.siteUrl };
-		await planDocs(docs, site, docsValues, ctx);
-		// On stderr, like a warning, in case the page was left out by mistake.
-		const lines = options.dryRun ? report.dryRun : report.done;
-		const index = plan.display(path.join(docs.directory, "index.md"));
-		for (const file of await notListed(docs))
-			ctx.stderr.write(`${lines.notListed(plan.display(file), index)}\n`);
+		await planDocs(plan, out, docs, docsPages, site, docsValues, ctx);
 	}
 
 	const written = new Set(plan.files.map((file) => file.path));
@@ -394,6 +467,7 @@ export async function buildSite(options: WriteOptions, ctx: Context) {
 		{ dryRun: options.dryRun, force: true },
 		ctx,
 	);
+	if (docs) await reportLeftOut(docs, site, options.dryRun ?? false, ctx);
 	const others = await notInBuild(plan, out);
 	if (others.length > 0) ctx.stderr.write(`${warnings.notInBuild(others)}\n`);
 	return outcomes;

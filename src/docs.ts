@@ -11,6 +11,7 @@ import {
 	isComment,
 	isHeading,
 	markdown,
+	type PageLink,
 	plainText,
 } from "./site.js";
 
@@ -28,7 +29,7 @@ export interface DocsGroup {
 }
 
 export interface DocsPage {
-	/** The # heading's text, without markup. */
+	/** The # heading's text, without markup. Empty for a page with no # heading. */
 	title: string;
 	/** The first paragraph's text, without markup. */
 	description: string;
@@ -158,18 +159,19 @@ function headingId(text: string, taken: Set<string>): string {
 }
 
 /**
- * A page's Markdown as HTML. `link` takes the address of each link and image,
- * and returns the one the page should have. `isIndex` is true for index.md.
- * Undefined when the page has no # heading.
+ * A page's Markdown as HTML. `address` takes each link and image, and returns
+ * the address it should have. `isIndex` is true for index.md. Its page leaves
+ * out the Contents section, but `address` gets the links there too.
  */
 export async function parseDocsPage(
 	source: string,
-	link: (url: string, isImage: boolean) => Promise<string>,
+	address: (link: PageLink) => Promise<string>,
 	isIndex = false,
-): Promise<DocsPage | undefined> {
+): Promise<DocsPage> {
 	const env = {};
 	const written = withoutEmpty(markdown.parse(source, env));
 	const { empty } = written;
+	await changeLinks(written.tokens, address);
 	const tokens = isIndex ? withoutContents(written.tokens) : written.tokens;
 	const ids = new Set<string>();
 	const page = { title: "", description: "" };
@@ -181,8 +183,6 @@ export async function parseDocsPage(
 		}
 		if (token.type === "paragraph_open") page.description ||= text;
 	}
-	if (!page.title) return undefined;
-	await changeLinks(tokens, link);
 
 	const html = renderer.render(tokens, markdown.options, env).trimEnd();
 	return { ...page, html, empty };

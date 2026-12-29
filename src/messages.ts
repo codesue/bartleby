@@ -1,4 +1,5 @@
 // Every message people see. Plain and specific, no jokes; see the voice guide.
+import type { FoundLink } from "./commands/build/links.js";
 import type { DiffLine } from "./diff.js";
 import { BartlebyError, EXIT_USAGE } from "./errors.js";
 import type { Registry } from "./registries.js";
@@ -291,7 +292,7 @@ export const help = {
 	},
 	check: {
 		description: [
-			"Check a project for problems that would stop a release or the project page, such as a missing setting. Also lists sections you haven't written yet, values that don't match between the project's own files, and differences from the version of Bartleby you're running. Changes nothing.",
+			"Check a project for problems that would stop a release or the project page, such as a missing setting or a broken link. Also lists sections you haven't written yet, values that don't match between the project's own files, and differences from the version of Bartleby you're running. Changes nothing.",
 			"Fix the problems, and keep any difference you meant. check lists differences every time. It exits with 1 only if it finds a problem, so you can run it in CI.",
 		].join("\n\n"),
 	},
@@ -357,6 +358,20 @@ const contrastProblem = (color: string, ratio: number, minimum: number) =>
 const restoreResolves = (files: string[]) =>
 	`If git reports a conflict in ${listWords(files, "or")}, the git restore command resolves it.`;
 
+/** Each link on a line of its own, such as "  docs/feeds.md, line 7: setup.md#mac". */
+const linkLines = (links: FoundLink[]) =>
+	links.map(({ file, line, url }) => `  ${file}, line ${line}: ${url}`);
+
+/** What comes after the line about a page that isn't on the site. Nothing if it has no links to it. */
+const linksToIt = (links: FoundLink[]) => {
+	if (links.length === 0) return "";
+	const intro =
+		links.length === 1 ? "This link to it goes" : "These links to it go";
+	return [`. ${intro} to the repository instead:`, ...linkLines(links)].join(
+		"\n",
+	);
+};
+
 /** One line per planned file. `file` is the path as shown to the reader. */
 export const report = {
 	dryRun: {
@@ -373,9 +388,9 @@ export const report = {
 		replace: (file: string, change: Change) =>
 			`Would replace ${file} (${describeChange(change)})`,
 		unchanged: (file: string) => `Would leave ${file} as it is (no changes)`,
-		/** A page in the docs directory that `index`, the docs' index.md, has no link to. */
-		notListed: (file: string, index: string) =>
-			`Would leave out ${file} (it isn't under Contents in ${index})`,
+		/** A page in the docs directory that isn't under Contents in `index`, the docs' index.md, and the links to it. */
+		notListed: (file: string, index: string, links: FoundLink[]) =>
+			`Would leave out ${file} (it isn't under Contents in ${index})${linksToIt(links)}`,
 		skipExists: (file: string) =>
 			`Would skip ${file} (exists; use --force to replace it)`,
 		/** In a terminal, where the real run would ask before replacing the file. */
@@ -403,8 +418,8 @@ export const report = {
 		replace: (file: string, change: Change) =>
 			`Replaced ${file} (${describeChange(change)})`,
 		unchanged: (file: string) => `Left ${file} as it is (no changes)`,
-		notListed: (file: string, index: string) =>
-			`Left out ${file} (it isn't under Contents in ${index})`,
+		notListed: (file: string, index: string, links: FoundLink[]) =>
+			`Left out ${file} (it isn't under Contents in ${index})${linksToIt(links)}`,
 		skipExists: (file: string) =>
 			`Skipped ${file} (exists; use --force to replace it)`,
 		skipDeclined: (file: string) => `Skipped ${file} (you chose to keep it)`,
@@ -1050,6 +1065,10 @@ export const checks = {
 		what: `${workflow} publishes to ${listWords(registries)}, and so does ${ours}, so two workflows would try to publish each release.`,
 		fix: "Delete one of them.",
 	}),
+	brokenLink: ({ file, line, url }: FoundLink): Problem => ({
+		what: `${file} links to ${url} on line ${line}, and there's no such file.`,
+		fix: "Fix the link or add the file.",
+	}),
 	noUnreleased: (file: string): Problem => ({
 		what: `${file} has no Unreleased section, and bartleby release needs it.`,
 		fix: "Add a ## Unreleased heading above the latest version.",
@@ -1108,6 +1127,9 @@ export const checks = {
 			parts.push(`only the topics have ${listWords(onlyTopics)}`);
 		return `The keywords in ${file} and the topics in ${config} differ: ${parts.join(", and ")}.`;
 	},
+	/** A link to a page in the docs directory that isn't under Contents in `index`, the docs' index.md. */
+	linkNotOnSite: ({ file, line, url }: FoundLink, index: string) =>
+		`${file} links to ${url} on line ${line}. That page isn't under Contents in ${index}, so the link goes to the repository.`,
 	differentFile: (file: string) =>
 		`${file} isn't the same as Bartleby's version.`,
 	noRange: (file: string, runs: string, range: string) =>
@@ -1524,13 +1546,24 @@ export const errors = {
 			`${other} has the same address on the site, ${address}`,
 			`Rename one of them, or take it off the list in ${index}, then run bartleby build site again.`,
 		),
-	/** `file` is site/index.md or a page in the docs, and `link` is the address in it. */
-	brokenLink: (file: string, link: string) =>
-		new BartlebyError(
-			`Could not build the page from ${file}`,
-			`it links to ${link}, and there's no such file`,
-			"Fix the link or add the file, then run bartleby build site again.",
-		),
+	/** The links in site/index.md and the docs to files that don't exist. There's at least one. */
+	brokenLinks: (links: FoundLink[]) => {
+		const [first, second] = links;
+		if (first && !second)
+			return new BartlebyError(
+				`Could not build the page from ${first.file}`,
+				`line ${first.line} links to ${first.url}, and there's no such file`,
+				"Fix the link or add the file, then run bartleby build site again.",
+			);
+		return new BartlebyError(
+			"Could not build the site",
+			`${links.length} links go to files that don't exist`,
+			[
+				...linkLines(links),
+				"Fix each link or add its file, then run bartleby build site again.",
+			].join("\n"),
+		);
+	},
 	/** A file in site/ has the same name as one build site writes itself. `directory` is _site/. */
 	siteFileClash: (file: string, output: string, directory: string) =>
 		new BartlebyError(

@@ -7,6 +7,7 @@ const LISTS: Record<string, unknown[]> = {
 	missingValues: [["VALUE"]],
 	missingSettings: ["VALUE", ["VALUE"]],
 	missingPageSettings: ["VALUE", ["VALUE"]],
+	brokenLinks: [[{ file: "VALUE", line: 1, url: "VALUE", to: "VALUE" }]],
 };
 
 describe("BartlebyError", () => {

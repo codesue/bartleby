@@ -76,7 +76,7 @@ The Pages workflow publishes the docs with the page.
 
 Each bullet holds only a link to a page in `docs/`. If there's anything else under Contents, such as a sentence or a link to another site, `build site` stops and names the line.
 
-Only the pages under Contents are on the site. `build site` names each page it leaves out.
+Only the pages under Contents are on the site. `build site` names each page it leaves out, and lists any links to it.
 
 The menu starts with `index.md`, which it calls **Getting started** in every project. The name above the menu goes to the project page.
 
@@ -99,9 +99,18 @@ Link to a page by its Markdown file, as you would on GitHub. The project page, `
 | Another file in `site/`, such as `../site/demo.html` | That file on the site |
 | Any other file in the project, such as `../CHANGELOG.md` | The file on GitHub |
 | An image in the docs directory | The image, which Bartleby copies |
-| A file that doesn't exist | Nothing. `build site` stops and names the link |
+| A Markdown file in the docs directory that isn't under Contents | The file on GitHub. `build site` lists the link, in case you meant to add the page |
+| A file that doesn't exist | Nothing. `build site` stops after it lists every broken link |
 
-Bartleby changes only links and images written in Markdown. In HTML, write the address that the page should have. `install.md` becomes `docs/install/`, so an image next to it is at `../logo.png`.
+`build site` gives the file and line of each link it lists. To find the same links without building the site, run:
+
+```sh
+bartleby check
+```
+
+Bartleby doesn't check the part of a link after `#`, or links to other sites.
+
+Bartleby changes and checks only links and images written in Markdown. In HTML, write the address that the page should have. `install.md` becomes `docs/install/`, so an image next to it is at `../logo.png`.
 
 ## Replace the 404 page
 

@@ -30,9 +30,14 @@ import {
 	publishWorkflowRegistries,
 } from "../workflows.js";
 import { pagesWorkflow } from "./add/site.js";
-import { missingPageSettings, pageSettings } from "./build/site.js";
+import { missingPageSettings, pageSettings, readSite } from "./build/site.js";
 import { fileDifferences, releaseProblems } from "./drift.js";
 import { planExisting, readWorkflow, type Workflow } from "./existing.js";
+
+/** An error that stops another command, as a problem to fix. */
+function asProblem(error: BartlebyError): Problem {
+	return { what: `${error.what}: ${error.why}.`, fix: error.next };
+}
 
 /** The settings the page needs that are missing, or the first one it can't use. */
 async function settingProblems(
@@ -48,7 +53,7 @@ async function settingProblems(
 		return [];
 	} catch (error) {
 		if (!(error instanceof BartlebyError)) throw error;
-		return [{ what: `${error.what}: ${error.why}.`, fix: error.next }];
+		return [asProblem(error)];
 	}
 }
 
@@ -69,6 +74,42 @@ async function pageProblems(
 		problems.push(checks.pageIgnored(PAGE_FILE, ignoredBy));
 	problems.push(...(await settingProblems(config, ctx)));
 	return problems;
+}
+
+/**
+ * What's wrong with the links in the project page and the docs, found as the
+ * build finds them. A broken link is a problem, and so is anything that stops
+ * Bartleby from reading the docs. A link to a page in the docs directory that
+ * isn't on the site is a difference.
+ */
+async function linkFindings(
+	root: string,
+	page: string | undefined,
+	config: ProjectConfig,
+): Promise<{ problems: Problem[]; differences: string[] }> {
+	if (page === undefined) return { problems: [], differences: [] };
+	const repository = textSetting(config, "repository") ?? "";
+	try {
+		const { docs, docsPages, site } = await readSite(
+			root,
+			config,
+			page,
+			repository,
+		);
+		const untitled = docsPages.filter(({ page }) => !page.title);
+		const problems = [
+			...untitled.map(({ shown }) => asProblem(errors.noDocsTitle(shown))),
+			...site.broken.map((link) => checks.brokenLink(link)),
+		];
+		if (!docs) return { problems, differences: [] };
+		const differences = site.notOnSite.map((link) =>
+			checks.linkNotOnSite(link, docs.indexShown),
+		);
+		return { problems, differences };
+	} catch (error) {
+		if (!(error instanceof BartlebyError)) throw error;
+		return { problems: [asProblem(error)], differences: [] };
+	}
 }
 
 /** Each workflow that publishes to a registry that publish.yml publishes to as well. */
@@ -210,6 +251,8 @@ export async function checkProject(ctx: Context) {
 	if (workflow?.isOlder)
 		problems.push(checks.oldRange(PAGES_WORKFLOW, workflow.runs, version));
 	problems.push(...(await pageProblems(root, page, workflow, config, ctx)));
+	const links = await linkFindings(root, page, config);
+	problems.push(...links.problems);
 	problems.push(...(await publisherProblems(root)));
 	// A retired project's changelog ends with its Retired section.
 	const retired = textSetting(config, "retired_on") !== undefined;
@@ -220,6 +263,7 @@ export async function checkProject(ctx: Context) {
 	if (!retired) problems.push(...(await releaseProblems(root, config)));
 
 	const mismatches = await fileDifferences(root, config);
+	mismatches.push(...links.differences);
 
 	const files = await differingFiles(plan);
 	const differences = files.map((file) => checks.differentFile(file));

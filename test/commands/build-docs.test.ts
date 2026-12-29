@@ -1,5 +1,5 @@
 // The docs that bartleby build site adds to the project page.
-import { readFile } from "node:fs/promises";
+import { readFile, rm } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { packageVersion } from "../../src/paths.js";
@@ -56,6 +56,11 @@ A list of posts. See [the draft](draft.md) and [the license](../../LICENSE#terms
 Go [up](#whats-a-feed) or [away](https://example.com/feeds.md).
 `;
 
+/** What the build says about the draft, which feeds.md links to. */
+const LEFT_OUT = `docs/guides/draft.md (it isn't under Contents in docs/index.md). This link to it goes to the repository instead:
+  docs/guides/feeds.md, line 7: draft.md
+`;
+
 /** A project with a page and docs, plus the files given. */
 async function project(files: Record<string, string> = {}): Promise<string> {
 	const dir = await tempDir();
@@ -88,9 +93,7 @@ describe("bartleby build site, with docs_directory", () => {
 		const dir = await project();
 		const result = await cli(["build", "site"], { cwd: dir });
 		expect(result.code).toBe(0);
-		expect(result.stderr).toBe(
-			"Left out docs/guides/draft.md (it isn't under Contents in docs/index.md)\n",
-		);
+		expect(result.stderr).toBe(`Left out ${LEFT_OUT}`);
 
 		const docs = path.join(dir, "_site/docs");
 		const built = await snapshotTree(docs);
@@ -335,19 +338,92 @@ Light it.
 	it("says which pages it would leave out, in a dry run", async () => {
 		const dir = await project();
 		const result = await cli(["build", "site", "--dry-run"], { cwd: dir });
-		expect(result.stderr).toBe(
-			"Would leave out docs/guides/draft.md (it isn't under Contents in docs/index.md)\n",
-		);
+		expect(result.stderr).toBe(`Would leave out ${LEFT_OUT}`);
 	});
 
-	it("stops at a link on the project page to a file that isn't there", async () => {
+	it("lists every broken link before it stops, and writes nothing", async () => {
 		const dir = await project({
-			"site/index.md": "# Lantern\n\n[The docs](docs/).\n",
+			"site/index.md":
+				"# Lantern\n\n[The docs](docs/) and [the draft](../docs/guides/draft.md#soon).\n",
+			"docs/index.md":
+				"# Lantern\n\n## Contents\n\n- [Feeds](guides/feeds.md)\n- [Setup](setup.md)\n- [Commands](commands.md)\n",
+			"docs/commands.md":
+				"# Commands\n\n[![A lamp](lamp.png)](lamp.png) and [flags](flags.md#all)\n",
 		});
+		const before = await snapshotTree(dir);
 		const result = await cli(["build", "site"], { cwd: dir });
 		expect(result.code).toBe(1);
-		expect(result.stderr).toContain(
-			"Could not build the page from site/index.md: it links to docs/, and there's no such file.",
+		expect(result.stdout).toBe("");
+		expect(result.stderr).toBe(
+			`Would leave out docs/guides/draft.md (it isn't under Contents in docs/index.md). These links to it go to the repository instead:
+  site/index.md, line 3: ../docs/guides/draft.md#soon
+  docs/guides/feeds.md, line 7: draft.md
+Would leave out docs/install.md (it isn't under Contents in docs/index.md). This link to it goes to the repository instead:
+  docs/guides/feeds.md, line 3: ../install.md#on-a-mac
+Could not build the site: 4 links go to files that don't exist.
+  site/index.md, line 3: docs/
+  docs/index.md, line 6: setup.md
+  docs/commands.md, line 3: lamp.png
+  docs/commands.md, line 3: flags.md#all
+Fix each link or add its file, then run bartleby build site again.
+`,
+		);
+		expect(await snapshotTree(dir)).toEqual(before);
+	});
+
+	it("says which line a link is on, wherever it is", async () => {
+		const dir = await project({
+			"docs/index.md":
+				"# Lantern\n\n## Contents\n\n- [Commands](commands.md)\n",
+			"docs/commands.md": `# Commands
+
+Some \`code
+on two lines\`, <b
+class="b">HTML</b>, and [a
+link](a.md), then ![an image](b.png)
+
+| Command | Page |
+| --- | --- |
+| One | [c](c.md) |
+| Two | [d](d.md) |
+
+- A list
+  - [e](e.md)
+
+    > And [f][later]
+
+<figure class="wide">
+
+[Not a link](g.md)
+
+</figure>
+
+[later]: f.md
+[h](h.md)
+`,
+		});
+		const result = await cli(["build", "site"], { cwd: dir });
+		const lines = result.stderr.matchAll(/^ {2}docs\/commands\.md, (.*)$/gm);
+		expect([...lines].map(([, line]) => line)).toEqual([
+			"line 5: a.md",
+			"line 6: b.png",
+			"line 10: c.md",
+			"line 11: d.md",
+			"line 14: e.md",
+			"line 16: f.md",
+			"line 25: h.md",
+		]);
+	});
+
+	it("says nothing about links that are meant to go to the repository", async () => {
+		const dir = await project({
+			"docs/guides/feeds.md":
+				"# Feeds\n\n[Changes](../../CHANGELOG.md), [the license](../../LICENSE), [pictures](images/), and [one](images/feeds.png).\n",
+		});
+		const result = await cli(["build", "site"], { cwd: dir });
+		expect(result.code).toBe(0);
+		expect(result.stderr).toBe(
+			"Left out docs/guides/draft.md (it isn't under Contents in docs/index.md)\n",
 		);
 	});
 
@@ -379,12 +455,12 @@ Light it.
 		[
 			"a link goes to a file that isn't there",
 			{ "docs/commands.md": "# Commands\n\nSee [flags](flags.md#all).\n" },
-			"Could not build the page from docs/commands.md: it links to flags.md#all, and there's no such file.\nFix the link or add the file, then run bartleby build site again.\n",
+			"Could not build the page from docs/commands.md: line 3 links to flags.md#all, and there's no such file.\nFix the link or add the file, then run bartleby build site again.\n",
 		],
 		[
 			"a link isn't valid",
 			{ "docs/commands.md": "# Commands\n\nSee [flags](%ff.md).\n" },
-			"Could not build the page from docs/commands.md: it links to %ff.md, and there's no such file.\nFix the link or add the file, then run bartleby build site again.\n",
+			"Could not build the page from docs/commands.md: line 3 links to %ff.md, and there's no such file.\nFix the link or add the file, then run bartleby build site again.\n",
 		],
 		[
 			"two pages have the same address",
@@ -397,7 +473,11 @@ Light it.
 			"Could not build docs/guides/README.md: docs/guides.md has the same address on the site, docs/guides/.\nRename one of them, or take it off the list in docs/index.md, then run bartleby build site again.\n",
 		],
 	])("stops when %s, and writes nothing", async (_name, files, message) => {
-		const dir = await project(files);
+		const dir = await project({
+			"docs/guides/feeds.md": "# Feeds\n",
+			...files,
+		});
+		await rm(path.join(dir, "docs/guides/draft.md"));
 		const before = await snapshotTree(dir);
 		const result = await cli(["build", "site"], { cwd: dir });
 		expect(result.code).toBe(1);

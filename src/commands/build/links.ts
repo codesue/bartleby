@@ -2,20 +2,29 @@
 // to a file in the project, so it works on GitHub too. On the site, it leads to
 // that file's page or copy, or else to the file on GitHub.
 import path from "node:path";
-import { exists, readBytes } from "../../files.js";
+import { exists } from "../../files.js";
 import { fileLink } from "../../github.js";
 import { linkToPath, pathToLink } from "../../link-paths.js";
-import { errors } from "../../messages.js";
-import { isInside, type Plan } from "../../plan.js";
+import { displayPath, isInside } from "../../plan.js";
+import type { PageLink } from "../../site.js";
 
 /** The docs' directory in _site/, whatever it's called in the project. */
 export const DOCS_OUT = "docs/";
 
-/** What `build site` is building, for the links in it. */
+/** A link to tell the reader about. Both files are as the reader sees them, such as docs/install.md. */
+export interface FoundLink {
+	/** The Markdown file with the link in it. */
+	file: string;
+	line: number;
+	url: string;
+	/** The file it goes to. */
+	to: string;
+}
+
+/** The site that the links are on. siteLink adds to the last three as it goes. */
 export interface Site {
-	plan: Plan;
-	/** _site/, as an absolute path. */
-	out: string;
+	/** The project's directory, as an absolute path. */
+	root: string;
 	/**
 	 * Where each file goes in _site/, by the file's absolute path. A page is a
 	 * directory, such as docs/install/, and the project page is "".
@@ -24,6 +33,12 @@ export interface Site {
 	/** The docs directory's absolute path, or undefined if the project has no docs. */
 	docs: string | undefined;
 	repository: string;
+	/** The images in the docs directory that a page uses, as in `places`. The site gets a copy of each. */
+	images: Map<string, string>;
+	/** The links to files that don't exist. */
+	broken: FoundLink[];
+	/** The links to Markdown files in the docs directory that aren't on the site. */
+	notOnSite: FoundLink[];
 }
 
 /** The link from the page at `from` to `to`, both as they are in `places`. */
@@ -33,37 +48,52 @@ export function linkBetween(from: string, to: string): string {
 	return pathToLink(isPage ? `${link || "."}/` : link);
 }
 
+/** Adds `link`, unless it's the same as the last one, as when a broken image links to itself. */
+function add(links: FoundLink[], link: FoundLink): void {
+	const last = links.at(-1);
+	const isSame =
+		last?.file === link.file &&
+		last.line === link.line &&
+		last.url === link.url;
+	if (!isSame) links.push(link);
+}
+
 /**
  * Where a link or image in the Markdown file at `from`, an absolute path, goes
- * on the site. The site gets a copy of an image in the docs directory when a
- * page uses it. A link to a file that doesn't exist is an error.
+ * on the site. Notes each link to a file that doesn't exist, and each one to a
+ * page in the docs directory that isn't on the site. Writes nothing, so
+ * `bartleby check` can use it too.
  */
 export async function siteLink(
-	{ plan, out, places, docs, repository }: Site,
+	site: Site,
 	from: string,
-	url: string,
-	isImage: boolean,
+	{ url, line, isImage }: PageLink,
 ): Promise<string> {
+	const { root, places, docs, repository } = site;
 	// Another site, the top of this one, or a heading on this page.
 	if (/^([a-z][a-z\d+.-]*:|[/#])/i.test(url)) return url;
 	const [, link = "", hash = ""] = /^([^#]*)(#.*)?$/.exec(url) ?? [];
 	const file = path.resolve(path.dirname(from), linkToPath(link));
-	if (!(await exists(file))) throw errors.brokenLink(plan.display(from), url);
+	const to = displayPath(root, file);
+	const found = { file: displayPath(root, from), line, url, to };
+	if (!(await exists(file))) {
+		add(site.broken, found);
+		return url;
+	}
 
-	if (isImage && docs && isInside(docs, file) && !places.has(file)) {
-		const inDocs = path.relative(docs, file).split(path.sep).join("/");
-		places.set(file, `${DOCS_OUT}${inDocs}`);
-		plan.write(
-			path.join(out, DOCS_OUT, inDocs),
-			await readBytes(file, plan.display(file)),
-		);
+	const inDocs = docs !== undefined && isInside(docs, file);
+	if (isImage && inDocs && !places.has(file)) {
+		const image = path.relative(docs, file).split(path.sep).join("/");
+		places.set(file, `${DOCS_OUT}${image}`);
+		site.images.set(file, `${DOCS_OUT}${image}`);
 	}
 	const place = places.get(file);
 	if (place !== undefined)
 		return linkBetween(places.get(from) ?? "", place) + hash;
 
-	// Anything else is in the repository, but not on the site.
+	// Anything else is in the repository, but not on the site. For a page in the
+	// docs, that may be a mistake.
+	if (!isImage && inDocs && /\.md$/i.test(file)) add(site.notOnSite, found);
 	const view = isImage ? "raw" : "blob";
-	const onGitHub = fileLink(repository, plan.display(file), view);
-	return `${onGitHub ?? repository}${hash}`;
+	return `${fileLink(repository, to, view) ?? repository}${hash}`;
 }

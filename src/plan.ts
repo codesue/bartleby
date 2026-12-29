@@ -70,6 +70,14 @@ export function isInside(directory: string, file: string): boolean {
 	);
 }
 
+/** A path as the reader sees it: relative to `cwd` when it's inside it, else absolute, with forward slashes. */
+export function displayPath(cwd: string, absolute: string): string {
+	const shown = isInside(cwd, absolute)
+		? path.relative(cwd, absolute) || "."
+		: absolute;
+	return shown.split(path.sep).join("/");
+}
+
 export class Plan {
 	readonly files: PlannedFile[] = [];
 
@@ -120,10 +128,7 @@ export class Plan {
 
 	/** Relative to the working directory when it's inside it, else absolute. */
 	display(absolute: string): string {
-		const shown = isInside(this.cwd, absolute)
-			? path.relative(this.cwd, absolute) || "."
-			: absolute;
-		return shown.split(path.sep).join("/");
+		return displayPath(this.cwd, absolute);
 	}
 }
 

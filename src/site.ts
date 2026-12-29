@@ -71,6 +71,31 @@ markdown.block.ruler.at(
 	{ alt: ["paragraph", "reference", "blockquote"] },
 );
 
+// markdown-it knows which lines a paragraph is on, but not which one a link in it
+// is on. So each link and image also keeps how many lines come before it there.
+// markdown-it's own rules come from parsers with every other rule turned off, as
+// above.
+for (const [name, type] of [
+	["link", "link_open"],
+	["image", "image"],
+] as const) {
+	const only = new MarkdownIt();
+	only.inline.ruler.enableOnly(name);
+	const [rule] = only.inline.ruler.getRules("");
+	if (!rule) throw new Error(`markdown-it has no ${name} rule.`);
+	markdown.inline.ruler.at(name, (state, silent) => {
+		const { pos } = state;
+		const before = state.tokens.length;
+		if (!rule(state, silent)) return false;
+		if (silent) return true;
+		const added = state.tokens.slice(before);
+		const token = added.find((token) => token.type === type);
+		const linesBefore = state.src.slice(0, pos).split("\n").length - 1;
+		if (token) token.meta = { linesBefore };
+		return true;
+	});
+}
+
 /**
  * A run of Markdown rendered as HTML. A wide part is an HTML block whose
  * element has the class "wide", such as <figure class="wide">, up to its
@@ -308,16 +333,32 @@ export function parsePage(source: string): Page | undefined {
 	return toPage(markdown.parse(source, {}));
 }
 
-/** Changes the address of each link and image in a page's tokens to the one `link` returns. HTML stays as it is. */
+/** A link or image in a page's Markdown. */
+export interface PageLink {
+	/** The address, as the Markdown has it. */
+	url: string;
+	/** The line it starts on, counting from 1. */
+	line: number;
+	isImage: boolean;
+}
+
+/** Changes the address of each link and image in a page's tokens to the one `address` returns. HTML stays as it is. */
 export async function changeLinks(
 	tokens: Token[],
-	link: (url: string, isImage: boolean) => Promise<string>,
+	address: (link: PageLink) => Promise<string>,
 ): Promise<void> {
-	for (const child of tokens.flatMap((token) => token.children ?? [])) {
-		const isImage = child.type === "image";
-		const name = isImage ? "src" : "href";
-		const url = child.attrGet(name);
-		if (url !== null) child.attrSet(name, await link(String(url), isImage));
+	let start = 0;
+	for (const token of tokens) {
+		// The text in a table's cell has no line of its own, so it uses its row's.
+		start = token.map?.[0] ?? start;
+		for (const child of token.children ?? []) {
+			const isImage = child.type === "image";
+			const name = isImage ? "src" : "href";
+			const url = child.attrGet(name);
+			if (url === null) continue;
+			const line = start + Number(child.meta?.linesBefore ?? 0) + 1;
+			child.attrSet(name, await address({ url: String(url), line, isImage }));
+		}
 	}
 }
 
