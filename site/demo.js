@@ -437,6 +437,20 @@
 			return;
 		}
 
+		const replaced = await askToReplaceIcons(recorded);
+		await saveSettings(form, accent);
+		// The first file is favicon.svg, which the demo draws every icon from.
+		if (replaced[0])
+			project.icon = { initial: form.initial, color: accent.soft };
+		openFile = ICON_FILES[0];
+		showFiles();
+	}
+
+	/**
+	 * Asks about every icon file, then prints what happened to each. Returns the
+	 * answers, in the order of ICON_FILES: true for a file that's replaced.
+	 */
+	async function askToReplaceIcons(recorded) {
 		const answers = [];
 		for (const question of recorded.questions)
 			answers.push(await ask(question));
@@ -447,12 +461,7 @@
 			await printReport([lines[index]]);
 			if (replaced) setState(path, "changed");
 		}
-		await saveSettings(form, accent);
-		// The first file is favicon.svg, which the demo draws every icon from.
-		if (answers[0])
-			project.icon = { initial: form.initial, color: accent.soft };
-		openFile = ICON_FILES[0];
-		showFiles();
+		return answers;
 	}
 
 	/** The name demo-data.js gives this change: both, initial, accent, or none. */
@@ -802,29 +811,30 @@
 	const EMOJI = /\p{Extended_Pictographic}\uFE0F?/gu;
 	const LONGEST_SENTENCE = 25;
 
-	/** What to change in `text`, one sentence for each kind of problem. */
-	function voiceProblems(text) {
-		const problems = [];
-
+	/** What to say about the words to avoid in `text`. Empty if it has none. */
+	function wordProblems(text) {
 		const words = (text.match(WORDS_TO_AVOID) ?? []).map((word) =>
 			word.toLowerCase(),
 		);
-		if (words.length > 0) {
-			const count = words.length === 1 ? "One word" : `${words.length} words`;
-			const list = [...new Set(words)].join(", ");
-			problems.push(
-				`${count} I'd avoid: ${list}. Show what it does instead, with a command or a number.`,
-			);
-		}
+		if (words.length === 0) return [];
+		const count = words.length === 1 ? "One word" : `${words.length} words`;
+		const list = [...new Set(words)].join(", ");
+		return [
+			`${count} I'd avoid: ${list}. Show what it does instead, with a command or a number.`,
+		];
+	}
 
+	/** What to say about the emoji in `text`. Empty if it has none. */
+	function emojiProblems(text) {
 		const emoji = text.match(EMOJI) ?? [];
-		if (emoji.length > 0) {
-			const count = emoji.length === 1 ? "An emoji" : `${emoji.length} emoji`;
-			problems.push(
-				`${count} in prose. The words can carry the meaning on their own.`,
-			);
-		}
+		if (emoji.length === 0) return [];
+		const count = emoji.length === 1 ? "An emoji" : `${emoji.length} emoji`;
+		return [`${count} in prose. The words can carry the meaning on their own.`];
+	}
 
+	/** What to say about each sentence in `text` that's too long. */
+	function sentenceProblems(text) {
+		const problems = [];
 		const sentences = text
 			.split(/(?<=[.!?])\s+/)
 			.filter((sentence) => sentence.trim());
@@ -836,6 +846,15 @@
 				);
 		}
 		return problems;
+	}
+
+	/** What to change in `text`, a sentence or more for each kind of problem. */
+	function voiceProblems(text) {
+		return [
+			...wordProblems(text),
+			...emojiProblems(text),
+			...sentenceProblems(text),
+		];
 	}
 
 	function checkVoice() {
