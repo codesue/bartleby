@@ -700,6 +700,20 @@ aside.retired strong {
 }
 
 /*
+ * A short page fills the window, with its footer at the bottom. The offset moves
+ * the footer down as far as .page allows, so it never covers anything. Unlike a
+ * flex column, this doesn't stretch a button or link that's directly in .page.
+ */
+.page:has(> .site-footer) {
+	min-block-size: 100dvh;
+}
+
+.page > .site-footer {
+	position: sticky;
+	inset-block-start: 100dvh;
+}
+
+/*
  * A section has a small label on the left and its content on the right.
  * Baseline alignment puts the label on the content's first line, whatever
  * the fonts.

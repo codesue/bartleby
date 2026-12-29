@@ -80,7 +80,7 @@ A page is one centered column. Each section has a small label beside its content
 | `section-label` | The label |
 | `section-body` | The content, no wider than about 70 characters |
 | `wide` | A figure that's wider than the text. Put it in a `section`, beside `section-body` and not in it. |
-| `site-footer` | The last line of the page, with a rule above it |
+| `site-footer` | The last line of the page, with a rule above it. Directly in `page`, it sits at the bottom of the window when the page is short. |
 | `byline` | Who made the project, in the footer |
 
 A wide figure looks like this:

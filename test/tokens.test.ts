@@ -130,10 +130,12 @@ describe("--control-size", () => {
 	it("is 44px, and sets the height of buttons and fields", () => {
 		expect(css).toContain("--control-size: 44px;");
 		// A Copy button is the exception, because it's about as tall as a line of code.
+		// The last one is the page's height, not a control's.
 		expect(css.match(/min-block-size: .*;/g)).toEqual([
 			"min-block-size: var(--control-size);",
 			"min-block-size: var(--control-size);",
 			"min-block-size: 0;",
+			"min-block-size: 100dvh;",
 		]);
 	});
 });
