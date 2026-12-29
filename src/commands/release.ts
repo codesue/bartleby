@@ -598,6 +598,63 @@ function nextSteps(
 	return steps;
 }
 
+/** How the release notes say to install an npm package with a command. */
+interface Install {
+	/** True to install it globally. Undefined for a package with no command, or when nothing says and the version has no notes. */
+	globally: boolean | undefined;
+	/** The package's name, when nothing says how to install it and a release's notes need to. */
+	assumedFor?: string;
+}
+
+/** How to install `packageName`, from --install-globally or bartleby.toml. */
+function chooseInstall(
+	packageName: string | undefined,
+	options: ReleaseOptions,
+	config: ProjectConfig,
+	version: Version,
+): Install {
+	if (packageName === undefined) return { globally: undefined };
+	const globally =
+		options.installGlobally || booleanSetting(config, "install_globally");
+	// Only a release's notes say how to install it, so nothing else needs this.
+	if (globally === undefined && version.stage === "release")
+		return { globally: false, assumedFor: packageName };
+	return { globally };
+}
+
+/** Plans the new version in each version file except bartleby.toml, which planSettings plans. */
+function planVersion(
+	plan: Plan,
+	{ files }: VersionFiles,
+	version: Version,
+): void {
+	for (const { file, contents } of files) {
+		if (file === CONFIG_FILE) continue;
+		plan.edit(
+			path.join(plan.cwd, file),
+			contents(version),
+			report.setsVersion(writtenIn(file, version)),
+		);
+	}
+}
+
+/** Says when a tag sets the version in pyproject.toml, and when the release notes assume npm install. */
+function reportAssumptions(
+	version: Version,
+	versionFromTag: boolean,
+	assumedFor: string | undefined,
+	dryRun: boolean,
+	ctx: Context,
+): void {
+	const messages = dryRun ? report.dryRun : report.done;
+	if (versionFromTag) {
+		const tag = `v${formatVersion(version)}`;
+		ctx.stdout.write(`${messages.versionFromTag(tag)}\n`);
+	}
+	if (assumedFor !== undefined)
+		ctx.stdout.write(`\n${messages.assumesNotGlobal(assumedFor)}\n`);
+}
+
 /**
  * Sets the version in the version files. For a release candidate it also
  * drafts release notes from what's under Unreleased, and for a release it
@@ -618,36 +675,18 @@ export async function release(
 	const retired = textSetting(config, "retired_on");
 	if (retired !== undefined) throw errors.releaseRetired(CONFIG_FILE, retired);
 	const versionFiles = await readVersionFiles(root, config);
-	const { files, current, versionFromTag } = versionFiles;
+	const { current, versionFromTag } = versionFiles;
 	const registries = await projectRegistries(config, root);
 	const packageName = packageWithCommand(versionFiles, registries);
 	if (options.installGlobally && packageName === undefined)
 		throw errors.noCommandToInstall();
 	const git = await readGit(root);
 	const version = await chooseVersion(versionArg, current, !git, ctx);
-
-	let installGlobally: boolean | undefined;
-	let assumedFor: string | undefined;
-	if (packageName !== undefined) {
-		installGlobally =
-			options.installGlobally || booleanSetting(config, "install_globally");
-		// Only a release's notes say how to install it, so nothing else needs this.
-		if (installGlobally === undefined && version.stage === "release") {
-			installGlobally = false;
-			assumedFor = packageName;
-		}
-	}
+	const install = chooseInstall(packageName, options, config, version);
+	const installGlobally = install.globally;
 
 	const plan = new Plan(root);
-	for (const { file, contents } of files) {
-		// bartleby.toml can hold the version too, and planSettings plans it.
-		if (file === CONFIG_FILE) continue;
-		plan.edit(
-			path.join(root, file),
-			contents(version),
-			report.setsVersion(writtenIn(file, version)),
-		);
-	}
+	planVersion(plan, versionFiles, version);
 	planSettings(
 		plan,
 		config,
@@ -694,12 +733,7 @@ export async function release(
 	}
 
 	await runPlan(plan, options, ctx);
-	const messages = options.dryRun ? report.dryRun : report.done;
-	if (versionFromTag) {
-		const tag = `v${formatVersion(version)}`;
-		ctx.stdout.write(`${messages.versionFromTag(tag)}\n`);
-	}
-	if (assumedFor !== undefined)
-		ctx.stdout.write(`\n${messages.assumesNotGlobal(assumedFor)}\n`);
-	if (!options.dryRun) printSteps(next, ctx);
+	const dryRun = options.dryRun ?? false;
+	reportAssumptions(version, versionFromTag, install.assumedFor, dryRun, ctx);
+	if (!dryRun) printSteps(next, ctx);
 }

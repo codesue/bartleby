@@ -12,7 +12,11 @@ import { BartlebyError, ProblemsFoundError } from "../errors.js";
 import { PAGE_FILE, README_FILE, readBytes, readIfExists } from "../files.js";
 import { pageIgnoredBy } from "../gitignore.js";
 import { compareHeadings } from "../headings.js";
-import { type FileWarning, readIgnored } from "../ignored.js";
+import {
+	type FileWarning,
+	type IgnoredWarnings,
+	readIgnored,
+} from "../ignored.js";
 import { projectLicense } from "../license.js";
 import { checks, errors, type Problem } from "../messages.js";
 import { packageVersion } from "../paths.js";
@@ -245,6 +249,84 @@ async function headingDifferences(
 	return lines;
 }
 
+/** Everything that would stop another command. `site` is what siteFindings found. */
+async function findProblems(
+	root: string,
+	page: string | undefined,
+	workflow: Workflow | undefined,
+	site: SiteFindings,
+	config: ProjectConfig,
+	ctx: Context,
+): Promise<Problem[]> {
+	const problems: Problem[] = [];
+	if (workflow?.isOlder)
+		problems.push(
+			checks.oldRange(PAGES_WORKFLOW, workflow.runs, packageVersion()),
+		);
+	problems.push(...(await pageProblems(root, page, workflow, config, ctx)));
+	problems.push(...site.problems);
+	problems.push(...(await publisherProblems(root)));
+	// A retired project's changelog ends with its Retired section.
+	const retired = textSetting(config, "retired_on") !== undefined;
+	const changelog = await readChangelog(root);
+	if (changelog && !retired && !hasUnreleased(changelog))
+		problems.push(checks.noUnreleased(CHANGELOG_FILE));
+	// A retired project gets no new releases.
+	if (!retired) problems.push(...(await releaseProblems(root, config)));
+	return problems;
+}
+
+/** Differences from Bartleby that the project doesn't ignore, and how to compare them. */
+interface Differences {
+	differences: FileWarning[];
+	comparisons: string[];
+}
+
+/** The planned files that aren't the same as the project's. */
+async function plannedDifferences(
+	plan: Plan,
+	ignored: IgnoredWarnings,
+): Promise<Differences> {
+	const files = await differingFiles(plan);
+	const differences = ignored.keep(
+		files.map((file) => checks.differentFile(file)),
+	);
+	if (differences.length === 0) return { differences, comparisons: [] };
+	const compare = checks.compareFiles(differences.map(({ file }) => file));
+	return { differences, comparisons: [compare] };
+}
+
+/** How the Pages workflow differs from Bartleby's, or why check can't compare it. */
+async function workflowDifferences(
+	root: string,
+	workflow: Workflow | undefined,
+	page: string | undefined,
+	ignored: IgnoredWarnings,
+): Promise<Differences> {
+	if (!workflow) {
+		// With no page, the workflow may publish something that isn't Bartleby's.
+		if (page === undefined) return { differences: [], comparisons: [] };
+		const reason = await notCompared(root);
+		const differences = reason ? ignored.keep([reason]) : [];
+		return { differences, comparisons: [] };
+	}
+	const differences: FileWarning[] = [];
+	const comparisons: string[] = [];
+	// With no page, there's already a problem that says to run add site.
+	if (page !== undefined && (await workflowDiffers(workflow))) {
+		differences.push(...ignored.keep([checks.differentFile(PAGES_WORKFLOW)]));
+		if (differences.length > 0)
+			comparisons.push(checks.compareWorkflow(PAGES_WORKFLOW, PAGE_FILE));
+	}
+	if (!workflow.hasRange)
+		differences.push(
+			...ignored.keep([
+				checks.noRange(PAGES_WORKFLOW, workflow.runs, currentRange()),
+			]),
+		);
+	return { differences, comparisons };
+}
+
 /**
  * Reports what's out of date or would stop another command, where the
  * project's own files don't agree, what's still to write, and how the project
@@ -263,57 +345,24 @@ export async function checkProject(ctx: Context) {
 	if (!isProject && plan.files.length === 0) throw errors.nothingToCheck();
 
 	const ignored = readIgnored(config, ctx);
-	const version = packageVersion();
-	const problems: Problem[] = [];
-	if (workflow?.isOlder)
-		problems.push(checks.oldRange(PAGES_WORKFLOW, workflow.runs, version));
-	problems.push(...(await pageProblems(root, page, workflow, config, ctx)));
 	const site = await siteFindings(root, page, config);
-	problems.push(...site.problems);
-	problems.push(...(await publisherProblems(root)));
-	// A retired project's changelog ends with its Retired section.
-	const retired = textSetting(config, "retired_on") !== undefined;
-	const changelog = await readChangelog(root);
-	if (changelog && !retired && !hasUnreleased(changelog))
-		problems.push(checks.noUnreleased(CHANGELOG_FILE));
-	// A retired project gets no new releases.
-	if (!retired) problems.push(...(await releaseProblems(root, config)));
-
+	const problems = await findProblems(root, page, workflow, site, config, ctx);
+	// The summary lists the ignored warnings in the order that keep counts them.
 	const mismatches = ignored.keep([
 		...(await fileDifferences(root, config)),
 		...site.differences,
 	]);
-
-	const files = await differingFiles(plan);
-	const differences = ignored.keep(
-		files.map((file) => checks.differentFile(file)),
-	);
-	const comparisons: string[] = [];
-	if (differences.length > 0)
-		comparisons.push(checks.compareFiles(differences.map(({ file }) => file)));
-	// With no page, there's already a problem that says to run add site.
-	if (workflow && page !== undefined && (await workflowDiffers(workflow))) {
-		const kept = ignored.keep([checks.differentFile(PAGES_WORKFLOW)]);
-		differences.push(...kept);
-		if (kept.length > 0)
-			comparisons.push(checks.compareWorkflow(PAGES_WORKFLOW, PAGE_FILE));
-	}
-	// With no page, the workflow may publish something that isn't Bartleby's.
-	if (!workflow && page !== undefined) {
-		const reason = await notCompared(root);
-		if (reason) differences.push(...ignored.keep([reason]));
-	}
-	if (workflow && !workflow.hasRange)
-		differences.push(
-			...ignored.keep([
-				checks.noRange(PAGES_WORKFLOW, workflow.runs, currentRange()),
-			]),
-		);
+	const planned = await plannedDifferences(plan, ignored);
+	const pages = await workflowDifferences(root, workflow, page, ignored);
 	const readme = await readIfExists(path.join(root, README_FILE), README_FILE);
-	differences.push(
+	const differences = [
+		...planned.differences,
+		...pages.differences,
 		...ignored.keep(await headingDifferences(root, readme, page, config)),
-	);
+	];
 	const summary = ignored.summary();
+
+	const version = packageVersion();
 	const found = problems.length + mismatches.length + differences.length;
 	const hasFiles =
 		plan.files.length > 0 ||
@@ -329,7 +378,7 @@ export async function checkProject(ctx: Context) {
 		[PAGE_FILE]: page,
 	});
 	unwritten.push(...site.unwritten);
-
+	const comparisons = [...planned.comparisons, ...pages.comparisons];
 	ctx.stdout.write(
 		`${checks.report(problems, unwritten, mismatches, differences, comparisons, summary, version)}\n`,
 	);

@@ -374,6 +374,131 @@ async function postValues(
 	return { title, description, tags };
 }
 
+/** What a draft about a subject is about, from --subject or a question. */
+async function subjectValue(flags: Flags, ctx: Context): Promise<string> {
+	if (flags.subject !== undefined) return flags.subject;
+	const answer = await ctx.prompter.text({
+		message: questions.subject,
+		flag: "--subject",
+		placeholder: questions.subjectHint,
+		validate: slugProblem,
+	});
+	return answer.trim();
+}
+
+/** What a draft says. Which values it has depends on its template and format. */
+interface DraftValues {
+	release?: Release;
+	farewell?: Farewell;
+	/** The title that a release or farewell starts with. */
+	defaultTitle?: string;
+	post?: Post;
+	subject?: string;
+}
+
+/** Gathers the values a draft needs, asking for any that weren't passed. */
+async function draftValues(
+	format: Format,
+	template: TemplateName,
+	flags: Flags,
+	config: ProjectConfig,
+	ctx: Context,
+): Promise<DraftValues> {
+	// No flag makes up for a missing changelog, so this comes before the flags.
+	let changelog: Changelog | undefined;
+	if (template === "release") changelog = await changelogToDraft(flags, ctx);
+	const latest = changelog && latestRelease(changelog);
+	await checkMissing(draftNeeds(format, template, flags, config), ctx, {
+		...projectOffers(flags, config, ctx.cwd),
+		"--release-version": () =>
+			latest ? { value: latest, from: CHANGELOG_FILE } : undefined,
+	});
+
+	const values: DraftValues = {};
+	if (changelog) {
+		const release = await releaseValues(changelog, flags, config, ctx);
+		values.release = release;
+		values.defaultTitle = `${release.name} ${release.version}`;
+	}
+	if (template === "farewell") {
+		const farewell = await farewellValues(flags, config, ctx);
+		values.farewell = farewell;
+		values.defaultTitle = questions.farewellTitle(farewell.name);
+	}
+	const isAboutProject = values.release || values.farewell;
+	if (format === "post")
+		values.post = await postValues(flags, values.defaultTitle, ctx);
+	else if (!isAboutProject) values.subject = await subjectValue(flags, ctx);
+	return values;
+}
+
+/** Where a draft goes, as an absolute path. `out` is the directory from --out. */
+function draftFile(
+	format: Format,
+	{ release, farewell, post, subject }: DraftValues,
+	out: string | undefined,
+	cwd: string,
+): string {
+	let directory = path.resolve(cwd, DRAFTS_DIRECTORY);
+	if (release) directory = path.join(directory, release.version);
+	if (farewell) directory = path.resolve(cwd, FAREWELL_DIRECTORY);
+	const extension = EXTENSIONS[format];
+	if (post) {
+		if (out !== undefined) directory = path.resolve(cwd, out);
+		return path.join(directory, `${slugify(post.title)}.${extension}`);
+	}
+	if (subject)
+		return path.join(directory, `${slugify(subject)}-${format}.${extension}`);
+	return path.join(directory, `${format}.${extension}`);
+}
+
+function renderDraft(
+	format: Format,
+	template: TemplateName,
+	date: string,
+	{ release, farewell, defaultTitle, post, subject }: DraftValues,
+): Promise<string> {
+	const project = release ?? farewell;
+	return render(`draft/${format}.${EXTENSIONS[format]}.njk`, {
+		template,
+		title: post?.title ?? subject ?? defaultTitle,
+		subject: subject ?? null,
+		date,
+		description: post?.description ?? null,
+		tags: post?.tags ?? [],
+		name: project?.name ?? null,
+		repository: project?.repository ?? null,
+		version: release?.version ?? null,
+		summary: release ? draftSummary(release.changes, format) : null,
+		link: release?.link ?? null,
+		releases: farewell?.releases ?? null,
+	});
+}
+
+/** Warns about a description or a microblog post in `file` that's over its limit. */
+function warnTooLong(
+	format: Format,
+	file: string,
+	post: Post | undefined,
+	contents: string,
+	ctx: Context,
+): void {
+	if (post) {
+		const length = [...post.description].length;
+		if (length > DESCRIPTION_LIMIT)
+			ctx.stderr.write(
+				`${warnings.longDescription(file, length, DESCRIPTION_LIMIT)}\n`,
+			);
+	}
+	if (format === "microblog") {
+		const length = characterCount(contents.trim());
+		if (length > MICROBLOG_LIMIT)
+			ctx.stderr.write(
+				`${warnings.longMicroblog(file, length, MICROBLOG_LIMIT)}\n`,
+			);
+	}
+}
+
 /**
  * Writes one draft: a post to .bartleby/drafts/<slug>.md (or <out>/<slug>.md),
  * a microblog post or newsletter about a subject to
@@ -389,71 +514,12 @@ export async function draft(
 ) {
 	const flags = checkFlags(options, ctx);
 	const config = await readProjectConfig(ctx.cwd);
-	// No flag makes up for a missing changelog, so this comes before the flags.
-	let changelog: Changelog | undefined;
-	if (template === "release") changelog = await changelogToDraft(flags, ctx);
-	const latest = changelog && latestRelease(changelog);
-	await checkMissing(draftNeeds(format, template, flags, config), ctx, {
-		...projectOffers(flags, config, ctx.cwd),
-		"--release-version": () =>
-			latest ? { value: latest, from: CHANGELOG_FILE } : undefined,
-	});
-	const release = changelog
-		? await releaseValues(changelog, flags, config, ctx)
-		: undefined;
-	const farewell =
-		template === "farewell"
-			? await farewellValues(flags, config, ctx)
-			: undefined;
-	const project = release ?? farewell;
-
-	let defaultTitle: string | undefined;
-	if (release) defaultTitle = `${release.name} ${release.version}`;
-	if (farewell) defaultTitle = questions.farewellTitle(farewell.name);
-	let post: Post | undefined;
-	let subject: string | undefined;
-	if (format === "post") post = await postValues(flags, defaultTitle, ctx);
-	else if (!project)
-		subject =
-			flags.subject ??
-			(
-				await ctx.prompter.text({
-					message: questions.subject,
-					flag: "--subject",
-					placeholder: questions.subjectHint,
-					validate: slugProblem,
-				})
-			).trim();
-
-	const drafts = path.resolve(ctx.cwd, DRAFTS_DIRECTORY);
-	let directory = drafts;
-	if (release) directory = path.join(drafts, release.version);
-	if (farewell) directory = path.resolve(ctx.cwd, FAREWELL_DIRECTORY);
-	const extension = EXTENSIONS[format];
-	let file = path.join(directory, `${format}.${extension}`);
-	if (subject)
-		file = path.join(directory, `${slugify(subject)}-${format}.${extension}`);
-	if (post) {
-		const out =
-			flags.out === undefined ? directory : path.resolve(ctx.cwd, flags.out);
-		file = path.join(out, `${slugify(post.title)}.${extension}`);
-	}
-	const contents = await render(`draft/${format}.${extension}.njk`, {
-		template,
-		title: post?.title ?? subject ?? defaultTitle,
-		subject: subject ?? null,
-		date: flags.date,
-		description: post?.description ?? null,
-		tags: post?.tags ?? [],
-		name: project?.name ?? null,
-		repository: project?.repository ?? null,
-		version: release?.version ?? null,
-		summary: release ? draftSummary(release.changes, format) : null,
-		link: release?.link ?? null,
-		releases: farewell?.releases ?? null,
-	});
+	const values = await draftValues(format, template, flags, config, ctx);
+	const file = draftFile(format, values, flags.out, ctx.cwd);
+	const contents = await renderDraft(format, template, flags.date, values);
 
 	const plan = new Plan(ctx.cwd).write(file, contents);
+	const project = values.release ?? values.farewell;
 	if (project) {
 		const settings = updateConfig(config, {
 			name: project.name,
@@ -462,26 +528,13 @@ export async function draft(
 		if (settings.changed.length > 0)
 			plan.update(CONFIG_FILE, settings.contents, settings.changed);
 	}
-	const inDrafts = isInside(drafts, file);
+	const inDrafts = isInside(path.resolve(ctx.cwd, DRAFTS_DIRECTORY), file);
 	if (inDrafts) await planBartlebyIgnore(plan, ctx.cwd);
 
 	const outcomes = await runPlan(plan, options, ctx);
 	if (project)
 		await warnReadmeMismatch(config, project, outcomes, options, ctx);
-	if (post) {
-		const length = [...post.description].length;
-		if (length > DESCRIPTION_LIMIT)
-			ctx.stderr.write(
-				`${warnings.longDescription(plan.display(file), length, DESCRIPTION_LIMIT)}\n`,
-			);
-	}
-	if (format === "microblog") {
-		const length = characterCount(contents.trim());
-		if (length > MICROBLOG_LIMIT)
-			ctx.stderr.write(
-				`${warnings.longMicroblog(plan.display(file), length, MICROBLOG_LIMIT)}\n`,
-			);
-	}
+	warnTooLong(format, plan.display(file), values.post, contents, ctx);
 	const written = outcomes.some(
 		(outcome) =>
 			outcome.file.path === file &&

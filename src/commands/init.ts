@@ -8,7 +8,11 @@ import {
 	updateConfig,
 } from "../config.js";
 import type { Context } from "../context.js";
-import { type NamedLicense, projectDetails } from "../details.js";
+import {
+	type NamedLicense,
+	type ProjectDetails,
+	projectDetails,
+} from "../details.js";
 import { exists, PAGE_DIRECTORY, PAGE_FILE, README_FILE } from "../files.js";
 import { pageIgnoredBy, planSiteIgnore } from "../gitignore.js";
 import {
@@ -20,6 +24,7 @@ import {
 } from "../inputs.js";
 import {
 	type KnownLicense,
+	type License,
 	licenseByName,
 	licenseFromFlag,
 	licenseInFile,
@@ -28,7 +33,7 @@ import {
 } from "../license.js";
 import { errors, listWords, questions, report, warnings } from "../messages.js";
 import { type Outcome, Plan, runAddPlan, type WriteOptions } from "../plan.js";
-import { parseRegistries } from "../registries.js";
+import { parseRegistries, type Registry } from "../registries.js";
 import { printSteps, type Step } from "../steps.js";
 import { parseTopics, topicsValue } from "../topics.js";
 import { PAGES_WORKFLOW } from "../workflows.js";
@@ -75,6 +80,7 @@ import { warnReadmeMismatch } from "./readme-mismatch.js";
 import {
 	descriptionStep,
 	existingProjectSteps,
+	type RepositoryDetails,
 	repositoryDetails,
 } from "./repository.js";
 
@@ -343,139 +349,215 @@ async function keepsOwnFiles(
 	return false;
 }
 
-/**
- * Adds Bartleby to an existing project: any of the README, changelog, GitHub
- * files, project page, and docs, with bartleby.toml. Its questions offer what
- * the project's files say, and it asks them all before it writes anything.
- */
-export async function initProject(options: InitOptions, ctx: Context) {
-	const root = ctx.cwd;
-	const config: ProjectConfig = await readProjectConfig(root);
-	// Check the flags before asking anything.
-	let newLicense: KnownLicense | undefined;
+/** Checks the flags' values before anything is asked. Returns the license from --license. */
+async function checkValues(
+	options: InitOptions,
+	root: string,
+): Promise<KnownLicense | undefined> {
+	let license: KnownLicense | undefined;
 	if (options.license !== undefined) {
-		newLicense = licenseFromFlag(options.license);
-		await checkLicenseFlag(root, newLicense);
+		license = licenseFromFlag(options.license);
+		await checkLicenseFlag(root, license);
 	}
 	if (options.registries !== undefined) parseRegistries(options.registries);
 	if (options.topics !== undefined) parseTopics(options.topics);
 	await checkSiteFlags(options);
+	return license;
+}
 
+/** What to add, with the project page if the docs need one. Empty if nothing was chosen. */
+async function chooseWithPage(
+	options: InitOptions,
+	root: string,
+	config: ProjectConfig,
+	ctx: Context,
+): Promise<Choice[]> {
 	const chosen = await chooseWhat(options.add, root, config, ctx);
-	if (chosen.length === 0) {
-		ctx.stdout.write(`${report.nothingChosen}\n`);
-		return;
-	}
+	if (chosen.length === 0) return [];
 	const addsPage = await docsNeedPage(root, chosen);
 	if (addsPage) chosen.push("site");
 	checkFlags(options, chosen);
 	if (addsPage) ctx.stdout.write(`${report.docsAddPage}\n`);
-	const has = (choice: Choice) => chosen.includes(choice);
-	if (has("site")) {
-		const ignoredBy = await pageIgnoredBy(root);
-		if (ignoredBy.length > 0)
-			ctx.stderr.write(`${warnings.pageIgnored(ignoredBy)}\n`);
-	}
+	return chosen;
+}
 
-	const details = await projectDetails(root);
-	const existingLicense = await projectLicense(config, root);
-	const mentionsLicense = has("readme") || has("github");
-	const hasLicense = Boolean(newLicense || existingLicense);
-	// The license that package.json or pyproject.toml names, with no file for it.
+/** Warns if .gitignore leaves the project page out of git. */
+async function warnPageIgnored(root: string, ctx: Context): Promise<void> {
+	const ignoredBy = await pageIgnoredBy(root);
+	if (ignoredBy.length > 0)
+		ctx.stderr.write(`${warnings.pageIgnored(ignoredBy)}\n`);
+}
+
+interface Licenses {
+	/** The license that the new files say the project has. */
+	license: License | undefined;
+	/** The one from --license or the question, which bartleby.toml saves. */
+	added: KnownLicense | undefined;
+	/** The one to write LICENSE for, when the project has no license file. */
+	toWrite: KnownLicense | undefined;
+	/** The one that package.json or pyproject.toml names, with no file for it. */
+	named: NamedLicense | undefined;
+}
+
+/**
+ * Works out the project's license. Asks about one that package.json or
+ * pyproject.toml names with no file for it, if a file being added says which
+ * license the project has. Undefined if you choose to add a license file first.
+ */
+async function chooseLicenses(
+	fromFlag: KnownLicense | undefined,
+	chosen: Choice[],
+	details: ProjectDetails,
+	config: ProjectConfig,
+	root: string,
+	ctx: Context,
+): Promise<Licenses | undefined> {
+	const existing = await projectLicense(config, root);
+	const mentionsLicense =
+		chosen.includes("readme") || chosen.includes("github");
+	const hasLicense = Boolean(fromFlag || existing);
 	const named = mentionsLicense && !hasLicense ? details.license : undefined;
+	let added = fromFlag;
 	if (named && ctx.prompter.interactive) {
 		const known = licenseByName(named.name);
-		if (known) newLicense = await offerLicense(named, known, ctx);
-		else if (!(await continueUnlicensed(named, ctx))) {
-			ctx.stdout.write(`${report.licenseFirst}\n`);
-			return;
-		}
+		if (known) added = await offerLicense(named, known, ctx);
+		else if (!(await continueUnlicensed(named, ctx))) return undefined;
 	}
-	const license = newLicense ?? existingLicense;
-	let licenseToWrite: KnownLicense | undefined;
-	if (!(await licenseInFile(root))) licenseToWrite = newLicense;
-	const addsLicense = licenseToWrite !== undefined;
-	await checkMissing(
-		initNeeds(options, config, chosen, addsLicense),
-		ctx,
-		projectOffers(options, config, root, details),
-	);
+	let toWrite: KnownLicense | undefined;
+	if (!(await licenseInFile(root))) toWrite = added;
+	return { license: added ?? existing, added, toWrite, named };
+}
 
-	const settings: Settings = {};
-	let readme: ReadmeValues | undefined;
-	let site: SiteValues | undefined;
-	if (has("site")) {
-		site = await siteValues(options, config, root, ctx, details);
-		readme = site.readme;
-		Object.assign(settings, siteSettings(site));
-	} else if (has("readme")) {
-		readme = await readmeValues(options, config, root, ctx, details);
-		Object.assign(settings, readme);
-	} else if (has("changelog") || has("docs")) {
-		settings.name = await nameValue(options.name, config, root, ctx, details);
+/** What init is adding, and the project it's adding it to. */
+interface Adding {
+	root: string;
+	config: ProjectConfig;
+	options: InitOptions;
+	chosen: Choice[];
+	details: ProjectDetails;
+	licenses: Licenses;
+}
+
+/** The values for the new files, and the settings to save. */
+interface InitValues {
+	settings: Settings;
+	/** The README's values, which the project page uses too. */
+	readme?: ReadmeValues;
+	site?: SiteValues;
+	docs?: DocsValues;
+	registries: Registry[];
+}
+
+/** The values that the README and the project page share, or only the name if neither is being added. */
+async function mainValues(
+	{ root, config, options, chosen, details }: Adding,
+	ctx: Context,
+): Promise<InitValues> {
+	if (chosen.includes("site")) {
+		const site = await siteValues(options, config, root, ctx, details);
+		const settings = { ...siteSettings(site) };
+		return { settings, readme: site.readme, site, registries: [] };
 	}
-	let docs: DocsValues | undefined;
-	if (has("docs")) {
+	if (chosen.includes("readme")) {
+		const readme = await readmeValues(options, config, root, ctx, details);
+		return { settings: { ...readme }, readme, registries: [] };
+	}
+	const settings: Settings = {};
+	if (chosen.includes("changelog") || chosen.includes("docs"))
+		settings.name = await nameValue(options.name, config, root, ctx, details);
+	return { settings, registries: [] };
+}
+
+/** Gathers every value that what's being added needs, asking for any that are missing. */
+async function initValues(adding: Adding, ctx: Context): Promise<InitValues> {
+	const { root, config, options, chosen, details, licenses } = adding;
+	const values = await mainValues(adding, ctx);
+	const { settings, readme, site } = values;
+	if (chosen.includes("docs")) {
 		const directory = docsDirectory(config);
 		const name = settings.name ?? "";
 		const summary =
 			readme?.summary ?? (await summaryValue(options.summary, config, ctx));
-		docs = { directory, name, summary };
+		values.docs = { directory, name, summary };
 		settings.summary = summary;
 		settings.docs_directory = directory;
 	}
-	if (licenseToWrite && !readme)
+	if (licenses.toWrite && !readme)
 		settings.author = await authorValue(options.author, config, ctx, details);
-	if (has("github") && !site)
+	const addsGithub = chosen.includes("github");
+	if (addsGithub && !site)
 		settings.repository = await repositoryValue(
 			options.repository,
 			config,
 			root,
 			ctx,
 		);
-	const usesRegistries = has("changelog") || has("github");
-	const registries = usesRegistries
-		? await registriesValue(options.registries, config, root, ctx)
-		: [];
-	if (usesRegistries) settings.registries = registries;
-	if (has("github"))
+	if (addsGithub || chosen.includes("changelog")) {
+		values.registries = await registriesValue(
+			options.registries,
+			config,
+			root,
+			ctx,
+		);
+		settings.registries = values.registries;
+	}
+	if (addsGithub)
 		settings.topics = await topicsValue(
 			options.topics,
 			config,
 			ctx,
 			details.keywords,
 		);
-	settings.license = newLicense?.id;
-	const usesRepository = has("github") || has("site");
-	const github = usesRepository
-		? repositoryDetails(config, settings)
-		: undefined;
+	settings.license = licenses.added?.id;
+	return values;
+}
 
+interface InitPlan {
+	plan: Plan;
+	/** The settings that change in bartleby.toml. */
+	changed: string[];
+	/** True if someone deleted the Pages workflow, so the plan leaves it out. */
+	leavesOut: boolean;
+}
+
+/** Plans everything init writes, with bartleby.toml last. */
+async function planInit(
+	{ root, config, chosen, licenses }: Adding,
+	{ settings, readme, site, docs, registries }: InitValues,
+	ctx: Context,
+): Promise<InitPlan> {
+	const { license, toWrite } = licenses;
 	const plan = new Plan(root);
-	if (has("readme") && readme)
+	if (chosen.includes("readme") && readme)
 		plan.write(README_FILE, await renderReadme(readme, license, ctx));
-	if (has("changelog"))
+	if (chosen.includes("changelog"))
 		await planChangelog(plan, root, settings.name ?? "", registries);
-	if (licenseToWrite)
-		await planLicense(plan, root, licenseToWrite, settings.author ?? "", ctx);
+	if (toWrite)
+		await planLicense(plan, root, toWrite, settings.author ?? "", ctx);
 	const leavesOut =
 		site !== undefined && (await deletedWorkflow(config, site.siteUrl, root));
 	if (site) await planSite(plan, root, site, leavesOut);
 	if (docs) await planDocs(plan, root, docs);
-	if (has("github")) await planGithub(plan, root, registries, license);
-	if (has("site")) await planSiteIgnore(plan, root);
-	const saved = updateConfig(config, settings);
-	plan.update(CONFIG_FILE, saved.contents, saved.changed);
-	if (has("github")) await warnOtherPublishers(root, registries, ctx);
+	if (chosen.includes("github"))
+		await planGithub(plan, root, registries, license);
+	if (site) await planSiteIgnore(plan, root);
+	const { contents, changed } = updateConfig(config, settings);
+	plan.update(CONFIG_FILE, contents, changed);
+	return { plan, changed, leavesOut };
+}
 
-	const outcomes = await runAddPlan(plan, options, ctx);
-	if (leavesOut) reportLeftOut(options.dryRun ?? false, ctx);
-	await warnReadmeMismatch(config, settings, outcomes, options, ctx);
-	if (named && !ctx.prompter.interactive)
-		warnNoLicenseFile(named, outcomes, options.dryRun ?? false, ctx);
-	if (options.dryRun) return;
-	const skipped = outcomes.some(({ status }) => status.startsWith("skip"));
-	const { changed } = saved;
+/**
+ * What to do after init: describe the project on GitHub, publish the page,
+ * write the docs, and check the files the project kept. `github` is undefined
+ * unless the project is on GitHub and init is adding something that uses it.
+ */
+async function initSteps(
+	{ root, config, chosen }: Adding,
+	{ readme, site, docs, registries }: InitValues,
+	github: RepositoryDetails | undefined,
+	{ changed, leavesOut }: InitPlan,
+	outcomes: Outcome[],
+): Promise<(Step | undefined)[]> {
 	const steps: (Step | undefined)[] = [];
 	if (github)
 		steps.push(...(await existingProjectSteps(github, changed, root)));
@@ -488,14 +570,70 @@ export async function initProject(options: InitOptions, ctx: Context) {
 		);
 	else if (isOnGithub) steps.push(await lockStep(outcomes, root));
 	if (site && leavesOut) steps.push(restoreStep(site.repository));
-	const newPage = has("site") && wroteNewWorkflow(outcomes, root);
-	if (has("github") && wroteNewPublishWorkflow(outcomes, root))
+	if (chosen.includes("github") && wroteNewPublishWorkflow(outcomes, root))
 		steps.push(report.publishNext(registries));
 	const isFirst = !steps.some(Boolean);
 	const forDocs = docs ? docsSteps(root, docs, changed, outcomes, isFirst) : [];
 	steps.push(...forDocs);
 	// The steps for the docs end with how to preview both.
+	const newPage = site !== undefined && wroteNewWorkflow(outcomes, root);
 	if (newPage && forDocs.length === 0) steps.push(report.previewPage);
+	const skipped = outcomes.some(({ status }) => status.startsWith("skip"));
 	if (await keepsOwnFiles(root, chosen, skipped)) steps.push(report.checkNext);
-	printSteps(steps, ctx);
+	return steps;
+}
+
+/**
+ * Adds Bartleby to an existing project: any of the README, changelog, GitHub
+ * files, project page, and docs, with bartleby.toml. Its questions offer what
+ * the project's files say, and it asks them all before it writes anything.
+ */
+export async function initProject(options: InitOptions, ctx: Context) {
+	const root = ctx.cwd;
+	const config: ProjectConfig = await readProjectConfig(root);
+	const fromFlag = await checkValues(options, root);
+	const chosen = await chooseWithPage(options, root, config, ctx);
+	if (chosen.length === 0) {
+		ctx.stdout.write(`${report.nothingChosen}\n`);
+		return;
+	}
+	const addsSite = chosen.includes("site");
+	const addsGithub = chosen.includes("github");
+	if (addsSite) await warnPageIgnored(root, ctx);
+
+	const details = await projectDetails(root);
+	const licenses = await chooseLicenses(
+		fromFlag,
+		chosen,
+		details,
+		config,
+		root,
+		ctx,
+	);
+	if (!licenses) {
+		ctx.stdout.write(`${report.licenseFirst}\n`);
+		return;
+	}
+	await checkMissing(
+		initNeeds(options, config, chosen, licenses.toWrite !== undefined),
+		ctx,
+		projectOffers(options, config, root, details),
+	);
+
+	const adding = { root, config, options, chosen, details, licenses };
+	const values = await initValues(adding, ctx);
+	const { settings, registries } = values;
+	const github =
+		addsGithub || addsSite ? repositoryDetails(config, settings) : undefined;
+	const planned = await planInit(adding, values, ctx);
+	if (addsGithub) await warnOtherPublishers(root, registries, ctx);
+
+	const dryRun = options.dryRun ?? false;
+	const outcomes = await runAddPlan(planned.plan, options, ctx);
+	if (planned.leavesOut) reportLeftOut(dryRun, ctx);
+	await warnReadmeMismatch(config, settings, outcomes, options, ctx);
+	if (licenses.named && !ctx.prompter.interactive)
+		warnNoLicenseFile(licenses.named, outcomes, dryRun, ctx);
+	if (dryRun) return;
+	printSteps(await initSteps(adding, values, github, planned, outcomes), ctx);
 }

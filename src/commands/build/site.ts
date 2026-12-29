@@ -383,53 +383,39 @@ async function reportLeftOut(
 	}
 }
 
-/**
- * Builds the project page into _site/: index.html from site/index.md and
- * site/head.html, with bartleby.css, fonts.css, the fonts, copy-buttons.js, the
- * favicons, and the social preview, a 404.html unless site/ has one, the docs if
- * the project has any, and a copy of every other file in site/. At the end,
- * names each page that the docs leave out, with the links to it. Stops if any
- * links are broken, after it has found them all. Leaves out the warnings that
- * bartleby.toml says to ignore, and says how many.
- * Replaces files in _site/ without asking, because nobody edits them, and warns
- * about any it didn't write.
- */
-export async function buildSite(options: WriteOptions, ctx: Context) {
-	const root = ctx.cwd;
-	const config = await readProjectConfig(root);
-	const source = await readPage(root);
-	const title = parsePage(source)?.title;
-	if (title === undefined) throw errors.noSiteTitle(PAGE_FILE);
-	const missing = missingPageSettings(config);
-	if (missing.length > 0) throw errors.missingSettings(CONFIG_FILE, missing);
-	// Never ask, so the Pages workflow can't stall on a question.
-	const prompter = new NonInteractivePrompter();
-	const values = await pageSettings(config, title, { ...ctx, prompter });
-
-	const ignored = readIgnored(config, ctx);
-	const empty = emptySections(source);
-	if (empty.length > 0)
-		ctx.stderr.write(`${warnings.emptySections(PAGE_FILE, empty)}\n`);
-
-	const { tokens, files, leftOut, docs, docsProblems, docsPages, site } =
-		await readSite(root, config, source, values.repository);
+/** Stops the build if there's a problem in the docs' contents or any link is broken. */
+async function checkSource(
+	{ docs, docsProblems, leftOut, site }: SiteSource,
+	ignored: IgnoredWarnings,
+	ctx: Context,
+): Promise<void> {
 	const [docsProblem] = docsProblems;
 	if (docsProblem) throw docsProblem;
 	for (const file of leftOut)
 		ctx.stderr.write(`${warnings.linkLeftOut(shownInSite(file))}\n`);
-	if (site.broken.length > 0) {
-		// Nothing gets written, so this says what the build would leave out.
-		if (docs) await reportLeftOut(docs, site, true, ignored, ctx);
-		reportIgnored(ignored, ctx);
-		throw errors.brokenLinks(site.broken);
-	}
+	if (site.broken.length === 0) return;
+	// Nothing gets written, so this says what the build would leave out.
+	if (docs) await reportLeftOut(docs, site, true, ignored, ctx);
+	reportIgnored(ignored, ctx);
+	throw errors.brokenLinks(site.broken);
+}
 
-	const head = await readIfExists(path.join(root, HEAD_FILE), HEAD_FILE);
-	const version = await projectVersion(root, config);
+type PageValues = Awaited<ReturnType<typeof pageSettings>>;
+
+/** True for an accent such as moss, and false for a custom color such as #8db872. */
+function isNamed(accent: string): boolean {
+	return !accent.startsWith("#");
+}
+
+/** What the templates for the project page, the docs, and 404.html have in common. */
+function sharedValues(
+	title: string,
+	values: PageValues,
+	version: string | undefined,
+) {
 	const { accent } = values.icon;
-	const named = !accent.setting.startsWith("#");
-	// What the project page and the docs have in common.
-	const shared = {
+	const named = isNamed(accent.setting);
+	return {
 		tagline: values.tagline,
 		socialPreview: {
 			url: new URL(SOCIAL_PREVIEW.file, values.siteUrl).href,
@@ -445,8 +431,18 @@ export async function buildSite(options: WriteOptions, ctx: Context) {
 		releaseLink: version ? releasePage(values.repository, version) : null,
 		bartlebyVersion: packageVersion(),
 	};
-	const out = path.join(root, SITE_DIRECTORY);
-	const plan = new Plan(root);
+}
+
+/** Plans index.html, and 404.html unless site/ has one. `head` is site/head.html, if there is one. */
+async function planPages(
+	plan: Plan,
+	out: string,
+	{ tokens, files, docs }: SiteSource,
+	title: string,
+	siteUrl: string,
+	head: string | undefined,
+	shared: ReturnType<typeof sharedValues>,
+): Promise<void> {
 	// The same page as before, now with the links it has on the site.
 	const page = toPage(tokens);
 	if (!page) throw errors.noSiteTitle(PAGE_FILE);
@@ -454,48 +450,58 @@ export async function buildSite(options: WriteOptions, ctx: Context) {
 		...shared,
 		page,
 		...introParts(page),
-		url: values.siteUrl,
+		url: siteUrl,
 		head: head?.trim() || null,
 	});
-
 	plan.write(path.join(out, "index.html"), html);
+
 	// A project's own 404.html is copied with the other files in site/.
-	if (!files.includes(NOT_FOUND_FILE)) {
-		const notFound = await renderHtml("site/404.html.njk", {
-			...shared,
-			name: title,
-			base: sitePath(values.siteUrl),
-			hasDocs: docs !== undefined,
-		});
-		plan.write(path.join(out, NOT_FOUND_FILE), notFound);
-	}
-	await planStyles(plan, out);
+	if (files.includes(NOT_FOUND_FILE)) return;
+	const notFound = await renderHtml("site/404.html.njk", {
+		...shared,
+		name: title,
+		base: sitePath(siteUrl),
+		hasDocs: docs !== undefined,
+	});
+	plan.write(path.join(out, NOT_FOUND_FILE), notFound);
+}
+
+/** Plans the favicons and the social preview, warning first about an accent that's hard to read. */
+async function planImages(
+	plan: Plan,
+	out: string,
+	title: string,
+	{ icon, tagline, siteUrl }: PageValues,
+	ignored: IgnoredWarnings,
+	ctx: Context,
+): Promise<void> {
+	const { accent, font } = icon;
 	const lowContrast = lowContrastWarning(
 		accent,
 		contrastFixes.rebuild(CONFIG_FILE),
 	);
 	if (lowContrast)
 		warn({ name: "low-contrast", text: lowContrast }, ignored, ctx);
-	planIcon(plan, out, values.icon);
+	planIcon(plan, out, icon);
+	const named = isNamed(accent.setting);
 	await planSocialPreview(
 		plan,
 		out,
-		{
-			name: title,
-			tagline: values.tagline,
-			address: shownAddress(values.siteUrl),
-		},
+		{ name: title, tagline, address: shownAddress(siteUrl) },
 		{ accent: accent.setting, named },
-		values.icon.font,
+		font,
 		ignored,
 		ctx,
 	);
+}
 
-	if (docs) {
-		const docsValues = { ...shared, name: title, siteUrl: values.siteUrl };
-		await planDocs(plan, out, docs, docsPages, site, docsValues, ctx);
-	}
-
+/** Plans a copy of each of these files in site/. Fails on one with the name of a file the build writes. */
+async function planCopies(
+	plan: Plan,
+	root: string,
+	out: string,
+	files: string[],
+): Promise<void> {
 	const written = new Set(plan.files.map((file) => file.path));
 	for (const file of files) {
 		const target = path.join(out, file);
@@ -509,6 +515,53 @@ export async function buildSite(options: WriteOptions, ctx: Context) {
 		const source = path.join(root, PAGE_DIRECTORY, file);
 		plan.write(target, await readBytes(source, shown));
 	}
+}
+
+/**
+ * Builds the project page into _site/: index.html from site/index.md and
+ * site/head.html, with bartleby.css, fonts.css, the fonts, copy-buttons.js, the
+ * favicons, and the social preview, a 404.html unless site/ has one, the docs if
+ * the project has any, and a copy of every other file in site/. At the end,
+ * names each page that the docs leave out, with the links to it. Stops if any
+ * links are broken, after it has found them all. Leaves out the warnings that
+ * bartleby.toml says to ignore, and says how many.
+ * Replaces files in _site/ without asking, because nobody edits them, and warns
+ * about any it didn't write.
+ */
+export async function buildSite(options: WriteOptions, ctx: Context) {
+	const root = ctx.cwd;
+	const config = await readProjectConfig(root);
+	const markdownText = await readPage(root);
+	const title = parsePage(markdownText)?.title;
+	if (title === undefined) throw errors.noSiteTitle(PAGE_FILE);
+	const missing = missingPageSettings(config);
+	if (missing.length > 0) throw errors.missingSettings(CONFIG_FILE, missing);
+	// Never ask, so the Pages workflow can't stall on a question.
+	const prompter = new NonInteractivePrompter();
+	const values = await pageSettings(config, title, { ...ctx, prompter });
+	const { repository, siteUrl } = values;
+
+	const ignored = readIgnored(config, ctx);
+	const empty = emptySections(markdownText);
+	if (empty.length > 0)
+		ctx.stderr.write(`${warnings.emptySections(PAGE_FILE, empty)}\n`);
+	const source = await readSite(root, config, markdownText, repository);
+	await checkSource(source, ignored, ctx);
+	const { files, docs, docsPages, site } = source;
+
+	const head = await readIfExists(path.join(root, HEAD_FILE), HEAD_FILE);
+	const version = await projectVersion(root, config);
+	const shared = sharedValues(title, values, version);
+	const out = path.join(root, SITE_DIRECTORY);
+	const plan = new Plan(root);
+	await planPages(plan, out, source, title, siteUrl, head, shared);
+	await planStyles(plan, out);
+	await planImages(plan, out, title, values, ignored, ctx);
+	if (docs) {
+		const docsValues = { ...shared, name: title, siteUrl };
+		await planDocs(plan, out, docs, docsPages, site, docsValues, ctx);
+	}
+	await planCopies(plan, root, out, files);
 
 	const outcomes = await runPlan(
 		plan,

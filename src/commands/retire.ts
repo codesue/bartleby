@@ -7,6 +7,7 @@ import path from "node:path";
 import {
 	addRetired,
 	CHANGELOG_FILE,
+	type Changelog,
 	latestRelease,
 	listsUnreleased,
 	readChangelog,
@@ -51,7 +52,7 @@ import { projectRegistries, savedRegistries } from "../registries.js";
 import { formatVersion, parseVersion, releaseBranch } from "../semver.js";
 import { shellQuote } from "../shell.js";
 import { headings } from "../site.js";
-import { planSteps, printSteps } from "../steps.js";
+import { planSteps, printSteps, type Step } from "../steps.js";
 import { render, renderHtml } from "../templates.js";
 import { readPackageJson, readPyproject } from "../versions.js";
 import { PAGES_WORKFLOW } from "../workflows.js";
@@ -268,23 +269,20 @@ function addNotice(text: string, notice: string, tagline?: string): string {
 }
 
 /**
- * Adds the retirement notice to README.md and site/index.md, adds a Retired
- * section to CHANGELOG.md, and saves the date, the final release, and the
- * alternative in bartleby.toml. Then prints the steps that publish the page,
- * on GitHub Pages or another host, and archive the repository, and saves them
- * beside the farewell drafts.
+ * Fails if the project is retired already, if it isn't on main, or if its
+ * Pages workflow runs a Bartleby whose bartleby.css has no styles for the
+ * notice. Returns the project's git state.
  */
-export async function retire(options: RetireOptions, ctx: Context) {
-	const root = ctx.cwd;
-	const flags = checkFlags(options, ctx);
-	const config = await readProjectConfig(root);
+async function checkCanRetire(
+	root: string,
+	config: ProjectConfig,
+): Promise<GitState | undefined> {
 	const retired = textSetting(config, "retired_on");
 	if (retired !== undefined) throw errors.alreadyRetired(CONFIG_FILE, retired);
 
 	const git = await readGit(root);
 	if (git && git.branch !== "main") throw errors.retireOffMain(git.branch);
 
-	// The page needs a Bartleby whose bartleby.css styles the notice.
 	const workflow = await readWorkflow(root, "retire");
 	if (workflow?.isOlder)
 		throw errors.oldRangeToRetire(
@@ -292,20 +290,42 @@ export async function retire(options: RetireOptions, ctx: Context) {
 			workflow.runs,
 			packageVersion(),
 		);
+	return git;
+}
 
+/** The files that say a project is retired. A project has at least one. */
+interface NoticeFiles {
+	readme: string | undefined;
+	page: string | undefined;
+	changelog: Changelog | undefined;
+}
+
+async function readNoticeFiles(root: string): Promise<NoticeFiles> {
 	const readme = await readIfExists(path.join(root, README_FILE), README_FILE);
 	const page = await readIfExists(path.join(root, PAGE_FILE), PAGE_FILE);
 	const changelog = await readChangelog(root);
 	if (readme === undefined && page === undefined && !changelog)
 		throw errors.nothingToRetire();
-	const keepsUnreleased = changelog !== undefined && listsUnreleased(changelog);
-	if (keepsUnreleased && ctx.prompter.interactive) {
-		if (!(await retireAnyway(ctx))) {
-			ctx.stdout.write(`${report.releaseFirst}\n`);
-			return;
-		}
-	}
+	return { readme, page, changelog };
+}
 
+/** What the notice says about the project, from flags, its files, or questions. */
+interface Answers {
+	name: string;
+	repository: string;
+	/** null for a project with no release. */
+	release: string | null;
+	alternative: Alternative | null;
+}
+
+async function retireAnswers(
+	options: RetireOptions,
+	flags: Flags,
+	config: ProjectConfig,
+	changelog: Changelog | undefined,
+	ctx: Context,
+): Promise<Answers> {
+	const root = ctx.cwd;
 	const needs: Needs = {
 		"--name": options.name ?? textSetting(config, "name"),
 		"--repository": flags.repository ?? textSetting(config, "repository"),
@@ -326,20 +346,17 @@ export async function retire(options: RetireOptions, ctx: Context) {
 		release = latestRelease(changelog) ?? null;
 	if (release === undefined) release = await askFinalRelease(ctx);
 	const alternative = await alternativeValue(flags, config, ctx);
+	return { name, repository, release, alternative };
+}
 
-	const published = await publishedAs(root, config);
-	const values = {
-		name,
-		date: flags.date,
-		longDate: longDate(flags.date),
-		release,
-		releaseLink:
-			release && (await releaseAddress(release, repository, git, published)),
-		repository,
-		alternative,
-	};
-
-	const plan = new Plan(root);
+/** Plans the notice in the README and the project page, and the Retired section in the changelog. */
+async function planNotices(
+	plan: Plan,
+	config: ProjectConfig,
+	{ readme, page, changelog }: NoticeFiles,
+	values: Record<string, unknown>,
+): Promise<void> {
+	const root = plan.cwd;
 	if (readme !== undefined) {
 		const notice = await render("retire/notice.md.njk", values);
 		const tagline = textSetting(config, "tagline");
@@ -365,6 +382,122 @@ export async function retire(options: RetireOptions, ctx: Context) {
 			report.addsRetired,
 		);
 	}
+}
+
+/** What the steps after retiring a project depend on. */
+type Retired = Parameters<typeof report.retireNext>[0];
+
+/**
+ * How to publish the page with the notice: from the final release's branch if
+ * there is one, or else from main. `commit` is the command that commits the
+ * notice. Undefined for a page that Bartleby can't have published.
+ */
+async function pageToPublish(
+	root: string,
+	config: ProjectConfig,
+	git: GitState | undefined,
+	release: string | null,
+	commit: string,
+): Promise<Retired["page"]> {
+	// The workflow may run the project's own script, which readWorkflow leaves out.
+	const usesPages = await exists(path.join(root, PAGES_WORKFLOW));
+	// With no address saved, Bartleby can't have built the site for another host.
+	const hasAddress = textSetting(config, "site_url") !== undefined;
+	if (!usesPages && !hasAddress) return undefined;
+
+	const workflowFile = path.basename(PAGES_WORKFLOW);
+	const run = (ref: string) =>
+		usesPages ? `gh workflow run ${workflowFile} --ref ${ref}` : undefined;
+	const version = release ? parseVersion(release) : undefined;
+	const branch = version && releaseBranch(version);
+	if (!git || !branch || !release || !(await git.hasBranch(branch)))
+		return { run: run("main") };
+	// The page needs only the notice. bartleby.toml can hold the version,
+	// which differs on main, so the branch keeps its own.
+	return {
+		run: run(branch),
+		from: {
+			branch,
+			release,
+			settings: CONFIG_FILE,
+			commands: [
+				`git switch ${branch}`,
+				"git cherry-pick --no-commit main",
+				`git restore --source=HEAD --staged --worktree ${CONFIG_FILE}`,
+				commit,
+				"git push",
+			],
+		},
+	};
+}
+
+/** The steps that commit the notice, publish the page, and archive the project. */
+async function stepsToRetire(
+	plan: Plan,
+	config: ProjectConfig,
+	git: GitState | undefined,
+	hasPage: boolean,
+	{ name, release }: Answers,
+	published: { npm?: string; pypi?: string },
+): Promise<Step[]> {
+	const changed = (await editedFiles(plan)).map(shellQuote);
+	const commit = `git commit -m ${shellQuote(`docs: retire ${name}`)}`;
+	const next: Retired = {
+		commit: [`git add ${changed.join(" ")}`, commit, "git push"],
+		archive: "gh repo archive",
+		drafts: [
+			"bartleby draft post farewell",
+			"bartleby draft microblog farewell",
+			"bartleby draft newsletter farewell",
+		],
+	};
+	if (hasPage)
+		next.page = await pageToPublish(plan.cwd, config, git, release, commit);
+	// Only a release was ever published.
+	if (release && published.npm) {
+		const message = report.npmDeprecation(name, release);
+		next.npm = `npm deprecate ${shellQuote(published.npm)} ${shellQuote(message)}`;
+	}
+	if (release && published.pypi)
+		next.pypi = `https://pypi.org/manage/project/${published.pypi}/settings/`;
+	return report.retireNext(next);
+}
+
+/**
+ * Adds the retirement notice to README.md and site/index.md, adds a Retired
+ * section to CHANGELOG.md, and saves the date, the final release, and the
+ * alternative in bartleby.toml. Then prints the steps that publish the page,
+ * on GitHub Pages or another host, and archive the repository, and saves them
+ * beside the farewell drafts.
+ */
+export async function retire(options: RetireOptions, ctx: Context) {
+	const root = ctx.cwd;
+	const flags = checkFlags(options, ctx);
+	const config = await readProjectConfig(root);
+	const git = await checkCanRetire(root, config);
+	const files = await readNoticeFiles(root);
+	const { readme, page, changelog } = files;
+	const keepsUnreleased = changelog !== undefined && listsUnreleased(changelog);
+	if (keepsUnreleased && ctx.prompter.interactive) {
+		if (!(await retireAnyway(ctx))) {
+			ctx.stdout.write(`${report.releaseFirst}\n`);
+			return;
+		}
+	}
+
+	const answers = await retireAnswers(options, flags, config, changelog, ctx);
+	const { name, repository, release, alternative } = answers;
+	const published = await publishedAs(root, config);
+	const values = {
+		...answers,
+		date: flags.date,
+		longDate: longDate(flags.date),
+		releaseLink:
+			release && (await releaseAddress(release, repository, git, published)),
+	};
+
+	const plan = new Plan(root);
+	await planNotices(plan, config, files, values);
 	const settings = updateConfig(config, {
 		name,
 		repository,
@@ -380,55 +513,15 @@ export async function retire(options: RetireOptions, ctx: Context) {
 		settings.changed,
 	);
 
-	const changed = (await editedFiles(plan)).map(shellQuote);
-	const commit = `git commit -m ${shellQuote(`docs: retire ${name}`)}`;
-	const next: Parameters<typeof report.retireNext>[0] = {
-		commit: [`git add ${changed.join(" ")}`, commit, "git push"],
-		archive: "gh repo archive",
-		drafts: [
-			"bartleby draft post farewell",
-			"bartleby draft microblog farewell",
-			"bartleby draft newsletter farewell",
-		],
-	};
-	// The workflow may run the project's own script, which readWorkflow leaves out.
-	const usesPages = await exists(path.join(root, PAGES_WORKFLOW));
-	// With no address saved, Bartleby can't have built the site for another host.
-	const hasAddress = textSetting(config, "site_url") !== undefined;
-	if (page !== undefined && (usesPages || hasAddress)) {
-		const workflowFile = path.basename(PAGES_WORKFLOW);
-		const run = (ref: string) =>
-			usesPages ? `gh workflow run ${workflowFile} --ref ${ref}` : undefined;
-		const version = release ? parseVersion(release) : undefined;
-		const branch = version && releaseBranch(version);
-		if (git && branch && release && (await git.hasBranch(branch)))
-			// The page needs only the notice. bartleby.toml can hold the version,
-			// which differs on main, so the branch keeps its own.
-			next.page = {
-				run: run(branch),
-				from: {
-					branch,
-					release,
-					settings: CONFIG_FILE,
-					commands: [
-						`git switch ${branch}`,
-						"git cherry-pick --no-commit main",
-						`git restore --source=HEAD --staged --worktree ${CONFIG_FILE}`,
-						commit,
-						"git push",
-					],
-				},
-			};
-		else next.page = { run: run("main") };
-	}
-	// Only a release was ever published.
-	if (release && published.npm) {
-		const message = report.npmDeprecation(name, release);
-		next.npm = `npm deprecate ${shellQuote(published.npm)} ${shellQuote(message)}`;
-	}
-	if (release && published.pypi)
-		next.pypi = `https://pypi.org/manage/project/${published.pypi}/settings/`;
-	const steps = report.retireNext(next);
+	const hasPage = page !== undefined;
+	const steps = await stepsToRetire(
+		plan,
+		config,
+		git,
+		hasPage,
+		answers,
+		published,
+	);
 	const saved = await planSteps(plan, FAREWELL_DIRECTORY, {
 		title: `Next steps to retire ${name}`,
 		command: "bartleby retire",
