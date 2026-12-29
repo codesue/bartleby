@@ -33,7 +33,7 @@ export interface RepositoryDetails {
 const DETAILS: (TextSetting | "topics")[] = [
 	"repository",
 	"tagline",
-	"page_url",
+	"site_url",
 	"topics",
 ];
 
@@ -62,7 +62,7 @@ export function repositoryDetails(
 	return {
 		name,
 		description: settings.tagline ?? textSetting(config, "tagline"),
-		website: settings.page_url ?? savedAddress(config, "page_url"),
+		website: settings.site_url ?? savedAddress(config, "site_url"),
 		topics,
 		// A topic that GitHub wouldn't accept can't be there.
 		removedTopics: before.filter(

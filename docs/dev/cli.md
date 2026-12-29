@@ -9,7 +9,7 @@ Bartleby should feel like one tool, whichever command you run. These rules keep 
 - **Values go in flags,** such as `--initial L`, not in positional arguments. The exceptions are the path for `new`, the version for `release`, and the template for `draft`.
 - **`--version` is Bartleby's own version.** That's why the release template takes `--release-version`.
 - **Bartleby says "directory",** not "folder", in setting names, messages, and docs.
-- **A setting's name makes sense on its own.** People read `bartleby.toml` long after they ran the command, so a name says what the value is: `page_url`, not `url`, and `retired_on` for a date.
+- **A setting's name makes sense on its own.** People read `bartleby.toml` long after they ran the command, so a name says what the value is: `site_url`, not `url`, and `retired_on` for a date.
 
 ## Flags every command shares
 
@@ -74,7 +74,6 @@ Bartleby asks every question before it writes anything, so canceling leaves the 
 - It never changes `README.md`, `CHANGELOG.md`, `site/index.md`, the docs, or `LICENSE`, even with `--force`.
 - It doesn't add missing files, because you may have removed them on purpose.
 - It doesn't replace favicons, because a project may have its own.
-- It renames a setting that has a new name, such as `url`, which is now `page_url`, and doesn't ask first. The value, the comment, and the line's place stay the same. `check` and `build site` say when a setting has a new name.
 - In `publish.yml`, it keeps the versions of the actions, even with `--force`, because Dependabot moves them. `add github --force` replaces them with Bartleby's.
 - In `pages.yml`, it changes only the version range, and doesn't ask first. `check` says if the rest differs, and `add site` compares it.
 
@@ -128,7 +127,7 @@ Asking for help with a command Bartleby doesn't have, such as `bartleby add logo
 
 `check` sorts what it finds into three groups:
 
-- **Problems** need a fix, such as an old version range in `pages.yml`, a missing `page_url`, versions that don't match, or no `package-lock.json` when `publish.yml` runs `npm ci`. `check` says how to fix each one, and exits with 1 if it finds any.
+- **Problems** need a fix, such as an old version range in `pages.yml`, a missing `site_url`, versions that don't match, or no `package-lock.json` when `publish.yml` runs `npm ci`. `check` says how to fix each one, and exits with 1 if it finds any.
 - **Sections still to write** are the ones in `README.md` and `site/index.md` with nothing under their `##` heading but comments. A new project starts with a few. They never change the exit code.
 - **Differences** are allowed, such as an edited `RELEASING.md`, a `pages.yml` from an earlier Bartleby, or a README with no Usage section. If `pages.yml` runs a script of yours, such as `npm run site`, instead of a version of Bartleby, `check` says that it didn't compare it. A different version of an action, such as one that Dependabot moved, isn't a difference. Differences never change the exit code.
 
@@ -156,7 +155,7 @@ For `README.md` and `site/index.md`, `check` compares only the `##` headings. It
 
 - **No `origin` remote:** it prints `gh repo create` on every run until there's one, with `--private` because you can make a repository public later. It asks git, not GitHub, so it works offline, and GitHub gives the same answer for a missing repository as for a private one you can't see. In case the repository exists, it also prints how to connect the directory to it.
 - **An `origin` remote:** `new` prints `gh repo edit`, and the other commands print it only when they change one of the settings it uses. It's safe to run again. To change the topics, run `add github` with `--topics`, which also removes the ones you leave out. It finds those by comparing the new topics with the ones saved in `bartleby.toml`, not with GitHub. So if you delete a topic from the file by hand, or don't run the printed command, remove that topic on GitHub yourself.
-- **What the commands set:** the description from `tagline`, the website from `page_url`, and the topics from `topics`. They leave out a setting that isn't saved. When `add readme` changes the tagline of a project with an `origin`, it prints how to set the description.
+- **What the commands set:** the description from `tagline`, the website from `site_url`, and the topics from `topics`. They leave out a setting that isn't saved. When `add readme` changes the tagline of a project with an `origin`, it prints how to set the description.
 - **Topics:** `new`, `init`, and `add github` ask for them once, and an empty answer is saved as `[]`. The question offers the keywords in `package.json` or `pyproject.toml`, in the form GitHub accepts: `Node.js` becomes `node-js`.
 
 A project hosted anywhere else gets no gh commands.

@@ -109,7 +109,7 @@ When someone opens an address that doesn't exist, such as one with a typo, they 
 
 To use your own page instead, write it in `site/404.html`. `build site` copies it as it is.
 
-Start its links with the path in `page_url`, because the page can appear at any address on your site. If your site is at `https://you.github.io/lantern/`, link to the docs like this:
+Start its links with the path in `site_url`, because the page can appear at any address on your site. If your site is at `https://you.github.io/lantern/`, link to the docs like this:
 
 ```html
 <a href="/lantern/docs/">Read the docs</a>

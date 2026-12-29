@@ -20,7 +20,7 @@ const SETTINGS: Record<TextSetting | ListSetting | BooleanSetting, true> = {
 	license: true,
 	version: true,
 	repository: true,
-	page_url: true,
+	site_url: true,
 	docs_directory: true,
 	styles_directory: true,
 	icons_directory: true,

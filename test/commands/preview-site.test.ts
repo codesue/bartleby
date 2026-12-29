@@ -72,7 +72,7 @@ async function site(files: Record<string, string>, port = 0) {
 describe("bartleby preview site", () => {
 	it("serves what's in _site/ and changes nothing, even when the page has changed since", async () => {
 		const cwd = await directory({
-			"bartleby.toml": 'page_url = "https://suzenfylke.com/lantern"\n',
+			"bartleby.toml": 'site_url = "https://suzenfylke.com/lantern"\n',
 			"site/index.md": "# Lantern\n\n## Install\n",
 			"_site/index.html": "<p>Changed by a script.</p>",
 			"_site/docs/index.html": "<p>Docs</p>",
@@ -107,7 +107,7 @@ Press Ctrl+C to stop the server.
 	it("lets other devices open the site with --host, and links to each address", async () => {
 		onNetwork("192.168.1.20", "10.0.0.5");
 		const cwd = await directory({
-			"bartleby.toml": 'page_url = "https://suzenfylke.com/lantern"\n',
+			"bartleby.toml": 'site_url = "https://suzenfylke.com/lantern"\n',
 			"_site/index.html": "<p>Page</p>",
 			"_site/docs/index.html": "<p>Docs</p>",
 		});

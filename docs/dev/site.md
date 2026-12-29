@@ -61,7 +61,7 @@ For a script, a stylesheet, or a tag that belongs in `<head>`, put its HTML in `
 
 GitHub Pages shows `404.html` for any address on the site with nothing at it, such as `/project/docs/instal/`. The page links to the project page, and to the docs if the project has them. `templates/site/404.html.njk` holds the whole page, with its drawing and the styles for it.
 
-The browser keeps the missing address, so a relative link would start from there and break. Instead, every link to the site starts with the path in `page_url`, such as `/project/`, or `/` for a site at the root. The template calls that path `base`.
+The browser keeps the missing address, so a relative link would start from there and break. Instead, every link to the site starts with the path in `site_url`, such as `/project/`, or `/` for a site at the root. The template calls that path `base`.
 
 To use its own page, a project adds `site/404.html`. `build site` copies that file as it is and doesn't write one. Its links to the site need to start with the same path.
 
@@ -91,11 +91,11 @@ Every link in the docs is relative, so they work at any address. A heading's id 
 
 An address such as `docs/install/` needs a server, and `bartleby preview site` is one. `src/server.ts` uses the server that comes with Node. Only your own computer can open the site, unless you pass `--host`.
 
-It serves `_site/` at the path in `page_url`, such as `/project/`, so a link that would break on GitHub Pages breaks there too. With no `page_url`, it serves the site at `/`. For a missing address under that path, it shows `404.html`, as GitHub Pages does. If there's no `404.html`, the answer is plain text. If its port, 1853, is taken, it uses a free one.
+It serves `_site/` at the path in `site_url`, such as `/project/`, so a link that would break on GitHub Pages breaks there too. With no `site_url`, it serves the site at `/`. For a missing address under that path, it shows `404.html`, as GitHub Pages does. If there's no `404.html`, the answer is plain text. If its port, 1853, is taken, it uses a free one.
 
 ## Shared links
 
-The page's address comes from `page_url` in `bartleby.toml`, such as `https://you.github.io/project/`. `bartleby new`, `add site`, and `init` ask for the project's repository first. When it's on GitHub, they offer its GitHub Pages address. Like every setting `build site` reads, a missing `page_url` is an error.
+The site's address comes from `site_url` in `bartleby.toml`, such as `https://you.github.io/project/`. `bartleby new`, `add site`, and `init` ask for the project's repository first. When it's on GitHub, they offer its GitHub Pages address. Like every setting `build site` reads, a missing `site_url` is an error.
 
 The address goes in the page's canonical link and its Open Graph tags, which point to `social-preview.png`. Social sites and chat apps need a full address for that picture, which is why the setting is required.
 

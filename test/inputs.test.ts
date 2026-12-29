@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { pageUrl } from "../src/inputs.js";
+import { siteUrl } from "../src/inputs.js";
 import { cli, snapshotTree, tempDir } from "./helpers.js";
 import { write } from "./project.js";
 
-describe("pageUrl", () => {
+describe("siteUrl", () => {
 	it.each([
 		["https://you.github.io/project", "https://you.github.io/project/"],
 		["https://you.github.io/project/", "https://you.github.io/project/"],
@@ -12,7 +12,7 @@ describe("pageUrl", () => {
 		["https://example.com/index.html", "https://example.com/index.html"],
 		["https://you.github.io/sketch.js", "https://you.github.io/sketch.js/"],
 	])("reads %j as %j", (value, url) => {
-		expect(pageUrl(value)).toBe(url);
+		expect(siteUrl(value)).toBe(url);
 	});
 });
 
@@ -23,7 +23,7 @@ describe("outside a terminal", () => {
 		...README,
 		"--author-website",
 		"--repository",
-		"--page-url",
+		"--site-url",
 		...ICON,
 	];
 

@@ -52,7 +52,7 @@ describe("bartleby check", () => {
 		const cwd = await project("^0.1.0");
 		const toml = await read(cwd, "bartleby.toml");
 		await write(cwd, {
-			"bartleby.toml": toml.replace(/^(author_website|page_url) = .*\n/gm, ""),
+			"bartleby.toml": toml.replace(/^(author_website|site_url) = .*\n/gm, ""),
 			"CHANGELOG.md": "# Changelog\n",
 			".gitignore": "/site\n",
 		});
@@ -67,7 +67,7 @@ describe("bartleby check", () => {
 				"    Run bartleby update.",
 				"  .gitignore ignores site/index.md with the line /site, and the Pages workflow needs it.",
 				"    Remove that line.",
-				"  bartleby.toml has no author_website or page_url, and the project page needs them.",
+				"  bartleby.toml has no author_website or site_url, and the project page needs them.",
 				"    Run bartleby update.",
 				"  CHANGELOG.md has no Unreleased section, and bartleby release needs it.",
 				"    Add a ## Unreleased heading above the latest version.",
@@ -211,7 +211,7 @@ describe("bartleby check", () => {
 			"a setting the page can't use",
 			{
 				"bartleby.toml":
-					'tagline = "T"\nauthor = "A"\nauthor_website = "example"\nrepository = "https://github.com/codesue/demo"\npage_url = "https://example.com/"\ninitial = "D"\naccent = "teal"\nregistries = ["npm"]\nname = "Demo"\n',
+					'tagline = "T"\nauthor = "A"\nauthor_website = "example"\nrepository = "https://github.com/codesue/demo"\nsite_url = "https://example.com/"\ninitial = "D"\naccent = "teal"\nregistries = ["npm"]\nname = "Demo"\n',
 			},
 			'Could not use author_website = "example" from bartleby.toml: it should be',
 		],
@@ -221,17 +221,6 @@ describe("bartleby check", () => {
 		const result = await cli(["check"], { cwd });
 		expect(result.code).toBe(1);
 		expect(result.stdout).toContain(`Found 1 problem:\n  ${message}`);
-	});
-
-	it("says that url is now page_url, and not that page_url is missing", async () => {
-		const cwd = await project();
-		const toml = await read(cwd, "bartleby.toml");
-		await write(cwd, { "bartleby.toml": toml.replace("page_url", "url") });
-		const result = await cli(["check"], { cwd });
-		expect(result.code).toBe(1);
-		expect(result.stdout).toContain(
-			"Found 1 problem:\n  The url setting in bartleby.toml is now page_url.\n    Run bartleby update.\n",
-		);
 	});
 
 	it("counts another workflow that publishes to the same registry as a problem", async () => {

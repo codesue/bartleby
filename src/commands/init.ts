@@ -96,7 +96,7 @@ const USED_BY = {
 	author: ["readme", "site"],
 	authorWebsite: ["site"],
 	repository: ["github", "site"],
-	pageUrl: ["site"],
+	siteUrl: ["site"],
 	initial: ["site"],
 	accent: ["site"],
 	registries: ["changelog", "github"],

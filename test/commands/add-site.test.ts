@@ -18,7 +18,7 @@ const flags = [
 	"https://suzenfylke.com",
 	"--repository",
 	"https://github.com/codesue/demo",
-	"--page-url",
+	"--site-url",
 	"https://suzenfylke.com/demo/",
 	"--initial",
 	"d",
@@ -39,7 +39,7 @@ describe("bartleby add site", () => {
 				"Wrote site/index.md",
 				"Wrote .github/workflows/pages.yml",
 				"Wrote .gitignore (adds _site/)",
-				"Wrote bartleby.toml (saves name, tagline, summary, author, author_website, repository, page_url, initial, and accent)",
+				"Wrote bartleby.toml (saves name, tagline, summary, author, author_website, repository, site_url, initial, and accent)",
 				"",
 				"Next, start a git repository:",
 				"  git init -b main",
@@ -89,7 +89,7 @@ describe("bartleby add site", () => {
 			author: "Suzen Fylke",
 			author_website: "https://suzenfylke.com",
 			repository: "https://github.com/codesue/demo",
-			page_url: "https://suzenfylke.com/demo/",
+			site_url: "https://suzenfylke.com/demo/",
 			initial: "D",
 			accent: "teal",
 		});
@@ -136,7 +136,7 @@ describe("bartleby add site", () => {
 		);
 	});
 
-	it("saves the page's address with a slash at the end", async () => {
+	it("saves the site's address with a slash at the end", async () => {
 		const dir = await tempDir();
 		const withoutSlash = flags.map((flag) =>
 			flag === "https://suzenfylke.com/demo/"
@@ -145,7 +145,7 @@ describe("bartleby add site", () => {
 		);
 		const result = await cli(["add", "site", ...withoutSlash], { cwd: dir });
 		expect(result.code).toBe(0);
-		expect(parse(await read(dir, "bartleby.toml")).page_url).toBe(
+		expect(parse(await read(dir, "bartleby.toml")).site_url).toBe(
 			"https://suzenfylke.com/demo/",
 		);
 	});
@@ -235,7 +235,7 @@ describe("bartleby add site", () => {
 		const prompter = new FakePrompter({
 			"--author-website": "https://suzenfylke.com",
 			"--repository": "https://github.com/codesue/demo",
-			"--page-url": "https://suzenfylke.com/demo/",
+			"--site-url": "https://suzenfylke.com/demo/",
 			"--initial": "D",
 			"--accent": "plum",
 		});
@@ -244,12 +244,12 @@ describe("bartleby add site", () => {
 		expect(prompter.asked).toEqual([
 			"--author-website",
 			"--repository",
-			"--page-url",
+			"--site-url",
 			"--initial",
 			"--accent",
 		]);
-		// The page's address comes from the repository just given.
-		expect(prompter.offered["--page-url"]).toBe(
+		// The site's address comes from the repository just given.
+		expect(prompter.offered["--site-url"]).toBe(
 			"https://codesue.github.io/demo/",
 		);
 		expect([...(await snapshotTree(dir)).keys()].sort()).toEqual([

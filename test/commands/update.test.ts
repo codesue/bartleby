@@ -98,42 +98,8 @@ describe("bartleby update", () => {
 		);
 		expect(parse(await read(cwd, "bartleby.toml"))).toMatchObject({
 			author_website: "https://example.com",
-			page_url: "https://suzenfylke.com/demo",
+			site_url: "https://suzenfylke.com/demo",
 		});
-	});
-
-	it("renames url, as 0.2.0 called page_url, and keeps its value, comment, and place", async () => {
-		const cwd = await project();
-		const toml = (await read(cwd, "bartleby.toml")).replace(
-			/^page_url = .*$/m,
-			"$& # Where it lives.",
-		);
-		await write(cwd, { "bartleby.toml": toml.replace("page_url", "url") });
-		const result = await cli(["update", "--no-input"], { cwd });
-		expect(result.code).toBe(0);
-		expect(result.stdout).toContain(
-			"Updated bartleby.toml (renames url to page_url)\n",
-		);
-		expect(await read(cwd, "bartleby.toml")).toBe(toml);
-	});
-
-	it("renames a setting and saves an answer in the same run", async () => {
-		const cwd = await project();
-		const toml = await read(cwd, "bartleby.toml");
-		await write(cwd, {
-			"bartleby.toml": toml
-				.replace("page_url", "url")
-				.replace(/^author_website = .*\n/m, ""),
-		});
-		const prompter = new FakePrompter({
-			"--author-website": "https://suzenfylke.com",
-		});
-		const result = await cli(["update"], { cwd, prompter });
-		expect(prompter.asked).toEqual(["--author-website"]);
-		expect(result.stdout).toContain(
-			"Updated bartleby.toml (renames url to page_url; saves author_website)\n",
-		);
-		expect(parse(await read(cwd, "bartleby.toml"))).toEqual(parse(toml));
 	});
 
 	it.each([
@@ -179,8 +145,8 @@ describe("bartleby update", () => {
 	});
 
 	it.each([
-		["page_url", "page_url", "it"],
-		["tagline|author|page_url", "tagline, author, or page_url", "them"],
+		["site_url", "site_url", "it"],
+		["tagline|author|site_url", "tagline, author, or site_url", "them"],
 	])(
 		"outside a terminal, explains that %s is missing and changes nothing",
 		async (keys, listed, it) => {

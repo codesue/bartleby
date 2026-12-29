@@ -19,15 +19,11 @@ const settings = {
 	author: "Suzen Fylke",
 	author_website: "https://suzenfylke.com",
 	repository: "https://github.com/codesue/lantern",
-	page_url: "https://suzenfylke.com/lantern/",
+	site_url: "https://suzenfylke.com/lantern/",
 	initial: "L",
 	accent: "teal",
 	version: "0.1.0-dev.0",
 };
-
-/** The same settings as 0.2.0 wrote them, with url for page_url. */
-const { page_url: url, ...others } = settings;
-const oldSettings = { ...others, url };
 
 const page = `# Lantern
 
@@ -137,7 +133,7 @@ describe("bartleby build site", () => {
 	it("links the page to its address and its social preview", async () => {
 		const dir = await project(
 			{},
-			{ ...settings, page_url: "https://lantern.example" },
+			{ ...settings, site_url: "https://lantern.example" },
 		);
 		await cli(["build", "site"], { cwd: dir });
 		const html = await read(dir, "_site/index.html");
@@ -204,13 +200,13 @@ describe("bartleby build site", () => {
 		["https://lantern.example", "/"],
 	])(
 		"starts each link in 404.html with the path in %s",
-		async (page_url, base) => {
+		async (site_url, base) => {
 			const dir = await project(
 				{
 					"docs/index.md": "# Lantern\n\n## Contents\n",
 					"package.json": '{ "version": "2.3.4" }',
 				},
-				{ ...settings, page_url, docs_directory: "docs" },
+				{ ...settings, site_url, docs_directory: "docs" },
 			);
 			const result = await cli(["build", "site"], { cwd: dir });
 			expect(result.code).toBe(0);
@@ -402,14 +398,8 @@ describe("bartleby build site", () => {
 		[
 			"several settings are missing",
 			{},
-			{ ...settings, author: "", repository: "", page_url: "", accent: "" },
-			"Could not find author, repository, page_url, or accent in bartleby.toml: bartleby build site needs them for the project page, and never asks for settings.\nRun bartleby update in a terminal to be asked for them, or add them to bartleby.toml, then run bartleby build site again.\n",
-		],
-		[
-			"page_url still has its old name",
-			{},
-			oldSettings,
-			"Could not find page_url in bartleby.toml: the url setting is now page_url.\nRun bartleby update to rename it, then run bartleby build site again.\n",
+			{ ...settings, author: "", repository: "", site_url: "", accent: "" },
+			"Could not find author, repository, site_url, or accent in bartleby.toml: bartleby build site needs them for the project page, and never asks for settings.\nRun bartleby update in a terminal to be asked for them, or add them to bartleby.toml, then run bartleby build site again.\n",
 		],
 		[
 			"there's no page",

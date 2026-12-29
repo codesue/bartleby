@@ -20,6 +20,7 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 
 ### Changed
 
+- The `page_url` setting is now `site_url`, and `--page-url` is now `--site-url`, because the address covers the project page, the docs, and the 404 page. In a project you already have, rename `page_url` to `site_url` in `bartleby.toml`, then run `bartleby update`. If the project is from before 0.3.0, the old name is `url`. Bartleby no longer renames settings for you. If you pass `--page-url` in a script, change it to `--site-url`.
 - On the project page, a link in Markdown leads to a file in the project, as it does on GitHub. A link to a file that isn't on the site goes to GitHub, and `bartleby build site` stops at a link to a file that doesn't exist. Before, it kept every link as you wrote it, so a link such as `../CHANGELOG.md` was broken on the page.
 - Release notes say `npm install`, not `npm install -g`, unless you've passed `--install-globally` or set `install_globally = true`. Before, any package with a command got `-g`, even one that goes in a project. If people should install yours globally, pass the flag with your next release.
 - The workflow that publishes to PyPI uses version 7 of `setup-python`, and names a release of PyPI's publish action, `v1.14.3`. Before, it named a branch that moves with every release. Bartleby doesn't change the versions in a workflow you already have, so replace `release/v1` with `v1.14.3` in yours. From then on, Dependabot suggests new releases.

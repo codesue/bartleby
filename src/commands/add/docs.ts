@@ -34,7 +34,7 @@ const PAGE_ONLY = [
 	"author",
 	"authorWebsite",
 	"repository",
-	"pageUrl",
+	"siteUrl",
 	"initial",
 	"accent",
 ] as const;

@@ -23,7 +23,7 @@ export type TextSetting =
 	| "license"
 	| "version"
 	| "repository"
-	| "page_url"
+	| "site_url"
 	| "docs_directory"
 	| "styles_directory"
 	| "icons_directory"
@@ -43,15 +43,6 @@ export type Settings = Partial<
 		Record<ListSetting, string[]> &
 		Record<BooleanSetting, boolean>
 >;
-
-/** The settings with a new name, by the name an earlier Bartleby gave them. */
-const NEW_NAMES: Record<string, TextSetting> = { url: "page_url" };
-
-/** A setting's old name, such as url, and what it's called now, such as page_url. */
-export interface Rename {
-	from: string;
-	to: TextSetting;
-}
 
 export interface ProjectConfig {
 	/** Everything in the file, including keys this version doesn't use. */
@@ -109,36 +100,6 @@ export function booleanSetting(
 	if (typeof value !== "boolean")
 		throw errors.badConfigBoolean(CONFIG_FILE, key);
 	return value;
-}
-
-/** The settings saved under an old name, leaving out any that's also saved under its new one. */
-export function oldNames({ raw }: ProjectConfig): Rename[] {
-	return Object.entries(NEW_NAMES)
-		.filter(([from, to]) => typeof raw[from] === "string" && !(to in raw))
-		.map(([from, to]) => ({ from, to }));
-}
-
-/**
- * The config with `renames` made in it. Only the name on each setting's line
- * changes, so the setting keeps its value, its comment, and its place.
- */
-export function renameSettings(
-	config: ProjectConfig,
-	renames: Rename[],
-): ProjectConfig {
-	if (config.text === undefined || renames.length === 0) return config;
-	const raw = { ...config.raw };
-	let text = config.text;
-	for (const { from, to } of renames) {
-		raw[to] = raw[from];
-		delete raw[from];
-		text = text.replace(
-			new RegExp(`^([ \\t]*)${from}(\\s*=)`, "m"),
-			`$1${to}$2`,
-		);
-	}
-	if (!saysOnly(text, raw)) text = HEADER + stringify(raw);
-	return { raw, text };
 }
 
 /** True if `text` is valid TOML with the values in `raw` and no others. */

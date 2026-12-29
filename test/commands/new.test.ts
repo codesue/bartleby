@@ -18,7 +18,7 @@ const flags = [
 	"https://suzenfylke.com",
 	"--repository",
 	"https://github.com/codesue/demo",
-	"--page-url",
+	"--site-url",
 	"https://suzenfylke.com/demo/",
 	"--initial",
 	"d",
@@ -51,7 +51,7 @@ describe("bartleby new", () => {
 			[
 				...FILES.map((file) => `Wrote demo/${file}`),
 				"Wrote demo/.gitignore",
-				"Wrote demo/bartleby.toml (saves name, tagline, summary, author, author_website, repository, page_url, initial, accent, registries, and version)",
+				"Wrote demo/bartleby.toml (saves name, tagline, summary, author, author_website, repository, site_url, initial, accent, registries, and version)",
 				"",
 				"Next, start a git repository and commit the new files:",
 				"  cd demo",
@@ -102,7 +102,7 @@ describe("bartleby new", () => {
 			author: "Suzen Fylke",
 			author_website: "https://suzenfylke.com",
 			repository: "https://github.com/codesue/demo",
-			page_url: "https://suzenfylke.com/demo/",
+			site_url: "https://suzenfylke.com/demo/",
 			initial: "D",
 			accent: "moss",
 			registries: [],
@@ -342,7 +342,7 @@ describe("bartleby new", () => {
 			"--author": "Suzen Fylke",
 			"--author-website": "https://suzenfylke.com",
 			"--repository": "https://github.com/codesue/demo",
-			"--page-url": "https://suzenfylke.com/demo/",
+			"--site-url": "https://suzenfylke.com/demo/",
 			"--initial": "D",
 			"--accent": "teal",
 			"--registries": "npm",
@@ -358,7 +358,7 @@ describe("bartleby new", () => {
 			"--author",
 			"--author-website",
 			"--repository",
-			"--page-url",
+			"--site-url",
 			"--initial",
 			"--accent",
 			"--registries",
@@ -376,7 +376,7 @@ describe("bartleby new", () => {
 		["--name", ""],
 		["--author-website", "suzenfylke.com"],
 		["--repository", "codesue/demo"],
-		["--page-url", "suzenfylke.com/demo"],
+		["--site-url", "suzenfylke.com/demo"],
 		["--initial", "DD"],
 		["--accent", "chartreuse"],
 	])("turns away %s %j before it asks anything", async (flag, value) => {
@@ -409,7 +409,7 @@ describe("bartleby new", () => {
 		const result = await cli(["new"], { cwd });
 		expect(result.code).toBe(2);
 		expect(result.stderr).toBe(
-			"Missing the path, and values for --name, --tagline, --summary, --author, --author-website, --repository, --page-url, --initial, and --accent: Bartleby only asks questions when it runs in a terminal.\nPass them all, as in bartleby new demo --name VALUE, or run the command in a terminal.\n",
+			"Missing the path, and values for --name, --tagline, --summary, --author, --author-website, --repository, --site-url, --initial, and --accent: Bartleby only asks questions when it runs in a terminal.\nPass them all, as in bartleby new demo --name VALUE, or run the command in a terminal.\n",
 		);
 	});
 

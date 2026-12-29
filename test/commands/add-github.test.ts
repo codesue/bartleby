@@ -279,7 +279,7 @@ describe("bartleby add github", () => {
 			git(dir, "remote", "add", "origin", "https://github.com/codesue/demo");
 			await writeFile(
 				path.join(dir, "bartleby.toml"),
-				'tagline = "It\'s a demo."\npage_url = "https://codesue.github.io/demo/"\n',
+				'tagline = "It\'s a demo."\nsite_url = "https://codesue.github.io/demo/"\n',
 			);
 			const topics = ["--topics", "css,fonts"];
 			const first = await cli([...ADD, ...topics], { cwd: dir });

@@ -4,7 +4,6 @@ import path from "node:path";
 import type { Font } from "opentype.js";
 import {
 	CONFIG_FILE,
-	oldNames,
 	type ProjectConfig,
 	readProjectConfig,
 	type TextSetting,
@@ -24,9 +23,9 @@ import { releaseLink } from "../../github.js";
 import { SITE_DIRECTORY } from "../../gitignore.js";
 import {
 	authorWebsiteValue,
-	pageUrlValue,
 	repositoryValue,
 	sitePath,
+	siteUrlValue,
 	textValue,
 } from "../../inputs.js";
 import {
@@ -169,7 +168,7 @@ const PAGE_SETTINGS: TextSetting[] = [
 	"author",
 	"author_website",
 	"repository",
-	"page_url",
+	"site_url",
 	"initial",
 	"accent",
 ];
@@ -181,7 +180,7 @@ export function missingPageSettings(config: ProjectConfig): TextSetting[] {
 
 /**
  * The settings the page uses: the tagline, the author and their website for
- * the byline, the repository, the page's address, and the icon's initial and
+ * the byline, the repository, the site's address, and the icon's initial and
  * accent. Each comes from bartleby.toml, or else from the context's prompter.
  * The question about the initial offers the first letter of `title`, the
  * page's # heading.
@@ -208,9 +207,9 @@ export async function pageSettings(
 	);
 	const authorWebsite = await authorWebsiteValue(undefined, config, ctx);
 	const repository = await repositoryValue(undefined, config, ctx.cwd, ctx);
-	const pageUrl = await pageUrlValue(undefined, config, ctx, repository);
+	const siteUrl = await siteUrlValue(undefined, config, ctx, repository);
 	const icon = await iconValues({}, config, title, ctx);
-	return { tagline, author, authorWebsite, repository, pageUrl, icon };
+	return { tagline, author, authorWebsite, repository, siteUrl, icon };
 }
 
 /**
@@ -278,9 +277,6 @@ export async function buildSite(options: WriteOptions, ctx: Context) {
 	const tokens = markdown.parse(source, {});
 	const title = toPage(tokens)?.title;
 	if (title === undefined) throw errors.noSiteTitle(PAGE_FILE);
-	const [renamed] = oldNames(config);
-	if (renamed)
-		throw errors.renamedSetting(CONFIG_FILE, renamed.from, renamed.to);
 	const missing = missingPageSettings(config);
 	if (missing.length > 0) throw errors.missingSettings(CONFIG_FILE, missing);
 	// Never ask, so the Pages workflow can't stall on a question.
@@ -299,7 +295,7 @@ export async function buildSite(options: WriteOptions, ctx: Context) {
 	const shared = {
 		tagline: values.tagline,
 		socialPreview: {
-			url: new URL(SOCIAL_PREVIEW.file, values.pageUrl).href,
+			url: new URL(SOCIAL_PREVIEW.file, values.siteUrl).href,
 			width: SOCIAL_PREVIEW.width,
 			height: SOCIAL_PREVIEW.height,
 			alt: `${title}: ${values.tagline}`,
@@ -338,7 +334,7 @@ export async function buildSite(options: WriteOptions, ctx: Context) {
 		...shared,
 		page,
 		...introParts(page),
-		url: values.pageUrl,
+		url: values.siteUrl,
 		head: head?.trim() || null,
 	});
 
@@ -348,7 +344,7 @@ export async function buildSite(options: WriteOptions, ctx: Context) {
 		const notFound = await renderHtml("site/404.html.njk", {
 			...shared,
 			name: title,
-			base: sitePath(values.pageUrl),
+			base: sitePath(values.siteUrl),
 			hasDocs: docs !== undefined,
 		});
 		plan.write(path.join(out, NOT_FOUND_FILE), notFound);
@@ -362,7 +358,7 @@ export async function buildSite(options: WriteOptions, ctx: Context) {
 		{
 			name: title,
 			tagline: values.tagline,
-			address: shownAddress(values.pageUrl),
+			address: shownAddress(values.siteUrl),
 		},
 		{ accent: accent.setting, named },
 		values.icon.font,
@@ -370,7 +366,7 @@ export async function buildSite(options: WriteOptions, ctx: Context) {
 	);
 
 	if (docs) {
-		const docsValues = { ...shared, name: title, pageUrl: values.pageUrl };
+		const docsValues = { ...shared, name: title, siteUrl: values.siteUrl };
 		await planDocs(docs, site, docsValues, ctx);
 		// On stderr, like a warning, in case the page was left out by mistake.
 		const lines = options.dryRun ? report.dryRun : report.done;

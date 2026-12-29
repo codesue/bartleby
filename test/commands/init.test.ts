@@ -16,7 +16,7 @@ const answers = {
 	"--author": "Suzen Fylke",
 	"--author-website": "https://suzenfylke.com",
 	"--repository": "https://github.com/codesue/demo",
-	"--page-url": "https://suzenfylke.com/demo/",
+	"--site-url": "https://suzenfylke.com/demo/",
 	"--initial": "D",
 	"--accent": "teal",
 	"--registries": "npm",
@@ -122,7 +122,7 @@ describe("bartleby init", () => {
 			"--name": "lantern",
 			"--tagline": "A reading light for your terminal",
 			"--author": "Suzen Fylke",
-			"--page-url": "https://codesue.github.io/demo/",
+			"--site-url": "https://codesue.github.io/demo/",
 			"--registries": ["npm"],
 		});
 		expect(result.stdout).toContain("Wrote LICENSE\n");
@@ -144,7 +144,7 @@ describe("bartleby init", () => {
 			author: "Suzen Fylke",
 			author_website: "https://suzenfylke.com",
 			repository: "https://github.com/codesue/demo",
-			page_url: "https://suzenfylke.com/demo/",
+			site_url: "https://suzenfylke.com/demo/",
 			initial: "D",
 			accent: "teal",
 			registries: ["npm"],

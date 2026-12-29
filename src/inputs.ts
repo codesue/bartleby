@@ -21,7 +21,7 @@ import { lineProblem, type TextQuestion } from "./prompter.js";
  */
 export type Needs = Record<string, unknown>;
 
-/** The flag for an option: --page-url for pageUrl. */
+/** The flag for an option: --site-url for siteUrl. */
 export const flagFor = (key: string) =>
 	`--${key.replace(/[A-Z]/g, "-$&").toLowerCase()}`;
 
@@ -206,51 +206,51 @@ export async function repositoryValue(
 }
 
 /**
- * The page's address with a slash at the end of its path, so files beside
+ * The site's address with a slash at the end of its path, so files beside
  * the page resolve next to it: https://you.github.io/project becomes
  * https://you.github.io/project/. An address that names an HTML file, such as
  * .../index.html, stays as it is. Any other dot is part of a project's name,
  * as in https://you.github.io/sketch.js.
  */
-export function pageUrl(value: string): string {
+export function siteUrl(value: string): string {
 	const url = new URL(value.trim());
 	const namesFile = /\.html?$/i.test(url.pathname);
 	if (!url.pathname.endsWith("/") && !namesFile) url.pathname += "/";
 	return url.href;
 }
 
-/** The path in the page's address that every address on the site starts with, such as /lantern/. */
+/** The path in the site's address that every address on it starts with, such as /lantern/. */
 export function sitePath(address: string): string {
-	return new URL(".", pageUrl(address)).pathname;
+	return new URL(".", siteUrl(address)).pathname;
 }
 
-/** The project page's address from --page-url. */
-export function pageUrlFlag(value: string): string {
-	return pageUrl(addressFlag("--page-url", value, errors.invalidPageUrl));
+/** The site's address from --site-url. */
+export function siteUrlFlag(value: string): string {
+	return siteUrl(addressFlag("--site-url", value, errors.invalidSiteUrl));
 }
 
 /**
- * The project page's address, for its canonical link and social preview:
- * from --page-url, then bartleby.toml, then a question. The question offers the
+ * The site's address, for the page's canonical link and social preview:
+ * from --site-url, then bartleby.toml, then a question. The question offers the
  * GitHub Pages address when `repository` is on GitHub.
  */
-export async function pageUrlValue(
+export async function siteUrlValue(
 	flagValue: string | undefined,
 	config: ProjectConfig,
 	ctx: Context,
 	repository: string,
 ): Promise<string> {
-	if (flagValue !== undefined) return pageUrlFlag(flagValue);
-	const saved = savedAddress(config, "page_url");
-	if (saved !== undefined) return pageUrl(saved);
+	if (flagValue !== undefined) return siteUrlFlag(flagValue);
+	const saved = savedAddress(config, "site_url");
+	if (saved !== undefined) return siteUrl(saved);
 	const answer = await ctx.prompter.text({
-		message: questions.pageUrl,
-		flag: "--page-url",
-		placeholder: questions.pageUrlHint,
+		message: questions.siteUrl,
+		flag: "--site-url",
+		placeholder: questions.siteUrlHint,
 		initialValue: pagesAddress(repository),
 		validate: addressProblem,
 	});
-	return pageUrl(answer);
+	return siteUrl(answer);
 }
 
 /** Checks a YYYY-MM-DD date, which must be a real day. */

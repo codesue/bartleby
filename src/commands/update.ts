@@ -1,10 +1,8 @@
 import path from "node:path";
 import {
 	CONFIG_FILE,
-	oldNames,
 	type ProjectConfig,
 	readProjectConfig,
-	renameSettings,
 	type Settings,
 	updateConfig,
 } from "../config.js";
@@ -61,7 +59,7 @@ async function missingSettings(
 		author: values.author,
 		author_website: values.authorWebsite,
 		repository: values.repository,
-		page_url: values.pageUrl,
+		site_url: values.siteUrl,
 		initial: values.icon.initial,
 		accent: values.icon.accent.setting,
 	};
@@ -74,16 +72,14 @@ async function missingSettings(
 
 /**
  * Moves a project to the running Bartleby: offers the current version of each
- * file it has from Bartleby, sets the range in the Pages workflow, renames
- * settings that have a new name, and asks for settings the project needs and
- * hasn't saved. README.md, CHANGELOG.md, site/index.md, and LICENSE are yours,
- * so it never writes them, and it adds no new files.
+ * file it has from Bartleby, sets the range in the Pages workflow, and asks
+ * for settings the project needs and hasn't saved. README.md, CHANGELOG.md,
+ * site/index.md, and LICENSE are yours, so it never writes them, and it adds
+ * no new files.
  */
 export async function updateProject(options: WriteOptions, ctx: Context) {
 	const root = ctx.cwd;
-	const found = await readProjectConfig(root);
-	const renames = oldNames(found);
-	const config = renameSettings(found, renames);
+	const config = await readProjectConfig(root);
 	const workflow = await readWorkflow(root, "update");
 	const settings: Settings = {};
 	let registries = savedRegistries(config);
@@ -106,9 +102,9 @@ export async function updateProject(options: WriteOptions, ctx: Context) {
 	const page = await readIfExists(path.join(root, PAGE_FILE), PAGE_FILE);
 	if (page !== undefined)
 		Object.assign(settings, await missingSettings(page, config, ctx));
-	if (page !== undefined || settings.registries || renames.length > 0) {
+	if (page !== undefined || settings.registries) {
 		const saved = updateConfig(config, settings);
-		plan.update(CONFIG_FILE, saved.contents, saved.changed, renames);
+		plan.update(CONFIG_FILE, saved.contents, saved.changed);
 	}
 
 	if (plan.files.length === 0 && !workflow) throw errors.nothingToUpdate();

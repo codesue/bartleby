@@ -1,5 +1,4 @@
 // Every message people see. Plain and specific, no jokes; see the voice guide.
-import type { Rename } from "./config.js";
 import type { DiffLine } from "./diff.js";
 import { BartlebyError, EXIT_USAGE } from "./errors.js";
 import type { Registry } from "./registries.js";
@@ -176,8 +175,8 @@ export const help = {
 				"The author's website, which the byline on the project page links to. A full address, such as https://example.com.",
 			repository:
 				"The project's repository, such as https://github.com/you/project. The version on the page links to its release there, and the gh commands Bartleby prints use it.",
-			pageUrl:
-				"The project page's address, such as https://you.github.io/project/, not the author's website. Shared links to the page and its social preview use it.",
+			siteUrl:
+				"The site's address, such as https://you.github.io/project/, not the author's website. Shared links to the page and its social preview use it.",
 		},
 		docs: {
 			description:
@@ -343,12 +342,6 @@ export function listWords(
 const saving = (saves: string[] | undefined) =>
 	saves?.length ? `saves ${listWords(saves)}` : "";
 
-/** "renames url to page_url; saves author", or only one of the two. */
-const settingChanges = (saves: string[], renames: Rename[]) =>
-	[...renames.map(({ from, to }) => `renames ${from} to ${to}`), saving(saves)]
-		.filter(Boolean)
-		.join("; ");
-
 const DIFF_MARKS = { kept: " ", removed: "-", added: "+" };
 
 /** A changed or unchanged line, marked and indented, such as "  + ## Usage". */
@@ -368,8 +361,8 @@ export const report = {
 	dryRun: {
 		new: (file: string, saves?: string[]) =>
 			`Would write ${file} (${["new", saving(saves)].filter(Boolean).join("; ")})`,
-		update: (file: string, saves: string[], renames: Rename[]) =>
-			`Would update ${file} (${settingChanges(saves, renames)})`,
+		update: (file: string, saves: string[]) =>
+			`Would update ${file} (${saving(saves)})`,
 		newAdds: (file: string, line: string) =>
 			`Would write ${file} (new; adds ${line})`,
 		updateAdds: (file: string, line: string) =>
@@ -400,8 +393,8 @@ export const report = {
 	done: {
 		new: (file: string, saves?: string[]) =>
 			saves?.length ? `Wrote ${file} (${saving(saves)})` : `Wrote ${file}`,
-		update: (file: string, saves: string[], renames: Rename[]) =>
-			`Updated ${file} (${settingChanges(saves, renames)})`,
+		update: (file: string, saves: string[]) =>
+			`Updated ${file} (${saving(saves)})`,
 		newAdds: (file: string, line: string) => `Wrote ${file} (adds ${line})`,
 		updateAdds: (file: string, line: string) =>
 			`Updated ${file} (adds ${line})`,
@@ -835,8 +828,8 @@ export const questions = {
 	author: "What name goes in the copyright notice?",
 	authorWebsite: "Which website should the byline link to?",
 	authorWebsiteHint: "https://example.com",
-	pageUrl: "What's the project page's address?",
-	pageUrlHint: "https://you.github.io/project/",
+	siteUrl: "What's the site's address?",
+	siteUrlHint: "https://you.github.io/project/",
 	version: "Which version is this?",
 	versionHints: {
 		dev: "The next dev version, for the work that comes next",
@@ -1021,10 +1014,6 @@ export const checks = {
 	}),
 	missingSettings: (file: string, keys: string[]): Problem => ({
 		what: `${file} has no ${listWords(keys, "or")}, and the project page needs ${keys.length === 1 ? "it" : "them"}.`,
-		fix: "Run bartleby update.",
-	}),
-	renamedSetting: (file: string, from: string, to: string): Problem => ({
-		what: `The ${from} setting in ${file} is now ${to}.`,
 		fix: "Run bartleby update.",
 	}),
 	noPage: (page: string, workflow: string): Problem => ({
@@ -1392,11 +1381,11 @@ export const errors = {
 			`Pass ${flag} with a full address, such as ${flag} https://example.com.`,
 			EXIT_USAGE,
 		),
-	invalidPageUrl: (flag: string, value: string) =>
+	invalidSiteUrl: (flag: string, value: string) =>
 		new BartlebyError(
-			`Could not use "${value}" as the page's address`,
+			`Could not use "${value}" as the site's address`,
 			`it should be ${webAddress}`,
-			`Pass ${flag} with the page's full address, such as ${flag} https://you.github.io/project/.`,
+			`Pass ${flag} with the site's full address, such as ${flag} https://you.github.io/project/.`,
 			EXIT_USAGE,
 		),
 	invalidDate: (value: string) =>
@@ -1446,13 +1435,6 @@ export const errors = {
 			`Run bartleby update in a terminal to be asked for ${it}, or add ${it} to ${file}, then run bartleby build site again.`,
 		);
 	},
-	/** From build site, for a setting that an earlier Bartleby called `from`. */
-	renamedSetting: (file: string, from: string, to: string) =>
-		new BartlebyError(
-			`Could not find ${to} in ${file}`,
-			`the ${from} setting is now ${to}`,
-			"Run bartleby update to rename it, then run bartleby build site again.",
-		),
 	/** From update. `noInput` is true when --no-input, not the lack of a terminal, kept Bartleby from asking. */
 	missingPageSettings: (file: string, keys: string[], noInput = false) => {
 		const it = keys.length === 1 ? "it" : "them";

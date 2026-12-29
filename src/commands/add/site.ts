@@ -18,10 +18,10 @@ import {
 	authorWebsiteValue,
 	checkMissing,
 	type Needs,
-	pageUrlFlag,
-	pageUrlValue,
 	repositoryFlag,
 	repositoryValue,
+	siteUrlFlag,
+	siteUrlValue,
 } from "../../inputs.js";
 import {
 	contrastFixes,
@@ -60,7 +60,7 @@ import {
 export interface AddSiteOptions extends ReadmeOptions, WriteOptions {
 	authorWebsite?: string;
 	repository?: string;
-	pageUrl?: string;
+	siteUrl?: string;
 	initial?: string;
 	accent?: string;
 }
@@ -70,8 +70,8 @@ export interface SiteValues {
 	authorWebsite: string;
 	/** The repository's address, such as https://github.com/you/project. */
 	repository: string;
-	/** The page's address, such as https://you.github.io/project/. */
-	pageUrl: string;
+	/** The site's address, such as https://you.github.io/project/. */
+	siteUrl: string;
 	icon: IconValues;
 }
 
@@ -84,7 +84,7 @@ export async function checkSiteFlags(options: AddSiteOptions): Promise<void> {
 	if (options.authorWebsite !== undefined)
 		authorWebsiteFlag(options.authorWebsite);
 	if (options.repository !== undefined) repositoryFlag(options.repository);
-	if (options.pageUrl !== undefined) pageUrlFlag(options.pageUrl);
+	if (options.siteUrl !== undefined) siteUrlFlag(options.siteUrl);
 	await checkIconFlags(options);
 }
 
@@ -98,7 +98,7 @@ export function siteNeeds(
 		"--author-website":
 			options.authorWebsite ?? textSetting(config, "author_website"),
 		"--repository": options.repository ?? textSetting(config, "repository"),
-		"--page-url": options.pageUrl ?? textSetting(config, "page_url"),
+		"--site-url": options.siteUrl ?? textSetting(config, "site_url"),
 		...iconNeeds(options, config),
 	};
 }
@@ -119,7 +119,7 @@ export async function warnLongTagline(
 /**
  * Everything `build site` needs from bartleby.toml. Asks for any value that
  * wasn't passed or saved: the README values, the author's website, the
- * repository, the page's address, the initial, and the accent. The questions
+ * repository, the site's address, the initial, and the accent. The questions
  * offer what `details` has. Warns about a tagline that's too long for the
  * social preview, and about an --accent that makes the icon's letter hard to
  * read, when Bartleby can't ask about it.
@@ -143,7 +143,7 @@ export async function siteValues(
 		root,
 		ctx,
 	);
-	const pageUrl = await pageUrlValue(options.pageUrl, config, ctx, repository);
+	const siteUrl = await siteUrlValue(options.siteUrl, config, ctx, repository);
 	const icon = await iconValues(options, config, readme.name, ctx);
 	if (options.accent !== undefined && !ctx.prompter.interactive) {
 		const fix = options.dryRun
@@ -155,7 +155,7 @@ export async function siteValues(
 		? taglineFixes.dryRun
 		: taglineFixes.setting(CONFIG_FILE);
 	await warnLongTagline(readme.tagline, taglineFix, ctx);
-	return { readme, authorWebsite, repository, pageUrl, icon };
+	return { readme, authorWebsite, repository, siteUrl, icon };
 }
 
 /** The page's settings, as bartleby.toml saves them. */
@@ -163,14 +163,14 @@ export function siteSettings({
 	readme,
 	authorWebsite,
 	repository,
-	pageUrl,
+	siteUrl,
 	icon,
 }: SiteValues): Settings {
 	return {
 		...readme,
 		author_website: authorWebsite,
 		repository,
-		page_url: pageUrl,
+		site_url: siteUrl,
 		initial: icon.initial,
 		accent: icon.accent.setting,
 	};

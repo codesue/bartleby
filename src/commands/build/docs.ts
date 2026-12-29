@@ -28,7 +28,7 @@ const pagePlace = (file: string) =>
 
 /** The values the docs share with the project page. */
 interface DocsValues {
-	pageUrl: string;
+	siteUrl: string;
 	[value: string]: unknown;
 }
 
@@ -151,7 +151,7 @@ export async function planDocs(
 		const html = await renderHtml("site/docs.html.njk", {
 			...values,
 			page,
-			url: new URL(pathToLink(place), values.pageUrl).href,
+			url: new URL(pathToLink(place), values.siteUrl).href,
 			// From this page to the docs directory, and so to the project page above it.
 			up: "../".repeat(place.split("/").length - 2),
 			groups: groups.map(({ label, pages }) => ({

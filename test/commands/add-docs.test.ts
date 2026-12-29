@@ -9,7 +9,7 @@ summary = "Lantern shows the feeds you follow as one calm list."
 author = "Suzen Fylke"
 author_website = "https://suzenfylke.com"
 repository = "https://github.com/codesue/lantern"
-page_url = "https://codesue.github.io/lantern/"
+site_url = "https://codesue.github.io/lantern/"
 initial = "L"
 accent = "blue"
 `;
@@ -70,7 +70,7 @@ describe("bartleby add docs", () => {
 			"--author": "Suzen Fylke",
 			"--author-website": "https://suzenfylke.com",
 			"--repository": "https://github.com/codesue/lantern",
-			"--page-url": "https://codesue.github.io/lantern/",
+			"--site-url": "https://codesue.github.io/lantern/",
 			"--initial": "L",
 			"--accent": "blue",
 		};
@@ -165,12 +165,12 @@ describe("bartleby add docs", () => {
 		const dir = await project();
 		const before = await snapshotTree(dir);
 		const result = await cli(
-			["add", "docs", "--page-url", "https://example.com/"],
+			["add", "docs", "--site-url", "https://example.com/"],
 			{ cwd: dir },
 		);
 		expect(result.code).toBe(2);
 		expect(result.stderr).toBe(
-			"Could not use --page-url: only a new project page uses it, and this project has site/index.md.\nLeave out --page-url. To change a saved setting, edit bartleby.toml.\n",
+			"Could not use --site-url: only a new project page uses it, and this project has site/index.md.\nLeave out --site-url. To change a saved setting, edit bartleby.toml.\n",
 		);
 		expect(await snapshotTree(dir)).toEqual(before);
 	});

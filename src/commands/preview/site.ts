@@ -15,7 +15,7 @@ export interface PreviewSiteOptions {
 
 /**
  * Serves what's in _site/, whether Bartleby or another tool built it, at the
- * path it'll have once it's published, or at / with no page_url saved. Builds
+ * path it'll have once it's published, or at / with no site_url saved. Builds
  * nothing. Bartleby keeps running until the server closes, which Ctrl+C does.
  */
 export async function previewSite(
@@ -26,7 +26,7 @@ export async function previewSite(
 	if (!(await exists(path.join(directory, "index.html"))))
 		throw errors.noBuiltSite(`${SITE_DIRECTORY}index.html`, SITE_DIRECTORY);
 	const config = await readProjectConfig(ctx.cwd);
-	const address = savedAddress(config, "page_url");
+	const address = savedAddress(config, "site_url");
 	const base = address ? sitePath(address) : "/";
 	const hasDocs = await exists(path.join(directory, "docs", "index.html"));
 	const { server, url, networkUrls } = await serve(directory, base, {

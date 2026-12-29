@@ -11,7 +11,7 @@ summary = "Lantern draws a map of a codebase. I made it because I kept getting l
 author = "Ada Lovelace"
 author_website = "https://example.com"
 repository = "https://github.com/you/lantern"
-page_url = "https://you.github.io/lantern/"
+site_url = "https://you.github.io/lantern/"
 initial = "L"
 accent = "teal"
 registries = ["npm"]
@@ -39,7 +39,7 @@ Bartleby keeps your comments, and any setting it doesn't know. The one exception
 
 ## Look up a setting
 
-To build a project page, you need `tagline`, `author`, `author_website`, `repository`, `page_url`, `initial`, and `accent`. You can leave out any other setting until a command asks for it.
+To build a project page, you need `tagline`, `author`, `author_website`, `repository`, `site_url`, `initial`, and `accent`. You can leave out any other setting until a command asks for it.
 
 ### Project
 
@@ -51,7 +51,7 @@ These describe the project in its README, on its page, and on GitHub.
 | `tagline` | One line that says what the project does | Text, up to 100 characters to fit the social preview |
 | `summary` | A few sentences about the project | Text |
 | `repository` | Where the code is | A full address, such as `"https://github.com/you/lantern"` |
-| `page_url` | Where the project page is | A full address, such as `"https://you.github.io/lantern/"` |
+| `site_url` | Where the site is, with the project page and any docs | A full address, such as `"https://you.github.io/lantern/"` |
 | `docs_directory` | Where the docs are, for [a docs site](docs-site.md) next to the project page | A directory in the project, such as `"docs"` |
 | `topics` | The repository's topics on GitHub | A list of up to 20, or `[]` for none. Use lowercase letters, numbers, and hyphens. |
 | `license` | The license that Bartleby added | `"MIT"` or `"Apache-2.0"` |
@@ -103,17 +103,9 @@ These decide what `bartleby release` does, and what your release notes say.
 - **License:** Bartleby uses the license file if there is one, or else the `license` setting. If they don't match, `bartleby check` lists the difference.
 - **Tagline, author, and topics:** `bartleby check` lists any that don't match `package.json` or `pyproject.toml`. You can keep a difference you meant.
 
-## Update an old name
-
-In 0.3.0, `url` became `page_url`. If your project still has the old name, `bartleby check` tells you. To rename it, run:
-
-```sh
-bartleby update
-```
-
 ## Read the settings from a program
 
-The file is [TOML](https://toml.io/), with every setting at the top level. Any setting can be missing, and the file can have names you don't know. Look for old names too.
+The file is [TOML](https://toml.io/), with every setting at the top level. Any setting can be missing, and the file can have names you don't know.
 
 For the version, look in `package.json` first, then `pyproject.toml`, and then `bartleby.toml`.
 

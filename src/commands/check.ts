@@ -2,10 +2,8 @@ import path from "node:path";
 import { CHANGELOG_FILE, hasUnreleased, readChangelog } from "../changelog.js";
 import {
 	CONFIG_FILE,
-	oldNames,
 	type ProjectConfig,
 	readProjectConfig,
-	renameSettings,
 	textSetting,
 } from "../config.js";
 import type { Context } from "../context.js";
@@ -36,30 +34,21 @@ import { missingPageSettings, pageSettings } from "./build/site.js";
 import { fileDifferences, releaseProblems } from "./drift.js";
 import { planExisting, readWorkflow, type Workflow } from "./existing.js";
 
-/**
- * The settings with a new name, and then the ones the page needs that are
- * missing, or the first one it can't use.
- */
+/** The settings the page needs that are missing, or the first one it can't use. */
 async function settingProblems(
 	config: ProjectConfig,
 	ctx: Context,
 ): Promise<Problem[]> {
-	const renames = oldNames(config);
-	const problems = renames.map(({ from, to }) =>
-		checks.renamedSetting(CONFIG_FILE, from, to),
-	);
-	const renamed = renameSettings(config, renames);
 	try {
-		const missing = missingPageSettings(renamed);
+		const missing = missingPageSettings(config);
 		if (missing.length > 0)
-			return [...problems, checks.missingSettings(CONFIG_FILE, missing)];
+			return [checks.missingSettings(CONFIG_FILE, missing)];
 		const prompter = new NonInteractivePrompter();
-		await pageSettings(renamed, "", { ...ctx, prompter });
-		return problems;
+		await pageSettings(config, "", { ...ctx, prompter });
+		return [];
 	} catch (error) {
 		if (!(error instanceof BartlebyError)) throw error;
-		const { what, why, next } = error;
-		return [...problems, { what: `${what}: ${why}.`, fix: next }];
+		return [{ what: `${error.what}: ${error.why}.`, fix: error.next }];
 	}
 }
 
