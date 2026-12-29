@@ -20,7 +20,7 @@ export const freshCopy =
 /** How a file Bartleby would replace differs from what it would write. */
 export type Change = { added: number; removed: number } | "binary";
 
-/** "adds 3 lines and removes 12", or "changes its contents" for binary files. */
+/** "adds 3 lines and removes 12 lines", or "changes its contents" for binary files. */
 export function describeChange(change: Change): string {
 	if (change === "binary") return "changes its contents";
 	const lines = (n: number) => `${n} ${n === 1 ? "line" : "lines"}`;
