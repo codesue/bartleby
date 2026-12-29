@@ -313,6 +313,20 @@ describe("bartleby retire", () => {
 		expect(await read(cwd, "bartleby.toml")).not.toContain("final_release");
 	});
 
+	it("doesn't need a tagline it can read when there's no README to put the notice in", async () => {
+		const cwd = await released();
+		await rm(path.join(cwd, "README.md"));
+		const toml = await read(cwd, "bartleby.toml");
+		await write(cwd, {
+			"bartleby.toml": toml.replace(/^tagline = .*$/m, "tagline = 5"),
+		});
+		expect(await read(cwd, "bartleby.toml")).toContain("tagline = 5\n");
+		const result = await cli(RETIRE, { cwd });
+		expect(result.stderr).toBe("");
+		expect(result.code).toBe(0);
+		expect(await read(cwd, "site/index.md")).toContain("Retired.");
+	});
+
 	it("recommends the alternative saved in bartleby.toml, without asking", async () => {
 		const cwd = await released();
 		const toml = await read(cwd, "bartleby.toml");
