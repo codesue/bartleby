@@ -8,7 +8,7 @@ import {
 	updateConfig,
 } from "../../config.js";
 import type { Context } from "../../context.js";
-import type { ProjectDetails } from "../../details.js";
+import { offeredDetails, type ProjectDetails } from "../../details.js";
 import { PAGE_FILE } from "../../files.js";
 import { repositoryPage } from "../../github.js";
 import { pageIgnoredBy, planSiteIgnore } from "../../gitignore.js";
@@ -216,6 +216,7 @@ export async function planSite(
 
 /**
  * What a new project page needs, from the flags, bartleby.toml, or a question.
+ * The questions offer what the project's files say.
  * Warns when .gitignore ignores site/, because the workflow can't build a page
  * git leaves out.
  */
@@ -225,12 +226,13 @@ export async function newSiteValues(
 	ctx: Context,
 ): Promise<SiteValues> {
 	await checkSiteFlags(options);
+	const details = await offeredDetails(ctx.cwd);
 	await checkMissing(
 		siteNeeds(options, config),
 		ctx,
-		projectOffers(options, config, ctx.cwd),
+		projectOffers(options, config, ctx.cwd, details),
 	);
-	const values = await siteValues(options, config, ctx.cwd, ctx);
+	const values = await siteValues(options, config, ctx.cwd, ctx, details);
 	const ignoredBy = await pageIgnoredBy(ctx.cwd);
 	if (ignoredBy.length > 0)
 		ctx.stderr.write(`${warnings.pageIgnored(ignoredBy)}\n`);

@@ -39,6 +39,8 @@ A flag that doesn't apply to a command is an error. Bartleby never quietly ignor
 
 In a terminal, Bartleby asks for any value you didn't pass as a flag and haven't saved. It saves project settings, such as the name and accent, in `bartleby.toml`, so you aren't asked for them twice in the same project.
 
+`init`, `add readme`, and `add site` offer what the project's files say: the README's title as the name, and the description and author in `package.json` or `pyproject.toml`. So does `add docs`, when it adds the project page. With no title or package name, they offer the directory's name.
+
 The question about the repository offers the one in `package.json`, or else the one that the `origin` remote leads to, if it's on GitHub. You can accept the offer or edit it. Bartleby never uses it without asking.
 
 Outside a terminal, or with `--no-input`, Bartleby never asks. A missing value is an error, unless it's one you can leave empty, such as `topics`. The error names everything that's missing, so you can pass it all on the next try.
@@ -122,7 +124,7 @@ Bartleby asks every question before it writes anything, so canceling leaves the 
 
 - **What starts ticked:** anything with a missing file. The project page starts unticked if there's a `site/` directory or `.gitignore` ignores `site/`, because a tool such as MkDocs may build there. The docs start unticked if their directory exists, because another tool may use it. They also start unticked if they'd add a project page that starts unticked.
 - **Docs need a project page:** if you pick the docs in a project with no page, `init` says that it adds the page too, and asks what the page needs.
-- **What it offers as answers:** the README's title, and the description, author, and keywords in `package.json` or `pyproject.toml`. It asks for the repository, then offers that repository's GitHub Pages address. It never changes the files it reads.
+- **What it offers as answers:** [what the project's files say](#questions), and the keywords in `package.json` or `pyproject.toml`. It asks for the repository, then offers that repository's GitHub Pages address. It never changes the files it reads.
 - **Licenses:** `init` never replaces a license file with a different license, even with `--force`. If there's no license file, but `package.json` or `pyproject.toml` names MIT or Apache-2.0, it offers to add one. For any other license, it asks whether to go on without a license file.
 - **Versions:** it doesn't save a version for a project that has none, because that project may already have releases.
 

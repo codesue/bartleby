@@ -98,6 +98,8 @@ describe("what an error suggests when Bartleby can't ask", () => {
 		"--tagline": "Tracks moths.",
 		"--author": "Ada",
 		"--author-website": "https://example.com",
+		"--repository": "https://example.com/moth",
+		"--site-url": "https://moth.example/",
 		"--accent": "moss",
 		"--registries": "",
 		"--topics": "",
@@ -147,6 +149,40 @@ describe("what an error suggests when Bartleby can't ask", () => {
 			args: ["add", "readme"],
 			offers: { "--name": "moth" },
 			lines: ["--name moth (from the directory's name)"],
+		},
+		{
+			args: ["add", "readme"],
+			files: { "package.json": PACKAGE },
+			offers: {
+				"--name": "moth",
+				"--tagline": "Ada's moth tracker.",
+				"--author": "Ada Lovelace",
+			},
+			lines: [
+				"--name moth (from the directory's name)",
+				"--tagline 'Ada'\\''s moth tracker.' (from package.json)",
+				"--author 'Ada Lovelace' (from package.json)",
+			],
+		},
+		{
+			args: ["add", "site"],
+			files: {
+				"README.md": "# Io\n",
+				"pyproject.toml":
+					'[project]\nname = "io"\ndescription = "Tracks moths."\nauthors = [{ name = "Ada" }]\n',
+			},
+			offers: {
+				"--name": "Io",
+				"--tagline": "Tracks moths.",
+				"--author": "Ada",
+				"--initial": "I",
+			},
+			lines: [
+				"--name Io (from README.md)",
+				"--tagline 'Tracks moths.' (from pyproject.toml)",
+				"--author Ada (from pyproject.toml)",
+				"--initial I (from the first letter of the name)",
+			],
 		},
 		{
 			args: ["add", "icon"],
@@ -248,6 +284,14 @@ describe("what an error suggests when Bartleby can't ask", () => {
 			"--name moth (from the directory's name)",
 			"--initial M (from the first letter of the directory's name)",
 		]);
+	});
+
+	it("adds a README even if package.json has a problem", async () => {
+		const cwd = await moth({ "package.json": "{" });
+		const prompter = new FakePrompter({ ...ANSWERS, "--name": "Moth" });
+		const result = await cli(["add", "readme"], { cwd, prompter });
+		expect(result.code).toBe(0);
+		expect(prompter.offered["--name"]).toBe("moth");
 	});
 
 	it("doesn't offer an initial that Charter can't draw", async () => {

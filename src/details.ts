@@ -1,10 +1,12 @@
 // What an existing project's files say about it: its name, description,
-// author, license, and keywords. `init` offers these as answers, `add github`
-// offers the keywords, and `check` compares them with bartleby.toml. The
+// author, license, and keywords. `init`, `add readme`, and `add site` offer
+// these as answers, `add github` offers the keywords, and `check` compares them
+// with bartleby.toml. The
 // functions that start with "likely" work out what a question offers, and so
 // what the error suggests when Bartleby can't ask. They only read the files
 // and git.
 import path from "node:path";
+import { BartlebyError } from "./errors.js";
 import { exists, README_FILE, readIfExists } from "./files.js";
 import { readGit } from "./git.js";
 import {
@@ -162,6 +164,19 @@ export async function projectDetails(root: string): Promise<ProjectDetails> {
 		details.keywords ??= found.keywords;
 	}
 	return details;
+}
+
+/**
+ * The same, for a command that only offers what it finds. Empty if one of the
+ * files has a problem, because the command can go on without them.
+ */
+export async function offeredDetails(root: string): Promise<ProjectDetails> {
+	try {
+		return await projectDetails(root);
+	} catch (error) {
+		if (error instanceof BartlebyError) return {};
+		throw error;
+	}
 }
 
 /** The owner and name of the GitHub repository that origin leads to, such as you/project. */

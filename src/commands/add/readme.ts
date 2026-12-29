@@ -6,7 +6,11 @@ import {
 	updateConfig,
 } from "../../config.js";
 import type { Context } from "../../context.js";
-import { likelyName, type ProjectDetails } from "../../details.js";
+import {
+	likelyName,
+	offeredDetails,
+	type ProjectDetails,
+} from "../../details.js";
 import { README_FILE } from "../../files.js";
 import {
 	checkMissing,
@@ -165,13 +169,14 @@ export async function addReadme(options: AddReadmeOptions, ctx: Context) {
 	const config = await readProjectConfig(ctx.cwd);
 	// Check the flags before asking anything.
 	checkReadmeFlags(options);
+	const details = await offeredDetails(ctx.cwd);
 	await checkMissing(
 		readmeNeeds(options, config),
 		ctx,
-		projectOffers(options, config, ctx.cwd),
+		projectOffers(options, config, ctx.cwd, details),
 	);
 	const license = await projectLicense(config, ctx.cwd);
-	const values = await readmeValues(options, config, ctx.cwd, ctx);
+	const values = await readmeValues(options, config, ctx.cwd, ctx, details);
 	const settings = updateConfig(config, { ...values });
 	const plan = new Plan(ctx.cwd)
 		.write(README_FILE, await renderReadme(values, license, ctx))
