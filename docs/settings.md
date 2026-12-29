@@ -45,6 +45,8 @@ Warning: these files might still have the old name:
   RELEASING.md: run bartleby update
 ```
 
+In a script, or with `--no-input`, `bartleby update` doesn't replace a file that differs unless you add `--force`. The warning says how to see the changes first.
+
 To change the site's address, use `bartleby add site --site-url`. It also prints the steps to move the site.
 
 To change the topics on GitHub, use `bartleby add github --topics` with the new list, then run the command it prints.

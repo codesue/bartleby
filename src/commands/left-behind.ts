@@ -236,5 +236,8 @@ export function warnLeftBehind(
 	if (!found) return;
 	const { changes, files } = found;
 	const dryRun = options.dryRun ?? false;
-	ctx.stderr.write(`${warnings.leftBehind(changes, files, dryRun)}\n`);
+	const inTerminal = ctx.prompter.interactive;
+	ctx.stderr.write(
+		`${warnings.leftBehind(changes, files, dryRun, inTerminal)}\n`,
+	);
 }

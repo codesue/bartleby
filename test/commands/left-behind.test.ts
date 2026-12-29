@@ -5,7 +5,11 @@ import { cli, FakePrompter } from "../helpers.js";
 import { project, read, write } from "../project.js";
 
 const CHANGELOG_NAME = ["add", "changelog", "--name", "Wick"];
+const README_NAME = ["add", "readme", "--name", "Wick"];
 const SITE_TAGLINE = ["add", "site", "--tagline", "Read the web slowly."];
+/** What to do about a file that update replaces, outside a terminal. */
+const UPDATE =
+	"run bartleby update --dry-run --force to see the changes, then run it without --dry-run to make them";
 
 describe("the warning for files with an old value", () => {
 	it.each([
@@ -22,7 +26,7 @@ describe("the warning for files with an old value", () => {
 			["--registries", "npm,pypi"],
 			[
 				"these files might still have the old registries:",
-				"  .github/dependabot.yml and .github/workflows/publish.yml: run bartleby update",
+				`  .github/dependabot.yml and .github/workflows/publish.yml: ${UPDATE}`,
 			],
 		],
 		[
@@ -30,7 +34,7 @@ describe("the warning for files with an old value", () => {
 			["--registries", "none"],
 			[
 				"these files might still have the old registries:",
-				"  .github/dependabot.yml: run bartleby update",
+				`  .github/dependabot.yml: ${UPDATE}`,
 				"  .github/workflows/publish.yml: delete it",
 			],
 		],
@@ -40,7 +44,7 @@ describe("the warning for files with an old value", () => {
 			[
 				"these files might still have the old name or summary:",
 				"  CHANGELOG.md, site/index.md, and docs/index.md: change them by hand",
-				"  RELEASING.md: run bartleby update",
+				`  RELEASING.md: ${UPDATE}`,
 			],
 		],
 		[
@@ -65,7 +69,7 @@ describe("the warning for files with an old value", () => {
 			[
 				"these files might still have the old name:",
 				"  README.md, CHANGELOG.md, site/index.md, and docs/index.md: change them by hand",
-				"  RELEASING.md: run bartleby update",
+				`  RELEASING.md: ${UPDATE}`,
 			],
 		],
 	])("comes from %s %j", async (command, flags, [lead, ...files]) => {
@@ -73,6 +77,28 @@ describe("the warning for files with an old value", () => {
 		const result = await cli([...command.split(" "), ...flags], { cwd });
 		expect(result.code).toBe(0);
 		expect(result.stderr).toBe(`Warning: ${[lead, ...files].join("\n")}\n`);
+	});
+
+	it("in a terminal, says to run update, which asks", async () => {
+		const cwd = await project();
+		const prompter = new FakePrompter();
+		prompter.choose = async () => "yes";
+		const result = await cli(README_NAME, { cwd, prompter });
+		expect(result.stderr).toContain("\n  RELEASING.md: run bartleby update\n");
+	});
+
+	it("outside a terminal, suggests commands that replace the old value", async () => {
+		const cwd = await project();
+		expect((await cli(README_NAME, { cwd })).stderr).toContain(UPDATE);
+		const old = await read(cwd, "RELEASING.md");
+
+		const seen = await cli(["update", "--dry-run", "--force"], { cwd });
+		expect(seen.stdout).toMatch(/^ {2}- .*Demo/m);
+		expect(seen.stdout).toMatch(/^ {2}\+ .*Wick/m);
+		expect(await read(cwd, "RELEASING.md")).toBe(old);
+
+		await cli(["update", "--force"], { cwd });
+		expect(await read(cwd, "RELEASING.md")).toContain("Wick");
 	});
 
 	it("covers the pictures that Bartleby drew, and not your own", async () => {
@@ -109,8 +135,7 @@ describe("the warning for files with an old value", () => {
 	it("comes from retire, though the notice it adds has the new name", async () => {
 		const cwd = await project();
 		const command = ["retire", "--name", "Wick", "--final-release", "none"];
-		const files =
-			"\n  README.md, CHANGELOG.md, site/index.md, and docs/index.md: change them by hand\n  RELEASING.md: run bartleby update\n";
+		const files = `\n  README.md, CHANGELOG.md, site/index.md, and docs/index.md: change them by hand\n  RELEASING.md: ${UPDATE}\n`;
 		const dryRun = await cli([...command, "--dry-run"], { cwd });
 		expect(dryRun.stderr).toBe(
 			`Warning: these files would still have the old name:${files}`,

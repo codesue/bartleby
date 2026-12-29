@@ -54,10 +54,16 @@ export const contrastFixes = {
 		`For a clearer icon, pick a lighter accent in ${file}, such as accent = "moss", then run bartleby build site again.`,
 } as const;
 
-/** What to do about files with an old value. `one` is true for a single file. */
+/**
+ * What to do about files with an old value. `one` is true for a single file.
+ * Outside a terminal, update skips a file that differs unless it has --force.
+ */
 const leftBehindFixes = {
 	byHand: (one: boolean) => `change ${one ? "it" : "them"} by hand`,
-	update: () => "run bartleby update",
+	update: (_one: boolean, inTerminal: boolean) =>
+		inTerminal
+			? "run bartleby update"
+			: "run bartleby update --dry-run --force to see the changes, then run it without --dry-run to make them",
 	icon: () => "run bartleby add icon --force",
 	socialPreview: () => "run bartleby add social-preview --force",
 	/** The project doesn't need them anymore. */
@@ -88,12 +94,13 @@ export const warnings = {
 		settings: string[],
 		files: Map<LeftBehindFix, string[]>,
 		dryRun: boolean,
+		inTerminal: boolean,
 	) => {
 		const one = [...files.values()].flat().length === 1;
 		const lead = `Warning: ${one ? "this file" : "these files"} ${dryRun ? "would" : "might"} still have the old ${listWords(settings, "or")}:`;
 		const lines = [...files].map(
 			([fix, names]) =>
-				`  ${listWords(names)}: ${leftBehindFixes[fix](names.length === 1)}`,
+				`  ${listWords(names)}: ${leftBehindFixes[fix](names.length === 1, inTerminal)}`,
 		);
 		return [lead, ...lines].join("\n");
 	},

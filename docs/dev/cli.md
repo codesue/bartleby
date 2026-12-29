@@ -156,6 +156,14 @@ Warning: these files might still have the old name:
   RELEASING.md: run bartleby update
 ```
 
+That's the advice in a terminal. Outside one, `update` skips a file that differs unless it has `--force`, so the warning gives the command that shows the changes, and says how to make them:
+
+```text
+  RELEASING.md: run bartleby update --dry-run --force to see the changes, then run it without --dry-run to make them
+```
+
+It says "the changes" because `update --force` replaces every file that differs, not only the ones in the warning. The dry run shows them all.
+
 `draft` and `retire` can change the name and repository, so they give this warning too.
 
 A file that nobody edited is always listed. In one with edits, Bartleby looks for the old value, such as the name, or for the lines that would change, such as the ones about a registry. It can be wrong, so the warning says "might". Bartleby leaves out a picture that it didn't draw, because it can't tell what the picture shows.
