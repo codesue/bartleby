@@ -60,6 +60,17 @@ A command that changes the name, tagline, summary, or author in `bartleby.toml` 
 
 When `build site` finishes, it names each docs page it left out, with the links to that page.
 
+### Warnings a project can ignore
+
+Some warnings from `build site`, and every difference from `check`, end with a name, such as `[docs-not-listed]`. A project can list the names to ignore in `ignored_warnings`, for the whole project or for one file or directory. The [settings guide](../settings.md#ignore-a-warning) has the names.
+
+- **A name means that you can ignore the message.** Give a message a name only if it describes something people do on purpose, such as leaving a page out of the docs. When in doubt, leave the name out: we can add one in any release, but can't remove one before 2.0.
+- **A problem has no name,** because it can stop a release or the site. Neither does a warning about what a command is doing now, such as replacing a file that git can't restore, or about something left to do, such as an empty section.
+- **Only `build site` and `check` use the list.** `add icon` and `add site` still warn about an accent or tagline, with no name, because that's about the files they're writing.
+- **Bartleby always says how many warnings it ignored,** so nobody hides one and forgets it.
+- **An item that Bartleby can't use is a warning, not an error.** It hides nothing, and it might be a name from a later Bartleby.
+- **There's no flag.** No command needs the setting, and `check` never writes files, so it couldn't save one.
+
 A broken link isn't a warning. `build site` lists every broken link in the project page and the docs, then stops before it writes anything.
 
 ## When a file already exists
@@ -140,7 +151,7 @@ Asking for help with a command Bartleby doesn't have, such as `bartleby add logo
 - **Sections still to write** are the ones in `README.md`, `site/index.md`, and the docs with nothing under their `##` heading but comments. A new project starts with a few. They never change the exit code.
 - **Differences** are allowed, such as an edited `RELEASING.md`, a `pages.yml` from an earlier Bartleby, a README with no Usage section, or a link to a docs page that isn't on the site. If `pages.yml` runs a script of yours, such as `npm run site`, instead of a version of Bartleby, `check` says that it didn't compare it. A different version of an action, such as one that Dependabot moved, isn't a difference. Differences never change the exit code.
 
-`check` lists differences every time, and there's no setting to hide one. A setting would have to last through 1.x, and it could hide a change you'd want to see.
+`check` lists every difference unless [the project ignores it](#warnings-a-project-can-ignore). It never says that a project matches Bartleby if it ignored a difference.
 
 A project can have a `bartleby.toml` and nothing else from Bartleby, such as one that only uses `bartleby draft`. That's not a problem, so `check` exits with 0. It says there was nothing to compare, not that the project matches Bartleby.
 

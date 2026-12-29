@@ -44,7 +44,7 @@ The tests in `test/website/` keep Bartleby's page, docs, demo, and README in ste
 - **`demo-data.test.ts`** fails when the demo no longer matches what `new` and `add icon` print and write. Run `npm run demo:record` to rerecord it.
 - **`docs-index.test.ts`** checks that every command named in `docs/index.md` exists. The page doesn't have to list every command.
 - **`readme.test.ts`** checks that the README's Usage block lists every command, with the arguments its help shows.
-- **`settings.test.ts`** checks that the settings guide lists every setting.
+- **`settings.test.ts`** checks that the settings guide lists every setting, and every warning you can ignore.
 - **`styles.test.ts`** checks that the styles guide lists every class, custom property, and data attribute in `bartleby.css`.
 
 To run only these tests:

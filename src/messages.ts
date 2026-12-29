@@ -2,6 +2,7 @@
 import type { FoundLink } from "./commands/build/links.js";
 import type { DiffLine } from "./diff.js";
 import { BartlebyError, EXIT_USAGE } from "./errors.js";
+import type { FileWarning, NamedWarning, WarningName } from "./ignored.js";
 import type { Registry } from "./registries.js";
 import type { Step } from "./steps.js";
 
@@ -15,6 +16,7 @@ const PAGES_GUIDE = `${REPOSITORY}/blob/main/docs/github-pages.md`;
 const DOCS_GUIDE = `${REPOSITORY}/blob/main/docs/docs-site.md`;
 const PUBLISHING_GUIDE = `${REPOSITORY}/blob/main/docs/publishing.md`;
 const LOCKING_GUIDE = `${REPOSITORY}/blob/main/docs/locking-actions.md`;
+const SETTINGS_GUIDE = `${REPOSITORY}/blob/main/docs/settings.md`;
 const OTHER_HOSTS_GUIDE = `${REPOSITORY}/blob/main/docs/dev/other-hosts.md`;
 
 /**
@@ -294,7 +296,7 @@ export const help = {
 	check: {
 		description: [
 			"Check a project for problems that would stop a release or the project page, such as a missing setting or a broken link. Also lists sections you haven't written yet, values that don't match between the project's own files, and differences from the version of Bartleby you're running. Changes nothing.",
-			"Fix the problems, and keep any difference you meant. check lists differences every time. It exits with 1 only if it finds a problem, so you can run it in CI.",
+			"Fix the problems, and keep any difference you meant. To stop listing one, add the name at its end to ignored_warnings in bartleby.toml. check exits with 1 only if it finds a problem, so you can run it in CI.",
 		].join("\n\n"),
 	},
 	update: {
@@ -368,10 +370,27 @@ const linksToIt = (links: FoundLink[]) => {
 	if (links.length === 0) return "";
 	const intro =
 		links.length === 1 ? "This link to it goes" : "These links to it go";
-	return [`. ${intro} to the repository instead:`, ...linkLines(links)].join(
-		"\n",
-	);
+	const lines = linkLines(links).map((line) => `  ${line}`);
+	return ["", `  ${intro} to the repository instead:`, ...lines].join("\n");
 };
+
+/**
+ * A warning that a project can ignore, with its name at the end of the first
+ * line, as in "... [low-contrast]".
+ */
+export function withName({ name, text }: NamedWarning): string {
+	const [first, ...rest] = text.split("\n");
+	return [`${first} [${name}]`, ...rest].join("\n");
+}
+
+/** How many warnings a command left out, because bartleby.toml says to ignore them. */
+export function ignoredCount(counts: [name: WarningName, count: number][]) {
+	const total = counts.reduce((sum, [, count]) => sum + count, 0);
+	const lead = `Ignored ${total} ${total === 1 ? "warning" : "warnings"}`;
+	const [first, ...rest] = counts;
+	if (first && rest.length === 0) return `${lead}: ${first[0]}`;
+	return `${lead}: ${counts.map(([name, count]) => `${count} ${name}`).join(", ")}`;
+}
 
 /** One line per planned file. `file` is the path as shown to the reader. */
 export const report = {
@@ -1090,6 +1109,9 @@ export const warnings = {
 	/** A link in site/ to a directory, or to something that isn't there. */
 	linkLeftOut: (link: string) =>
 		`Warning: the page leaves out ${link}, because it's a link that doesn't lead to a file. To include what it leads to, put a copy in site/ instead.`,
+	/** An item in ignored_warnings that Bartleby can't use. `similar` is what it was probably meant to be. */
+	cannotIgnore: (file: string, item: string, similar: string | undefined) =>
+		`Warning: ignored_warnings in ${file} has ${item ? item : "an empty item"}, which isn't a warning you can ignore. ${similar ? `Did you mean ${similar}?` : `To see the ones you can, go to ${SETTINGS_GUIDE}#ignore-a-warning`}`,
 	/** Files in _site/ that build site didn't write, or wouldn't in a dry run. */
 	notInBuild: (files: string[]) => {
 		const one = files.length === 1;
@@ -1170,53 +1192,99 @@ export const checks = {
 		text: string,
 		config: string,
 		tagline: string,
-	) =>
-		`"${text}" is the ${what} in ${file}, and "${tagline}" is the tagline in ${config}.`,
-	/** `what` is name, author, or license. */
+	): FileWarning => ({
+		name: "tagline-mismatch",
+		file,
+		text: `"${text}" is the ${what} in ${file}, and "${tagline}" is the tagline in ${config}.`,
+	}),
 	differentValue: (
-		what: string,
+		what: "name" | "author" | "license",
 		fileA: string,
 		valueA: string,
 		fileB: string,
 		valueB: string,
-	) =>
-		`${fileA} says the ${what} is ${valueA}, and ${fileB} says it's ${valueB}.`,
+	): FileWarning => ({
+		name: `${what}-mismatch`,
+		file: fileA,
+		text: `${fileA} says the ${what} is ${valueA}, and ${fileB} says it's ${valueB}.`,
+	}),
 	/** For a license `file` that Bartleby doesn't recognize. `id` is such as MIT, and `title` is such as MIT License. */
-	otherLicense: (config: string, id: string, file: string, title: string) =>
-		`${config} says the license is ${id}, but ${file} doesn't look like the ${title}.`,
+	otherLicense: (
+		config: string,
+		id: string,
+		file: string,
+		title: string,
+	): FileWarning => ({
+		name: "license-mismatch",
+		file,
+		text: `${config} says the license is ${id}, but ${file} doesn't look like the ${title}.`,
+	}),
 	/** What only one of the two has. Either list can be empty, but not both. */
 	differentKeywords: (
 		file: string,
 		onlyKeywords: string[],
 		config: string,
 		onlyTopics: string[],
-	) => {
+	): FileWarning => {
 		const parts = [];
 		if (onlyKeywords.length > 0)
 			parts.push(`only the keywords have ${listWords(onlyKeywords)}`);
 		if (onlyTopics.length > 0)
 			parts.push(`only the topics have ${listWords(onlyTopics)}`);
-		return `The keywords in ${file} and the topics in ${config} differ: ${parts.join(", and ")}.`;
+		return {
+			name: "topics-mismatch",
+			file,
+			text: `The keywords in ${file} and the topics in ${config} differ: ${parts.join(", and ")}.`,
+		};
 	},
 	/** A link to a page in the docs directory that isn't under Contents in `index`, the docs' index.md. */
-	linkNotOnSite: ({ file, line, url }: FoundLink, index: string) =>
-		`${file} links to ${url} on line ${line}. That page isn't under Contents in ${index}, so the link goes to the repository.`,
-	differentFile: (file: string) =>
-		`${file} isn't the same as Bartleby's version.`,
-	noRange: (file: string, runs: string, range: string) =>
-		`${file} runs Bartleby ${runs}. Bartleby uses a range such as ${range}.`,
+	linkNotOnSite: (
+		{ file, line, url, to }: FoundLink,
+		index: string,
+	): FileWarning => ({
+		name: "docs-not-listed",
+		// The page that isn't listed, as in build site, not the one with the link.
+		file: to,
+		text: `${file} links to ${url} on line ${line}. That page isn't under Contents in ${index}, so the link goes to the repository.`,
+	}),
+	differentFile: (file: string): FileWarning => ({
+		name: "file-diverged",
+		file,
+		text: `${file} isn't the same as Bartleby's version.`,
+	}),
+	noRange: (file: string, runs: string, range: string): FileWarning => ({
+		name: "no-version-range",
+		file,
+		text: `${file} runs Bartleby ${runs}. Bartleby uses a range such as ${range}.`,
+	}),
 	/** A Pages workflow that runs a script of the project's own, such as npm run site. */
-	notBartleby: (file: string) =>
-		`${file} doesn't run Bartleby itself, so check didn't compare it.`,
+	notBartleby: (file: string): FileWarning => ({
+		name: "not-compared",
+		file,
+		text: `${file} doesn't run Bartleby itself, so check didn't compare it.`,
+	}),
 	/** A Pages workflow that runs whichever Bartleby is installed, as in npx bartleby. */
-	noVersion: (file: string) =>
-		`${file} doesn't say which version of Bartleby it runs, so check didn't compare it.`,
+	noVersion: (file: string): FileWarning => ({
+		name: "not-compared",
+		file,
+		text: `${file} doesn't say which version of Bartleby it runs, so check didn't compare it.`,
+	}),
 	emptySections: (file: string, sections: string[]) =>
 		`${file} has nothing under ${listWords(sections, "or")}.`,
-	missingSection: (file: string, heading: string) =>
-		`${file} has no ${heading} section.`,
-	renamedSection: (file: string, called: string, heading: string) =>
-		`${file} has a section called ${called}. Bartleby calls it ${heading}.`,
+	missingSection: (file: string, heading: string): FileWarning => ({
+		name: "missing-section",
+		file,
+		text: `${file} has no ${heading} section.`,
+	}),
+	renamedSection: (
+		file: string,
+		called: string,
+		heading: string,
+	): FileWarning => ({
+		name: "renamed-section",
+		file,
+		text: `${file} has a section called ${called}. Bartleby calls it ${heading}.`,
+	}),
 	/** How to see the differences in files that update can replace. */
 	compareFiles: (files: string[]) =>
 		`To compare ${listWords(files)} with Bartleby's ${files.length === 1 ? "version" : "versions"}, run bartleby update.`,
@@ -1234,18 +1302,20 @@ export const checks = {
 	 * Everything check found. `unwritten` are the sections with nothing in them
 	 * yet, `mismatches` are differences between the project's own files,
 	 * `differences` are from Bartleby, and `comparisons` say how to see them.
+	 * `ignored` says how many of both the project ignores, if it does.
 	 */
 	report: (
 		problems: Problem[],
 		unwritten: string[],
-		mismatches: string[],
-		differences: string[],
+		mismatches: FileWarning[],
+		differences: FileWarning[],
 		comparisons: string[],
+		ignored: string | undefined,
 		version: string,
 	) => {
 		const lines = [];
 		const found = problems.length + mismatches.length + differences.length;
-		if (found === 0)
+		if (found === 0 && ignored === undefined)
 			lines.push(
 				`No problems found. This project matches Bartleby ${version}.`,
 			);
@@ -1265,15 +1335,16 @@ export const checks = {
 			lines.push(
 				"",
 				"Differences between this project's files:",
-				...mismatches.map((line) => `  ${line}`),
+				...mismatches.map((found) => `  ${withName(found)}`),
 			);
 		if (differences.length > 0)
 			lines.push(
 				"",
 				`Differences from Bartleby ${version}:`,
-				...differences.map((line) => `  ${line}`),
+				...differences.map((found) => `  ${withName(found)}`),
 			);
 		for (const line of comparisons) lines.push("", line);
+		if (ignored !== undefined) lines.push("", ignored);
 		return lines.join("\n");
 	},
 } as const;
@@ -1376,7 +1447,7 @@ export const errors = {
 		new BartlebyError(
 			`Could not read ${key} from ${file}`,
 			"it should be a list of text in quotes",
-			`Change it to ${key} = ["..."], or delete that line to be asked for it, then run the command again.`,
+			`Change it to ${key} = ["..."], or delete that line, then run the command again.`,
 		),
 	badConfigBoolean: (file: string, key: string) =>
 		new BartlebyError(

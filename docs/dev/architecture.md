@@ -83,6 +83,10 @@ When you add a command under `add`, add its plan to `existing.ts`, unless it onl
 
 For `check`, `src/commands/drift.ts` compares `README.md`, `package.json`, `pyproject.toml`, and the license file with `bartleby.toml`, and looks for the lockfile that `publish.yml` needs.
 
+## Warnings a project can ignore
+
+`src/ignored.ts` has the names a project can put in `ignored_warnings`, and reads the setting. `build site` and `check` pass each named warning through `keep`, which counts the ones to leave out. To give a warning a name, add the name to `src/ignored.ts` and to the [settings guide](../settings.md#ignore-a-warning). [Command rules](cli.md#warnings-a-project-can-ignore) says which warnings get one.
+
 ## Icons and the social preview
 
 `src/icon.ts` draws the favicon. It reads the initial's outline from the bundled Charter font with opentype.js and writes it into the SVG as a path, so the icon needs no installed fonts. resvg renders the PNGs from that same SVG. `src/tokens.ts` reads the accent colors from `bartleby.css`, so the CSS stays the only place they're defined.

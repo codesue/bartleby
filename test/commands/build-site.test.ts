@@ -165,7 +165,7 @@ describe("bartleby build site", () => {
 		const result = await cli(["build", "site"], { cwd: dir });
 		expect(result.code).toBe(0);
 		expect(result.stderr).toBe(
-			"Warning: the bundled Charter font doesn't have ź, 日, and 本, so social-preview.png leaves them out.\n",
+			"Warning: the bundled Charter font doesn't have ź, 日, and 本, so social-preview.png leaves them out. [missing-characters]\n",
 		);
 	});
 
@@ -176,7 +176,7 @@ describe("bartleby build site", () => {
 		const result = await cli(["build", "site"], { cwd: dir });
 		expect(result.code).toBe(0);
 		expect(result.stderr).toBe(
-			`Warning: the tagline is ${tagline.length} characters, so social-preview.png cuts it short. Shorten it to 100 characters or fewer in bartleby.toml, then run bartleby build site again.\n`,
+			`Warning: the tagline is ${tagline.length} characters, so social-preview.png cuts it short. Shorten it to 100 characters or fewer in bartleby.toml, then run bartleby build site again. [long-tagline]\n`,
 		);
 	});
 

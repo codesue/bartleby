@@ -14,3 +14,14 @@ repository = "https://github.com/codesue/bartleby"
 site_url = "https://codesue.github.io/bartleby/"
 topics = [ "cli", "scaffolding", "project-template", "changelog", "github-pages" ]
 docs_directory = "docs"
+ignored_warnings = [
+  # The guides in docs/dev/ are for changing Bartleby, so they stay off the site.
+  "docs-not-listed:docs/dev/",
+  # Bartleby releases and publishes itself, so these aren't the same as a project's.
+  "file-diverged:RELEASING.md",
+  "file-diverged:.github/PULL_REQUEST_TEMPLATE.md",
+  "file-diverged:.github/dependabot.yml",
+  "not-compared:.github/workflows/pages.yml",
+  # The page has Try it in place of Usage.
+  "missing-section:site/index.md",
+]

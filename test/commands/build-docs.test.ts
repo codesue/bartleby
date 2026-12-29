@@ -57,8 +57,9 @@ Go [up](#whats-a-feed) or [away](https://example.com/feeds.md).
 `;
 
 /** What the build says about the draft, which feeds.md links to. */
-const LEFT_OUT = `docs/guides/draft.md (it isn't under Contents in docs/index.md). This link to it goes to the repository instead:
-  docs/guides/feeds.md, line 7: draft.md
+const LEFT_OUT = `docs/guides/draft.md (it isn't under Contents in docs/index.md) [docs-not-listed]
+  This link to it goes to the repository instead:
+    docs/guides/feeds.md, line 7: draft.md
 `;
 
 /** A project with a page and docs, plus the files given. */
@@ -181,7 +182,7 @@ describe("bartleby build site, with docs_directory", () => {
 		const result = await cli(["build", "site"], { cwd: dir });
 		expect(result.code).toBe(0);
 		expect(result.stderr).toBe(
-			"Warning: docs/index.md has nothing under Install, Try *it*, or More, so the page leaves them out. Write something there, then run bartleby build site again.\nLeft out docs/commands.md (it isn't under Contents in docs/index.md)\nLeft out docs/guides/draft.md (it isn't under Contents in docs/index.md)\nLeft out docs/guides/feeds.md (it isn't under Contents in docs/index.md)\n",
+			"Warning: docs/index.md has nothing under Install, Try *it*, or More, so the page leaves them out. Write something there, then run bartleby build site again.\nLeft out docs/commands.md (it isn't under Contents in docs/index.md) [docs-not-listed]\nLeft out docs/guides/draft.md (it isn't under Contents in docs/index.md) [docs-not-listed]\nLeft out docs/guides/feeds.md (it isn't under Contents in docs/index.md) [docs-not-listed]\n",
 		);
 		const read = (page: string) =>
 			readFile(path.join(dir, "_site/docs", page), "utf8");
@@ -355,11 +356,13 @@ Light it.
 		expect(result.code).toBe(1);
 		expect(result.stdout).toBe("");
 		expect(result.stderr).toBe(
-			`Would leave out docs/guides/draft.md (it isn't under Contents in docs/index.md). These links to it go to the repository instead:
-  site/index.md, line 3: ../docs/guides/draft.md#soon
-  docs/guides/feeds.md, line 7: draft.md
-Would leave out docs/install.md (it isn't under Contents in docs/index.md). This link to it goes to the repository instead:
-  docs/guides/feeds.md, line 3: ../install.md#on-a-mac
+			`Would leave out docs/guides/draft.md (it isn't under Contents in docs/index.md) [docs-not-listed]
+  These links to it go to the repository instead:
+    site/index.md, line 3: ../docs/guides/draft.md#soon
+    docs/guides/feeds.md, line 7: draft.md
+Would leave out docs/install.md (it isn't under Contents in docs/index.md) [docs-not-listed]
+  This link to it goes to the repository instead:
+    docs/guides/feeds.md, line 3: ../install.md#on-a-mac
 Could not build the site: 4 links go to files that don't exist.
   site/index.md, line 3: docs/
   docs/index.md, line 6: setup.md
@@ -423,7 +426,7 @@ link](a.md), then ![an image](b.png)
 		const result = await cli(["build", "site"], { cwd: dir });
 		expect(result.code).toBe(0);
 		expect(result.stderr).toBe(
-			"Left out docs/guides/draft.md (it isn't under Contents in docs/index.md)\n",
+			"Left out docs/guides/draft.md (it isn't under Contents in docs/index.md) [docs-not-listed]\n",
 		);
 	});
 

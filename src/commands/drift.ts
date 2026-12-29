@@ -9,6 +9,7 @@ import { type PackageDetails, packageDetails } from "../details.js";
 import { BartlebyError } from "../errors.js";
 import { exists, README_FILE, readIfExists } from "../files.js";
 import { packageRepositoryName, repositoryName } from "../github.js";
+import type { FileWarning } from "../ignored.js";
 import { savedAddress } from "../inputs.js";
 import {
 	licenseByName,
@@ -117,7 +118,7 @@ function keywordDifference(
 	file: string,
 	keywords: string[],
 	topics: string[],
-): string | undefined {
+): FileWarning | undefined {
 	const asTopics = topicsFromKeywords(keywords);
 	const onlyKeywords = asTopics.filter((topic) => !topics.includes(topic));
 	const onlyTopics = topics.filter((topic) => !asTopics.includes(topic));
@@ -130,8 +131,8 @@ async function packageDifferences(
 	{ file, description, authors, license, keywords }: PackageDetails,
 	root: string,
 	config: ProjectConfig,
-): Promise<string[]> {
-	const lines: string[] = [];
+): Promise<FileWarning[]> {
+	const lines: FileWarning[] = [];
 	const tagline = textSetting(config, "tagline");
 	if (description && tagline && description !== tagline)
 		lines.push(
@@ -177,7 +178,7 @@ async function packageDifferences(
 async function licenseDifference(
 	root: string,
 	config: ProjectConfig,
-): Promise<string | undefined> {
+): Promise<FileWarning | undefined> {
 	const saved = savedLicense(config);
 	const inFile = await licenseInFile(root);
 	if (!saved || !inFile || inFile.title === saved.title) return undefined;
@@ -206,10 +207,10 @@ const says = ({ source, plain }: LineText, value: string) =>
 async function readmeDifferences(
 	root: string,
 	config: ProjectConfig,
-): Promise<string[]> {
+): Promise<FileWarning[]> {
 	const readme = await readIfExists(path.join(root, README_FILE), README_FILE);
 	if (readme === undefined) return [];
-	const lines: string[] = [];
+	const lines: FileWarning[] = [];
 
 	const name = textSetting(config, "name");
 	const title = titleText(readme);
@@ -248,8 +249,8 @@ async function readmeDifferences(
 export async function fileDifferences(
 	root: string,
 	config: ProjectConfig,
-): Promise<string[]> {
-	const lines: string[] = [];
+): Promise<FileWarning[]> {
+	const lines: FileWarning[] = [];
 	const license = await licenseDifference(root, config);
 	if (license) lines.push(license);
 	lines.push(...(await readmeDifferences(root, config)));

@@ -104,10 +104,10 @@ describe("bartleby check", () => {
 					"  docs/index\\.md has nothing under Install Demo or Try it\\.",
 					"",
 					"Differences from Bartleby .*:",
-					"  RELEASING\\.md isn't the same as Bartleby's version\\.",
-					"  \\S+pages\\.yml runs Bartleby latest\\. Bartleby uses a range such as \\^.*",
-					"  README\\.md has a section called Installation\\. Bartleby calls it Install\\.",
-					"  README\\.md has no Contributing section\\.",
+					"  RELEASING\\.md isn't the same as Bartleby's version\\. \\[file-diverged\\]",
+					"  \\S+pages\\.yml runs Bartleby latest\\. Bartleby uses a range such as \\^.* \\[no-version-range\\]",
+					"  README\\.md has a section called Installation\\. Bartleby calls it Install\\. \\[renamed-section\\]",
+					"  README\\.md has no Contributing section\\. \\[missing-section\\]",
 					"",
 					"To compare RELEASING\\.md with Bartleby's version, run bartleby update\\.\n$",
 				].join("\n"),
@@ -134,7 +134,7 @@ describe("bartleby check", () => {
 				...UNWRITTEN,
 				"",
 				`Differences from Bartleby ${VERSION}:`,
-				`  ${WORKFLOW} isn't the same as Bartleby's version.`,
+				`  ${WORKFLOW} isn't the same as Bartleby's version. [file-diverged]`,
 				"",
 				`To compare ${WORKFLOW} with Bartleby's version, run bartleby add site. When it asks about site/index.md, pick No to keep yours.`,
 				"",
@@ -177,7 +177,7 @@ describe("bartleby check", () => {
 					...UNWRITTEN,
 					"",
 					`Differences from Bartleby ${VERSION}:`,
-					`  ${WORKFLOW} ${reason}, so check didn't compare it.`,
+					`  ${WORKFLOW} ${reason}, so check didn't compare it. [not-compared]`,
 					"",
 				].join("\n"),
 			);
@@ -278,8 +278,8 @@ describe("bartleby check", () => {
 				"  README.md has nothing under Install or Usage.",
 				"",
 				"Differences between this project's files:",
-				"  site/index.md links to ../docs/draft.md on line 9. That page isn't under Contents in docs/index.md, so the link goes to the repository.",
-				"  docs/flags.md links to draft.md#two on line 3. That page isn't under Contents in docs/index.md, so the link goes to the repository.",
+				"  site/index.md links to ../docs/draft.md on line 9. That page isn't under Contents in docs/index.md, so the link goes to the repository. [docs-not-listed]",
+				"  docs/flags.md links to draft.md#two on line 3. That page isn't under Contents in docs/index.md, so the link goes to the repository. [docs-not-listed]",
 				"",
 			].join("\n"),
 			stderr: "",
@@ -510,10 +510,10 @@ keywords = ["web fonts", "css"]
 					...UNWRITTEN,
 					"",
 					"Differences between this project's files:",
-					'  "Does things." is the description in package.json, and "Does a thing." is the tagline in bartleby.toml.',
-					"  package.json says the license is ISC, and LICENSE says it's MIT.",
-					"  The keywords in package.json and the topics in bartleby.toml differ: only the keywords have node-js, and only the topics have web-fonts.",
-					"  pyproject.toml says the author is Ada and Grace, and bartleby.toml says it's Suzen Fylke.",
+					'  "Does things." is the description in package.json, and "Does a thing." is the tagline in bartleby.toml. [tagline-mismatch]',
+					"  package.json says the license is ISC, and LICENSE says it's MIT. [license-mismatch]",
+					"  The keywords in package.json and the topics in bartleby.toml differ: only the keywords have node-js, and only the topics have web-fonts. [topics-mismatch]",
+					"  pyproject.toml says the author is Ada and Grace, and bartleby.toml says it's Suzen Fylke. [author-mismatch]",
 					"",
 				].join("\n"),
 			);
@@ -535,7 +535,7 @@ keywords = ["web fonts", "css"]
 			const result = await cli(["check"], { cwd });
 			expect(result.code).toBe(0);
 			expect(result.stdout).toContain(
-				`${HEADING}  README.md says the name is Lantern, and bartleby.toml says it's Demo.\n  "Did a thing." is the line under the title in README.md, and "Does a thing." is the tagline in bartleby.toml.\n`,
+				`${HEADING}  README.md says the name is Lantern, and bartleby.toml says it's Demo. [name-mismatch]\n  "Did a thing." is the line under the title in README.md, and "Does a thing." is the tagline in bartleby.toml. [tagline-mismatch]\n`,
 			);
 		});
 
@@ -605,7 +605,10 @@ keywords = ["web fonts", "css"]
 			const heading = "Differences between this project's files:\n";
 			if (difference === undefined)
 				expect(result.stdout).not.toContain(heading);
-			else expect(result.stdout).toContain(`${heading}  ${difference}\n`);
+			else
+				expect(result.stdout).toContain(
+					`${heading}  ${difference} [license-mismatch]\n`,
+				);
 		},
 	);
 

@@ -24,7 +24,7 @@ npm run preview -- --host
 
 ## The docs
 
-The same build makes Bartleby's docs from `docs/index.md` and the guides it lists. The guides in `docs/dev/` are for changing Bartleby, so they aren't under Contents, and `build site` says that it left them out.
+The same build makes Bartleby's docs from `docs/index.md` and the guides it lists. The guides in `docs/dev/` are for changing Bartleby, so they aren't under Contents. `ignored_warnings` in `bartleby.toml` says that we meant to leave them out, so `build site` only counts them.
 
 ## The page's HTML
 

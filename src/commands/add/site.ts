@@ -109,17 +109,14 @@ export function siteNeeds(
 	};
 }
 
-/** Warns if the page's social preview cuts `tagline` short. `fix` is one of taglineFixes. */
-export async function warnLongTagline(
+/** The warning for a tagline that the page's social preview cuts short, or undefined if it fits. `fix` is one of taglineFixes. */
+export async function longTaglineWarning(
 	tagline: string,
 	fix: string,
-	ctx: Context,
-): Promise<void> {
-	if (!cutsTagline(await loadCharter(), tagline)) return;
+): Promise<string | undefined> {
+	if (!cutsTagline(await loadCharter(), tagline)) return undefined;
 	const { length } = [...tagline];
-	ctx.stderr.write(
-		`${warnings.longTagline(length, SOCIAL_PREVIEW.file, fix)}\n`,
-	);
+	return warnings.longTagline(length, SOCIAL_PREVIEW.file, fix);
 }
 
 /**
@@ -160,7 +157,8 @@ export async function siteValues(
 	const taglineFix = options.dryRun
 		? taglineFixes.dryRun
 		: taglineFixes.setting(CONFIG_FILE);
-	await warnLongTagline(readme.tagline, taglineFix, ctx);
+	const longTagline = await longTaglineWarning(readme.tagline, taglineFix);
+	if (longTagline) ctx.stderr.write(`${longTagline}\n`);
 	return { readme, authorWebsite, repository, siteUrl, icon };
 }
 

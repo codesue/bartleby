@@ -184,17 +184,24 @@ async function useAnyway({ fill }: Accent, ctx: Context): Promise<boolean> {
 	return answer === "yes";
 }
 
+/** The warning for a letter that would be hard to read, or undefined if it wouldn't. `fix` is one of contrastFixes. */
+export function lowContrastWarning(
+	accent: Accent,
+	fix: string,
+): string | undefined {
+	if (!hasLowContrast(accent)) return undefined;
+	const ratio = contrastRatio(INK, accent.fill);
+	return warnings.lowContrast(accent.fill, ratio, MIN_CONTRAST, fix);
+}
+
 /** Warns if the letter would be hard to read. `fix` is one of contrastFixes. */
 export function warnLowContrast(
 	accent: Accent,
 	fix: string,
 	ctx: Context,
 ): void {
-	if (!hasLowContrast(accent)) return;
-	const ratio = contrastRatio(INK, accent.fill);
-	ctx.stderr.write(
-		`${warnings.lowContrast(accent.fill, ratio, MIN_CONTRAST, fix)}\n`,
-	);
+	const warning = lowContrastWarning(accent, fix);
+	if (warning) ctx.stderr.write(`${warning}\n`);
 }
 
 /** The accent from a question: a name, or a hex color. */

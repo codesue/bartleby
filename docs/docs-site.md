@@ -76,7 +76,7 @@ The Pages workflow publishes the docs with the page.
 
 Each bullet holds only a link to a page in `docs/`. If there's anything else under Contents, such as a sentence or a link to another site, `build site` stops and names the line. `bartleby check` names every such line.
 
-Only the pages under Contents are on the site. `build site` names each page it leaves out, and lists any links to it.
+Only the pages under Contents are on the site. `build site` names each page it leaves out, and lists any links to it. If you leave pages out on purpose, you can [ignore the warning](settings.md#ignore-a-warning) for those pages or their directory.
 
 The menu starts with `index.md`, which it calls **Getting started** in every project. The name above the menu goes to the project page.
 

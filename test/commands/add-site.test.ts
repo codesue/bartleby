@@ -221,7 +221,7 @@ describe("bartleby add site", () => {
 		expect(added.stderr).toBe(`${warning}.\n`);
 		const built = await cli(["build", "site"], { cwd: dir });
 		expect(built.stderr).toContain(
-			`${warning}, then run bartleby build site again.\n`,
+			`${warning}, then run bartleby build site again. [low-contrast]\n`,
 		);
 	});
 

@@ -24,6 +24,11 @@ import {
 import { releaseLink } from "../../github.js";
 import { SITE_DIRECTORY } from "../../gitignore.js";
 import {
+	type IgnoredWarnings,
+	type NamedWarning,
+	readIgnored,
+} from "../../ignored.js";
+import {
 	authorWebsiteValue,
 	repositoryValue,
 	sitePath,
@@ -38,6 +43,7 @@ import {
 	report,
 	taglineFixes,
 	warnings,
+	withName,
 } from "../../messages.js";
 import { packageVersion } from "../../paths.js";
 import { displayPath, Plan, runPlan, type WriteOptions } from "../../plan.js";
@@ -61,8 +67,8 @@ import {
 import { renderHtml } from "../../templates.js";
 import { darkColors } from "../../tokens.js";
 import { projectVersion } from "../../versions.js";
-import { iconValues, planIcon, warnLowContrast } from "../add/icon.js";
-import { warnLongTagline } from "../add/site.js";
+import { iconValues, lowContrastWarning, planIcon } from "../add/icon.js";
+import { longTaglineWarning } from "../add/site.js";
 import { planStyles } from "../add/styles.js";
 import {
 	type Docs,
@@ -243,6 +249,22 @@ function introParts(page: Page) {
 	return { lead: undefined, rest: page.intro };
 }
 
+/** Prints a warning that a project can ignore, unless this one does. */
+function warn(
+	warning: NamedWarning,
+	ignored: IgnoredWarnings,
+	ctx: Context,
+): void {
+	for (const kept of ignored.keep([warning]))
+		ctx.stderr.write(`${withName(kept)}\n`);
+}
+
+/** Says how many warnings the project ignored, if it did. */
+function reportIgnored(ignored: IgnoredWarnings, ctx: Context): void {
+	const summary = ignored.summary();
+	if (summary) ctx.stderr.write(`${summary}\n`);
+}
+
 /**
  * Plans the social preview in `directory`, warning first about a tagline it
  * cuts short, and any characters Charter doesn't have, which are left out.
@@ -253,18 +275,24 @@ async function planSocialPreview(
 	text: SocialPreviewText,
 	link: { accent: string; named: boolean },
 	charter: Font,
+	ignored: IgnoredWarnings,
 	ctx: Context,
 ): Promise<Plan> {
-	await warnLongTagline(text.tagline, taglineFixes.rebuild(CONFIG_FILE), ctx);
+	const longTagline = await longTaglineWarning(
+		text.tagline,
+		taglineFixes.rebuild(CONFIG_FILE),
+	);
+	if (longTagline)
+		warn({ name: "long-tagline", text: longTagline }, ignored, ctx);
 	const missing = missingCharacters(charter, [
 		text.name,
 		text.tagline,
 		text.address,
 	]);
-	if (missing.length > 0)
-		ctx.stderr.write(
-			`${warnings.charactersLeftOut(SOCIAL_PREVIEW.file, missing)}\n`,
-		);
+	if (missing.length > 0) {
+		const text = warnings.charactersLeftOut(SOCIAL_PREVIEW.file, missing);
+		warn({ name: "missing-characters", text }, ignored, ctx);
+	}
 
 	// A custom accent's links use ink on the page, so they do here too.
 	const colors = await darkColors();
@@ -337,6 +365,7 @@ async function reportLeftOut(
 	docs: Docs,
 	{ root, notOnSite }: Site,
 	dryRun: boolean,
+	ignored: IgnoredWarnings,
 	ctx: Context,
 ): Promise<void> {
 	const lines = dryRun ? report.dryRun : report.done;
@@ -349,7 +378,8 @@ async function reportLeftOut(
 	]);
 	for (const file of files) {
 		const links = notOnSite.filter(({ to }) => to === file);
-		ctx.stderr.write(`${lines.notListed(file, docs.indexShown, links)}\n`);
+		const text = lines.notListed(file, docs.indexShown, links);
+		warn({ name: "docs-not-listed", file, text }, ignored, ctx);
 	}
 }
 
@@ -359,7 +389,8 @@ async function reportLeftOut(
  * favicons, and the social preview, a 404.html unless site/ has one, the docs if
  * the project has any, and a copy of every other file in site/. At the end,
  * names each page that the docs leave out, with the links to it. Stops if any
- * links are broken, after it has found them all.
+ * links are broken, after it has found them all. Leaves out the warnings that
+ * bartleby.toml says to ignore, and says how many.
  * Replaces files in _site/ without asking, because nobody edits them, and warns
  * about any it didn't write.
  */
@@ -375,6 +406,7 @@ export async function buildSite(options: WriteOptions, ctx: Context) {
 	const prompter = new NonInteractivePrompter();
 	const values = await pageSettings(config, title, { ...ctx, prompter });
 
+	const ignored = readIgnored(config, ctx);
 	const empty = emptySections(source);
 	if (empty.length > 0)
 		ctx.stderr.write(`${warnings.emptySections(PAGE_FILE, empty)}\n`);
@@ -387,7 +419,8 @@ export async function buildSite(options: WriteOptions, ctx: Context) {
 		ctx.stderr.write(`${warnings.linkLeftOut(shownInSite(file))}\n`);
 	if (site.broken.length > 0) {
 		// Nothing gets written, so this says what the build would leave out.
-		if (docs) await reportLeftOut(docs, site, true, ctx);
+		if (docs) await reportLeftOut(docs, site, true, ignored, ctx);
+		reportIgnored(ignored, ctx);
 		throw errors.brokenLinks(site.broken);
 	}
 
@@ -437,7 +470,12 @@ export async function buildSite(options: WriteOptions, ctx: Context) {
 		plan.write(path.join(out, NOT_FOUND_FILE), notFound);
 	}
 	await planStyles(plan, out);
-	warnLowContrast(accent, contrastFixes.rebuild(CONFIG_FILE), ctx);
+	const lowContrast = lowContrastWarning(
+		accent,
+		contrastFixes.rebuild(CONFIG_FILE),
+	);
+	if (lowContrast)
+		warn({ name: "low-contrast", text: lowContrast }, ignored, ctx);
 	planIcon(plan, out, values.icon);
 	await planSocialPreview(
 		plan,
@@ -449,6 +487,7 @@ export async function buildSite(options: WriteOptions, ctx: Context) {
 		},
 		{ accent: accent.setting, named },
 		values.icon.font,
+		ignored,
 		ctx,
 	);
 
@@ -476,8 +515,10 @@ export async function buildSite(options: WriteOptions, ctx: Context) {
 		{ dryRun: options.dryRun, force: true },
 		ctx,
 	);
-	if (docs) await reportLeftOut(docs, site, options.dryRun ?? false, ctx);
+	if (docs)
+		await reportLeftOut(docs, site, options.dryRun ?? false, ignored, ctx);
 	const others = await notInBuild(plan, out);
 	if (others.length > 0) ctx.stderr.write(`${warnings.notInBuild(others)}\n`);
+	reportIgnored(ignored, ctx);
 	return outcomes;
 }

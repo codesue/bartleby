@@ -49,7 +49,7 @@ A link or image in the Markdown leads to a file in the project, so it works on G
 `build site` works out every link before it writes anything, and reports two kinds:
 
 - **Broken links** go to a file that doesn't exist. `build site` lists them all, then stops.
-- **Links that leave the site** go to a Markdown file in the docs directory that isn't under Contents. They work, so `build site` only lists them at the end, with the page it left out. A link to any other file, such as `CHANGELOG.md`, is meant to go to GitHub, so `build site` doesn't list it.
+- **Links that leave the site** go to a Markdown file in the docs directory that isn't under Contents. They work, so `build site` only lists them at the end, with the page it left out. A project can ignore that warning. A link to any other file, such as `CHANGELOG.md`, is meant to go to GitHub, so `build site` doesn't list it.
 
 `bartleby check` reports the same links. Both commands get them from `readSite` in `src/commands/build/site.ts`, which writes nothing. Each link has its line number, because `src/site.ts` adds it to what markdown-it returns.
 

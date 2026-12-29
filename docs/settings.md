@@ -87,6 +87,14 @@ These decide what `bartleby release` does, and what your release notes say.
 | `registries` | Where you publish the project | A list of `"npm"` and `"pypi"`, or `[]` for none |
 | `install_globally` | Whether release notes say `npm install -g`, for a package that people install for its command | `true` or `false` |
 
+### Warnings
+
+You can't set this one with a flag. Edit it in `bartleby.toml`.
+
+| Setting | What it's for | Value |
+| --- | --- | --- |
+| `ignored_warnings` | The warnings that `build site` and `check` leave out | A list of names from [Ignore a warning](#ignore-a-warning), such as `["docs-not-listed:docs/dev/"]` |
+
 ### Retirement
 
 `bartleby retire` saves these. Its `--date` flag sets `retired_on`. After that, `bartleby release` won't release the project.
@@ -98,11 +106,66 @@ These decide what `bartleby release` does, and what your release notes say.
 | `alternative` | A project to use instead | Text |
 | `alternative_url` | Where that project is | A full address, such as `"https://example.com"` |
 
+## Ignore a warning
+
+Some warnings from `bartleby build site`, and every difference that `bartleby check` lists, end with a name. If you meant what the warning is about, you can ignore it:
+
+```text
+Left out docs/dev/testing.md (it isn't under Contents in docs/index.md) [docs-not-listed]
+```
+
+1. Add the name to `ignored_warnings` in `bartleby.toml`:
+
+   ```toml
+   # These guides are for contributors, so they stay off the site.
+   ignored_warnings = ["docs-not-listed:docs/dev/"]
+   ```
+
+   Replace `docs/dev/` with the file or directory to ignore the warning for. To ignore it everywhere, leave out the colon and the path.
+
+2. Run the command again. It says how many warnings it ignored, so you don't forget them:
+
+   ```text
+   Ignored 7 warnings: docs-not-listed
+   ```
+
+To see the warnings again, delete the name from the list.
+
+If a message has no name, you can't ignore it. That includes every problem that `check` finds, because a problem can stop a release or your site.
+
+### Warnings about a file
+
+You can ignore these everywhere, or for one file or directory:
+
+| Name | What it's about | The file |
+| --- | --- | --- |
+| `docs-not-listed` | A page in the docs directory that isn't under Contents, or a link to one | The page that isn't listed |
+| `file-diverged` | A file that isn't the same as Bartleby's version | That file |
+| `missing-section` | A section from Bartleby's template that isn't there | `README.md` or `site/index.md` |
+| `renamed-section` | A section with a different name in Bartleby's template | `README.md` or `site/index.md` |
+| `no-version-range` | A Pages workflow that stays on one version of Bartleby | `.github/workflows/pages.yml` |
+| `not-compared` | A Pages workflow that `check` can't compare, such as one that runs your own script | `.github/workflows/pages.yml` |
+| `name-mismatch` | A title that isn't the project's `name` | `README.md` |
+| `tagline-mismatch` | A description, or a line under the title, that isn't the `tagline` | `package.json`, `pyproject.toml`, or `README.md` |
+| `author-mismatch` | An author who isn't the `author` in `bartleby.toml` | `package.json` or `pyproject.toml` |
+| `license-mismatch` | A license that doesn't match the license file or the `license` setting | `package.json`, `pyproject.toml`, or the license file |
+| `topics-mismatch` | Keywords that don't match `topics` | `package.json` or `pyproject.toml` |
+
+### Warnings about the icon and social preview
+
+`build site` gives these, and they take no path. Other commands that use the accent or tagline, such as `add icon`, still warn you.
+
+| Name | What it's about |
+| --- | --- |
+| `low-contrast` | An accent that makes the letter on the icon hard to read |
+| `long-tagline` | A tagline that's too long for the social preview |
+| `missing-characters` | Characters that the social preview leaves out, because its font doesn't have them |
+
 ## If another file has the same value
 
 - **Version:** `bartleby release` changes the version in `package.json`, `pyproject.toml`, and `bartleby.toml` together. If they don't match, it stops and says how to fix them.
 - **License:** Bartleby uses the license file if there is one, or else the `license` setting. If they don't match, `bartleby check` lists the difference.
-- **Tagline, author, and topics:** `bartleby check` lists any that don't match `package.json` or `pyproject.toml`. You can keep a difference you meant.
+- **Tagline, author, and topics:** `bartleby check` lists any that don't match `package.json` or `pyproject.toml`. You can keep a difference you meant, and [ignore it](#ignore-a-warning).
 - **Name and tagline in the README:** `bartleby check` compares the name with the title of `README.md`, and the tagline with the line under it. You can keep these differences too.
 
 ## Read the settings from a program
@@ -111,4 +174,4 @@ The file is [TOML](https://toml.io/), with every setting at the top level. Any s
 
 For the version, look in `package.json` first, then `pyproject.toml`, and then `bartleby.toml`.
 
-From 1.0, each setting keeps its name and the values it accepts. The [stability policy](stability.md) has the details.
+From 1.0, each setting keeps its name and the values it accepts, and so does each name in `ignored_warnings`. The [stability policy](stability.md) has the details.

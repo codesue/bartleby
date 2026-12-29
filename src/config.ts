@@ -33,7 +33,7 @@ export type TextSetting =
 	| "alternative_url";
 
 /** Settings stored as a list of text. */
-export type ListSetting = "registries" | "topics";
+export type ListSetting = "registries" | "topics" | "ignored_warnings";
 
 /** Settings that are true or false. */
 export type BooleanSetting = "install_globally";
