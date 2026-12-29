@@ -80,7 +80,7 @@ Three files make up the design:
 
 - `templates/site/docs.html.njk` lays out every page.
 - `assets/docs.css` holds only the layout. Its colors, fonts, sizes, and Copy buttons come from `bartleby.css`.
-- `assets/docs.js` starts a long list of contents at the page you're on. Without JavaScript, the list starts at the top, and everything else works.
+- `assets/docs.js` starts a long list of contents at the page you're on, and closes the card of contents when the window gets wide enough to show the list beside the page. Without JavaScript, the list starts at the top, and everything else works.
 
 The Contents section becomes the menu, so the first page leaves it out. `docsContents` in `src/docs.ts` reads the section, and notes the line of anything but `###` headings and links to pages. `build site` stops at the first one, and `bartleby check` lists them all.
 

@@ -211,8 +211,10 @@
 }
 
 /*
- * The contents can still be open when the window gets wider. An open popover is
- * outside the page, so this puts it back under the name.
+ * The contents can still be open when the window gets wider. docs.js closes them.
+ * Without JavaScript, they stay open, and an open popover is outside the page, so
+ * this puts it back under the name. A long list stops at the bottom of the window
+ * and scrolls.
  */
 @media (width >= 74rem) {
 	.docs-header {
@@ -221,9 +223,11 @@
 
 	.docs-contents:popover-open {
 		position: fixed;
-		inset: anchor(bottom) auto auto anchor(left);
 		inline-size: calc(anchor-size(width) + 2 * var(--space-2));
+		/* All the room under the name, less the margin above the list. */
+		max-block-size: calc(100% - (var(--space-5) - var(--space-1)));
 		position-anchor: --docs-header;
+		position-area: bottom span-right;
 	}
 }
 
