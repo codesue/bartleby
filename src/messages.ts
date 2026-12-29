@@ -92,6 +92,7 @@ export const help = {
 		init: examples([
 			["bartleby init", "asks what to add"],
 			["bartleby init --add changelog,github", "add only these"],
+			["bartleby init --add site,docs", "a project page and docs"],
 			["bartleby init --dry-run", "show what it would write"],
 		]),
 		icon: examples([
@@ -302,13 +303,13 @@ export const help = {
 	init: {
 		description:
 			"Add Bartleby to a project you already have. Asks what to add, and offers answers from files such as package.json. Asks before replacing a file.",
-		add: "What to add: readme, changelog, github, site, or several separated by commas.",
+		add: "What to add: readme, changelog, github, site, docs, or several separated by commas. If you add docs and the project has no project page, Bartleby adds that too.",
 		license:
 			"Add a LICENSE file: MIT or Apache-2.0. Without it, Bartleby uses the license file the project has.",
 	},
 	new: {
 		description:
-			"Make a new project directory with a README, changelog, project page, Pages workflow, and .github/. The project starts at version 0.1.0-dev.0.",
+			"Make a new project directory with a README, changelog, project page, docs, Pages workflow, and .github/. The project starts at version 0.1.0-dev.0.",
 		path: "The directory to make, such as demo. It must be empty or not exist yet.",
 		license:
 			"Add a LICENSE file: MIT or Apache-2.0. Without it, the project has no license, and its README says so and turns away pull requests.",
@@ -490,14 +491,14 @@ export const report = {
 		commands: ["bartleby build site", "bartleby preview site"],
 	},
 	/**
-	 * After add docs writes `file`, the first page. A new project page has steps
-	 * of its own before this one.
+	 * After add docs, init, or new writes `file`, the first page. `isFirst` is
+	 * true when no other step comes before this one.
 	 */
-	docsNext: (file: string, name: string, newPage: boolean): Step => ({
-		text: `${newPage ? "Before you publish the docs" : "Next"}, write the first page in ${file}. Describe how to install ${name} and try it, then list your other pages under Contents.`,
+	docsNext: (file: string, name: string, isFirst: boolean): Step => ({
+		text: `${isFirst ? "Next" : "Before you publish the docs"}, write the first page in ${file}. Describe how to install ${name} and try it, then list your other pages under Contents.`,
 		more: { text: "To learn more about writing docs:", link: DOCS_GUIDE },
 	}),
-	/** After add docs. `address` leads from site/ to the first page. */
+	/** After add docs, init, or new. `address` leads from site/ to the first page. */
 	linkDocs: (address: string): Step => ({
 		text: `To link to the docs from the project page, add a Docs section to site/index.md, or remove the comment marks around the one that's there:\n  ## Docs\n\n  - [Getting started](${address}): Install it and try it.`,
 	}),
@@ -546,6 +547,9 @@ export const report = {
 		text: "To see how this project differs from Bartleby, run:",
 		commands: ["bartleby check"],
 	},
+	/** When you pick the docs in init, and not the project page they need. */
+	docsAddPage:
+		"The docs need a project page, and this project has none, so Bartleby adds that too.",
 	/** When nothing is ticked in init. */
 	nothingChosen: "You didn't choose anything to add, so nothing was written.",
 	/** When you choose to add a license file before running init. */
@@ -782,14 +786,22 @@ export const questions = {
 			label: "Project page",
 			hint: "site/index.md and a GitHub Pages workflow",
 		},
+		docs: {
+			label: "Docs site",
+			hint: "docs/index.md, and a project page if there isn't one",
+		},
 	},
 	/** Why init doesn't tick something to begin with. */
 	notTicked: {
 		readme: "README.md already exists",
 		changelog: "CHANGELOG.md and RELEASING.md already exist",
 		github: "its files already exist",
-		siteExists: "there's already a site/ directory",
+		/** `directory` is site, or where the docs go, such as docs. */
+		directoryExists: (directory: string) =>
+			`there's already a ${directory}/ directory`,
 		siteIgnored: ".gitignore ignores site/",
+		/** `reason` is why the project page isn't ticked. */
+		docsNeedPage: (reason: string) => `needs a project page, and ${reason}`,
 	},
 	/** `file` is package.json or pyproject.toml, and `name` is the license it names. */
 	license: (file: string, name: string) =>
@@ -1295,7 +1307,7 @@ export const errors = {
 			`Leave out --license to keep the license in ${file}.`,
 			EXIT_USAGE,
 		),
-	/** `known` is "readme, changelog, github, and site". */
+	/** `known` is "readme, changelog, github, site, and docs". */
 	unknownChoice: (value: string, known: string) =>
 		new BartlebyError(
 			`Could not add "${value}"`,

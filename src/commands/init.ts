@@ -33,6 +33,12 @@ import { parseTopics, topicsValue } from "../topics.js";
 import { PAGES_WORKFLOW } from "../workflows.js";
 import { planChangelog } from "./add/changelog.js";
 import {
+	type DocsValues,
+	docsDirectory,
+	docsSteps,
+	planDocs,
+} from "./add/docs.js";
+import {
 	GITHUB_FILES,
 	planGithub,
 	registriesValue,
@@ -45,6 +51,7 @@ import {
 	type ReadmeValues,
 	readmeValues,
 	renderReadme,
+	summaryValue,
 } from "./add/readme.js";
 import {
 	type AddSiteOptions,
@@ -64,15 +71,19 @@ import {
 } from "./repository.js";
 
 /** What init can add, by the names --add takes. They match the add commands. */
-const CHOICES = ["readme", "changelog", "github", "site"] as const;
+const CHOICES = ["readme", "changelog", "github", "site", "docs"] as const;
 type Choice = (typeof CHOICES)[number];
 
-/** The files each choice writes. */
+/**
+ * The files each choice writes. The docs have none here, because docs_directory
+ * says where they go, and `check` doesn't compare them.
+ */
 const FILES: Record<Choice, string[]> = {
 	readme: [README_FILE],
 	changelog: [CHANGELOG_FILE, "RELEASING.md"],
 	github: GITHUB_FILES.map((file) => `.github/${file}`),
 	site: [PAGE_FILE, PAGES_WORKFLOW],
+	docs: [],
 };
 
 /** The file that says which license the project has, for each choice with one. */
@@ -90,9 +101,9 @@ export interface InitOptions extends AddSiteOptions, WriteOptions {
 
 /** The choices that use each flag's value. */
 const USED_BY = {
-	name: ["readme", "changelog", "site"],
+	name: ["readme", "changelog", "site", "docs"],
 	tagline: ["readme", "site"],
-	summary: ["readme", "site"],
+	summary: ["readme", "site", "docs"],
 	author: ["readme", "site"],
 	authorWebsite: ["site"],
 	repository: ["github", "site"],
@@ -127,29 +138,53 @@ async function countExisting(root: string, choice: Choice): Promise<number> {
 	return found.filter(Boolean).length;
 }
 
+/** Why the project page starts without a tick: another tool may use site/. */
+async function reasonNoSite(root: string): Promise<string | undefined> {
+	const reasons = questions.notTicked;
+	if ((await pageIgnoredBy(root)).length > 0) return reasons.siteIgnored;
+	if (await exists(path.join(root, PAGE_DIRECTORY)))
+		return reasons.directoryExists(PAGE_DIRECTORY);
+	return undefined;
+}
+
+/**
+ * Why the docs start without a tick: another tool may use their directory, or
+ * they'd add a project page that starts without one.
+ */
+async function reasonNoDocs(
+	root: string,
+	config: ProjectConfig,
+): Promise<string | undefined> {
+	const reasons = questions.notTicked;
+	const directory = docsDirectory(config);
+	if (await exists(path.resolve(root, directory)))
+		return reasons.directoryExists(directory);
+	if (await exists(path.join(root, PAGE_FILE))) return undefined;
+	const noSite = await reasonNoSite(root);
+	return noSite && reasons.docsNeedPage(noSite);
+}
+
 /**
  * Why a choice starts without a tick, or undefined if it starts with one: the
- * project has all its files, or another tool may use site/.
+ * project has all its files, or another tool may use its directory.
  */
 async function reasonNotTicked(
 	root: string,
+	config: ProjectConfig,
 	choice: Choice,
 ): Promise<string | undefined> {
-	const reasons = questions.notTicked;
-	if (choice === "site") {
-		if ((await pageIgnoredBy(root)).length > 0) return reasons.siteIgnored;
-		if (await exists(path.join(root, PAGE_DIRECTORY)))
-			return reasons.siteExists;
-		return undefined;
-	}
+	if (choice === "site") return reasonNoSite(root);
+	if (choice === "docs") return reasonNoDocs(root, config);
 	const count = await countExisting(root, choice);
-	return count === FILES[choice].length ? reasons[choice] : undefined;
+	if (count < FILES[choice].length) return undefined;
+	return questions.notTicked[choice];
 }
 
 /** What to add: from --add, or from a question that starts with what's missing ticked. */
 async function chooseWhat(
 	flag: string | undefined,
 	root: string,
+	config: ProjectConfig,
 	ctx: Context,
 ): Promise<Choice[]> {
 	if (flag !== undefined) return parseChoices(flag);
@@ -157,7 +192,7 @@ async function chooseWhat(
 	const ticked: Choice[] = [];
 	for (const value of CHOICES) {
 		const { label, hint } = questions.addChoices[value];
-		const reason = await reasonNotTicked(root, value);
+		const reason = await reasonNotTicked(root, config, value);
 		if (reason === undefined) {
 			ticked.push(value);
 			options.push({ value, label, hint });
@@ -173,6 +208,12 @@ async function chooseWhat(
 		initialValues: ticked,
 	});
 	return CHOICES.filter((choice) => answer.includes(choice));
+}
+
+/** True when the docs are being added to a project that has no page to put them next to. */
+async function docsNeedPage(root: string, chosen: Choice[]): Promise<boolean> {
+	if (!chosen.includes("docs") || chosen.includes("site")) return false;
+	return !(await exists(path.join(root, PAGE_FILE)));
 }
 
 /** Fails on a flag that nothing being added uses, rather than ignoring it. */
@@ -290,8 +331,8 @@ async function keepsOwnFiles(
 
 /**
  * Adds Bartleby to an existing project: any of the README, changelog, GitHub
- * files, and project page, with bartleby.toml. Its questions offer what the
- * project's files say, and it asks them all before it writes anything.
+ * files, project page, and docs, with bartleby.toml. Its questions offer what
+ * the project's files say, and it asks them all before it writes anything.
  */
 export async function initProject(options: InitOptions, ctx: Context) {
 	const root = ctx.cwd;
@@ -306,12 +347,15 @@ export async function initProject(options: InitOptions, ctx: Context) {
 	if (options.topics !== undefined) parseTopics(options.topics);
 	await checkSiteFlags(options);
 
-	const chosen = await chooseWhat(options.add, root, ctx);
+	const chosen = await chooseWhat(options.add, root, config, ctx);
 	if (chosen.length === 0) {
 		ctx.stdout.write(`${report.nothingChosen}\n`);
 		return;
 	}
+	const addsPage = await docsNeedPage(root, chosen);
+	if (addsPage) chosen.push("site");
 	checkFlags(options, chosen);
+	if (addsPage) ctx.stdout.write(`${report.docsAddPage}\n`);
 	const has = (choice: Choice) => chosen.includes(choice);
 	if (has("site")) {
 		const ignoredBy = await pageIgnoredBy(root);
@@ -349,8 +393,18 @@ export async function initProject(options: InitOptions, ctx: Context) {
 	} else if (has("readme")) {
 		readme = await readmeValues(options, config, root, ctx, details);
 		Object.assign(settings, readme);
-	} else if (has("changelog")) {
+	} else if (has("changelog") || has("docs")) {
 		settings.name = await nameValue(options.name, config, root, ctx, details);
+	}
+	let docs: DocsValues | undefined;
+	if (has("docs")) {
+		const directory = docsDirectory(config);
+		const name = settings.name ?? "";
+		const summary =
+			readme?.summary ?? (await summaryValue(options.summary, config, ctx));
+		docs = { directory, name, summary };
+		settings.summary = summary;
+		settings.docs_directory = directory;
 	}
 	if (licenseToWrite && !readme)
 		settings.author = await authorValue(options.author, config, ctx, details);
@@ -387,6 +441,7 @@ export async function initProject(options: InitOptions, ctx: Context) {
 	if (licenseToWrite)
 		await planLicense(plan, root, licenseToWrite, settings.author ?? "", ctx);
 	if (site) await planSite(plan, root, site);
+	if (docs) await planDocs(plan, root, docs);
 	if (has("github")) await planGithub(plan, root, registries, license);
 	if (has("site")) await planSiteIgnore(plan, root);
 	const saved = updateConfig(config, settings);
@@ -411,7 +466,11 @@ export async function initProject(options: InitOptions, ctx: Context) {
 	if (newPage) steps.push(report.pagesNext);
 	if (has("github") && wroteNewPublishWorkflow(outcomes, root))
 		steps.push(report.publishNext(registries));
-	if (newPage) steps.push(report.previewPage);
+	const isFirst = !steps.some(Boolean);
+	const forDocs = docs ? docsSteps(root, docs, changed, outcomes, isFirst) : [];
+	steps.push(...forDocs);
+	// The steps for the docs end with how to preview both.
+	if (newPage && forDocs.length === 0) steps.push(report.previewPage);
 	if (await keepsOwnFiles(root, chosen, skipped)) steps.push(report.checkNext);
 	printSteps(steps, ctx);
 }

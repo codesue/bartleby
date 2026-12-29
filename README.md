@@ -19,7 +19,7 @@ Until 1.0, a new version can change how commands, settings, and files work. Befo
 ## Usage
 
 ```sh
-bartleby new [path]                   # start a project with a README, changelog, GitHub files, and page
+bartleby new [path]                   # start a project with a README, changelog, GitHub files, page, and docs
 bartleby init                         # add Bartleby to a project you already have
 bartleby add styles                   # add bartleby.css, fonts.css, fonts/, and copy-buttons.js
 bartleby add readme                   # add README.md

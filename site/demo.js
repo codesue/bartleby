@@ -879,7 +879,7 @@
 	const COMMANDS = [
 		{
 			command: "bartleby new",
-			does: "Makes a new directory with a README, changelog, GitHub templates, and project page.",
+			does: "Makes a new directory with a README, changelog, GitHub templates, project page, and docs.",
 		},
 		{
 			command: "bartleby init",

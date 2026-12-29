@@ -143,7 +143,7 @@ const commands: Record<string, Case> = {
 		args: [
 			"init",
 			"--add",
-			"readme,changelog,github,site",
+			"readme,changelog,github,site,docs",
 			...readme.slice(2),
 			"--author-website",
 			"https://suzenfylke.com",

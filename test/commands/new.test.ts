@@ -33,6 +33,7 @@ const FILES = [
 	"README.md",
 	"CHANGELOG.md",
 	"RELEASING.md",
+	"docs/index.md",
 	"site/index.md",
 	".github/workflows/pages.yml",
 	".github/ISSUE_TEMPLATE/bug.md",
@@ -51,7 +52,7 @@ describe("bartleby new", () => {
 			[
 				...FILES.map((file) => `Wrote demo/${file}`),
 				"Wrote demo/.gitignore",
-				"Wrote demo/bartleby.toml (saves name, tagline, summary, author, author_website, repository, site_url, initial, accent, registries, and version)",
+				"Wrote demo/bartleby.toml (saves name, tagline, summary, author, author_website, repository, site_url, initial, accent, docs_directory, registries, and version)",
 				"",
 				"Next, start a git repository and commit the new files:",
 				"  cd demo",
@@ -84,7 +85,17 @@ describe("bartleby new", () => {
 				"To change them with the gh CLI instead:",
 				"  https://github.com/codesue/bartleby/blob/main/docs/github-pages.md",
 				"",
-				"To preview the page locally, run:",
+				"Before you publish the docs, write the first page in docs/index.md. Describe how to install Demo and try it, then list your other pages under Contents.",
+				"",
+				"To learn more about writing docs:",
+				"  https://github.com/codesue/bartleby/blob/main/docs/docs-site.md",
+				"",
+				"To link to the docs from the project page, add a Docs section to site/index.md, or remove the comment marks around the one that's there:",
+				"  ## Docs",
+				"",
+				"  - [Getting started](../docs/index.md): Install it and try it.",
+				"",
+				"To preview the page and docs locally, run:",
 				"  bartleby build site",
 				"  bartleby preview site",
 				"",
@@ -105,6 +116,7 @@ describe("bartleby new", () => {
 			site_url: "https://suzenfylke.com/demo/",
 			initial: "D",
 			accent: "moss",
+			docs_directory: "docs",
 			registries: [],
 			version: "0.1.0-dev.0",
 		});
@@ -176,6 +188,7 @@ describe("bartleby new", () => {
 		]);
 		await add(["changelog"]);
 		await add(["site", ...flags]);
+		await add(["docs"]);
 
 		const fromNew = await snapshotTree(path.join(made, "demo"));
 		const fromAdd = await snapshotTree(added);
@@ -370,6 +383,26 @@ describe("bartleby new", () => {
 			registries: ["npm"],
 			topics: ["css", "fonts"],
 		});
+	});
+
+	it("adds the docs as add docs does, and they build", async () => {
+		const made = await tempDir();
+		const result = await cli(["new", "demo", ...flags], { cwd: made });
+		const added = await tempDir();
+		await cli(["add", "site", ...flags], { cwd: added });
+		const docs = await cli(["add", "docs"], { cwd: added });
+		const demo = path.join(made, "demo");
+		for (const file of ["docs/index.md", "site/index.md"])
+			expect(await read(demo, file)).toBe(await read(added, file));
+		// The steps are the same, but here they come after others.
+		const steps = docs.stdout.slice(docs.stdout.indexOf("\nNext, write"));
+		expect(result.stdout).toContain(
+			steps.replace("Next,", "Before you publish the docs,"),
+		);
+
+		const build = await cli(["build", "site"], { cwd: demo });
+		expect(build.code).toBe(0);
+		expect(build.stdout).toContain("Wrote _site/docs/index.html\n");
 	});
 
 	it.each([

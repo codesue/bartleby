@@ -46,6 +46,24 @@ function checkDocsFlags(options: AddSiteOptions): void {
 	checkReadmeFlags(options);
 }
 
+/** What Bartleby needs to write the docs. */
+export interface DocsValues {
+	/** Where the docs go, relative to the project, as docs_directory saves it. */
+	directory: string;
+	name: string;
+	summary: string;
+}
+
+/** Where the project's docs are, or where they'd go. */
+export function docsDirectory(config: ProjectConfig): string {
+	return textSetting(config, "docs_directory") ?? DOCS_DIRECTORY;
+}
+
+/** The first page of the docs, in the project in `root`. */
+function firstPage(root: string, directory: string): string {
+	return path.resolve(root, directory, "index.md");
+}
+
 /** The values the first page of the docs needs. */
 function docsNeeds(options: AddSiteOptions, config: ProjectConfig): Needs {
 	return {
@@ -62,6 +80,42 @@ function wrote(outcomes: Outcome[], file: string): boolean {
 	);
 }
 
+/** Plans the first page of the docs. */
+export async function planDocs(
+	plan: Plan,
+	root: string,
+	{ directory, name, summary }: DocsValues,
+): Promise<void> {
+	const page = await render("site/docs.md.njk", { name, summary });
+	plan.write(firstPage(root, directory), page);
+}
+
+/**
+ * After a command adds the docs: how to write the first page, link to it, and
+ * see it. `changed` names the settings just saved. `isFirst` is true when no
+ * other step comes before these. Empty when the docs were already there.
+ */
+export function docsSteps(
+	root: string,
+	{ directory, name }: DocsValues,
+	changed: string[],
+	outcomes: Outcome[],
+	isFirst: boolean,
+): Step[] {
+	const file = firstPage(root, directory);
+	const relative = (from: string) =>
+		path.relative(from, file).split(path.sep).join("/");
+	const steps: Step[] = [];
+	const wrotePage = wrote(outcomes, file);
+	if (wrotePage) steps.push(report.docsNext(relative(root), name, isFirst));
+	// Running it again changes nothing, so there's nothing more to do.
+	if (wrotePage || changed.includes("docs_directory")) {
+		const link = relative(path.join(root, PAGE_DIRECTORY));
+		steps.push(report.linkDocs(pathToLink(link)), report.previewDocs);
+	}
+	return steps;
+}
+
 /**
  * Writes the first page of the docs, and saves docs_directory in bartleby.toml
  * so `build site` builds them. The docs go next to a project page, so a project
@@ -70,8 +124,7 @@ function wrote(outcomes: Outcome[], file: string): boolean {
  */
 export async function addDocs(options: AddSiteOptions, ctx: Context) {
 	const config = await readProjectConfig(ctx.cwd);
-	const directory = textSetting(config, "docs_directory") ?? DOCS_DIRECTORY;
-	const file = path.resolve(ctx.cwd, directory, "index.md");
+	const directory = docsDirectory(config);
 	const plan = new Plan(ctx.cwd);
 
 	const hasPage = await exists(path.join(ctx.cwd, PAGE_FILE));
@@ -92,7 +145,8 @@ export async function addDocs(options: AddSiteOptions, ctx: Context) {
 		await planSite(plan, ctx.cwd, site);
 	}
 	const { name, summary } = values;
-	plan.write(file, await render("site/docs.md.njk", { name, summary }));
+	const docs: DocsValues = { directory, name, summary };
+	await planDocs(plan, ctx.cwd, docs);
 	if (!hasPage) await planSiteIgnore(plan, ctx.cwd);
 	const settings = { ...page, name, summary, docs_directory: directory };
 	const saved = updateConfig(config, settings);
@@ -105,16 +159,7 @@ export async function addDocs(options: AddSiteOptions, ctx: Context) {
 		steps.push(
 			...(await siteSteps(config, page, saved.changed, outcomes, ctx)),
 		);
-	const wrotePage = wrote(outcomes, file);
-	if (wrotePage)
-		steps.push(report.docsNext(plan.display(file), name, !hasPage));
-	// Running it again changes nothing, so there's nothing more to do.
-	if (wrotePage || saved.changed.includes("docs_directory")) {
-		const link = path.relative(path.join(ctx.cwd, PAGE_DIRECTORY), file);
-		steps.push(
-			report.linkDocs(pathToLink(link.split(path.sep).join("/"))),
-			report.previewDocs,
-		);
-	}
+	const isFirst = !steps.some(Boolean);
+	steps.push(...docsSteps(ctx.cwd, docs, saved.changed, outcomes, isFirst));
 	printSteps(steps, ctx);
 }

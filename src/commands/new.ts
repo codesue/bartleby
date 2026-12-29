@@ -20,6 +20,12 @@ import { render } from "../templates.js";
 import { parseTopics, topicsValue } from "../topics.js";
 import { FIRST_VERSION } from "../versions.js";
 import { planChangelog } from "./add/changelog.js";
+import {
+	type DocsValues,
+	docsDirectory,
+	docsSteps,
+	planDocs,
+} from "./add/docs.js";
 import { planGithub, registriesValue } from "./add/github.js";
 import { renderReadme } from "./add/readme.js";
 import {
@@ -120,9 +126,10 @@ async function newProjectSteps(
 }
 
 /**
- * Makes a new project directory with a README, changelog, project page, Pages
- * workflow, and .github/, plus .gitignore and bartleby.toml, and LICENSE only
- * with --license. The styles and favicons come with the page, from build site.
+ * Makes a new project directory with a README, changelog, project page, docs,
+ * Pages workflow, and .github/, plus .gitignore and bartleby.toml, and LICENSE
+ * only with --license. The styles and favicons come with the page, from build
+ * site.
  */
 export async function newProject(
 	directoryArgument: string | undefined,
@@ -149,6 +156,11 @@ export async function newProject(
 	checkMissing(needs, ctx);
 	const site = await siteValues(options, config, root, ctx);
 	const { readme } = site;
+	const docs: DocsValues = {
+		directory: docsDirectory(config),
+		name: readme.name,
+		summary: readme.summary,
+	};
 	const registries = await registriesValue(
 		options.registries,
 		config,
@@ -163,6 +175,8 @@ export async function newProject(
 	);
 	await planChangelog(plan, root, readme.name, registries);
 	if (license) await planLicense(plan, root, license, readme.author, ctx);
+	// Before the page, so the files in .github/ stay together in what it prints.
+	await planDocs(plan, root, docs);
 	await planSite(plan, root, site);
 	await planGithub(plan, root, registries, license);
 	plan.write(
@@ -171,6 +185,7 @@ export async function newProject(
 	);
 	const values: Settings = {
 		...siteSettings(site),
+		docs_directory: docs.directory,
 		registries,
 		topics,
 		license: license?.id,
@@ -192,6 +207,6 @@ export async function newProject(
 	// The directory was empty, so there's no package.json yet.
 	if (registries.includes("npm")) steps.push(report.packageNext(FIRST_VERSION));
 	if (registries.length > 0) steps.push(report.publishNext(registries));
-	steps.push(report.previewPage);
+	steps.push(...docsSteps(root, docs, settings.changed, outcomes, false));
 	printSteps(steps, ctx);
 }

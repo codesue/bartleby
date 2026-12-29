@@ -23,6 +23,8 @@ const answers = {
 	"--topics": "css",
 };
 const flags = Object.entries(answers).flat();
+/** The flags for the project page, which leave out the registries and topics. */
+const SITE_FLAGS = flags.slice(0, flags.indexOf("--registries"));
 const REPOSITORY = ["--repository", "https://github.com/codesue/demo"];
 
 describe("bartleby init", () => {
@@ -57,7 +59,7 @@ describe("bartleby init", () => {
 			"--registries",
 			"--topics",
 		]);
-		// The README is there, and .gitignore ignores site/.
+		// The README is there, and .gitignore ignores site/, which the docs need too.
 		expect(prompter.offered["--add"]).toEqual(["changelog", "github"]);
 		expect(prompter.offered["--name"]).toBe("Mine");
 		expect(result.stdout).toBe(
@@ -117,7 +119,7 @@ describe("bartleby init", () => {
 			...Object.keys(answers),
 		]);
 		expect(prompter.offered).toMatchObject({
-			"--add": ["readme", "changelog", "github", "site"],
+			"--add": ["readme", "changelog", "github", "site", "docs"],
 			[LICENSE_QUESTION]: "no",
 			"--name": "lantern",
 			"--tagline": "A reading light for your terminal",
@@ -175,7 +177,8 @@ describe("bartleby init", () => {
 		const made = await tempDir();
 		await cli(["new", ".", ...flags, "--license", "MIT"], { cwd: made });
 		const added = await tempDir();
-		const args = ["--add", "readme,changelog,github,site", "--license", "MIT"];
+		const args = ["--add", "readme,changelog,github,site,docs"];
+		args.push("--license", "MIT");
 		const result = await cli(["init", ...args, ...flags], { cwd: added });
 		expect(result.code).toBe(0);
 		const fromNew = await snapshotTree(made);
@@ -185,6 +188,80 @@ describe("bartleby init", () => {
 		for (const file of fromNew.keys())
 			if (file !== "bartleby.toml" && file !== ".gitignore")
 				expect(fromInit.get(file), file).toBe(fromNew.get(file));
+	});
+
+	it("adds only the docs to a project with a page, as add docs does", async () => {
+		const files = { "site/index.md": "# Mine\n" };
+		const cwd = await tempDir();
+		await write(cwd, files);
+		const prompter = new FakePrompter({ "--add": "docs", ...answers });
+		const result = await cli(["init"], { cwd, prompter });
+		expect(result.code).toBe(0);
+		expect(prompter.asked).toEqual(["--add", "--name", "--summary"]);
+		// There's a site/ directory, but no docs/.
+		expect(prompter.offered["--add"]).toEqual([
+			"readme",
+			"changelog",
+			"github",
+			"docs",
+		]);
+
+		const other = await tempDir();
+		await write(other, files);
+		const values = ["--name", "Demo", "--summary", answers["--summary"]];
+		const docs = await cli(["add", "docs", ...values], { cwd: other });
+		expect(result.stdout.startsWith(docs.stdout)).toBe(true);
+		expect(await snapshotTree(cwd)).toEqual(await snapshotTree(other));
+	});
+
+	it("adds the page that the docs need, and says so", async () => {
+		const cwd = await tempDir();
+		const result = await cli(["init", "--add", "docs", ...SITE_FLAGS], { cwd });
+		expect(result.code).toBe(0);
+
+		const other = await tempDir();
+		const docs = await cli(["add", "docs", ...SITE_FLAGS], { cwd: other });
+		expect(result.stdout).toBe(`${report.docsAddPage}\n${docs.stdout}`);
+		expect(await snapshotTree(cwd)).toEqual(await snapshotTree(other));
+	});
+
+	it.each<[string, Record<string, string>, string | undefined]>([
+		[
+			"there's a docs/ directory",
+			{ "docs/guide.md": "# Mine\n" },
+			"there's already a docs/ directory",
+		],
+		[
+			"the saved directory exists",
+			{
+				"bartleby.toml": 'docs_directory = "web"\n',
+				"web/index.md": "# Mine\n",
+			},
+			"there's already a web/ directory",
+		],
+		[
+			"they need a page and .gitignore ignores site/",
+			{ ".gitignore": "/site\n" },
+			"needs a project page, and .gitignore ignores site/",
+		],
+		[
+			"they need a page and another tool may use site/",
+			{ "site/index.html": "<p>Mine.</p>\n" },
+			"needs a project page, and there's already a site/ directory",
+		],
+	])("starts with the docs unticked when %s", async (_name, files, reason) => {
+		const cwd = await tempDir();
+		await write(cwd, files);
+		const prompter = new FakePrompter({ "--add": "" });
+		const labels: (string | undefined)[] = [];
+		const multiselect = prompter.multiselect.bind(prompter);
+		prompter.multiselect = async (question) => {
+			labels.push(...question.options.map(({ label }) => label));
+			return multiselect(question);
+		};
+		await cli(["init"], { cwd, prompter });
+		expect(prompter.offered["--add"]).not.toContain("docs");
+		expect(labels).toContain(`Docs site (${reason})`);
 	});
 
 	it("asks for the author when only the license needs it", async () => {
@@ -305,7 +382,7 @@ describe("bartleby init", () => {
 		[["init"], /^Missing a value for --add/],
 		[
 			["init", "--add", "readme,icon"],
-			/^Could not add "readme,icon": bartleby init can add readme, changelog, github, and site\./,
+			/^Could not add "readme,icon": bartleby init can add readme, changelog, github, site, and docs\./,
 		],
 		[
 			["init", "--add", "changelog", "--author-website", "https://a.example"],
@@ -315,6 +392,7 @@ describe("bartleby init", () => {
 			["init", "--add", "changelog", "--topics", "css"],
 			/^Could not use --topics: .*\nLeave out --topics, or also add github\./,
 		],
+		[["init", "--add", "docs", "--topics", "css"], /^Could not use --topics: /],
 	])("stops on %j outside a terminal", async (args, message) => {
 		const cwd = await tempDir();
 		const result = await cli(args, { cwd });

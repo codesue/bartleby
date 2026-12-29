@@ -208,6 +208,8 @@ describe("the packed package", () => {
 				"LICENSE",
 				"README.md",
 				"RELEASING.md",
+				"docs",
+				"docs/index.md",
 				"site",
 				"site/index.md",
 			].sort(),
@@ -219,6 +221,7 @@ describe("the packed package", () => {
 			path.join(app, "demo"),
 		);
 		expect(built).toContain("Wrote _site/index.html\n");
+		expect(built).toContain("Wrote _site/docs/index.html\n");
 		expect(built).toContain("Wrote _site/fonts/HankenGrotesk.woff2\n");
 		expect(await readFile(path.join(app, "demo/_site/bartleby.css"))).toEqual(
 			await readFile(installed),

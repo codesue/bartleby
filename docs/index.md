@@ -26,7 +26,7 @@ Until 1.0, a new version can change how Bartleby works. Read the [changelog](../
 
 2. Put the project on GitHub. Bartleby prints the commands to run. They use git and the [gh CLI](https://cli.github.com/).
 
-3. Edit the project's files. Start with `README.md` and `site/index.md`. The comments in these files explain what to add.
+3. Edit the project's files. Start with `README.md`, `site/index.md`, and `docs/index.md`. The comments in these files explain what to add.
 
 4. Preview the page:
 
@@ -49,7 +49,7 @@ When you're ready to publish the page, [set up GitHub Pages](github-pages.md).
    bartleby init
    ```
 
-   Choose what to add. Bartleby asks before it replaces a file.
+   Choose what to add, such as a README, a project page, or a docs site. Bartleby asks before it replaces a file.
 
 3. Edit the files that Bartleby added. The comments in these files explain what to add.
 

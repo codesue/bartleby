@@ -39,6 +39,7 @@ describe("outside a terminal", () => {
 		["init --add changelog,github", ["--name", "--repository"]],
 		["init --add changelog --license mit", ["--name", "--author"]],
 		["init --add site,github", SITE],
+		["init --add docs", SITE],
 		["draft post note", ["--title", "--description"]],
 		["draft microblog farewell", ["--name", "--repository"]],
 	])(
