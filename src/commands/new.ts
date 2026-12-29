@@ -36,7 +36,7 @@ import {
 	siteSettings,
 	siteValues,
 } from "./add/site.js";
-import { lockStep } from "./lock.js";
+import { publishSteps } from "./pages.js";
 import {
 	createStep,
 	describeStep,
@@ -202,8 +202,15 @@ export async function newProject(
 	if (options.dryRun) return;
 	const github = repositoryDetails(config, values);
 	const steps = await newProjectSteps(root, shown, github, ctx);
-	if (github) steps.push(await lockStep(outcomes, root));
-	steps.push(report.pagesNext);
+	steps.push(
+		...(await publishSteps(
+			config,
+			site.siteUrl,
+			github !== undefined,
+			outcomes,
+			root,
+		)),
+	);
 	// The directory was empty, so there's no package.json yet.
 	if (registries.includes("npm")) steps.push(report.packageNext(FIRST_VERSION));
 	if (registries.length > 0) steps.push(report.publishNext(registries));

@@ -34,13 +34,18 @@ import {
 	Plan,
 	runAddPlan,
 	type WriteOptions,
-	wroteNewFile,
 } from "../../plan.js";
 import { cutsTagline, SOCIAL_PREVIEW } from "../../social-preview.js";
 import { printSteps, type Step } from "../../steps.js";
 import { render } from "../../templates.js";
 import { currentRange, PAGES_WORKFLOW } from "../../workflows.js";
-import { lockStep } from "../lock.js";
+import {
+	deletedWorkflow,
+	publishSteps,
+	reportLeftOut,
+	restoreStep,
+	wroteNewWorkflow,
+} from "../pages.js";
 import { warnReadmeMismatch } from "../readme-mismatch.js";
 import { existingProjectSteps, repositoryDetails } from "../repository.js";
 import {
@@ -190,30 +195,24 @@ export async function pagesWorkflow(): Promise<string> {
 
 /**
  * Plans site/index.md, which starts with the name and summary, and the Pages
- * workflow. Only a page for a repository on GitHub links to its code and
- * issues.
+ * workflow, unless `leavesOutWorkflow`. Only a page for a repository on GitHub
+ * links to its code and issues.
  */
 export async function planSite(
 	plan: Plan,
 	root: string,
 	{ readme, repository }: SiteValues,
+	leavesOutWorkflow = false,
 ): Promise<Plan> {
 	const { name, summary } = readme;
 	const github = repositoryPage(repository) ?? null;
-	return plan
-		.write(
-			path.join(root, PAGE_FILE),
-			await render("site/index.md.njk", { name, summary, github }),
-		)
-		.write(path.join(root, PAGES_WORKFLOW), await pagesWorkflow());
-}
-
-/**
- * True when the plan wrote the Pages workflow where there was none, so the
- * repository's Pages settings may still need changing.
- */
-export function wroteNewWorkflow(outcomes: Outcome[], root: string): boolean {
-	return wroteNewFile(outcomes, path.join(root, PAGES_WORKFLOW));
+	plan.write(
+		path.join(root, PAGE_FILE),
+		await render("site/index.md.njk", { name, summary, github }),
+	);
+	if (!leavesOutWorkflow)
+		plan.write(path.join(root, PAGES_WORKFLOW), await pagesWorkflow());
+	return plan;
 }
 
 /**
@@ -237,12 +236,13 @@ export async function newSiteValues(
 
 /**
  * After a command writes the page: how to create the GitHub repository, or set
- * its details, and how to change its settings for a new Pages workflow. `page`
- * has the page's settings, and `changed` names the ones just saved.
+ * its details, and how to publish the site at `address`. `page` has the page's
+ * settings, and `changed` names the ones just saved.
  */
 export async function siteSteps(
 	config: ProjectConfig,
 	page: Settings,
+	address: string,
 	changed: string[],
 	outcomes: Outcome[],
 	ctx: Context,
@@ -250,31 +250,47 @@ export async function siteSteps(
 	const steps: (Step | undefined)[] = [];
 	const github = repositoryDetails(config, page);
 	if (github)
-		steps.push(
-			...(await existingProjectSteps(github, changed, ctx.cwd)),
-			await lockStep(outcomes, ctx.cwd),
-		);
-	if (wroteNewWorkflow(outcomes, ctx.cwd)) steps.push(report.pagesNext);
+		steps.push(...(await existingProjectSteps(github, changed, ctx.cwd)));
+	steps.push(
+		...(await publishSteps(
+			config,
+			address,
+			github !== undefined,
+			outcomes,
+			ctx.cwd,
+		)),
+	);
 	return steps;
 }
 
 /**
  * Writes site/index.md and the Pages workflow, adds _site/ to .gitignore,
- * and saves what `build site` needs in bartleby.toml. Prints the steps to publish
- * the page and see it.
+ * and saves what `build site` needs in bartleby.toml. Leaves out a workflow
+ * that was deleted for a site on another host. Prints the steps to publish the
+ * page and see it.
  */
 export async function addSite(options: AddSiteOptions, ctx: Context) {
 	const config = await readProjectConfig(ctx.cwd);
 	const values = await newSiteValues(options, config, ctx);
 	const page = siteSettings(values);
 	const settings = updateConfig(config, page);
-	const plan = await planSite(new Plan(ctx.cwd), ctx.cwd, values);
+	const leavesOut = await deletedWorkflow(config, values.siteUrl, ctx.cwd);
+	const plan = await planSite(new Plan(ctx.cwd), ctx.cwd, values, leavesOut);
 	await planSiteIgnore(plan, ctx.cwd);
 	plan.update(CONFIG_FILE, settings.contents, settings.changed);
 	const outcomes = await runAddPlan(plan, options, ctx);
+	if (leavesOut) reportLeftOut(options.dryRun ?? false, ctx);
 	await warnReadmeMismatch(config, page, outcomes, options, ctx);
 	if (options.dryRun) return;
-	const steps = await siteSteps(config, page, settings.changed, outcomes, ctx);
+	const steps = await siteSteps(
+		config,
+		page,
+		values.siteUrl,
+		settings.changed,
+		outcomes,
+		ctx,
+	);
+	if (leavesOut) steps.push(restoreStep(values.repository));
 	if (wroteNewWorkflow(outcomes, ctx.cwd)) steps.push(report.previewPage);
 	printSteps(steps, ctx);
 }

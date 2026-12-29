@@ -15,6 +15,7 @@ const PAGES_GUIDE = `${REPOSITORY}/blob/main/docs/github-pages.md`;
 const DOCS_GUIDE = `${REPOSITORY}/blob/main/docs/docs-site.md`;
 const PUBLISHING_GUIDE = `${REPOSITORY}/blob/main/docs/publishing.md`;
 const LOCKING_GUIDE = `${REPOSITORY}/blob/main/docs/locking-actions.md`;
+const OTHER_HOSTS_GUIDE = `${REPOSITORY}/blob/main/docs/dev/other-hosts.md`;
 
 /**
  * An Examples section for --help: one command per line, with a comment that
@@ -172,7 +173,7 @@ export const help = {
 		},
 		site: {
 			description:
-				"Add a project page: site/index.md to edit, a GitHub Pages workflow that publishes it, and _site/ in .gitignore.",
+				"Add a project page: site/index.md to edit, a GitHub Pages workflow that publishes it, and _site/ in .gitignore. If you deleted the workflow because the site is on another host, Bartleby leaves it out.",
 			authorWebsite:
 				"The author's website, which the byline on the project page links to. A full address, such as https://example.com.",
 			repository:
@@ -388,6 +389,9 @@ export const report = {
 		replace: (file: string, change: Change) =>
 			`Would replace ${file} (${describeChange(change)})`,
 		unchanged: (file: string) => `Would leave ${file} as it is (no changes)`,
+		/** add site and init, when someone deleted the Pages workflow. */
+		leftOutWorkflow: (file: string) =>
+			`Would leave out ${file} (this project has a page without it)`,
 		/** A page in the docs directory that isn't under Contents in `index`, the docs' index.md, and the links to it. */
 		notListed: (file: string, index: string, links: FoundLink[]) =>
 			`Would leave out ${file} (it isn't under Contents in ${index})${linksToIt(links)}`,
@@ -418,6 +422,9 @@ export const report = {
 		replace: (file: string, change: Change) =>
 			`Replaced ${file} (${describeChange(change)})`,
 		unchanged: (file: string) => `Left ${file} as it is (no changes)`,
+		/** add site and init, when someone deleted the Pages workflow. */
+		leftOutWorkflow: (file: string) =>
+			`Left out ${file} (this project has a page without it)`,
 		notListed: (file: string, index: string, links: FoundLink[]) =>
 			`Left out ${file} (it isn't under Contents in ${index})${linksToIt(links)}`,
 		skipExists: (file: string) =>
@@ -462,11 +469,41 @@ export const report = {
 		text: ".github/workflows/actions.lock is missing actions that the workflows use. Update it, then commit it with the workflows:",
 		commands: ["gh actions-lock"],
 	}),
-	/** After add site, init, or new writes the Pages workflow. */
-	pagesNext: {
+	/** When the site may not be on GitHub Pages, before the step that locks the workflow's actions. */
+	otherHost: (workflow: string): Step => ({
+		text: `If the site won't be on GitHub Pages, delete ${workflow}. To publish the site on another host:`,
+		link: OTHER_HOSTS_GUIDE,
+	}),
+	/** When the site's address changes, and it isn't on github.io. */
+	setDomain: (domain: string): Step => ({
+		text: `If the site is still on GitHub Pages, open Pages in the repository's Settings and set Custom domain to ${domain}. Do this before you change the domain's DNS records. To use the gh CLI instead:`,
+		link: `${PAGES_GUIDE}#optional-use-your-own-domain`,
+	}),
+	movedHost: (workflow: string): Step => ({
+		text: `If the site is moving to another host, delete ${workflow}. To publish the site there:`,
+		link: OTHER_HOSTS_GUIDE,
+	}),
+	/** After movedHost, in a project whose lockfile lists the workflow. */
+	unlockWorkflow: (lockfile: string): Step => ({
+		text: `Then remove the workflow from ${lockfile}:`,
+		commands: ["gh actions-lock"],
+	}),
+	/** After add site or init leaves out a deleted workflow. `address` is the project's on github.io. */
+	restoreWorkflow: (address: string): Step => ({
+		text: "To publish the site with GitHub Pages instead, run this command. If it asks about site/index.md, pick No to keep yours:",
+		commands: [`bartleby add site --site-url ${address}`],
+	}),
+	/**
+	 * After add docs, add site, init, or new writes the Pages workflow.
+	 * `onPages` is true for a github.io address. Any other may be on another
+	 * host. `domain` is the one to set for this repository, if it needs one.
+	 */
+	pagesNext: (onPages: boolean, domain?: string): Step => ({
 		text: [
-			"Before you publish the page, change these in the repository's Settings:",
-			"  Under Pages, set Source to GitHub Actions.",
+			onPages
+				? "Before you publish the page, change these in the repository's Settings:"
+				: "If the site will be on GitHub Pages, change these in the repository's Settings before you publish it:",
+			`  Under Pages, set Source to GitHub Actions.${domain ? ` Then set Custom domain to ${domain}, before you change the domain's DNS records.` : ""}`,
 			"  Under Environments, open github-pages and add a deployment tag rule for v*, so a version tag can publish the page.",
 			"  In github-pages, also add a branch rule for release/*, so you can republish the page from a release branch.",
 		].join("\n"),
@@ -474,7 +511,7 @@ export const report = {
 			text: "To change them with the gh CLI instead:",
 			link: PAGES_GUIDE,
 		},
-	},
+	}),
 	/** After new, for a project on npm. Bartleby writes no package.json, and `version` is the one it saved in bartleby.toml. */
 	packageNext: (version: string): Step => ({
 		text: "Before the first release, make a package.json with the same version as bartleby.toml, and commit it with package-lock.json. The publish workflow needs both:",
@@ -1005,7 +1042,7 @@ export const warnings = {
 	},
 	/** `lines` are the ones in .gitignore that ignore site/, such as /site. */
 	pageIgnored: (lines: string[]) =>
-		`Warning: .gitignore ignores site/ with the ${lines.length === 1 ? "line" : "lines"} ${listWords(lines)}, so git leaves out site/index.md and the Pages workflow can't build the page. Remove ${lines.length === 1 ? "that line" : "those lines"}. If another tool, such as MkDocs, builds into site/, set it to build into a different directory first.`,
+		`Warning: .gitignore ignores site/ with the ${lines.length === 1 ? "line" : "lines"} ${listWords(lines)}, so git leaves out site/index.md, and the site can't be built from the repository. Remove ${lines.length === 1 ? "that line" : "those lines"}. If another tool, such as MkDocs, builds into site/, set it to build into a different directory first.`,
 	/** Another workflow publishes to `registries`, such as npm and PyPI, as publish.yml does. */
 	otherPublisher: (workflow: string, registries: string[], ours: string) =>
 		`Warning: ${workflow} publishes to ${listWords(registries)}, and so does ${ours}, so two workflows would try to publish each release. Delete one of them.`,
@@ -1086,7 +1123,7 @@ export const checks = {
 	}),
 	/** `lines` are the ones in .gitignore that ignore site/, such as /site. */
 	pageIgnored: (page: string, lines: string[]): Problem => ({
-		what: `.gitignore ignores ${page} with the ${lines.length === 1 ? "line" : "lines"} ${listWords(lines)}, and the Pages workflow needs it.`,
+		what: `.gitignore ignores ${page} with the ${lines.length === 1 ? "line" : "lines"} ${listWords(lines)}, so the site can't be built from the repository.`,
 		fix: `Remove ${lines.length === 1 ? "that line" : "those lines"}.`,
 	}),
 	/** Another workflow publishes to `registries`, such as npm and PyPI, as publish.yml does. */

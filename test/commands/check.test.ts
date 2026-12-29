@@ -69,7 +69,7 @@ describe("bartleby check", () => {
 				"Found 4 problems:",
 				`  ${WORKFLOW} runs Bartleby ^0.1.0, which doesn't include ${VERSION}.`,
 				"    Run bartleby update.",
-				"  .gitignore ignores site/index.md with the line /site, and the Pages workflow needs it.",
+				"  .gitignore ignores site/index.md with the line /site, so the site can't be built from the repository.",
 				"    Remove that line.",
 				"  bartleby.toml has no author_website or site_url, and the project page needs them.",
 				"    Run bartleby update.",

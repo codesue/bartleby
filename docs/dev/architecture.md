@@ -67,6 +67,8 @@ The workflow that `add github` writes links to the [publishing guide](../publish
 
 `src/commands/repository.ts` works out the gh commands that create the project's repository or set its description, website, and topics. `src/topics.ts` knows which topics GitHub accepts.
 
+`src/commands/pages.ts` picks the steps that publish the site, on GitHub Pages or another host, and works out whether someone deleted the Pages workflow.
+
 `src/commands/lock.ts` compares the workflows that a command wrote with the project's lockfile for actions and picks the step to print.
 
 ## Adding Bartleby to a project

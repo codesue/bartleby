@@ -33,7 +33,7 @@ You need the [gh CLI](https://cli.github.com/), signed in to GitHub.
 
 ## Keep the lockfile up to date
 
-Every action that a locked workflow uses must be in the lockfile. After you add a workflow or change an action, update the lockfile:
+Every action that a locked workflow uses must be in the lockfile. After you add or delete a workflow, or change an action, update the lockfile:
 
 ```sh
 gh actions-lock

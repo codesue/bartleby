@@ -32,6 +32,7 @@ A new value doesn't change the files you already have. To update them:
 
 - **README:** edit it yourself. If you change the name, tagline, summary, or author with a flag, Bartleby warns you if the README no longer matches.
 - **Project page:** build it again. The page's title and text are in `site/index.md`, so change those there.
+- **Site address:** change it with `bartleby add site --site-url`, which prints what else to do.
 - **Icons:** run `bartleby add icon` again.
 - **Topics on GitHub:** run `bartleby add github --topics` with the new list, then run the command it prints.
 

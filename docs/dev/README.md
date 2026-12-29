@@ -113,6 +113,7 @@ These are deliberate choices, not accidents of the code. Change one only on purp
 - [Command rules](cli.md): how every command names things, asks questions, and handles existing files.
 - [Testing](testing.md): what the tests cover, and how to write a new one.
 - [The project page](site.md): how `bartleby build site` works for every project.
+- [Publish the site on another host](other-hosts.md): experimental steps for Cloudflare, Netlify, and Vercel, and what we still need to try. Bartleby's messages link to it, so if you move it, leave a page at the old address that links to the new one.
 - [Bartleby's website](website.md): how Bartleby's page, docs, and demo are built.
 - [Identity](../identity.md): the look every Bartleby project shares.
 - [Releasing](../../RELEASING.md): how we cut a release.

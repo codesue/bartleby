@@ -67,6 +67,36 @@ tag v*
 branch release/*
 ```
 
+## Optional: Use your own domain
+
+If you've set a custom domain for your user or organization site, such as `example.com`, GitHub uses it for your projects too. The project's site is at `https://example.com/REPO/`, so skip to step 4.
+
+To give the project a domain of its own:
+
+1. Set the domain on GitHub before you change its DNS records. Otherwise, someone else could publish a site on it.
+
+   ```sh
+   gh api -X PUT repos/OWNER/REPO/pages -f cname=DOMAIN
+   ```
+
+   Replace `DOMAIN` with the domain, such as `lantern.example.com`. You don't need a `CNAME` file, because a workflow publishes the site.
+
+2. Where you manage the domain's DNS records, point it at GitHub. For a subdomain, add a `CNAME` record that leads to `OWNER.github.io`. For a domain such as `example.com`, see [GitHub's guide to custom domains](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site).
+
+3. After GitHub has a certificate for the domain, which can take a while, require HTTPS:
+
+   ```sh
+   gh api -X PUT repos/OWNER/REPO/pages -F https_enforced=true
+   ```
+
+4. Save the new address, so the page's links and social preview use it:
+
+   ```sh
+   bartleby add site --site-url ADDRESS
+   ```
+
+   Replace `ADDRESS` with the full address, such as `https://lantern.example.com`. If Bartleby asks about `site/index.md`, pick No to keep yours. Commit the change. The page uses the new address the next time you publish it.
+
 ## Optional: Lock the workflow's actions
 
 To keep the actions in the workflow from changing between releases, [lock them](locking-actions.md).

@@ -131,6 +131,7 @@ export async function addDocs(options: AddSiteOptions, ctx: Context) {
 	const hasPage = await exists(path.join(ctx.cwd, PAGE_FILE));
 	let values: { name: string; summary: string };
 	let page: Settings = {};
+	let address = "";
 	if (hasPage) {
 		checkDocsFlags(options);
 		checkMissing(docsNeeds(options, config), ctx);
@@ -143,6 +144,7 @@ export async function addDocs(options: AddSiteOptions, ctx: Context) {
 		const site = await newSiteValues(options, config, ctx);
 		values = site.readme;
 		page = siteSettings(site);
+		address = site.siteUrl;
 		await planSite(plan, ctx.cwd, site);
 	}
 	const { name, summary } = values;
@@ -159,7 +161,7 @@ export async function addDocs(options: AddSiteOptions, ctx: Context) {
 	const steps: (Step | undefined)[] = [];
 	if (!hasPage)
 		steps.push(
-			...(await siteSteps(config, page, saved.changed, outcomes, ctx)),
+			...(await siteSteps(config, page, address, saved.changed, outcomes, ctx)),
 		);
 	const isFirst = !steps.some(Boolean);
 	steps.push(...docsSteps(ctx.cwd, docs, saved.changed, outcomes, isFirst));

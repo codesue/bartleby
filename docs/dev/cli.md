@@ -83,6 +83,8 @@ Bartleby asks every question before it writes anything, so canceling leaves the 
 - In `publish.yml`, it keeps the versions of the actions, even with `--force`, because Dependabot moves them. `add github --force` replaces them with Bartleby's.
 - In `pages.yml`, it changes only the version range, and doesn't ask first. `check` says if the rest differs, and `add site` compares it.
 
+`add site` and `init` don't bring back a `pages.yml` that someone deleted, because the site may be on another host. [Where the site is](#where-the-site-is) has the rule.
+
 `new` writes only into a directory that doesn't exist yet or is empty. A directory still counts as empty if it holds only `.git`, as in a clone of an empty repository, or `.DS_Store`. In any other directory, `new` stops and suggests `bartleby init`. And Bartleby never deletes a file.
 
 ## Adding Bartleby to a project
@@ -181,6 +183,21 @@ For the rest of `README.md`, and for `site/index.md`, `check` compares only the 
 - **Topics:** `new`, `init`, and `add github` ask for them once, and an empty answer is saved as `[]`. The question offers the keywords in `package.json` or `pyproject.toml`, in the form GitHub accepts: `Node.js` becomes `node-js`.
 
 A project hosted anywhere else gets no gh commands.
+
+## Where the site is
+
+A project's code is on GitHub, but its site can be on GitHub Pages or another host. Bartleby has no setting for that. It goes by the site's address, and by whether the project has `pages.yml`:
+
+- **An address on `github.io`** is always on GitHub Pages. `add site` and `init` write `pages.yml` if it's missing, and print the steps for the repository's settings.
+- **Any other address** could be either, because a site on GitHub Pages can have its own domain. A command that writes `pages.yml` prints a step for each case: delete the workflow, or change the repository's settings. The step to delete it comes before the one that locks its actions.
+- **If someone deleted `pages.yml`,** `add site` and `init` leave it out, and print the command that brings it back. They can tell because the project has `site/index.md` and a saved `site_url`, and the address isn't on `github.io`.
+- **If the address changes** to one that isn't on `github.io`, and `pages.yml` is there, the command prints a step for each case again. If the lockfile lists the workflow, there's a step for that too.
+
+An address with no path, such as `https://lantern.example.com`, needs its domain set in the repository's settings. One with a path, such as `https://example.com/lantern/`, uses the domain of the owner's user or organization site, so the steps don't mention it.
+
+`retire` prints the command that runs the Pages workflow, even if the workflow runs a script of the project's own. If there's no workflow, `retire` says to publish the page on the site's host.
+
+`release` doesn't mention the site. Pushing the tag publishes a site on GitHub Pages, and Bartleby can't tell whether another host builds the site itself.
 
 ## The lockfile for actions
 

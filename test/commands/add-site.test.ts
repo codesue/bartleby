@@ -1,8 +1,7 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parse } from "smol-toml";
 import { describe, expect, it } from "vitest";
-import { report } from "../../src/messages.js";
 import { cli, FakePrompter, snapshotTree, tempDir } from "../helpers.js";
 
 const flags = [
@@ -52,6 +51,9 @@ describe("bartleby add site", () => {
 				"  git remote add origin https://github.com/codesue/demo.git",
 				"  git push -u origin main",
 				"",
+				"If the site won't be on GitHub Pages, delete .github/workflows/pages.yml. To publish the site on another host:",
+				"  https://github.com/codesue/bartleby/blob/main/docs/dev/other-hosts.md",
+				"",
 				"After you commit the workflows, lock each action in them to an exact version:",
 				"  gh extension install github/gh-actions-lock",
 				"  gh actions-lock",
@@ -61,7 +63,7 @@ describe("bartleby add site", () => {
 				"To learn more about locking actions:",
 				"  https://github.com/codesue/bartleby/blob/main/docs/locking-actions.md",
 				"",
-				"Before you publish the page, change these in the repository's Settings:",
+				"If the site will be on GitHub Pages, change these in the repository's Settings before you publish it:",
 				"  Under Pages, set Source to GitHub Actions.",
 				"  Under Environments, open github-pages and add a deployment tag rule for v*, so a version tag can publish the page.",
 				"  In github-pages, also add a branch rule for release/*, so you can republish the page from a release branch.",
@@ -103,7 +105,111 @@ describe("bartleby add site", () => {
 		expect(again.stdout).toContain(
 			"Left .github/workflows/pages.yml as it is (no changes)\n",
 		);
-		expect(again.stdout).not.toContain(report.pagesNext.text);
+		expect(again.stdout).not.toContain("GitHub Pages");
+	});
+
+	/** `flags` with another address. */
+	const at = (address: string) =>
+		flags.map((flag) =>
+			flag === "https://suzenfylke.com/demo/" ? address : flag,
+		);
+	const PAGES = ".github/workflows/pages.yml";
+
+	it("prints nothing about other hosts for a github.io address", async () => {
+		const dir = await tempDir();
+		const args = ["add", "site", ...at("https://codesue.github.io/demo/")];
+		const { stdout } = await cli(args, { cwd: dir });
+		expect(stdout).toContain(
+			"Before you publish the page, change these in the repository's Settings:\n  Under Pages, set Source to GitHub Actions.\n",
+		);
+		expect(stdout).not.toContain("host");
+	});
+
+	it("says to set a domain that has no path as the site's custom domain", async () => {
+		const dir = await tempDir();
+		const args = ["add", "site", ...at("https://demo.example.com")];
+		const { stdout } = await cli(args, { cwd: dir });
+		expect(stdout).toContain(
+			"  Under Pages, set Source to GitHub Actions. Then set Custom domain to demo.example.com, before you change the domain's DNS records.\n",
+		);
+	});
+
+	it("leaves out a workflow that was deleted, and says how to get it back", async () => {
+		const dir = await tempDir();
+		await cli(["add", "site", ...flags], { cwd: dir });
+		await rm(path.join(dir, PAGES));
+		const left = `Left out ${PAGES} (this project has a page without it)\n`;
+		const restore =
+			"bartleby add site --site-url https://codesue.github.io/demo/";
+
+		const dryRun = await cli(["add", "site", "--dry-run"], { cwd: dir });
+		expect(dryRun.stdout).toContain(
+			`Would leave out ${PAGES} (this project has a page without it)\n`,
+		);
+		for (const args of [
+			["add", "site"],
+			["add", "site", "--force"],
+			["add", "site", "--site-url", "https://demo.example.com"],
+			["init", "--add", "site"],
+		]) {
+			const { stdout } = await cli(args, { cwd: dir });
+			expect(stdout).toContain(left);
+			expect(stdout).toContain(
+				`\nTo publish the site with GitHub Pages instead, run this command. If it asks about site/index.md, pick No to keep yours:\n  ${restore}\n`,
+			);
+			expect(stdout).not.toContain("actions-lock");
+			await expect(read(dir, PAGES)).rejects.toThrow();
+		}
+
+		const restored = await cli(restore.split(" ").slice(1), { cwd: dir });
+		expect(restored.stdout).toContain(`Wrote ${PAGES}\n`);
+		expect(restored.stdout).toContain("Before you publish the page");
+	});
+
+	it("writes back a workflow that was deleted for a github.io address", async () => {
+		const dir = await tempDir();
+		const args = ["add", "site", ...at("https://codesue.github.io/demo/")];
+		await cli(args, { cwd: dir });
+		await rm(path.join(dir, PAGES));
+		const { stdout } = await cli(["add", "site"], { cwd: dir });
+		expect(stdout).toContain(`Wrote ${PAGES}\n`);
+	});
+
+	it("writes the workflow for a page with no address saved", async () => {
+		const dir = await tempDir();
+		await mkdir(path.join(dir, "site"));
+		await writeFile(path.join(dir, "site/index.md"), "# Demo\n");
+		const { stdout } = await cli(["add", "site", ...flags], { cwd: dir });
+		expect(stdout).toContain(`Wrote ${PAGES}\n`);
+	});
+
+	it("says what to do about GitHub Pages when the address changes", async () => {
+		const dir = await tempDir();
+		await cli(["add", "site", ...flags], { cwd: dir });
+		const move = async (address: string) =>
+			(await cli(["add", "site", "--site-url", address], { cwd: dir })).stdout;
+		const setDomain =
+			"If the site is still on GitHub Pages, open Pages in the repository's Settings and set Custom domain to demo.example.com. Do this before you change the domain's DNS records. To use the gh CLI instead:\n  https://github.com/codesue/bartleby/blob/main/docs/github-pages.md#optional-use-your-own-domain\n";
+		const moving = `If the site is moving to another host, delete ${PAGES}. To publish the site there:\n  https://github.com/codesue/bartleby/blob/main/docs/dev/other-hosts.md\n`;
+		const unlock =
+			"Then remove the workflow from .github/workflows/actions.lock:\n  gh actions-lock\n";
+
+		const domain = await move("https://demo.example.com");
+		expect(domain).toContain(`${setDomain}\n${moving}`);
+		expect(domain).not.toContain(unlock);
+		// The same address, without the slash that Bartleby adds.
+		expect(await move("https://demo.example.com")).not.toContain("moving");
+
+		await writeFile(
+			path.join(dir, ".github/workflows/actions.lock"),
+			`workflows:\n    '${PAGES}':\n        - 'actions/checkout@v7.0.1'\n`,
+		);
+		const withPath = await move("https://example.com/demo/");
+		expect(withPath).toContain(`${moving}\n${unlock}`);
+		expect(withPath).not.toContain("Custom domain");
+
+		const back = await move("https://codesue.github.io/demo/");
+		expect(back).not.toContain("moving");
 	});
 
 	it("warns about an accent with low contrast when it saves it, and so does build site", async () => {
@@ -221,7 +327,7 @@ describe("bartleby add site", () => {
 		const result = await cli(["add", "site", ...flags], { cwd: dir });
 		expect(result.code).toBe(0);
 		expect(result.stderr).toBe(
-			"Warning: .gitignore ignores site/ with the line /site, so git leaves out site/index.md and the Pages workflow can't build the page. Remove that line. If another tool, such as MkDocs, builds into site/, set it to build into a different directory first.\n",
+			"Warning: .gitignore ignores site/ with the line /site, so git leaves out site/index.md, and the site can't be built from the repository. Remove that line. If another tool, such as MkDocs, builds into site/, set it to build into a different directory first.\n",
 		);
 		expect(await read(dir, ".gitignore")).toBe("# MkDocs\n/site\n_site/\n");
 	});

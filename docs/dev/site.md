@@ -66,7 +66,7 @@ For a script, a stylesheet, or a tag that belongs in `<head>`, put its HTML in `
 
 ## The 404 page
 
-GitHub Pages shows `404.html` for any address on the site with nothing at it, such as `/project/docs/instal/`. The page links to the project page, and to the docs if the project has them. `templates/site/404.html.njk` holds the whole page, with its drawing and the styles for it.
+GitHub Pages shows `404.html` for any address on the site with nothing at it, such as `/project/docs/instal/`. So do most other hosts. The page links to the project page, and to the docs if the project has them. `templates/site/404.html.njk` holds the whole page, with its drawing and the styles for it.
 
 The browser keeps the missing address, so a relative link would start from there and break. Instead, every link to the site starts with the path in `site_url`, such as `/project/`, or `/` for a site at the root. The template calls that path `base`.
 
@@ -117,6 +117,8 @@ All the text is in the bundled Charter, so the picture comes out the same on eve
 `bartleby add site` writes a Pages workflow, `pages.yml`, that runs when you push a version tag such as `v0.1.0`, or when you run it from the Actions tab. It installs the newest Bartleby release in the range the project was made with, builds the page, and publishes it with GitHub Pages. Before 1.0, that range doesn't include the next minor version. To move to it, run `bartleby update`. From 1.0, the range includes every later 1.x.
 
 The workflow can't change two repository settings itself, so `add site` prints them as next steps: set the Pages source to GitHub Actions, and let version tags deploy to the github-pages environment. It also links to [Set up GitHub Pages with the gh CLI](../github-pages.md), which does the same from the command line. Keep that guide in step with the steps `add site` prints.
+
+A site can also be on another host, with no Pages workflow. [Where the site is](cli.md#where-the-site-is) says what Bartleby does then, and [Publish the site on another host](other-hosts.md) has the steps for people.
 
 ### A demo with its own build step
 

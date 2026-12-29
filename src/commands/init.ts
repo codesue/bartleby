@@ -61,9 +61,15 @@ import {
 	siteNeeds,
 	siteSettings,
 	siteValues,
-	wroteNewWorkflow,
 } from "./add/site.js";
 import { lockStep } from "./lock.js";
+import {
+	deletedWorkflow,
+	publishSteps,
+	reportLeftOut,
+	restoreStep,
+	wroteNewWorkflow,
+} from "./pages.js";
 import { warnReadmeMismatch } from "./readme-mismatch.js";
 import {
 	descriptionStep,
@@ -441,7 +447,9 @@ export async function initProject(options: InitOptions, ctx: Context) {
 		await planChangelog(plan, root, settings.name ?? "", registries);
 	if (licenseToWrite)
 		await planLicense(plan, root, licenseToWrite, settings.author ?? "", ctx);
-	if (site) await planSite(plan, root, site);
+	const leavesOut =
+		site !== undefined && (await deletedWorkflow(config, site.siteUrl, root));
+	if (site) await planSite(plan, root, site, leavesOut);
 	if (docs) await planDocs(plan, root, docs);
 	if (has("github")) await planGithub(plan, root, registries, license);
 	if (has("site")) await planSiteIgnore(plan, root);
@@ -450,6 +458,7 @@ export async function initProject(options: InitOptions, ctx: Context) {
 	if (has("github")) await warnOtherPublishers(root, registries, ctx);
 
 	const outcomes = await runAddPlan(plan, options, ctx);
+	if (leavesOut) reportLeftOut(options.dryRun ?? false, ctx);
 	await warnReadmeMismatch(config, settings, outcomes, options, ctx);
 	if (named && !ctx.prompter.interactive)
 		warnNoLicenseFile(named, outcomes, options.dryRun ?? false, ctx);
@@ -458,14 +467,17 @@ export async function initProject(options: InitOptions, ctx: Context) {
 	const { changed } = saved;
 	const steps: (Step | undefined)[] = [];
 	if (github)
-		steps.push(
-			...(await existingProjectSteps(github, changed, root)),
-			await lockStep(outcomes, root),
-		);
+		steps.push(...(await existingProjectSteps(github, changed, root)));
 	else if (readme)
 		steps.push(await descriptionStep(config, readme.tagline, changed, root));
+	const isOnGithub = github !== undefined;
+	if (site)
+		steps.push(
+			...(await publishSteps(config, site.siteUrl, isOnGithub, outcomes, root)),
+		);
+	else if (isOnGithub) steps.push(await lockStep(outcomes, root));
+	if (site && leavesOut) steps.push(restoreStep(site.repository));
 	const newPage = has("site") && wroteNewWorkflow(outcomes, root);
-	if (newPage) steps.push(report.pagesNext);
 	if (has("github") && wroteNewPublishWorkflow(outcomes, root))
 		steps.push(report.publishNext(registries));
 	const isFirst = !steps.some(Boolean);

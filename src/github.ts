@@ -88,6 +88,11 @@ export function pagesAddress(repository: string): string | undefined {
 	return `https://${host}/${github.repo}/`;
 }
 
+/** True for an address on github.io, which is always on GitHub Pages. */
+export function isPagesAddress(address: string): boolean {
+	return new URL(address).hostname.endsWith(".github.io");
+}
+
 /**
  * The address of a file on GitHub, such as
  * https://github.com/you/project/blob/main/LICENSE for its page, or raw/main

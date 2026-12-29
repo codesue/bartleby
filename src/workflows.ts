@@ -116,6 +116,11 @@ function lockedActions(lockfile: string, workflow: string): Set<string> {
 	return locked;
 }
 
+/** True when the lockfile lists any action for `workflow`. */
+export function locksWorkflow(lockfile: string, workflow: string): boolean {
+	return lockedActions(lockfile, workflow).size > 0;
+}
+
 /** True when the lockfile lists every action in `text`, the contents of `workflow`. */
 export function locksActions(
 	lockfile: string,
