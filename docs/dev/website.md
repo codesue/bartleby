@@ -1,0 +1,69 @@
+# Bartleby's website
+
+Bartleby's website is its project page, with a live demo, and its docs. `bartleby build site` builds it, as it does for any project, so [The project page](site.md) covers how that works. This guide covers what's only for Bartleby.
+
+## Build and preview
+
+The website is built from this repository with the code you're working on, not from npm. Bartleby's `pages.yml` runs the same build as CI. Build the website and check the HTML of its page:
+
+```sh
+npm run site
+```
+
+To do the same and then serve the website locally:
+
+```sh
+npm run preview
+```
+
+If the HTML has a problem, the preview doesn't start. To open the website on another device on your network, such as a phone, pass `--host`:
+
+```sh
+npm run preview -- --host
+```
+
+## The docs
+
+The same build makes Bartleby's docs from `docs/index.md` and the guides it lists. The guides in `docs/dev/` are for changing Bartleby, so they aren't under Contents, and `build site` says that it left them out.
+
+## The page's HTML
+
+The HTML for the demo, The look, and the voice checker is in `site/index.md`, with the page's words. `site/demo.js` finds elements by their `id`, so keep the two in step. The script also has the list of accents, and the list of commands under Install. `test/website/page.test.ts` fails if an element, an accent, or a command is missing.
+
+The voice checker isn't wide, so Markdown ends its HTML at a blank line. Keep blank lines out of it.
+
+## The Docs section
+
+The Docs section lists the guides people look up most, not all of them. The docs menu lists the rest. Link to a guide by its Markdown file, and `build site` turns the link into its address on the site.
+
+## The Writing section
+
+The page lists every post about Bartleby on codesue.com, newest first. We update the list by hand:
+
+1. Check that the post opens in a private browser window, so a draft never gets listed.
+
+2. On main, add the post to the top of the list in `site/index.md`:
+
+   ```md
+   - [POST_TITLE](POST_URL)
+   ```
+
+   Replace `POST_URL` with the post's address and `POST_TITLE` with its title. For the first post, replace the sample line, and remove the comment marks around the section. Then commit and push the change.
+
+3. To show the post before the next release, [pick the commit onto the release branch](../../RELEASING.md#pick-the-fix-onto-the-release-branch) and push it. Then [republish the page](../../RELEASING.md#republish-the-page).
+
+If a post is renamed or moved, change its line. If a post is removed, delete its line. Then republish the page the same way.
+
+## The Try it demo
+
+The demo on the page is a simulation in `site/demo.js`. It doesn't run Bartleby. Instead, it replays what the real commands print and write, recorded in `site/demo-data.js`.
+
+`scripts/demo-data.ts` makes that recording. It runs `bartleby new` and `bartleby add icon` with sample values, then swaps the values for markers that the demo fills in with what someone types. Rerecord it after you change anything those commands print or write:
+
+```sh
+npm run demo:record
+```
+
+`test/website/demo-data.test.ts` fails until you do, so the demo can't fall behind.
+
+Keep the demo simple. Add no new controls or question forms. Where it needs to show more, record real output.

@@ -41,7 +41,7 @@ A few kinds of change need one more check:
   npm run site
   ```
 
-  To see the page, run `npm run preview`. [The project page](site.md#bartlebys-own-page) says how to open it on your phone.
+  To see the page, run `npm run preview`. [Bartleby's website](website.md#build-and-preview) says how to open it on your phone.
 
 - **What `new` or `add icon` prints or writes.** Rerecord the demo on Bartleby's page:
 
@@ -70,12 +70,19 @@ Replace `REPO` with the path to your Bartleby checkout. Don't install a developm
 
 ## Find your way around
 
+Three directories affect every project. A change in one can reach every project that uses Bartleby:
+
 - `src/` is the CLI. Each command has its own file in `src/commands/`, and every message people see is in `src/messages.ts`.
 - `templates/` holds the files Bartleby writes, as Nunjucks templates.
 - `assets/` holds `bartleby.css`, the fonts, `copy-buttons.js`, and the styles and script for docs pages.
-- `test/` holds the tests, with snapshots of every template in `test/snapshots/`.
-- `site/` is Bartleby's own project page, and `scripts/` records its demo.
+
+The rest are only for Bartleby:
+
+- `site/` is Bartleby's project page, and `scripts/` records its demo.
 - `docs/` holds Bartleby's docs, including these guides. `docs/index.md` is the first page of its docs site, and lists the pages for people who use Bartleby.
+- `test/` holds the tests. `test/website/` checks Bartleby's website and README. The other tests check what affects every project, with snapshots of every template in `test/snapshots/`.
+
+Don't rename or move a guide in `docs/` that people use. Bartleby's messages, the files it writes, and `bartleby.css` link to some of them on GitHub, so the links in people's projects would break.
 
 The npm package ships `dist/`, `assets/`, and `templates/`. It leaves out `docs/`, `site/`, and `test/`, so the steps that Bartleby prints link to the guides on GitHub.
 
@@ -105,6 +112,7 @@ These are deliberate choices, not accidents of the code. Change one only on purp
 - [How Bartleby works](architecture.md): how a command turns into files. Read it before you add a command or a template.
 - [Command rules](cli.md): how every command names things, asks questions, and handles existing files.
 - [Testing](testing.md): what the tests cover, and how to write a new one.
-- [The project page](site.md): how `bartleby build site` works, and how Bartleby's own page and demo are built.
+- [The project page](site.md): how `bartleby build site` works for every project.
+- [Bartleby's website](website.md): how Bartleby's page, docs, and demo are built.
 - [Identity](../identity.md): the look every Bartleby project shares.
 - [Releasing](../../RELEASING.md): how we cut a release.

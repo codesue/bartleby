@@ -4,8 +4,8 @@
 // template or message has changed since then.
 import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
-import { DEMO_FILE, demoData, demoScript } from "../scripts/demo-data.js";
-import { run } from "../src/cli.js";
+import { DEMO_FILE, demoData, demoScript } from "../../scripts/demo-data.js";
+import { run } from "../../src/cli.js";
 
 describe("site/demo-data.js", () => {
 	it("matches what the commands print and write", async () => {

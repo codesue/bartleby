@@ -1,6 +1,6 @@
 # The project page
 
-Every Bartleby project can have a one-page site, with docs next to it. You write them in Markdown, and `bartleby build site` turns them into HTML in Bartleby's look. This guide covers how that works, and how Bartleby's own page and its demo are built.
+Every Bartleby project can have a one-page site, with docs next to it. You write them in Markdown, and `bartleby build site` turns them into HTML in Bartleby's look. This guide covers how that works, so a change to anything here reaches every project. [Bartleby's website](website.md) covers Bartleby's page, docs, and demo.
 
 ## What a project commits, and what's built
 
@@ -124,79 +124,13 @@ If a script has to add files to `_site/` itself, have it delete `_site/`, run `b
 
 To give the script Bartleby, add `@codesue/bartleby` to the project's `devDependencies`. From then on, `bartleby update` doesn't set the version the workflow runs, and `bartleby check` says that it didn't compare the workflow.
 
-## Bartleby's own page
-
-Bartleby's page is built from this repository with the code you're working on, not from npm. Its own `pages.yml` runs the same build as CI. Build it and check its HTML:
-
-```sh
-npm run site
-```
-
-To do the same and then serve the page locally:
-
-```sh
-npm run preview
-```
-
-If the HTML has a problem, the preview doesn't start. To open the page on another device on your network, such as a phone, pass `--host`:
-
-```sh
-npm run preview -- --host
-```
-
-### Bartleby's docs
-
-The same build makes Bartleby's docs from `docs/index.md` and the guides it lists. The guides in `docs/dev/` are for changing Bartleby, so they aren't under Contents, and `build site` says that it left them out.
-
-### The page's HTML
-
-The HTML for the demo, The look, and the voice checker is in `site/index.md`, with the page's words. `site/demo.js` finds elements by their `id`, so keep the two in step. The script also has the list of commands under Install. `test/own-page.test.ts` fails if an element or a command is missing.
-
-The voice checker isn't wide, so Markdown ends its HTML at a blank line. Keep blank lines out of it.
-
-### The Docs section
-
-The Docs section lists the guides people look up most, not all of them. The docs menu lists the rest. Link to a guide by its Markdown file, and `build site` turns the link into its address on the site.
-
-### The Writing section
-
-The page lists every post about Bartleby on codesue.com, newest first. We update the list by hand:
-
-1. Check that the post opens in a private browser window, so a draft never gets listed.
-
-2. On main, add the post to the top of the list in `site/index.md`:
-
-   ```md
-   - [POST_TITLE](POST_URL)
-   ```
-
-   Replace `POST_URL` with the post's address and `POST_TITLE` with its title. For the first post, replace the sample line, and remove the comment marks around the section. Then commit and push the change.
-
-3. To show the post before the next release, [pick the commit onto the release branch](../../RELEASING.md#pick-the-fix-onto-the-release-branch) and push it. Then [republish the page](../../RELEASING.md#republish-the-page).
-
-If a post is renamed or moved, change its line. If a post is removed, delete its line. Then republish the page the same way.
-
-### The Try it demo
-
-The demo on the page is a simulation in `site/demo.js`. It doesn't run Bartleby. Instead, it replays what the real commands print and write, recorded in `site/demo-data.js`.
-
-`scripts/demo-data.ts` makes that recording. It runs `bartleby new` and `bartleby add icon` with sample values, then swaps the values for markers that the demo fills in with what someone types. Rerecord it after you change anything those commands print or write:
-
-```sh
-npm run demo:record
-```
-
-`test/demo-data.test.ts` fails until you do, so the demo can't fall behind.
-
-Keep the demo simple. Add no new controls or question forms. Where it needs to show more, record real output.
-
 ## bartleby.css
 
 `assets/bartleby.css` is the only place colors and type are defined. Every project copies it, so a change here reaches every project's page.
 
 - `src/tokens.ts` reads the accent colors from it for the favicons.
 - `test/tokens.test.ts` checks that each accent's text color, `--ink`, and `--ink-muted` pass WCAG AA contrast in both themes.
-- The [styles guide](../styles.md) lists every class, custom property, and data attribute. When you add one, add it there too. `test/styles.test.ts` fails until you do.
+- The [styles guide](../styles.md) lists every class, custom property, and data attribute. When you add one, add it there too. `test/website/styles.test.ts` fails until you do.
 - No test opens a browser. After you change how something looks, or change `copy-buttons.js`, check it in both themes, at desktop and phone widths. Check fields on an iPhone or in the iOS Simulator too, because date fields and menus have their own rules there.
 - Biome formats the CSS, with one property per line.
 

@@ -1,4 +1,4 @@
-// The Try it demo, The look, The voice, and Install on Bartleby's own page.
+// The Try it demo, The look, The voice, and Install on Bartleby's page.
 // The demo is a simulation. What Bartleby prints and writes in it comes from
 // demo-data.js, which scripts/demo-data.ts records from the real commands
 // (npm run demo:record).

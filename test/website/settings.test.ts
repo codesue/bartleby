@@ -5,8 +5,8 @@ import type {
 	BooleanSetting,
 	ListSetting,
 	TextSetting,
-} from "../src/config.js";
-import { packageRoot } from "../src/paths.js";
+} from "../../src/config.js";
+import { packageRoot } from "../../src/paths.js";
 
 /** Every setting. TypeScript fails when one is missing here, or isn't a setting. */
 const SETTINGS: Record<TextSetting | ListSetting | BooleanSetting, true> = {

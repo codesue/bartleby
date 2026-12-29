@@ -1,9 +1,9 @@
 // Keeps the README's Usage block in step with the commands.
 import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
-import { buildProgram } from "../src/cli.js";
-import { packageRoot } from "../src/paths.js";
-import { cli, FakePrompter, tempDir } from "./helpers.js";
+import { buildProgram } from "../../src/cli.js";
+import { packageRoot } from "../../src/paths.js";
+import { cli, FakePrompter, tempDir } from "../helpers.js";
 
 /** The lines of the first sh code block under ## Usage in README.md. */
 async function usageLines(): Promise<string[]> {

@@ -1,7 +1,8 @@
 // Accent colors, read from the bundled bartleby.css, which holds the design
 // tokens. INK and the lists of accent names in the help, the CSS's usage
-// comment, and the site demo are copies; test/tokens.test.ts checks them
-// against it. The icon generator only sees the hex color.
+// comment, and the site demo are copies. test/tokens.test.ts checks them
+// against it, except the demo's, which test/website/page.test.ts checks. The
+// icon generator only sees the hex color.
 import { readAsset } from "./paths.js";
 
 /** The letter's color on every icon, the same in both themes. bartleby.css calls it --accent-ink. */

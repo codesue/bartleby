@@ -1,15 +1,16 @@
-// Checks that Bartleby's own page has everything site/demo.js needs, that the
-// list of commands there has every command, and that its docs build.
+// Checks that Bartleby's page has everything site/demo.js needs, that the
+// lists of commands and accents there are complete, and that its docs build.
 import { cp, readFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { buildProgram } from "../src/cli.js";
-import { packageRoot } from "../src/paths.js";
-import { cli, FakePrompter, tempDir } from "./helpers.js";
+import { buildProgram } from "../../src/cli.js";
+import { packageRoot } from "../../src/paths.js";
+import { accentTones } from "../../src/tokens.js";
+import { cli, FakePrompter, tempDir } from "../helpers.js";
 
 const script = await readFile(path.join(packageRoot, "site/demo.js"), "utf8");
 
-describe("Bartleby's own page", () => {
+describe("Bartleby's page", () => {
 	it("gives demo.js every element it looks up by id", async () => {
 		const cwd = await tempDir();
 		// The docs link to the changelog, and build site stops at a broken link.
@@ -58,5 +59,12 @@ describe("Bartleby's own page", () => {
 		const add = program.commands.find((command) => command.name() === "add");
 		for (const thing of add?.commands ?? [])
 			expect(listed.get("add")).toContain(thing.name());
+	});
+
+	it("lists every accent", async () => {
+		const names = /const ACCENT_NAMES = (\[.*\]);/.exec(script)?.[1];
+		expect(JSON.parse(names ?? "null")).toEqual([
+			...(await accentTones()).keys(),
+		]);
 	});
 });

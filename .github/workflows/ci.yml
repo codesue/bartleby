@@ -185,7 +185,7 @@ jobs:
           echo "npm would publish exactly the tested package."
 
   site:
-    # Builds Bartleby's own page with bartleby build site and checks it with
+    # Builds Bartleby's page with bartleby build site and checks it with
     # html-validate. pages.yml publishes the same build.
     name: Project page
     runs-on: ubuntu-latest

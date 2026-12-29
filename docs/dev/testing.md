@@ -24,19 +24,34 @@ npm run test:packed
 
 ## What the suite checks for you
 
-A few tests cover every command at once, so a new command or template is held to the same standard without extra work:
+### What affects every project
+
+A few tests cover every command, template, or shipped file at once, so a new one is held to the same standard without extra work:
 
 - **`dry-run.test.ts`** runs each command with `--dry-run`, then for real. The dry run must change nothing, list exactly the files the real run writes, and leave out the next steps.
 - **`inputs.test.ts`** runs commands outside a terminal with their values missing. The error must name every missing value at once.
 - **`errors.test.ts`** checks that every error says what happened, why, and what to do next.
 - **`templates.test.ts`** renders every template with sample values. Each one must match its snapshot, and its Markdown must pass the Markdown rules.
 - **`voice.test.ts`** checks the templates and `src/messages.ts` for the words the voice guide bans, and for emoji.
+- **`copy-buttons.test.ts`** checks that `bartleby.css` styles the box that `copy-buttons.js` makes.
+- **`packed-install.test.ts`** compares the package with an exact list of files, so a missing template or a stray file fails it.
+
+### Bartleby's website and README
+
+The tests in `test/website/` keep Bartleby's page, docs, demo, and README in step with the code:
+
+- **`page.test.ts`** fails when Bartleby's page is missing an element that `site/demo.js` looks up, when its list of commands or accents is missing one, or when a link in the page or the docs it builds is broken.
+- **`demo-data.test.ts`** fails when the demo no longer matches what `new` and `add icon` print and write. Run `npm run demo:record` to rerecord it.
+- **`docs-index.test.ts`** checks that every command named in `docs/index.md` exists. The page doesn't have to list every command.
 - **`readme.test.ts`** checks that the README's Usage block lists every command, with the arguments its help shows.
 - **`settings.test.ts`** checks that the settings guide lists every setting.
-- **`styles.test.ts`** checks that the styles guide lists every class, custom property, and data attribute in `bartleby.css`, and that `bartleby.css` styles the box that `copy-buttons.js` makes.
-- **`demo-data.test.ts`** fails when the demo on Bartleby's page no longer matches what `new` and `add icon` print and write. Run `npm run demo:record` to rerecord it.
-- **`own-page.test.ts`** fails when Bartleby's page is missing an element that `site/demo.js` looks up, when its list of commands is missing one, or when a link in Bartleby's docs is broken.
-- **`packed-install.test.ts`** compares the package with an exact list of files, so a missing template or a stray file fails it.
+- **`styles.test.ts`** checks that the styles guide lists every class, custom property, and data attribute in `bartleby.css`.
+
+To run only these tests:
+
+```sh
+npx vitest run test/website
+```
 
 ## Write a test
 

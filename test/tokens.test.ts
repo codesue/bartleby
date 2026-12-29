@@ -1,8 +1,6 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { help, listWords } from "../src/messages.js";
-import { packageRoot, readAsset } from "../src/paths.js";
+import { readAsset } from "../src/paths.js";
 import {
 	accentTones,
 	contrastRatio,
@@ -44,14 +42,11 @@ describe("accentTones", () => {
 		expect(selectable).toEqual([...tones.keys()]);
 	});
 
-	it("matches every list of accent names", async () => {
+	it("matches the lists of accent names in the help and the CSS", () => {
 		const names = [...tones.keys()];
 		expect(help.add.icon.accent).toContain(`(${listWords(names, "or")})`);
 		const usage = /pick an accent: (.*)/.exec(css)?.[1];
 		expect(usage?.replace(" (default)", "")).toBe(names.join(", "));
-		const demo = await readFile(path.join(packageRoot, "site/demo.js"), "utf8");
-		const demoNames = /const ACCENT_NAMES = (\[.*\]);/.exec(demo)?.[1];
-		expect(JSON.parse(demoNames ?? "null")).toEqual(names);
 	});
 
 	it("gives every accent at least 6.0:1 contrast with the letter", () => {
