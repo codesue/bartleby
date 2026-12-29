@@ -5,6 +5,7 @@
  *
  * Sources, with their licenses beside them in fonts/:
  *   Charter          Bitstream Charter, from practicaltypography.com, converted to WOFF2
+ *                    and with the descent in its hhea table corrected from 236 to -236
  *   Hanken Grotesk   3.013, variable, from github.com/google/fonts, converted to WOFF2
  *   IBM Plex Mono    2.5.0, IBM's own WOFF2 files from the @ibm/plex-mono package
  */

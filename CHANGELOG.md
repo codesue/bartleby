@@ -42,6 +42,7 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 - In `bartleby.css`, a section keeps the space above it when it's inside another element, such as one that a script fills in.
 - In `bartleby.css`, a password field shows dots in Safari. Before, it showed empty boxes.
 - In `bartleby.css`, a menu is as tall as other fields in Safari. Before, it was shorter.
+- Titles and other headings sit where they should in WebKit browsers on Linux, such as GNOME Web. Before, they were too low, because the bundled Charter font had a wrong measurement. If your project already has the fonts, run `bartleby update` to get the new one.
 
 ## 0.3.2 - 2026-12-25
 
