@@ -699,18 +699,9 @@ aside.retired strong {
 	padding-inline: var(--page-gutter);
 }
 
-/*
- * A short page fills the window, with its footer at the bottom. The offset moves
- * the footer down as far as .page allows, so it never covers anything. Unlike a
- * flex column, this doesn't stretch a button or link that's directly in .page.
- */
+/* A short page fills the window, so its footer can sit at the bottom. */
 .page:has(> .site-footer) {
 	min-block-size: 100dvh;
-}
-
-.page > .site-footer {
-	position: sticky;
-	inset-block-start: 100dvh;
 }
 
 /*
@@ -786,6 +777,16 @@ aside.retired strong {
 	font-size: var(--text-small);
 	color: var(--ink-muted);
 	border-block-start: var(--border);
+}
+
+/*
+ * On a short page, the footer sits at the bottom of the window. The offset moves
+ * it down as far as .page allows, so it never covers anything. Unlike a flex
+ * column, this doesn't stretch a button or link that's directly in .page.
+ */
+.page > .site-footer {
+	position: sticky;
+	inset-block-start: 100dvh;
 }
 
 /* On narrow screens, each label sits above its section, and sections sit closer together. */
