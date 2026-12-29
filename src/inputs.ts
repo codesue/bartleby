@@ -19,8 +19,8 @@ import {
 import { BartlebyError } from "./errors.js";
 import { publicDirectory } from "./files.js";
 import {
+	answerProblems,
 	errors,
-	problems,
 	questions,
 	suggestions,
 	webAddress,
@@ -161,7 +161,7 @@ export async function textValue(
 		flag,
 		validate: (value) => {
 			const problem = lineProblem(value);
-			return problem && problems[problem];
+			return problem && answerProblems[problem];
 		},
 	});
 	return answer.trim();
@@ -227,8 +227,8 @@ export function savedAddress(
 /** Shown under a question about a web address while it's asked. */
 export function addressProblem(value: string): string | undefined {
 	const problem = lineProblem(value);
-	if (problem) return problems[problem];
-	return isWebAddress(value.trim()) ? undefined : problems.notWebsite;
+	if (problem) return answerProblems[problem];
+	return isWebAddress(value.trim()) ? undefined : answerProblems.notWebsite;
 }
 
 /** The same, for a web address that can be left empty. */
@@ -292,7 +292,8 @@ export async function repositoryValue(
 		validate: (value) => {
 			const problem = addressProblem(value);
 			// Show a repository as the example, not a website.
-			if (problem === problems.notWebsite) return problems.notRepository;
+			if (problem === answerProblems.notWebsite)
+				return answerProblems.notRepository;
 			return problem;
 		},
 	});

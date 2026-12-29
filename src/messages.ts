@@ -2,7 +2,11 @@
 export { checks, type Problem } from "./messages/checks.js";
 export { describeFsError, errors } from "./messages/errors.js";
 export { help } from "./messages/help.js";
-export { problems, questions, suggestions } from "./messages/questions.js";
+export {
+	answerProblems,
+	questions,
+	suggestions,
+} from "./messages/questions.js";
 export { report } from "./messages/report.js";
 export {
 	type Change,

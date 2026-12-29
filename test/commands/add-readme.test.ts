@@ -3,7 +3,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parse } from "smol-toml";
 import { describe, expect, it } from "vitest";
-import { problems, questions } from "../../src/messages.js";
+import { answerProblems, questions } from "../../src/messages.js";
 import type { TextQuestion } from "../../src/prompter.js";
 import { cli, FakePrompter, tempDir } from "../helpers.js";
 
@@ -71,8 +71,8 @@ describe("bartleby add readme", () => {
 		]);
 		expect(asked[0]?.initialValue).toBe(path.basename(dir));
 		const validate = asked[0]?.validate;
-		expect(validate?.("  ")).toBe(problems.empty);
-		expect(validate?.("one\ntwo")).toBe(problems.multiline);
+		expect(validate?.("  ")).toBe(answerProblems.empty);
+		expect(validate?.("one\ntwo")).toBe(answerProblems.multiline);
 		expect(validate?.("Demo")).toBeUndefined();
 		expect(await settings(dir)).toMatchObject({
 			name: "Demo",

@@ -123,7 +123,7 @@ export const questions = {
 } as const;
 
 /** Problems with an answer, shown under the question while it's asked. */
-export const problems = {
+export const answerProblems = {
 	empty: "Type a value, or press Escape to cancel.",
 	multiline: "Keep it on one line.",
 	notOneLetter: "Type one letter, such as B.",

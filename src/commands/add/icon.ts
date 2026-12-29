@@ -17,10 +17,10 @@ import {
 	projectOffers,
 } from "../../inputs.js";
 import {
+	answerProblems,
 	contrastFixes,
 	errors,
 	listWords,
-	problems,
 	questions,
 	warnings,
 } from "../../messages.js";
@@ -125,7 +125,7 @@ async function resolveInitial(
 		initialValue: (await likelyInitial(name))?.value,
 		validate: (value) => {
 			const checked = checkInitial(font, value);
-			return "problem" in checked ? problems[checked.problem] : undefined;
+			return "problem" in checked ? answerProblems[checked.problem] : undefined;
 		},
 	});
 	const checked = checkInitial(font, answer);
@@ -237,7 +237,8 @@ async function askAccent(
 		message: questions.hex,
 		flag: "--accent",
 		placeholder: questions.hexHint,
-		validate: (value) => (normalizeHex(value) ? undefined : problems.notHex),
+		validate: (value) =>
+			normalizeHex(value) ? undefined : answerProblems.notHex,
 	});
 	const accent = resolveAccent(hex, tones);
 	if (!accent) throw errors.invalidAccent(hex, listWords(names, "or"));

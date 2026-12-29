@@ -38,9 +38,9 @@ import {
 	textValue,
 } from "../../inputs.js";
 import {
+	answerProblems,
 	errors,
 	help,
-	problems,
 	questions,
 	report,
 	warnings,
@@ -354,7 +354,7 @@ async function postValues(
 				placeholder: questions.descriptionHint,
 				validate: (value) => {
 					const problem = lineProblem(value);
-					return problem && problems[problem];
+					return problem && answerProblems[problem];
 				},
 			})
 		).trim();
@@ -366,7 +366,9 @@ async function postValues(
 				flag: "--tags",
 				placeholder: questions.tagsHint,
 				validate: (value) =>
-					lineProblem(value) === "multiline" ? problems.multiline : undefined,
+					lineProblem(value) === "multiline"
+						? answerProblems.multiline
+						: undefined,
 			}),
 		);
 	return { title, description, tags };

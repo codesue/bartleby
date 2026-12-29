@@ -18,8 +18,8 @@ import {
 } from "../inputs.js";
 import { licenseFromFlag, planLicense } from "../license.js";
 import {
+	answerProblems,
 	errors,
-	problems,
 	questions,
 	report,
 	suggestions,
@@ -94,7 +94,7 @@ async function chooseDirectory(
 		message: questions.path,
 		flag: "path",
 		placeholder: questions.pathHint,
-		validate: (value) => (value.trim() ? undefined : problems.notPath),
+		validate: (value) => (value.trim() ? undefined : answerProblems.notPath),
 	});
 }
 

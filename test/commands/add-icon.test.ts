@@ -2,7 +2,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parse } from "smol-toml";
 import { describe, expect, it } from "vitest";
-import { problems, questions } from "../../src/messages.js";
+import { answerProblems, questions } from "../../src/messages.js";
 import type { SelectQuestion, TextQuestion } from "../../src/prompter.js";
 import { cli, FakePrompter, tempDir } from "../helpers.js";
 
@@ -133,9 +133,9 @@ describe("bartleby add icon", () => {
 		expect(texts.map((q) => q.message)).toEqual([questions.initial]);
 		expect(texts[0]?.initialValue).toBe("W");
 		const validate = texts[0]?.validate;
-		expect(validate?.("AB")).toBe(problems.notOneLetter);
+		expect(validate?.("AB")).toBe(answerProblems.notOneLetter);
 		expect(validate?.("ß")).toBeUndefined();
-		expect(validate?.("Ж")).toBe(problems.notInCharter);
+		expect(validate?.("Ж")).toBe(answerProblems.notInCharter);
 		expect(validate?.("q")).toBeUndefined();
 
 		expect(selects.map((q) => q.message)).toEqual([questions.accent]);

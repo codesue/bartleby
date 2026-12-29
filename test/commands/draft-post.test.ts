@@ -1,7 +1,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { problems, questions } from "../../src/messages.js";
+import { answerProblems, questions } from "../../src/messages.js";
 import type { TextQuestion } from "../../src/prompter.js";
 import { cli, FakePrompter, tempDir } from "../helpers.js";
 
@@ -193,12 +193,12 @@ describe("bartleby draft post", () => {
 			};
 			await cli(["draft", "post", "note"], { cwd, prompter });
 			const [title, description, tags] = asked;
-			expect(title?.validate?.("!!!")).toBe(problems.noSlug);
-			expect(title?.validate?.("  ")).toBe(problems.empty);
+			expect(title?.validate?.("!!!")).toBe(answerProblems.noSlug);
+			expect(title?.validate?.("  ")).toBe(answerProblems.empty);
 			expect(title?.validate?.(TITLE)).toBeUndefined();
 			expect(description?.placeholder).toBe(questions.descriptionHint);
 			expect(tags?.validate?.("")).toBeUndefined();
-			expect(tags?.validate?.("a\nb")).toBe(problems.multiline);
+			expect(tags?.validate?.("a\nb")).toBe(answerProblems.multiline);
 		});
 	});
 

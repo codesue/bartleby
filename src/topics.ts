@@ -3,7 +3,7 @@
 // https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/classifying-your-repository-with-topics
 import { CONFIG_FILE, listSetting, type ProjectConfig } from "./config.js";
 import type { Context } from "./context.js";
-import { errors, problems, questions } from "./messages.js";
+import { answerProblems, errors, questions } from "./messages.js";
 import { slugify } from "./slug.js";
 
 /** The most topics a repository can have. */
@@ -59,8 +59,8 @@ export function topicsFromKeywords(keywords: string[]): string[] {
 function topicsProblem(value: string): string | undefined {
 	const topics = splitTopics(value);
 	const unusable = topics.find((topic) => !isTopic(topic));
-	if (unusable !== undefined) return problems.notTopic(unusable);
-	if (topics.length > TOPIC_LIMIT) return problems.tooManyTopics;
+	if (unusable !== undefined) return answerProblems.notTopic(unusable);
+	if (topics.length > TOPIC_LIMIT) return answerProblems.tooManyTopics;
 	return undefined;
 }
 

@@ -25,8 +25,8 @@ import { type GitState, readGit } from "../git.js";
 import { DRAFTS_DIRECTORY } from "../gitignore.js";
 import { localDate } from "../inputs.js";
 import {
+	answerProblems,
 	errors,
-	problems,
 	questions,
 	report,
 	suggestions,
@@ -136,11 +136,11 @@ async function askVersion(
 		placeholder: questions.typedVersionHint,
 		validate: (value) => {
 			const version = parseVersion(value);
-			if (!version) return problems.notVersion;
+			if (!version) return answerProblems.notVersion;
 			if (compareVersions(version, current) <= 0)
-				return problems.notNewer(formatVersion(current));
+				return answerProblems.notNewer(formatVersion(current));
 			const dev = checkMain && devVersionFirst(current, version);
-			if (dev) return problems.mainHoldsRelease(formatVersion(dev));
+			if (dev) return answerProblems.mainHoldsRelease(formatVersion(dev));
 			return undefined;
 		},
 	});

@@ -1,7 +1,7 @@
 // What drafts are made from: flags checked before anything is asked, and the
 // questions asked for flags that weren't passed.
 import { lineFlag } from "../../inputs.js";
-import { errors, problems } from "../../messages.js";
+import { answerProblems, errors } from "../../messages.js";
 import { lineProblem } from "../../prompter.js";
 import { formatVersion, parseVersion } from "../../semver.js";
 import { slugify } from "../../slug.js";
@@ -25,8 +25,8 @@ export function slugFlag(flag: string, value: string): string {
 /** Shown under a title or subject while it's asked. */
 export function slugProblem(value: string): string | undefined {
 	const problem = lineProblem(value);
-	if (problem) return problems[problem];
-	return slugify(value) ? undefined : problems.noSlug;
+	if (problem) return answerProblems[problem];
+	return slugify(value) ? undefined : answerProblems.noSlug;
 }
 
 /** A release, such as 0.1.0, from --release-version. Candidates and dev versions are errors. */
@@ -45,8 +45,8 @@ export function releaseFlag(value: string): string {
 /** Shown under the release version while it's asked. */
 export function releaseProblem(value: string): string | undefined {
 	const parsed = parseVersion(value);
-	if (!parsed) return problems.notVersion;
-	return parsed.stage === "release" ? undefined : problems.notRelease;
+	if (!parsed) return answerProblems.notVersion;
+	return parsed.stage === "release" ? undefined : answerProblems.notRelease;
 }
 
 /** Numbers up to nine are spelled out, as the Google style guide asks. */

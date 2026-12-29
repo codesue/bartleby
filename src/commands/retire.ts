@@ -38,7 +38,13 @@ import {
 	savedAddress,
 	textValue,
 } from "../inputs.js";
-import { errors, problems, questions, report, warnings } from "../messages.js";
+import {
+	answerProblems,
+	errors,
+	questions,
+	report,
+	warnings,
+} from "../messages.js";
 import { packageVersion } from "../paths.js";
 import { editedFiles, Plan, runPlan } from "../plan.js";
 import { projectRegistries, savedRegistries } from "../registries.js";
@@ -121,7 +127,7 @@ async function askFinalRelease(ctx: Context): Promise<string | null> {
 			if (value.trim() === "") return undefined;
 			const version = parseVersion(value);
 			if (version?.stage === "release") return undefined;
-			return problems.notFinalRelease;
+			return answerProblems.notFinalRelease;
 		},
 	});
 	const version = parseVersion(answer);
@@ -151,7 +157,7 @@ async function alternativeValue(
 		flag: "--alternative",
 		placeholder: questions.alternativeHint,
 		validate: (value) =>
-			/[\r\n]/.test(value) ? problems.multiline : undefined,
+			/[\r\n]/.test(value) ? answerProblems.multiline : undefined,
 	});
 	if (name.trim() === "") return null;
 	const url = await ctx.prompter.text({
