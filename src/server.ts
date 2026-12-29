@@ -6,6 +6,7 @@ import { createServer, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import os from "node:os";
 import path from "node:path";
+import { NOT_FOUND_FILE } from "./files.js";
 
 /** The year "Bartleby, the Scrivener" came out. */
 const PORT = 1853;
@@ -50,7 +51,11 @@ function fileFor(directory: string, base: string, address: string) {
 	return inside && !name.includes("\0") ? file : undefined;
 }
 
-/** Answers a request for `url`, and adds a missing slash as GitHub Pages does. */
+/**
+ * Answers a request for `url` as GitHub Pages does: it adds a missing slash, and
+ * shows 404.html for an address with nothing at it. Without that file, or for an
+ * address outside `base`, which isn't part of the site, the answer is plain text.
+ */
 async function answer(
 	directory: string,
 	base: string,
@@ -74,6 +79,18 @@ async function answer(
 			response.writeHead(200, {
 				"Content-Type": type ?? "application/octet-stream",
 				// So that refreshing the page shows a new build.
+				"Cache-Control": "no-cache",
+			});
+			response.end(body);
+			return;
+		}
+	}
+	if (address.startsWith(base)) {
+		const page = path.join(directory, NOT_FOUND_FILE);
+		const body = await readFile(page).catch(() => undefined);
+		if (body) {
+			response.writeHead(404, {
+				"Content-Type": "text/html; charset=utf-8",
 				"Cache-Control": "no-cache",
 			});
 			response.end(body);

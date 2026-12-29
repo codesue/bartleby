@@ -181,6 +181,37 @@ describe("serve", () => {
 		if (body !== undefined) expect(text).toBe(body);
 	});
 
+	it.each(["gone", "docs/instal/", "docs/guides/gone/page.html?a=b", "%"])(
+		"answers /lantern/%s with 404.html, as GitHub Pages does",
+		async (address) => {
+			const url = await site({ ...files, "404.html": "<p>No page</p>" });
+			const response = await fetch(url + address);
+			expect(response.status).toBe(404);
+			expect(response.headers.get("content-type")).toBe(
+				"text/html; charset=utf-8",
+			);
+			expect(await response.text()).toBe("<p>No page</p>");
+		},
+	);
+
+	it("answers a missing address in plain text when there's no 404.html", async () => {
+		const response = await fetch(`${await site(files)}docs/guides/gone/`);
+		expect(response.status).toBe(404);
+		expect(response.headers.get("content-type")).toBe(
+			"text/plain; charset=utf-8",
+		);
+		expect(await response.text()).toBe(
+			"There's nothing at /lantern/docs/guides/gone/\n",
+		);
+	});
+
+	it("doesn't show 404.html for an address outside the site", async () => {
+		const url = await site({ ...files, "404.html": "<p>No page</p>" });
+		const response = await fetch(new URL("/docs/", url));
+		expect(response.status).toBe(404);
+		expect(await response.text()).toBe("There's nothing at /docs/\n");
+	});
+
 	it.each([
 		["/", "/lantern/"],
 		["/lantern", "/lantern/"],

@@ -90,6 +90,7 @@ describe("the packed package", () => {
 			"site/index.md.njk",
 			"site/.github/workflows/pages.yml.njk",
 			"site/index.html.njk",
+			"site/404.html.njk",
 			"site/docs.html.njk",
 			"site/docs.md.njk",
 			"steps/next-steps.md.njk",

@@ -256,7 +256,7 @@ export const help = {
 		description: "Build output from files you edit, such as the project page.",
 		site: {
 			description:
-				"Build the project page from site/index.md into _site/, with its styles, fonts, favicons, and Copy buttons. If the project has docs, builds those too. Replaces its own files in _site/ without asking, and lists any others it finds there.",
+				"Build the project page from site/index.md into _site/, with its styles, fonts, favicons, and Copy buttons, and a page for addresses that don't exist. If the project has docs, builds those too. Replaces its own files in _site/ without asking, and lists any others it finds there.",
 		},
 	},
 	preview: {

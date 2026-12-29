@@ -11,6 +11,7 @@ GitHub's `.gitignore` for Python ignores `site/`, because MkDocs builds into it.
 `bartleby build site` writes these into `_site/`:
 
 - `index.html`, from `site/index.md`, and `site/head.html` if there is one
+- `404.html`, the page people see at an address that doesn't exist, unless the project has its own in `site/`
 - `bartleby.css`, `fonts.css`, the fonts, and `copy-buttons.js`, from Bartleby's package
 - the favicons, from the project's initial and accent
 - `social-preview.png`, the picture a shared link to the page shows
@@ -56,6 +57,14 @@ For a script, a stylesheet, or a tag that belongs in `<head>`, put its HTML in `
 
 `build site` puts it at the end of `<head>`, after `bartleby.css`, so its styles can override Bartleby's. It uses the file as it is, and doesn't copy it into `_site/`. The docs pages don't use it.
 
+## The 404 page
+
+GitHub Pages shows `404.html` for any address on the site with nothing at it, such as `/project/docs/instal/`. The page links to the project page, and to the docs if the project has them. `templates/site/404.html.njk` holds the whole page, with its drawing and the styles for it.
+
+The browser keeps the missing address, so a relative link would start from there and break. Instead, every link to the site starts with the path in `page_url`, such as `/project/`, or `/` for a site at the root. The template calls that path `base`.
+
+To use its own page, a project adds `site/404.html`. `build site` copies that file as it is and doesn't write one. Its links to the site need to start with the same path.
+
 ## Docs
 
 With `docs_directory = "docs"` in `bartleby.toml`, `build site` also turns `docs/index.md`, and each page in its Contents section, into HTML in `_site/docs/`. [Add a docs site](../docs-site.md) says how to write one. A project has to ask for this, because plenty of projects have a `docs/index.md` that another tool builds, such as MkDocs.
@@ -76,13 +85,13 @@ A comment on its own, and a section with nothing in it but comments, are left ou
 
 `install.md` becomes `docs/install/index.html`, so its address is `docs/install/`. That doesn't change if the project moves its docs to Astro. If two pages would have the same address, `build site` stops and names them both.
 
-Every link is relative, so the site works at any address. A heading's id follows GitHub's rules rather than `src/slug.ts`, so a link such as `settings.md#look-up-a-setting` works on GitHub and on the site. The ids in the template start with `docs-`, so they don't match a heading's.
+Every link in the docs is relative, so they work at any address. A heading's id follows GitHub's rules rather than `src/slug.ts`, so a link such as `settings.md#look-up-a-setting` works on GitHub and on the site. The ids in the template start with `docs-`, so they don't match a heading's.
 
 ### Preview
 
 An address such as `docs/install/` needs a server, and `bartleby preview site` is one. `src/server.ts` uses the server that comes with Node. Only your own computer can open the site, unless you pass `--host`.
 
-It serves `_site/` at the path in `page_url`, such as `/project/`, so a link that would break on GitHub Pages breaks there too. With no `page_url`, it serves the site at `/`. If its port, 1853, is taken, it uses a free one.
+It serves `_site/` at the path in `page_url`, such as `/project/`, so a link that would break on GitHub Pages breaks there too. With no `page_url`, it serves the site at `/`. For a missing address under that path, it shows `404.html`, as GitHub Pages does. If there's no `404.html`, the answer is plain text. If its port, 1853, is taken, it uses a free one.
 
 ## Shared links
 

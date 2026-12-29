@@ -4,7 +4,7 @@ import { readProjectConfig } from "../../config.js";
 import type { Context } from "../../context.js";
 import { exists } from "../../files.js";
 import { SITE_DIRECTORY } from "../../gitignore.js";
-import { pageUrl, savedAddress } from "../../inputs.js";
+import { savedAddress, sitePath } from "../../inputs.js";
 import { errors, report } from "../../messages.js";
 import { serve } from "../../server.js";
 
@@ -27,7 +27,7 @@ export async function previewSite(
 		throw errors.noBuiltSite(`${SITE_DIRECTORY}index.html`, SITE_DIRECTORY);
 	const config = await readProjectConfig(ctx.cwd);
 	const address = savedAddress(config, "page_url");
-	const base = address ? new URL(".", pageUrl(address)).pathname : "/";
+	const base = address ? sitePath(address) : "/";
 	const hasDocs = await exists(path.join(directory, "docs", "index.html"));
 	const { server, url, networkUrls } = await serve(directory, base, {
 		network: options.host,

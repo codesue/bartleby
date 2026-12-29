@@ -219,6 +219,11 @@ export function pageUrl(value: string): string {
 	return url.href;
 }
 
+/** The path in the page's address that every address on the site starts with, such as /lantern/. */
+export function sitePath(address: string): string {
+	return new URL(".", pageUrl(address)).pathname;
+}
+
 /** The project page's address from --page-url. */
 export function pageUrlFlag(value: string): string {
 	return pageUrl(addressFlag("--page-url", value, errors.invalidPageUrl));

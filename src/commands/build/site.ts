@@ -14,6 +14,7 @@ import type { Context } from "../../context.js";
 import {
 	exists,
 	HEAD_FILE,
+	NOT_FOUND_FILE,
 	PAGE_DIRECTORY,
 	PAGE_FILE,
 	readBytes,
@@ -25,6 +26,7 @@ import {
 	authorWebsiteValue,
 	pageUrlValue,
 	repositoryValue,
+	sitePath,
 	textValue,
 } from "../../inputs.js";
 import {
@@ -263,8 +265,9 @@ async function planSocialPreview(
 /**
  * Builds the project page into _site/: index.html from site/index.md and
  * site/head.html, with bartleby.css, fonts.css, the fonts, copy-buttons.js, the
- * favicons, and the social preview, the docs if the project has any, and a copy
- * of every other file in site/. Names each page that the docs leave out.
+ * favicons, and the social preview, a 404.html unless site/ has one, the docs if
+ * the project has any, and a copy of every other file in site/. Names each page
+ * that the docs leave out.
  * Replaces files in _site/ without asking, because nobody edits them, and warns
  * about any it didn't write.
  */
@@ -340,6 +343,16 @@ export async function buildSite(options: WriteOptions, ctx: Context) {
 	});
 
 	plan.write(path.join(out, "index.html"), html);
+	// A project's own 404.html is copied with the other files in site/.
+	if (!files.includes(NOT_FOUND_FILE)) {
+		const notFound = await renderHtml("site/404.html.njk", {
+			...shared,
+			name: title,
+			base: sitePath(values.pageUrl),
+			hasDocs: docs !== undefined,
+		});
+		plan.write(path.join(out, NOT_FOUND_FILE), notFound);
+	}
 	await planStyles(plan, out);
 	warnLowContrast(accent, contrastFixes.rebuild(CONFIG_FILE), ctx);
 	planIcon(plan, out, values.icon);

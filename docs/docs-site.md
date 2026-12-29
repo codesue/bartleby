@@ -103,6 +103,20 @@ Link to a page by its Markdown file, as you would on GitHub. The project page, `
 
 Bartleby changes only links and images written in Markdown. In HTML, write the address that the page should have. `install.md` becomes `docs/install/`, so an image next to it is at `../logo.png`.
 
+## Replace the 404 page
+
+When someone opens an address that doesn't exist, such as one with a typo, they see a page with links to your project page and your docs. `build site` makes that page for every project, with or without docs.
+
+To use your own page instead, write it in `site/404.html`. `build site` copies it as it is.
+
+Start its links with the path in `page_url`, because the page can appear at any address on your site. If your site is at `https://you.github.io/lantern/`, link to the docs like this:
+
+```html
+<a href="/lantern/docs/">Read the docs</a>
+```
+
+To see the page, run `bartleby preview site`, then open an address that doesn't exist.
+
 ## What it leaves out
 
 - **Search and colored code.** If your docs need them, build the docs with a tool made for that. The Markdown can stay as it is.

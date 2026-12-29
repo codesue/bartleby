@@ -83,6 +83,7 @@ const read = (dir: string, file: string) =>
 
 const FILES = [
 	"index.html",
+	"404.html",
 	"bartleby.css",
 	"fonts.css",
 	"copy-buttons.js",
@@ -101,7 +102,7 @@ const FILES = [
 ];
 
 describe("bartleby build site", () => {
-	it("builds the page, styles, fonts, script, favicons, and social preview into _site/", async () => {
+	it("builds the page, 404 page, styles, fonts, script, favicons, and social preview into _site/", async () => {
 		const dir = await project();
 		const result = await cli(["build", "site"], { cwd: dir });
 		expect(result.code).toBe(0);
@@ -118,6 +119,12 @@ describe("bartleby build site", () => {
 			"../snapshots/site/index.html",
 		);
 		expect(await htmlProblems("index.html", html)).toEqual([]);
+
+		const notFound = await read(dir, "_site/404.html");
+		await expect(
+			notFound.replace(packageVersion(), "VERSION"),
+		).toMatchFileSnapshot("../snapshots/site/404.html");
+		expect(await htmlProblems("404.html", notFound)).toEqual([]);
 
 		// Every font fonts.css names is in _site/.
 		const fonts = await read(dir, "_site/fonts.css");
@@ -181,12 +188,61 @@ describe("bartleby build site", () => {
 		const dir = await project({}, { ...settings, accent: "#e0b84c" });
 		const result = await cli(["build", "site"], { cwd: dir });
 		expect(result.code).toBe(0);
-		const html = await read(dir, "_site/index.html");
-		expect(html).toContain('<html lang="en">');
-		expect(html).toMatch(
-			/:root \{\n\s+--accent: var\(--ink\);\n\s+--accent-soft: #e0b84c;\n\s+\}/,
-		);
-		expect(await htmlProblems("index.html", html)).toEqual([]);
+		for (const file of ["index.html", "404.html"]) {
+			const html = await read(dir, `_site/${file}`);
+			expect(html).toContain('<html lang="en">');
+			expect(html).toMatch(
+				/:root \{\n\s+--accent: var\(--ink\);\n\s+--accent-soft: #e0b84c;\n\s+\}/,
+			);
+			expect(await htmlProblems(file, html)).toEqual([]);
+		}
+	});
+
+	it.each([
+		["https://suzenfylke.com/lantern/", "/lantern/"],
+		["https://suzenfylke.com/lantern/index.html", "/lantern/"],
+		["https://lantern.example", "/"],
+	])(
+		"starts each link in 404.html with the path in %s",
+		async (page_url, base) => {
+			const dir = await project(
+				{
+					"docs/index.md": "# Lantern\n\n## Contents\n",
+					"package.json": '{ "version": "2.3.4" }',
+				},
+				{ ...settings, page_url, docs_directory: "docs" },
+			);
+			const result = await cli(["build", "site"], { cwd: dir });
+			expect(result.code).toBe(0);
+			const html = await read(dir, "_site/404.html");
+			expect(html).toContain('<html lang="en" data-accent="teal">');
+			expect(html).toContain(
+				`<a href="${base}">Lantern's home page</a>, or look for the page in <a href="${base}docs/">the docs</a>.</p>`,
+			);
+			const links = [...html.matchAll(/ href="([^"]*)"/g)].map(([, to]) => to);
+			expect(links).toEqual([
+				`${base}favicon.svg`,
+				`${base}favicon.png`,
+				`${base}apple-touch-icon.png`,
+				`${base}fonts.css`,
+				`${base}bartleby.css`,
+				base,
+				`${base}docs/`,
+				base,
+				"https://github.com/codesue/lantern/releases/tag/v2.3.4",
+				"https://suzenfylke.com",
+			]);
+			expect(await htmlProblems("404.html", html)).toEqual([]);
+		},
+	);
+
+	it("copies the project's own site/404.html instead of writing one", async () => {
+		const dir = await project({ "site/404.html": "<p>Mine.</p>\n" });
+		const result = await cli(["build", "site"], { cwd: dir });
+		expect(result.code).toBe(0);
+		expect(result.stderr).toBe("");
+		expect(result.stdout.match(/404\.html/g)).toHaveLength(1);
+		expect(await read(dir, "_site/404.html")).toBe("<p>Mine.</p>\n");
 	});
 
 	it("shows the version from package.json before the one in bartleby.toml, linked to its release", async () => {

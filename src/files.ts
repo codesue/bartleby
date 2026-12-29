@@ -14,6 +14,9 @@ export const PAGE_FILE = `${PAGE_DIRECTORY}/index.md`;
 /** HTML for the end of the page's <head>, relative to the project's directory. A page doesn't need one. */
 export const HEAD_FILE = `${PAGE_DIRECTORY}/head.html`;
 
+/** The page GitHub Pages shows for an address with nothing at it, in _site/, or in site/ if the project has its own. */
+export const NOT_FOUND_FILE = "404.html";
+
 /** True if there's a file or directory at this path. */
 export async function exists(file: string): Promise<boolean> {
 	const info = await stat(file).catch(() => undefined);

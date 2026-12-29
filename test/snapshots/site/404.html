@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en" data-accent="teal">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found · Lantern</title>
+<meta name="robots" content="noindex">
+<meta name="generator" content="Bartleby VERSION">
+<link rel="icon" href="/lantern/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/lantern/favicon.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/lantern/apple-touch-icon.png">
+<link rel="stylesheet" href="/lantern/fonts.css">
+<link rel="stylesheet" href="/lantern/bartleby.css">
+<style>
+  /* Pages pegged to a line, and the one that came loose. */
+  .drawing {
+    --outline: color-mix(in srgb, var(--ink-muted) 42%, var(--paper));
+    display: block;
+    inline-size: min(100%, 27rem);
+    block-size: auto;
+    margin-block-start: var(--space-7);
+    fill: none;
+    stroke: var(--outline);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    overflow: visible;
+  }
+
+  .drawing .sheet {
+    fill: var(--surface);
+  }
+
+  .drawing .peg {
+    fill: color-mix(in srgb, var(--ink-muted) 13%, var(--paper));
+  }
+
+  .drawing .line {
+    stroke-width: 1.8;
+  }
+
+  .drawing .empty-peg {
+    fill: var(--accent-soft);
+    stroke: none;
+  }
+
+  .drawing .loose-sheet {
+    fill: color-mix(in srgb, var(--accent-soft) 22%, var(--paper));
+    stroke: var(--accent-soft);
+  }
+</style>
+</head>
+<body>
+<div class="page">
+<main class="section">
+<div class="section-body">
+<h1>There's no page here</h1>
+<p>The address may have a typo, or the page may have moved.</p>
+<p>Start again from <a href="/lantern/">Lantern's home page</a>.</p>
+<svg class="drawing" viewBox="0 0 432 226" aria-hidden="true">
+<path class="line" d="M0 14Q216 62 432 14"/>
+<g transform="translate(58 25.2) rotate(5.1)">
+<rect class="sheet" x="-41" y="2" width="82" height="108" rx="1.5"/>
+<path class="line" d="M-28 28h56m-56 12h56m-56 12h56m-56 12h34m-34 12h56m-56 12h56"/>
+<rect class="peg" x="-4" y="-9" width="8" height="25" rx="2"/>
+</g>
+<g transform="translate(163 36.6) rotate(1.7)">
+<rect class="sheet" x="-41" y="2" width="82" height="108" rx="1.5"/>
+<path class="line" d="M-28 28h56m-56 12h56m-56 12h56m-56 12h56m-56 12h34m-34 12h56"/>
+<rect class="peg" x="-4" y="-9" width="8" height="25" rx="2"/>
+</g>
+<rect class="empty-peg" x="-4" y="-9" width="8" height="25" rx="2" transform="translate(268 36.6) rotate(-1.7)"/>
+<g transform="translate(373 25.3) rotate(-5.1)">
+<rect class="sheet" x="-41" y="2" width="82" height="108" rx="1.5"/>
+<path class="line" d="M-28 28h56m-56 12h56m-56 12h34m-34 12h56m-56 12h56m-56 12h34"/>
+<rect class="peg" x="-4" y="-9" width="8" height="25" rx="2"/>
+</g>
+<g class="loose-sheet" transform="translate(262 158) rotate(19)">
+<path d="M-41-52C-14-58 14-46 41-52C45-18 37 14 42 42L28 56C2 50-16 60-41 54C-36 18-46-16-41-52Z"/>
+<path d="M42 42C36 41 31 43 27 41 29 46 27 51 28 56Z"/>
+<path class="line" d="M-27-29Q0-34 27-29M-28-17Q0-22 27-17M-28-5Q0-10 27-5M-28 7Q-12 4 4 5M-28 19Q0 14 27 19"/>
+</g>
+</svg>
+</div>
+</main>
+
+<footer class="site-footer">
+<span><a href="/lantern/">Lantern</a> <span aria-hidden="true">·</span> 0.1.0-dev.0</span>
+<span class="byline">By <a href="https://suzenfylke.com">Suzen Fylke</a>.</span>
+</footer>
+</div>
+</body>
+</html>
