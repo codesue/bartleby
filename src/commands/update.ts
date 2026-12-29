@@ -12,8 +12,12 @@ import { likelyName } from "../details.js";
 import { PAGE_FILE, readIfExists } from "../files.js";
 import { projectOffers, suggestedFlags } from "../inputs.js";
 import { errors, report, suggestions } from "../messages.js";
-import { runAddPlan, type WriteOptions } from "../plan.js";
-import { detectRegistries, savedRegistries } from "../registries.js";
+import { type Outcome, runAddPlan, type WriteOptions } from "../plan.js";
+import {
+	detectRegistries,
+	type Registry,
+	savedRegistries,
+} from "../registries.js";
 import { parsePage } from "../site.js";
 import { printSteps, type Step } from "../steps.js";
 import {
@@ -83,6 +87,52 @@ async function missingSettings(
 }
 
 /**
+ * Where the project is published: from bartleby.toml, a question if the
+ * project has files that need it, or the project's own files. `answered` is
+ * the answer to save, if there was a question.
+ */
+async function updateRegistries(
+	config: ProjectConfig,
+	root: string,
+	ctx: Context,
+): Promise<{ registries: Registry[]; answered?: Registry[] }> {
+	const saved = savedRegistries(config);
+	if (saved !== undefined) return { registries: saved };
+	if (!(await usesRegistries(root)))
+		return { registries: await detectRegistries(root) };
+	const answered = await registriesValue(undefined, config, root, ctx);
+	return { registries: answered, answered };
+}
+
+/** Says that the Pages workflow stays as it is, because it runs a version or a tag instead of a range. */
+function reportNoRange(
+	{ runs }: Workflow,
+	range: string,
+	dryRun: boolean,
+	ctx: Context,
+): void {
+	const lines = dryRun ? report.dryRun : report.done;
+	ctx.stdout.write(`${lines.noRange(PAGES_WORKFLOW, runs, range)}\n`);
+}
+
+/** What to do after an update that changed something. */
+async function updateSteps(
+	root: string,
+	workflow: Workflow | undefined,
+	hasPage: boolean,
+	outcomes: Outcome[],
+): Promise<(Step | undefined)[]> {
+	const movedFrom = workflow?.isOlder ? workflow.runs.slice(1) : undefined;
+	const steps: (Step | undefined)[] = [
+		report.updateNext(movedFrom),
+		await lockStep(outcomes, root),
+	];
+	if (hasPage) steps.push(report.previewPage);
+	steps.push(report.freshCopy);
+	return steps;
+}
+
+/**
  * Moves a project to the running Bartleby: offers the current version of each
  * file it has from Bartleby, sets the range in the Pages workflow, and asks
  * for settings the project needs and hasn't saved. README.md, CHANGELOG.md,
@@ -94,12 +144,8 @@ export async function updateProject(options: WriteOptions, ctx: Context) {
 	const config = await readProjectConfig(root);
 	const workflow = await readWorkflow(root, "update");
 	const settings: Settings = {};
-	let registries = savedRegistries(config);
-	if (registries === undefined && (await usesRegistries(root))) {
-		registries = await registriesValue(undefined, config, root, ctx);
-		settings.registries = registries;
-	}
-	registries ??= await detectRegistries(root);
+	const { registries, answered } = await updateRegistries(config, root, ctx);
+	if (answered) settings.registries = answered;
 	const plan = await planExisting(root, config, registries);
 
 	// Only the range changes, so your own changes to the workflow stay.
@@ -112,9 +158,10 @@ export async function updateProject(options: WriteOptions, ctx: Context) {
 		);
 
 	const page = await readIfExists(path.join(root, PAGE_FILE), PAGE_FILE);
-	if (page !== undefined)
+	const hasPage = page !== undefined;
+	if (hasPage)
 		Object.assign(settings, await missingSettings(page, config, ctx));
-	if (page !== undefined || settings.registries) {
+	if (hasPage || answered) {
 		const saved = updateConfig(config, settings);
 		plan.update(CONFIG_FILE, saved.contents, saved.changed);
 	}
@@ -123,22 +170,11 @@ export async function updateProject(options: WriteOptions, ctx: Context) {
 	await warnOtherPublishers(root, await publishWorkflowRegistries(root), ctx);
 
 	const outcomes = await runAddPlan(plan, options, ctx);
-	if (workflow && !workflow.hasRange) {
-		const lines = options.dryRun ? report.dryRun : report.done;
-		ctx.stdout.write(
-			`${lines.noRange(PAGES_WORKFLOW, workflow.runs, range)}\n`,
-		);
-	}
+	if (workflow && !workflow.hasRange)
+		reportNoRange(workflow, range, options.dryRun ?? false, ctx);
 	const changed = outcomes.some(
 		({ status }) => status === "replace" || status === "update",
 	);
 	if (options.dryRun || !changed) return;
-	const movedFrom = workflow?.isOlder ? workflow.runs.slice(1) : undefined;
-	const steps: (Step | undefined)[] = [
-		report.updateNext(movedFrom),
-		await lockStep(outcomes, root),
-	];
-	if (page !== undefined) steps.push(report.previewPage);
-	steps.push(report.freshCopy);
-	printSteps(steps, ctx);
+	printSteps(await updateSteps(root, workflow, hasPage, outcomes), ctx);
 }

@@ -34,6 +34,8 @@ export type PlannedFile = {
 	| { kind: "edit"; edit: string }
 );
 
+type ConflictStatus = "replace" | "ask" | "skipExists" | "skipDeclined";
+
 export type Outcome = {
 	file: PlannedFile;
 	/** The path as shown to the reader: relative to the working directory, with forward slashes. */
@@ -45,7 +47,7 @@ export type Outcome = {
 	 * `ask` happens only in a dry run in a terminal: the real run would ask before replacing.
 	 */
 	| {
-			status: "replace" | "ask" | "skipExists" | "skipDeclined";
+			status: ConflictStatus;
 			change: Change;
 	  }
 );
@@ -248,6 +250,38 @@ async function askToReplace(
 	}
 }
 
+/** Compares a planned file with what's on disk. A plain file that differs is a conflict. */
+async function compareFile(
+	plan: Plan,
+	file: PlannedFile,
+): Promise<Outcome | Conflict> {
+	const display = plan.display(file.path);
+	const existing = await readExisting(plan, file);
+	if (existing === undefined) return { file, display, status: "new" };
+	const next = toBuffer(file.contents);
+	if (existing.equals(next)) return { file, display, status: "unchanged" };
+	if (file.kind !== "file") return { file, display, status: "update" };
+	const change = measureChange(existing, next);
+	return { file, display, existing, change };
+}
+
+function isConflict(item: Outcome | Conflict): item is Conflict {
+	return !("status" in item);
+}
+
+/** What happens to a file that differs, asking in a terminal unless --force or --dry-run was passed. */
+async function settleConflict(
+	conflict: Conflict,
+	options: PlanOptions,
+	ctx: Context,
+): Promise<ConflictStatus> {
+	if (options.force) return "replace";
+	if (!ctx.prompter.interactive) return "skipExists";
+	if (options.dryRun) return "ask";
+	if (await askToReplace(conflict, ctx)) return "replace";
+	return "skipDeclined";
+}
+
 /**
  * Works out what would happen to each file. In a terminal, asks before
  * replacing a file unless --force was passed; with --dry-run it only says
@@ -259,81 +293,77 @@ export async function decide(
 	ctx: Context,
 ): Promise<Outcome[]> {
 	const found: (Outcome | Conflict)[] = [];
-	for (const file of plan.files) {
-		const display = plan.display(file.path);
-		const existing = await readExisting(plan, file);
-		if (existing === undefined) {
-			found.push({ file, display, status: "new" });
-			continue;
-		}
-		const next = toBuffer(file.contents);
-		if (existing.equals(next)) {
-			found.push({ file, display, status: "unchanged" });
-			continue;
-		}
-		if (file.kind !== "file") {
-			found.push({ file, display, status: "update" });
-			continue;
-		}
-		const change = measureChange(existing, next);
-		found.push({ file, display, existing, change });
-	}
+	for (const file of plan.files) found.push(await compareFile(plan, file));
 
 	const mayReplace = options.force || ctx.prompter.interactive;
 	if (options.warnBeforeReplacing && mayReplace) {
-		const conflicts = found.filter(
-			(item): item is Conflict => !("status" in item),
-		);
 		const replacingNow = Boolean(options.force && !options.dryRun);
-		await warnAboutGit(conflicts, replacingNow, ctx);
+		await warnAboutGit(found.filter(isConflict), replacingNow, ctx);
 	}
 
 	const outcomes: Outcome[] = [];
 	for (const item of found) {
-		if ("status" in item) {
+		if (!isConflict(item)) {
 			outcomes.push(item);
 			continue;
 		}
 		const { file, display, change } = item;
-		let status: "replace" | "ask" | "skipExists" | "skipDeclined";
-		if (options.force) status = "replace";
-		else if (!ctx.prompter.interactive) status = "skipExists";
-		else if (options.dryRun) status = "ask";
-		else if (await askToReplace(item, ctx)) status = "replace";
-		else status = "skipDeclined";
+		const status = await settleConflict(item, options, ctx);
 		outcomes.push({ file, display, status, change });
 	}
 	return outcomes;
 }
 
+type ReportLines = typeof report.dryRun | typeof report.done;
+
+/** The line for a file that isn't there yet. */
+function describeNew(
+	file: PlannedFile,
+	display: string,
+	lines: ReportLines,
+): string {
+	if (file.kind === "line") return lines.newAdds(display, file.adds);
+	if (file.kind === "settings") return lines.new(display, file.saves);
+	return lines.new(display);
+}
+
+/** The line for a file that changes without asking. */
+function describeUpdate(
+	file: PlannedFile,
+	display: string,
+	lines: ReportLines,
+): string {
+	if (file.kind === "line") return lines.updateAdds(display, file.adds);
+	if (file.kind === "edit") return lines.updateEdit(display, file.edit);
+	if (file.kind === "settings") return lines.update(display, file.saves);
+	// Only a plain file is replaced, never updated.
+	throw new Error(`${display} is a plain file, so it can't be updated.`);
+}
+
+function describeOutcome(outcome: Outcome, dryRun: boolean): string {
+	const { file, display } = outcome;
+	const lines = dryRun ? report.dryRun : report.done;
+	switch (outcome.status) {
+		case "new":
+			return describeNew(file, display, lines);
+		case "update":
+			return describeUpdate(file, display, lines);
+		case "replace":
+			return lines.replace(display, outcome.change);
+		case "ask":
+			return report.dryRun.ask(display, outcome.change);
+		case "skipDeclined":
+			// A dry run never asks, so it never has a declined file.
+			return dryRun
+				? report.dryRun.skipExists(display)
+				: report.done.skipDeclined(display);
+		default:
+			return lines[outcome.status](display);
+	}
+}
+
 export function describe(outcomes: Outcome[], dryRun: boolean): string[] {
-	return outcomes.map((outcome) => {
-		const { file, display } = outcome;
-		const lines = dryRun ? report.dryRun : report.done;
-		switch (outcome.status) {
-			case "new":
-				if (file.kind === "line") return lines.newAdds(display, file.adds);
-				if (file.kind === "settings") return lines.new(display, file.saves);
-				return lines.new(display);
-			case "update":
-				if (file.kind === "line") return lines.updateAdds(display, file.adds);
-				if (file.kind === "edit") return lines.updateEdit(display, file.edit);
-				if (file.kind === "settings") return lines.update(display, file.saves);
-				// Only a plain file is replaced, never updated.
-				throw new Error(`${display} is a plain file, so it can't be updated.`);
-			case "replace":
-				return lines.replace(display, outcome.change);
-			case "ask":
-				return report.dryRun.ask(display, outcome.change);
-			case "skipDeclined":
-				// A dry run never asks, so it never has a declined file.
-				return dryRun
-					? report.dryRun.skipExists(display)
-					: report.done.skipDeclined(display);
-			default:
-				return lines[outcome.status](display);
-		}
-	});
+	return outcomes.map((outcome) => describeOutcome(outcome, dryRun));
 }
 
 /** Writes the file if its outcome says to. */

@@ -26,9 +26,15 @@ function splitLines(bytes: Buffer): string[] {
 const isLarge = (before: string[], after: string[]) =>
 	before.length * after.length > EXACT_DIFF_LIMIT;
 
-/** Matches the lines in order, keeping as many as it can. */
-function compareLines(before: string[], after: string[]): DiffLine[] {
-	// kept[i][j] is the most lines that before, from line i, and after, from line j, can share.
+/**
+ * Counts the lines that two files can share, for every pair of places to start
+ * from. The function it returns takes a line of each file, and says the most
+ * lines that `before`, from line i, and `after`, from line j, can share.
+ */
+function countShared(
+	before: string[],
+	after: string[],
+): (i: number, j: number) => number {
 	const kept = Array.from(
 		{ length: before.length + 1 },
 		() => new Uint32Array(after.length + 1),
@@ -42,7 +48,12 @@ function compareLines(before: string[], after: string[]): DiffLine[] {
 			else row[j] = Math.max(sharedFrom(i + 1, j), sharedFrom(i, j + 1));
 		}
 	}
+	return sharedFrom;
+}
 
+/** Matches the lines in order, keeping as many as it can. */
+function compareLines(before: string[], after: string[]): DiffLine[] {
+	const sharedFrom = countShared(before, after);
 	const lines: DiffLine[] = [];
 	let i = 0;
 	let j = 0;
@@ -67,6 +78,23 @@ function compareLines(before: string[], after: string[]): DiffLine[] {
 	return lines;
 }
 
+/** Where a path that's at x and y ends up in `before` once it passes the lines that match, which cost nothing. */
+function pastMatches(
+	before: string[],
+	after: string[],
+	x: number,
+	y: number,
+): number {
+	let matched = 0;
+	while (
+		x + matched < before.length &&
+		y + matched < after.length &&
+		before[x + matched] === after[y + matched]
+	)
+		matched++;
+	return x + matched;
+}
+
 /**
  * The fewest lines to add and remove to turn one file into the other, from
  * Myers' O(ND) algorithm. It takes the fewest steps when little has changed.
@@ -78,6 +106,14 @@ function fewestChanges(before: string[], after: string[]): number {
 	const offset = after.length + 1;
 	const reached = new Int32Array(before.length + after.length + 3);
 	const reachedOn = (diagonal: number) => reached[diagonal + offset] ?? 0;
+	/** The largest x that one more change reaches on a diagonal. */
+	const afterChange = (diagonal: number, changes: number) => {
+		const afterAdding = reachedOn(diagonal + 1);
+		const afterRemoving = reachedOn(diagonal - 1) + 1;
+		if (diagonal === -changes) return afterAdding;
+		if (diagonal === changes) return afterRemoving;
+		return Math.max(afterAdding, afterRemoving);
+	};
 
 	let lowest = 0;
 	let highest = 0;
@@ -85,22 +121,12 @@ function fewestChanges(before: string[], after: string[]): number {
 		let nextLowest = lowest - 1;
 		let nextHighest = highest + 1;
 		for (let diagonal = lowest; diagonal <= highest; diagonal += 2) {
-			const afterAdding = reachedOn(diagonal + 1);
-			const afterRemoving = reachedOn(diagonal - 1) + 1;
-			let x: number;
-			if (diagonal === -changes) x = afterAdding;
-			else if (diagonal === changes) x = afterRemoving;
-			else x = Math.max(afterAdding, afterRemoving);
-			let y = x - diagonal;
-			// Lines that match cost nothing.
-			while (x < before.length && y < after.length && before[x] === after[y]) {
-				x++;
-				y++;
-			}
+			const start = afterChange(diagonal, changes);
+			const x = pastMatches(before, after, start, start - diagonal);
 			reached[diagonal + offset] = x;
 
 			const beforeDone = x === before.length;
-			const afterDone = y === after.length;
+			const afterDone = x - diagonal === after.length;
 			if (beforeDone && afterDone) return changes;
 			// At the end of one file, only the other's lines are left. Diagonals
 			// farther out can't be shorter, so skip them. This keeps the work

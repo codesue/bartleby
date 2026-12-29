@@ -88,6 +88,52 @@ function bulletPage(text: Token): DocsLink | undefined {
 	return { file, title: plainText(children.slice(0, end)) };
 }
 
+/** The pages that the bullets link to, each listed once. Each ### heading starts a group. */
+function contentsGroups(tokens: Token[]): DocsGroup[] {
+	let group: DocsGroup = { label: "", pages: [] };
+	const groups = [group];
+	const seen = new Set(["index.md"]);
+	for (const [i, token] of tokens.entries()) {
+		if (isHeading(token, "h3")) {
+			group = { label: plainText(tokens[i + 1]?.children ?? []), pages: [] };
+			groups.push(group);
+			continue;
+		}
+		const page = token.type === "inline" ? bulletPage(token) : undefined;
+		if (!page || seen.has(page.file)) continue;
+		seen.add(page.file);
+		group.pages.push(page);
+	}
+	return groups.filter(({ pages }) => pages.length > 0);
+}
+
+/** True for a bullet with only a link to a page, and for the list and paragraph around it. */
+function isPageBullet(token: Token): boolean {
+	if (token.type === "inline") return bulletPage(token) !== undefined;
+	return /^(bullet_list|list_item|paragraph)_/.test(token.type);
+}
+
+/** The line, counting from 1, where each thing that isn't a comment, a ### heading, or a page's bullet starts. */
+function findOtherLines(tokens: Token[]): number[] {
+	const lines: number[] = [];
+	// The line after the last thing noted, so a table counts once, not once a row.
+	let notedTo = 0;
+	for (let i = 0; i < tokens.length; i++) {
+		const token = tokens[i];
+		if (!token || isComment(token)) continue;
+		if (isHeading(token, "h3")) {
+			// A heading is three tokens: its start, its text, and its end.
+			i += 2;
+			continue;
+		}
+		if (isPageBullet(token)) continue;
+		if (!token.map || token.map[0] < notedTo) continue;
+		lines.push(token.map[0] + 1);
+		notedTo = token.map[1];
+	}
+	return lines;
+}
+
 /**
  * The pages under ## Contents in index.md, in groups. Each ### heading starts a
  * group. Notes the line of anything else that isn't a bullet with only a link to
@@ -99,34 +145,10 @@ export function docsContents(source: string): DocsContents {
 	if (!range) return { groups: [], otherLines: [] };
 	// A heading is three tokens: its start, its text, and its end.
 	const tokens = all.slice(range.start + 3, range.end);
-	let group: DocsGroup = { label: "", pages: [] };
-	const groups = [group];
-	const seen = new Set(["index.md"]);
-	const otherLines: number[] = [];
-	// The line after the last thing noted, so a table counts once, not once a row.
-	let notedTo = 0;
-	for (let i = 0; i < tokens.length; i++) {
-		const token = tokens[i];
-		if (!token || isComment(token)) continue;
-		if (isHeading(token, "h3")) {
-			group = { label: plainText(tokens[i + 1]?.children ?? []), pages: [] };
-			groups.push(group);
-			i += 2;
-			continue;
-		}
-		if (/^(bullet_list|list_item|paragraph)_/.test(token.type)) continue;
-		const page = token.type === "inline" ? bulletPage(token) : undefined;
-		if (!page) {
-			if (!token.map || token.map[0] < notedTo) continue;
-			otherLines.push(token.map[0] + 1);
-			notedTo = token.map[1];
-			continue;
-		}
-		if (seen.has(page.file)) continue;
-		seen.add(page.file);
-		group.pages.push(page);
-	}
-	return { groups: groups.filter(({ pages }) => pages.length > 0), otherLines };
+	return {
+		groups: contentsGroups(tokens),
+		otherLines: findOtherLines(tokens),
+	};
 }
 
 /** Leaves out the Contents section, which the site shows as a menu. */

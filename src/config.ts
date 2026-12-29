@@ -123,6 +123,41 @@ const ONE_LINE_VALUE =
 	/^(\s*[A-Za-z0-9_-]+\s*=\s*)("(?:[^"\\]|\\.)*"|'[^']*'|\[[^[\]]*\]|[^\s#"'[]+)(\s*(?:#.*)?)$/;
 
 /**
+ * Replaces the setting that starts on line `at`. Settings end at line `end`.
+ * Returns where they end now.
+ */
+function replaceSetting(
+	lines: string[],
+	at: number,
+	end: number,
+	written: string,
+): number {
+	const match = ONE_LINE_VALUE.exec(lines[at] ?? "");
+	if (match) {
+		const [, , , comment = ""] = match;
+		lines[at] = `${written}${comment}`;
+		return end;
+	}
+	// The value can span lines, so replace all of them.
+	let next = at + 1;
+	while (next < end && !isToml(lines.slice(at, next))) next++;
+	lines.splice(at, next - at, written);
+	return end - (next - at - 1);
+}
+
+/** Adds a line after the last setting. Settings end at line `end`. Returns where they end now. */
+function addSetting(lines: string[], end: number, written: string): number {
+	const last = lines
+		.slice(0, end)
+		.findLastIndex((line) => /^\s*[A-Za-z0-9_"'-]+\s*=/.test(line));
+	let at = last === -1 ? firstGap(lines, end) : last + 1;
+	// The last setting's value can span lines, so go on to where it ends.
+	while (at < end && !isToml(lines.slice(0, at))) at++;
+	lines.splice(at, 0, written);
+	return end + 1;
+}
+
+/**
  * `text` with each of `values` saved by changing only its own lines, or adding
  * a line after the last top-level setting. Every other line, comments
  * included, stays as it is. Undefined when a setting can't be changed on its
@@ -138,36 +173,17 @@ function editInPlace(
 	const lines = text.split(/\r?\n/);
 	if (lines.at(-1) === "") lines.pop();
 	// Settings are top level: before the first [table] or [[array of tables]].
-	let tableAt = lines.findIndex((line) => /^\s*\[/.test(line));
-	if (tableAt === -1) tableAt = lines.length;
+	let end = lines.findIndex((line) => /^\s*\[/.test(line));
+	if (end === -1) end = lines.length;
 
 	for (const [key, value] of Object.entries(values)) {
 		const written = stringify({ [key]: value }).trim();
+		const startsSetting = new RegExp(`^\\s*${key}\\s*=`);
 		const at = lines
-			.slice(0, tableAt)
-			.findIndex((line) => new RegExp(`^\\s*${key}\\s*=`).test(line));
-		if (at !== -1) {
-			const match = ONE_LINE_VALUE.exec(lines[at] ?? "");
-			if (match) {
-				const [, , , comment = ""] = match;
-				lines[at] = `${written}${comment}`;
-				continue;
-			}
-			// The value can span lines, so replace all of them.
-			let end = at + 1;
-			while (end < tableAt && !isToml(lines.slice(at, end))) end++;
-			lines.splice(at, end - at, written);
-			tableAt -= end - at - 1;
-			continue;
-		}
-		let after = -1;
-		for (let i = 0; i < tableAt; i++)
-			if (/^\s*[A-Za-z0-9_"'-]+\s*=/.test(lines[i] ?? "")) after = i;
-		let insertAt = after === -1 ? firstGap(lines, tableAt) : after + 1;
-		// The last setting's value can span lines, so go on to where it ends.
-		while (insertAt < tableAt && !isToml(lines.slice(0, insertAt))) insertAt++;
-		lines.splice(insertAt, 0, written);
-		tableAt++;
+			.slice(0, end)
+			.findIndex((line) => startsSetting.test(line));
+		if (at === -1) end = addSetting(lines, end, written);
+		else end = replaceSetting(lines, at, end, written);
 	}
 
 	const edited = `${lines.join(eol)}${eol}`;
