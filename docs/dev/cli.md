@@ -28,6 +28,8 @@ Most commands that write take these three:
 
 `add styles`, `add icon`, and `add social-preview` also take `--out`, which names the directory to write to. They save it as `styles_directory`, `icons_directory`, and `social_preview_directory`, and use it the next time. With no saved directory, they write to `public/` if the project has one. If it doesn't, styles go in `styles/`, icons go in `icons/`, and the social preview goes in `images/`.
 
+Every `draft` command takes `--out` too, but doesn't save it, because where a draft goes is a choice for one run. In `.bartleby/drafts/`, drafts about a release or farewell have a directory of their own, such as `0.2.0/microblog.txt`. With `--out`, the file's name says what the draft is about instead, as in `lantern-0-2-0-microblog.txt`, so drafts for two releases can share a directory.
+
 `release` also takes `--install-globally`, for an npm package with a command, which is one with `bin` or `directories.bin` in `package.json`. It saves `install_globally = true`, and the release notes say `npm install -g`. If neither the flag nor the setting says, a release's notes say `npm install`. Bartleby then saves `false` and says how to change it, but doesn't ask. When `bartleby.toml` also holds the version, main keeps its own copy of the file after a release, so the printed command for main's next dev version includes the flag.
 
 `check` takes none of them, because it writes nothing and asks nothing.

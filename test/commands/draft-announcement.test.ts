@@ -67,6 +67,23 @@ describe("bartleby draft <format> release", () => {
 		);
 	});
 
+	it.each([
+		["microblog release", "demo-0-2-0-microblog.txt"],
+		["newsletter release", "demo-0-2-0-newsletter.md"],
+		["newsletter farewell", "retiring-demo-newsletter.md"],
+	])(
+		"writes a %s draft to the directory named by --out, and names it after what it's about",
+		async (words, file) => {
+			const { cwd, read } = await project();
+			const args = ["draft", ...words.split(" "), "--out", "social"];
+			if (words.endsWith("release")) args.push("--release-version", "0.2.0");
+			const result = await cli(args, { cwd });
+			expect(result.stdout).toMatch(`Wrote social/${file}\n\nNext, `);
+			expect(await read(`social/${file}`)).toContain("Demo");
+			expect(await read("bartleby.toml")).not.toContain("social");
+		},
+	);
+
 	it("writes a microblog post without changes when the version has no summary", async () => {
 		const { cwd, read } = await project();
 		await cli(["draft", "microblog", "release", "--release-version", "0.1.0"], {

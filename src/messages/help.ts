@@ -200,11 +200,11 @@ export const help = {
 		},
 		microblog: {
 			description:
-				"Write a plain-text post for Mastodon and Bluesky into .bartleby/drafts/. Pick a template.",
+				"Write a plain-text post for Mastodon and Bluesky into .bartleby/drafts/ or the directory you name with --out. Pick a template.",
 		},
 		newsletter: {
 			description:
-				"Write a Markdown newsletter post into .bartleby/drafts/. Pick a template.",
+				"Write a Markdown newsletter post into .bartleby/drafts/ or the directory you name with --out. Pick a template.",
 		},
 		/** Each template's help, in each format it comes in. */
 		templates: {
@@ -239,7 +239,7 @@ export const help = {
 			"One sentence for search results and link previews, up to 160 characters.",
 		tags: 'Tags separated by commas, such as css,typescript. Pass "" for no tags.',
 		date: "The post's date as YYYY-MM-DD. Defaults to today.",
-		out: "Directory to write to, instead of .bartleby/drafts/.",
+		out: "Directory to write to, instead of .bartleby/drafts/. Git ignores drafts only in .bartleby/drafts/.",
 		subject: "What it's about. The file name comes from it.",
 		releaseVersion:
 			"The release it's about, such as 0.1.0. What changed comes from its section in CHANGELOG.md.",

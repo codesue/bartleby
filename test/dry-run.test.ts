@@ -245,6 +245,17 @@ const commands: Record<string, Case> = {
 	"draft newsletter note": {
 		args: ["draft", "newsletter", "note", "--subject", "New icons"],
 	},
+	"draft newsletter note --out": {
+		args: [
+			"draft",
+			"newsletter",
+			"note",
+			"--subject",
+			"New icons",
+			"--out",
+			"letters",
+		],
+	},
 	"draft post release, in the release's directory": {
 		args: [
 			"draft",

@@ -1,6 +1,6 @@
 // bartleby draft <format> <template>: one draft for you to finish, in
-// .bartleby/drafts/ or, for a post, the directory named by --out. Bartleby
-// never publishes, posts, or sends it.
+// .bartleby/drafts/ or the directory named by --out. Bartleby never publishes,
+// posts, or sends it.
 import path from "node:path";
 import {
 	CHANGELOG_FILE,
@@ -85,7 +85,7 @@ export interface DraftOptions extends WriteOptions {
 	description?: string;
 	tags?: string;
 	date?: string;
-	/** The directory a post goes in. Defaults to .bartleby/drafts/. */
+	/** The directory the draft goes in. Defaults to .bartleby/drafts/. */
 	out?: string;
 	subject?: string;
 	releaseVersion?: string;
@@ -120,7 +120,7 @@ export const FLAGS: Record<DraftFlag, { syntax: string; help: string }> = {
 const POST: DraftFlag[] = ["title", "description", "tags", "date", "out"];
 const RELEASE: DraftFlag[] = ["releaseVersion", "name", "repository"];
 const FAREWELL: DraftFlag[] = ["name", "repository"];
-const SUBJECT: DraftFlag[] = ["subject"];
+const SUBJECT: DraftFlag[] = ["subject", "out"];
 
 export type TemplateName = "note" | "build" | "essay" | "release" | "farewell";
 
@@ -146,16 +146,16 @@ export const TEMPLATES: DraftTemplate[] = [
 		name: "release",
 		formats: {
 			post: [...RELEASE, ...POST],
-			microblog: RELEASE,
-			newsletter: RELEASE,
+			microblog: [...RELEASE, "out"],
+			newsletter: [...RELEASE, "out"],
 		},
 	},
 	{
 		name: "farewell",
 		formats: {
 			post: [...FAREWELL, ...POST],
-			microblog: FAREWELL,
-			newsletter: FAREWELL,
+			microblog: [...FAREWELL, "out"],
+			newsletter: [...FAREWELL, "out"],
 		},
 	},
 ];
@@ -432,23 +432,27 @@ async function draftValues(
 	return values;
 }
 
-/** Where a draft goes, as an absolute path. `out` is the directory from --out. */
+/**
+ * Where a draft goes, as an absolute path. `out` is the directory from --out.
+ * In .bartleby/drafts/, a release or farewell has a directory of its own. With
+ * --out there's none, so the file's name says what the draft is about.
+ */
 function draftFile(
 	format: Format,
-	{ release, farewell, post, subject }: DraftValues,
+	{ release, farewell, defaultTitle, post, subject }: DraftValues,
 	out: string | undefined,
 	cwd: string,
 ): string {
 	let directory = path.resolve(cwd, DRAFTS_DIRECTORY);
 	if (release) directory = path.join(directory, release.version);
 	if (farewell) directory = path.resolve(cwd, FAREWELL_DIRECTORY);
+	if (out !== undefined) directory = path.resolve(cwd, out);
 	const extension = EXTENSIONS[format];
-	if (post) {
-		if (out !== undefined) directory = path.resolve(cwd, out);
-		return path.join(directory, `${slugify(post.title)}.${extension}`);
-	}
-	if (subject)
-		return path.join(directory, `${slugify(subject)}-${format}.${extension}`);
+	if (post) return path.join(directory, `${slugify(post.title)}.${extension}`);
+	let about = subject;
+	if (out !== undefined) about ??= defaultTitle;
+	if (about)
+		return path.join(directory, `${slugify(about)}-${format}.${extension}`);
 	return path.join(directory, `${format}.${extension}`);
 }
 
@@ -500,11 +504,11 @@ function warnTooLong(
 }
 
 /**
- * Writes one draft: a post to .bartleby/drafts/<slug>.md (or <out>/<slug>.md),
- * a microblog post or newsletter about a subject to
- * .bartleby/drafts/<slug>-<format>.<extension>, any draft about a release
- * into .bartleby/drafts/<version>/, beside its release notes, and any
- * farewell into .bartleby/drafts/farewell/.
+ * Writes one draft: a post to .bartleby/drafts/<slug>.md, a microblog post or
+ * newsletter about a subject to .bartleby/drafts/<slug>-<format>.<extension>,
+ * any draft about a release into .bartleby/drafts/<version>/, beside its
+ * release notes, and any farewell into .bartleby/drafts/farewell/. With --out,
+ * it goes in that directory instead.
  */
 export async function draft(
 	format: Format,
