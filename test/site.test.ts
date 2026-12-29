@@ -75,7 +75,7 @@ describe("a list of links", () => {
 	it("gets the layout for posts in the Writing section", () => {
 		const posts = "- [One](https://a.example)\n- [Two](https://b.example)";
 		const html =
-			'<ul class="writing">\n<li><a href="https://a.example">One</a></li>\n<li><a href="https://b.example">Two</a></li>\n</ul>';
+			'<ul class="link-list">\n<li><a href="https://a.example">One</a></li>\n<li><a href="https://b.example">Two</a></li>\n</ul>';
 		expect(section("Writing", posts)).toEqual([{ html, wide: false }]);
 	});
 

@@ -137,13 +137,16 @@ export const isComment = (token: Token) =>
 export const isHeading = (token: Token | undefined, tag: string) =>
 	token?.type === "heading_open" && token.tag === tag && token.level === 0;
 
-/**
- * The sections whose lists of links get their own layout, by heading in
- * lowercase. Each list gets a class from bartleby.css.
- */
-const LINK_LISTS = new Map([
-	["docs", "link-list"],
-	["writing", "writing"],
+/** A section whose lists of links get the class link-list. */
+interface LinkSection {
+	/** True if a link can have a description after it. */
+	describes: boolean;
+}
+
+/** The sections whose lists of links get their own layout, by heading in lowercase. */
+const LINK_SECTIONS = new Map<string, LinkSection>([
+	["docs", { describes: true }],
+	["writing", { describes: false }],
 ]);
 
 /**
@@ -154,7 +157,7 @@ const LINK_LISTS = new Map([
  */
 function linkItem(
 	tokens: Token[],
-	listClass: string,
+	section: LinkSection,
 	env: Record<string, unknown>,
 ): string | undefined {
 	const [first, inline] = tokens;
@@ -169,17 +172,17 @@ function linkItem(
 	const link = render(children.slice(0, end));
 	const rest = render(children.slice(end)).trim();
 	if (rest === "") return `<li>${link}</li>`;
-	if (listClass !== "link-list" || !rest.startsWith(":")) return undefined;
+	if (!section.describes || !rest.startsWith(":")) return undefined;
 	return `<li>${link}<span>${rest.slice(1).trim()}</span></li>`;
 }
 
 /**
- * A bulleted list of links as HTML, with the class that lays it out. Undefined
+ * A bulleted list of links as HTML, with the class link-list. Undefined
  * if linkItem can't use one of its items.
  */
 function linkList(
 	tokens: Token[],
-	listClass: string,
+	section: LinkSection,
 	env: Record<string, unknown>,
 ): string | undefined {
 	const items: string[] = [];
@@ -188,22 +191,21 @@ function linkList(
 		if (level !== 1) continue;
 		if (type === "list_item_open") start = i + 1;
 		if (type !== "list_item_close") continue;
-		const item = linkItem(tokens.slice(start, i), listClass, env);
+		const item = linkItem(tokens.slice(start, i), section, env);
 		if (item === undefined) return undefined;
 		items.push(item);
 	}
-	return `<ul class="${listClass}">\n${items.join("\n")}\n</ul>\n`;
+	return `<ul class="link-list">\n${items.join("\n")}\n</ul>\n`;
 }
 
 /**
- * Groups block tokens into parts, leaving out comments. `listClass` is the
- * class for a list of links in this section, if it has one. Any other list
- * stays as it is.
+ * Groups block tokens into parts, leaving out comments. With `linkSection`, a
+ * list of links gets its own layout. Any other list stays as it is.
  */
 function toParts(
 	tokens: Token[],
 	env: Record<string, unknown>,
-	listClass?: string,
+	linkSection?: LinkSection,
 ): Part[] {
 	const parts: Part[] = [];
 	let html = "";
@@ -220,11 +222,11 @@ function toParts(
 	for (let i = 0; i < tokens.length; i++) {
 		const token = tokens[i];
 		if (!token || isComment(token)) continue;
-		if (listClass && token.type === "bullet_list_open" && token.level === 0) {
+		if (linkSection && token.type === "bullet_list_open" && token.level === 0) {
 			const isEnd = ({ type, level }: Token, at: number) =>
 				at > i && type === "bullet_list_close" && level === 0;
 			const end = tokens.findIndex(isEnd);
-			const list = linkList(tokens.slice(i, end + 1), listClass, env);
+			const list = linkList(tokens.slice(i, end + 1), linkSection, env);
 			if (list !== undefined) {
 				renderRun();
 				html += list;
@@ -454,7 +456,11 @@ export function toPage(tokens: Token[]): Page | undefined {
 			.map(({ label, tokens }) => ({
 				id: sectionId(label.text, taken),
 				label: label.html,
-				parts: toParts(tokens, env, LINK_LISTS.get(label.text.toLowerCase())),
+				parts: toParts(
+					tokens,
+					env,
+					LINK_SECTIONS.get(label.text.toLowerCase()),
+				),
 			}))
 			.filter(({ parts }) => parts.length > 0),
 	};

@@ -628,9 +628,9 @@ label {
 }
 
 /*
- * The list of guides in a page's Docs section, which build site makes from a
- * Markdown list. Each item is a link and a <span> that describes it, side by
- * side, or stacked on a phone.
+ * A list of links with no bullets, as in a page's Docs and Writing sections.
+ * build site makes one from a Markdown list. A link with a <span> that describes
+ * it has the two side by side, or stacked on a phone.
  */
 .link-list {
 	display: grid;
@@ -639,7 +639,7 @@ label {
 	list-style: none;
 }
 
-.link-list li {
+.link-list li:has(> span) {
 	display: grid;
 	grid-template-columns: minmax(0, 9rem) minmax(0, 1fr);
 	gap: var(--space-4);
@@ -654,7 +654,7 @@ label {
 }
 
 @media (max-width: 35rem) {
-	.link-list li {
+	.link-list li:has(> span) {
 		grid-template-columns: minmax(0, 1fr);
 		gap: 0;
 	}
@@ -678,17 +678,6 @@ aside.retired p {
 
 aside.retired strong {
 	font-weight: 600;
-}
-
-/*
- * The list of posts in a page's Writing section, with no bullets. build site
- * makes this one from a Markdown list too.
- */
-.writing {
-	display: grid;
-	gap: var(--space-3);
-	padding: 0;
-	list-style: none;
 }
 
 /* ---------- Page layout ---------- */

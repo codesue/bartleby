@@ -123,8 +123,7 @@ A wide figure looks like this:
 | `button-primary` | The main action. Add it to a `<button>`, or to a link with `button`. |
 | `tag` | A short label with an accent fill |
 | `card` | A box that stands out from the page |
-| `link-list` | A list of links, each with a `<span>` after it that describes it. Bartleby adds it to the list in a page's [Docs section](docs-site.md#set-it-up). |
-| `writing` | A list of posts, with no bullets. Bartleby adds it to the list in a page's Writing section. |
+| `link-list` | A list of links, with no bullets. To describe a link, put a `<span>` after it. Bartleby adds this class to the lists in a page's Writing section and [Docs section](docs-site.md#set-it-up). |
 | `retired` | The notice that `bartleby retire` adds, on an `<aside>` |
 
 ### Copy buttons

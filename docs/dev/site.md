@@ -30,11 +30,11 @@ The page follows one simple shape:
 - The footer shows the project's name, its version, and the byline. The version links to its release in `repository`, from `bartleby.toml`. A dev version or release candidate has no GitHub release, so it isn't a link, and neither is the version of a project that isn't on GitHub.
 - A retired project's page shows a notice under the tagline, in an `aside` with the class `retired`. `bartleby retire` writes it into `site/index.md`, right after the title.
 - A new page ends with three parts in comments, which stay off the page until someone removes the comment marks:
-  - A Docs section, for the guides people look up most. It's a Markdown list, and each item is a link, a colon, and a description. `build site` takes out the colon and lines up the descriptions next to the links, with the class `link-list`.
+  - A Docs section, for the guides people look up most. It's a Markdown list, and each item is a link, a colon, and a description. `build site` takes out the colon and lines up the descriptions next to the links.
   - A paragraph that links to the code, the changelog, and issues. Not every project has a public repository or takes issues. It has no heading, because two sentences look too small as a section, so it ends the section above it. If the repository isn't on GitHub, the page doesn't have it.
-  - A Writing section, for blog posts about the project. It's a Markdown list too, and each item is only a link. `build site` removes the bullets, with the class `writing`.
+  - A Writing section, for blog posts about the project. It's a Markdown list too, and each item is only a link.
 
-The Docs and Writing lists get their layout only in sections with those names. If an item has another form, such as a sentence with no link, the whole list stays an ordinary one. `src/site.ts` has the rules.
+The Docs and Writing lists have no bullets, because `build site` gives them the class `link-list`. They get it only in sections with those names. If an item has another form, such as a sentence with no link, the whole list stays an ordinary one. `src/site.ts` has the rules.
 
 A code block takes keyboard focus, so people can scroll a long line without a mouse. Bartleby changes only code blocks written in Markdown. In your own HTML, add `tabindex="0"` to a `<pre>` that can scroll. Biome warns against that attribute, so `biome.json` turns the rule off for the HTML that needs it.
 
