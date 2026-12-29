@@ -9,6 +9,7 @@ Bartleby should feel like one tool, whichever command you run. These rules keep 
 - **Values go in flags,** such as `--initial L`, not in positional arguments. The exceptions are the path for `new`, the version for `release`, and the template for `draft`.
 - **`--version` is Bartleby's own version.** That's why the release template takes `--release-version`.
 - **Bartleby says "directory",** not "folder", in setting names, messages, and docs.
+- **An empty flag means none if people make up the values,** as in `--tags ""` and `--topics ""`. The word `none` is an ordinary tag or topic, because a post could be about null values. If the values come from a fixed set or format, the word `none` means none, as in `--registries none` and `--final-release none`.
 - **A setting's name makes sense on its own.** People read `bartleby.toml` long after they ran the command, so a name says what the value is: `site_url`, not `url`, and `retired_on` for a date.
 
 ## Flags every command shares

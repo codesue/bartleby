@@ -197,7 +197,7 @@ export const help = {
 			repository:
 				"The project's repository, such as https://github.com/you/project. The gh commands Bartleby prints use it.",
 			topics:
-				"The GitHub repository's topics, separated by commas, such as css,fonts. Pass none for no topics.",
+				'The GitHub repository\'s topics, separated by commas, such as css,fonts. Pass "" for no topics.',
 			registries:
 				"Where the project is published: npm, pypi, both separated by a comma, or none.",
 			registriesDetected:
@@ -250,7 +250,7 @@ export const help = {
 		title: "The post's title. The file name comes from it.",
 		descriptionOption:
 			"One sentence for search results and link previews, up to 160 characters.",
-		tags: "Tags separated by commas, such as css,typescript.",
+		tags: 'Tags separated by commas, such as css,typescript. Pass "" for no tags.',
 		date: "The post's date as YYYY-MM-DD. Defaults to today.",
 		out: "Directory to write to, instead of .bartleby/drafts/.",
 		subject: "What it's about. The file name comes from it.",
@@ -1774,7 +1774,7 @@ export const errors = {
 		new BartlebyError(
 			`Could not use "${value}" as a topic`,
 			"GitHub doesn't accept it",
-			`${topicRule} Separate topics with commas, as in --topics css,fonts, or pass --topics none.`,
+			`${topicRule} Separate topics with commas, as in --topics css,fonts, or pass --topics "" for no topics.`,
 			EXIT_USAGE,
 		),
 	tooManyTopics: (count: number) =>

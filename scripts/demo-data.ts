@@ -42,7 +42,7 @@ const ASKED = [
 	"--registries",
 	"none",
 	"--topics",
-	"none",
+	"",
 ];
 
 /** Another initial and accent, for add icon runs that change them. */

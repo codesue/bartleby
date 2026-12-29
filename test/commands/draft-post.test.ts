@@ -249,6 +249,15 @@ describe("bartleby draft post", () => {
 		});
 	});
 
+	it.each([
+		["", "[]"],
+		["none", '["none"]'],
+	])("with --tags %j, writes tags: %s", async (value, tags) => {
+		const { cwd, post } = await project();
+		await cli([...note, ...flags, "--tags", value], { cwd });
+		expect(await readFile(post, "utf8")).toContain(`\ntags: ${tags}\n`);
+	});
+
 	it("prints no next step when you keep the post you have", async () => {
 		const { cwd, post } = await project();
 		await cli([...note, ...flags], { cwd });

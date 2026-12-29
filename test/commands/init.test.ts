@@ -339,7 +339,7 @@ describe("bartleby init", () => {
 		const question =
 			"package.json says the license is ISC, but there's no license file, so Bartleby's files will say this project has no license. Continue?";
 		const args = ["init", "--add", "github", "--registries", "none"];
-		args.push("--topics", "none", ...REPOSITORY);
+		args.push("--topics", "", ...REPOSITORY);
 		const no = new FakePrompter({ [question]: "no" });
 		expect(await cli(args, { cwd, prompter: no })).toEqual({
 			code: 0,

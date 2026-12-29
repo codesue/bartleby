@@ -26,11 +26,9 @@ function splitTopics(value: string): string[] {
 	return [...new Set(names)];
 }
 
-/** Parses --topics: names separated by commas, or "none". */
+/** Parses --topics: names separated by commas. An empty value means no topics. */
 export function parseTopics(value: string): string[] {
 	const topics = splitTopics(value);
-	if (topics.length === 1 && topics[0] === "none") return [];
-	if (topics.length === 0) throw errors.invalidTopic(value);
 	const unusable = topics.find((topic) => !isTopic(topic));
 	if (unusable !== undefined) throw errors.invalidTopic(unusable);
 	if (topics.length > TOPIC_LIMIT) throw errors.tooManyTopics(topics.length);

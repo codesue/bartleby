@@ -235,7 +235,6 @@ describe("bartleby add github", () => {
 		["c++", /^Could not use "c\+\+" as a topic: GitHub doesn't accept it\./],
 		["-css", /^Could not use "-css" as a topic/],
 		["a".repeat(51), /^Could not use "a{51}" as a topic/],
-		["", /^Could not use "" as a topic/],
 		[
 			Array.from({ length: 21 }, (_, i) => `t${i}`).join(","),
 			/^Could not use 21 topics: a GitHub repository can have up to 20\./,
@@ -299,8 +298,11 @@ describe("bartleby add github", () => {
 			expect(again.stdout).not.toContain("gh repo");
 			const fewer = await cli([...ADD, "--topics", "css"], { cwd: dir });
 			expect(fewer.stdout).toContain("--add-topic css --remove-topic fonts\n");
+			const empty = await cli([...ADD, "--topics", ""], { cwd: dir });
+			expect(empty.stdout).toContain("/demo/ --remove-topic css\n");
+			// "none" is a topic like any other.
 			const none = await cli([...ADD, "--topics", "none"], { cwd: dir });
-			expect(none.stdout).toContain("/demo/ --remove-topic css\n");
+			expect(none.stdout).toContain("/demo/ --add-topic none\n");
 		});
 
 		it("prints nothing for a repository with no details to set", async () => {
