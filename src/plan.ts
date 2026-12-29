@@ -1,9 +1,10 @@
 // Every command writes files only through a Plan. It lists the files first,
 // then either writes them or, with --dry-run, describes them.
-import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import type { Context } from "./context.js";
 import { changedLines, measureChange } from "./diff.js";
+import { checkCanWrite, writeWholeFile } from "./files.js";
 import { fileState } from "./git.js";
 import {
 	type Change,
@@ -11,6 +12,7 @@ import {
 	errors,
 	questions,
 	report,
+	type StartAgain,
 	warnings,
 } from "./messages.js";
 
@@ -60,6 +62,8 @@ export interface WriteOptions {
 export interface PlanOptions extends WriteOptions {
 	/** Warn before replacing a file that git couldn't bring back. */
 	warnBeforeReplacing?: boolean;
+	/** How to start again after a write fails partway. By default, running the command again does the rest. */
+	startAgain?: StartAgain;
 }
 
 /** True when `file` is `directory` or inside it, on any drive or system. */
@@ -366,20 +370,25 @@ export function describe(outcomes: Outcome[], dryRun: boolean): string[] {
 	return outcomes.map((outcome) => describeOutcome(outcome, dryRun));
 }
 
-/** Writes the file if its outcome says to. */
-async function apply({ file, display, status }: Outcome): Promise<void> {
-	if (status !== "new" && status !== "replace" && status !== "update") return;
-	try {
-		await mkdir(path.dirname(file.path), { recursive: true });
-		await writeFile(file.path, file.contents);
-	} catch (error) {
-		throw errors.cannotWrite(display, describeFsError(error));
+function isWritten({ status }: Outcome): boolean {
+	return status === "new" || status === "replace" || status === "update";
+}
+
+/** Fails if any of the files can't be written, before one of them is. */
+async function checkAllCanBeWritten(outcomes: Outcome[]): Promise<void> {
+	for (const { file, display } of outcomes.filter(isWritten)) {
+		try {
+			await checkCanWrite(file.path);
+		} catch (error) {
+			throw errors.cannotWrite(display, describeFsError(error));
+		}
 	}
 }
 
 /**
  * Decides, then writes each file unless --dry-run and prints its line
  * before the next, so a failed write leaves a true record of what came before.
+ * Before the first write, it checks that every file can be written.
  */
 export async function runPlan(
 	plan: Plan,
@@ -389,8 +398,19 @@ export async function runPlan(
 	const dryRun = options.dryRun ?? false;
 	const outcomes = await decide(plan, options, ctx);
 	const lines = describe(outcomes, dryRun);
+	if (!dryRun) await checkAllCanBeWritten(outcomes);
+	const written: string[] = [];
 	for (const [index, outcome] of outcomes.entries()) {
-		if (!dryRun) await apply(outcome);
+		if (!dryRun && isWritten(outcome)) {
+			const { file, display } = outcome;
+			try {
+				await writeWholeFile(file.path, file.contents);
+			} catch (error) {
+				const reason = describeFsError(error);
+				throw errors.cannotWrite(display, reason, written, options.startAgain);
+			}
+			written.push(display);
+		}
 		ctx.stdout.write(`${lines[index]}\n`);
 	}
 	return outcomes;

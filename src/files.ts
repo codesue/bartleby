@@ -1,5 +1,16 @@
-// Finding and reading a project's own files, such as package.json or CHANGELOG.md.
-import { readFile, stat } from "node:fs/promises";
+// Finding, reading, and writing a project's own files, such as package.json or CHANGELOG.md.
+import { constants } from "node:fs";
+import {
+	access,
+	chmod,
+	mkdir,
+	readFile,
+	realpath,
+	rename,
+	rm,
+	stat,
+	writeFile,
+} from "node:fs/promises";
 import path from "node:path";
 import { describeFsError, errors } from "./messages.js";
 
@@ -47,6 +58,43 @@ export async function readBytes(file: string, shown: string): Promise<Buffer> {
 		return await readFile(file);
 	} catch (error) {
 		throw errors.cannotReadFile(shown, describeFsError(error, "read"));
+	}
+}
+
+/** The file that a link leads to, or `file` itself if it isn't a link or doesn't exist. */
+async function followLink(file: string): Promise<string> {
+	return realpath(file).catch(() => file);
+}
+
+/** Fails if `file` can't be written. Creates nothing. */
+export async function checkCanWrite(file: string): Promise<void> {
+	const target = await followLink(file);
+	if (await exists(target)) await access(target, constants.W_OK);
+	let directory = path.dirname(target);
+	while (!(await exists(directory))) directory = path.dirname(directory);
+	await access(directory, constants.W_OK);
+}
+
+/**
+ * Writes a file and any directories it needs. The contents go in a copy next to
+ * the file, which then takes its place, so a write that fails never leaves half
+ * a file. An existing file keeps its permissions, and a link stays a link.
+ */
+export async function writeWholeFile(
+	file: string,
+	contents: string | Uint8Array,
+): Promise<void> {
+	await mkdir(path.dirname(file), { recursive: true });
+	const target = await followLink(file);
+	const existing = await stat(target).catch(() => undefined);
+	const copy = `${target}.bartleby-tmp`;
+	try {
+		await writeFile(copy, contents);
+		if (existing) await chmod(copy, existing.mode);
+		await rename(copy, target);
+	} catch (error) {
+		await rm(copy, { force: true }).catch(() => undefined);
+		throw error;
 	}
 }
 

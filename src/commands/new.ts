@@ -222,7 +222,11 @@ export async function newProject(
 		settings.changed,
 	);
 
-	const outcomes = await runPlan(plan, { dryRun: options.dryRun }, ctx);
+	const outcomes = await runPlan(
+		plan,
+		{ dryRun: options.dryRun, startAgain: "delete" },
+		ctx,
+	);
 	if (options.dryRun) return;
 	const github = repositoryDetails(config, values);
 	const steps = await newProjectSteps(root, shown, github, ctx);

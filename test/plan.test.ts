@@ -1,5 +1,14 @@
 import { execFileSync } from "node:child_process";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import {
+	chmod,
+	lstat,
+	mkdir,
+	readdir,
+	readFile,
+	stat,
+	symlink,
+	writeFile,
+} from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import type { Context } from "../src/context.js";
@@ -90,18 +99,82 @@ describe("Plan", () => {
 		expect(prompter.asked).toEqual([]);
 	});
 
-	it("reports the files it wrote before a write fails", async () => {
+	it.each([
+		[
+			undefined,
+			"The command stopped partway, after it changed a.txt. Fix that, then run the same command again to finish.",
+		],
+		[
+			"undo",
+			"The command stopped partway, after it changed a.txt. Fix that and undo those changes, then run the command again.",
+		],
+		[
+			"delete",
+			"The command stopped partway. Fix that and delete the files it wrote, then run the command again.",
+		],
+	] as const)(
+		"reports the files it wrote before a write fails, and how to start again: %s",
+		async (startAgain, next) => {
+			const dir = await tempDir();
+			const { ctx, lines } = context(dir);
+			// The first write makes a.txt a file, so the second can't put b.txt inside it.
+			const error = await runPlan(
+				new Plan(dir).write("a.txt", "a").write("a.txt/b.txt", "b"),
+				{ startAgain },
+				ctx,
+			).catch((e) => e);
+			expect(error).toBeInstanceOf(BartlebyError);
+			expect(error.what).toBe("Could not write a.txt/b.txt");
+			expect(error.next).toBe(next);
+			expect(lines).toEqual(["Wrote a.txt"]);
+		},
+	);
+
+	it("writes nothing when it can't write one of the files", async () => {
 		const dir = await tempDir();
+		await writeFile(path.join(dir, "locked.txt"), "old");
+		await chmod(path.join(dir, "locked.txt"), 0o444);
 		const { ctx, lines } = context(dir);
-		// The first write makes a.txt a file, so the second can't put b.txt inside it.
 		const error = await runPlan(
-			new Plan(dir).write("a.txt", "a").write("a.txt/b.txt", "b"),
-			{},
+			new Plan(dir).write("a.txt", "a").write("locked.txt", "new"),
+			{ force: true },
+			ctx,
+		).catch((e) => e);
+		expect(error.message).toBe(
+			"Could not write locked.txt: you don't have permission to write there.\nNothing was written. Fix that, then run the command again.",
+		);
+		expect(lines).toEqual([]);
+		expect(await readdir(dir)).toEqual(["locked.txt"]);
+	});
+
+	it("keeps the whole old file when a write fails", async () => {
+		const dir = await tempDir();
+		await writeFile(path.join(dir, "old.txt"), "old");
+		// Something is in the way of the copy that would take the file's place.
+		await mkdir(path.join(dir, "old.txt.bartleby-tmp"));
+		const { ctx } = context(dir);
+		const error = await runPlan(
+			new Plan(dir).write("old.txt", "new"),
+			{ force: true },
 			ctx,
 		).catch((e) => e);
 		expect(error).toBeInstanceOf(BartlebyError);
-		expect(error.message).toContain("Could not write a.txt/b.txt");
-		expect(lines).toEqual(["Wrote a.txt"]);
+		expect(await readFile(path.join(dir, "old.txt"), "utf8")).toBe("old");
+	});
+
+	it("keeps a file's permissions, and a link to a file", async () => {
+		const dir = await tempDir();
+		const file = path.join(dir, "real.txt");
+		const link = path.join(dir, "link.txt");
+		await writeFile(file, "old");
+		await chmod(file, 0o600);
+		await symlink("real.txt", link);
+		const { ctx } = context(dir);
+		await runPlan(new Plan(dir).write("link.txt", "new"), { force: true }, ctx);
+		expect((await lstat(link)).isSymbolicLink()).toBe(true);
+		expect(await readFile(file, "utf8")).toBe("new");
+		expect((await stat(file)).mode & 0o777).toBe(0o600);
+		expect((await readdir(dir)).sort()).toEqual(["link.txt", "real.txt"]);
 	});
 
 	it("skips existing files outside a terminal without --force", async () => {

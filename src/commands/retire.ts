@@ -528,7 +528,11 @@ export async function retire(options: RetireOptions, ctx: Context) {
 		steps,
 	});
 
-	const outcomes = await runPlan(plan, { dryRun: options.dryRun }, ctx);
+	const outcomes = await runPlan(
+		plan,
+		{ dryRun: options.dryRun, startAgain: "undo" },
+		ctx,
+	);
 	// The notice has the new name, so look at the README from before it.
 	await warnReadmeMismatch(config, { name }, outcomes, options, ctx, readme);
 	if (keepsUnreleased && !ctx.prompter.interactive)

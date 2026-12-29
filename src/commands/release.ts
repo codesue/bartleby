@@ -732,7 +732,7 @@ export async function release(
 		next.push(report.stepsSaved(saved));
 	}
 
-	await runPlan(plan, options, ctx);
+	await runPlan(plan, { ...options, startAgain: "undo" }, ctx);
 	const dryRun = options.dryRun ?? false;
 	reportAssumptions(version, versionFromTag, install.assumedFor, dryRun, ctx);
 	if (!dryRun) printSteps(next, ctx);

@@ -1,6 +1,10 @@
 // Every message people see. Plain and specific, no jokes; see the voice guide.
 export { checks, type Problem } from "./messages/checks.js";
-export { describeFsError, errors } from "./messages/errors.js";
+export {
+	describeFsError,
+	errors,
+	type StartAgain,
+} from "./messages/errors.js";
 export { help } from "./messages/help.js";
 export {
 	answerProblems,

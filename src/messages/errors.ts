@@ -12,6 +12,25 @@ const noQuestions = {
 	withNoInput: "--no-input turns off questions",
 };
 
+/**
+ * What to do about a command that stopped partway, after it changed the files
+ * in `written`.
+ */
+const stoppedPartway = {
+	/** A command that does the rest when you run it again. */
+	rerun: (written: string[]) =>
+		`The command stopped partway, after it changed ${listWords(written)}. Fix that, then run the same command again to finish.`,
+	/** A command that can't run on a project it already changed, such as release. */
+	undo: (written: string[]) =>
+		`The command stopped partway, after it changed ${listWords(written)}. Fix that and undo those changes, then run the command again.`,
+	/** A command that needs an empty directory. The lines before the error name the files. */
+	delete: () =>
+		"The command stopped partway. Fix that and delete the files it wrote, then run the command again.",
+} as const;
+
+/** How a command that stopped partway can start again. */
+export type StartAgain = keyof typeof stoppedPartway;
+
 export const errors = {
 	invalidValue: (flag: string, problem: "empty" | "multiline") =>
 		new BartlebyError(
@@ -240,11 +259,19 @@ export const errors = {
 			`${parent} is a file, so it can't hold other files`,
 			`Move or rename ${parent}, then run the command again.`,
 		),
-	cannotWrite: (file: string, reason: string) =>
+	/** `written` are the files that the command changed before it got to `file`. */
+	cannotWrite: (
+		file: string,
+		reason: string,
+		written: string[] = [],
+		startAgain: StartAgain = "rerun",
+	) =>
 		new BartlebyError(
 			`Could not write ${file}`,
 			reason,
-			"Fix that, then run the command again.",
+			written.length === 0
+				? "Nothing was written. Fix that, then run the command again."
+				: stoppedPartway[startAgain](written),
 		),
 	badVersionFile: (file: string, reason: string) =>
 		new BartlebyError(

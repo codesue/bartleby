@@ -121,6 +121,16 @@ Bartleby asks every question before it writes anything, so canceling leaves the 
 
 `new` writes only into a directory that doesn't exist yet or is empty. A directory still counts as empty if it holds only `.git`, as in a clone of an empty repository, or `.DS_Store`. In any other directory, `new` stops and suggests `bartleby init`. And Bartleby never deletes a file.
 
+## When a write fails
+
+A failed write never leaves a project in a state that's hard to understand:
+
+- **Bartleby checks first.** If it doesn't have permission to write one of the files, it writes none of them.
+- **A file is never half written.** Bartleby writes a copy next to the file, then puts the copy in the file's place. If that fails, it removes its copy.
+- **The error says how to start again.** If the disk fills up partway, the error names the files that changed. For most commands, running the same command again does the rest. `release` and `retire` can't run on a project they've already changed, so their error says to undo the changes first. `new` needs an empty directory, so its error says to delete the files.
+
+A command that changes a setting writes `bartleby.toml` last. Until then, the setting has its old value, so the command knows what's left to do.
+
 ## Adding Bartleby to a project
 
 `init` asks what to add, then asks only for what those choices need. It takes the same names in `--add`, as in `--add readme,changelog`. A flag that none of them uses is an error.
