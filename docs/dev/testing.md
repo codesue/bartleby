@@ -32,7 +32,7 @@ A few tests cover every command, template, or shipped file at once, so a new one
 - **`inputs.test.ts`** runs commands outside a terminal with their values missing. The error must name every missing value at once, and suggest what the questions would offer.
 - **`errors.test.ts`** checks that every error says what happened, why, and what to do next.
 - **`templates.test.ts`** renders every template with sample values. Each one must match its snapshot, and its Markdown must pass the Markdown rules.
-- **`voice.test.ts`** checks the templates and `src/messages.ts` for the words the voice guide bans, and for emoji.
+- **`voice.test.ts`** checks the templates and every file in `src/messages/` for the words the voice guide bans, and for emoji.
 - **`copy-buttons.test.ts`** checks that `bartleby.css` styles the box that `copy-buttons.js` makes.
 - **`packed-install.test.ts`** compares the package with an exact list of files, so a missing template or a stray file fails it.
 

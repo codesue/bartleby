@@ -5,7 +5,7 @@ export const EXIT_USAGE = 2;
 
 /**
  * An error Bartleby expects and can explain. Every one says what happened,
- * why, and what to do next. Create them through `errors` in messages.ts.
+ * why, and what to do next. Create them through `errors` in messages/errors.ts.
  */
 export class BartlebyError extends Error {
 	constructor(

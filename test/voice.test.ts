@@ -27,7 +27,11 @@ async function files(): Promise<string[]> {
 		// License texts are legal text, copied word for word.
 		.filter((entry) => entry.endsWith(".njk") && !entry.startsWith("license/"))
 		.map((entry) => templatePath(entry));
-	return [...templates, path.join(packageRoot, "src/messages.ts")];
+	const directory = path.join(packageRoot, "src/messages");
+	const messages = (await readdir(directory)).map((entry) =>
+		path.join(directory, entry),
+	);
+	return [...templates, path.join(packageRoot, "src/messages.ts"), ...messages];
 }
 
 describe("voice", () => {

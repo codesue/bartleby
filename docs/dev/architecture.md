@@ -28,9 +28,21 @@ A command never reaches for `process.cwd()`, the terminal, or the clock. It gets
 
 ## Messages and errors
 
-Every string people see lives in `src/messages.ts`: help text, report lines, questions, warnings, and errors. Keeping them together lets you review the voice in one place, and lets `test/voice.test.ts` check them all.
+Every string people see lives in `src/messages/`. Keeping them together lets you review the voice in one place, and lets `test/voice.test.ts` check them all.
 
-An error Bartleby expects is a `BartlebyError` with three parts: what happened, why, and what to do next. Create one through `errors` in `src/messages.ts`. Bartleby exits with 0 on success, 1 for an error or a problem that `check` finds, and 2 for wrong usage, such as an unknown flag or a bad flag value.
+Add a new message to the file for its kind:
+
+- `help.ts`: what `--help` prints.
+- `questions.ts`: questions, problems with an answer, and the values that an error suggests.
+- `report.ts`: what a command did or would do, and the next steps.
+- `warnings.ts`: warnings, and how to fix what they're about.
+- `checks.ts`: what `bartleby check` prints.
+- `errors.ts`: errors.
+- `shared.ts`: what more than one of these files uses, such as the links to the guides. It doesn't import from the others, so there are no circular imports.
+
+The rest of the code imports messages from `src/messages.ts`, which exports them by name. A message you add to a group that's already there, such as `report`, needs no change to that file. If you add a new group or helper that other code needs, export it there too.
+
+An error Bartleby expects is a `BartlebyError` with three parts: what happened, why, and what to do next. Create one through `errors` in `src/messages/errors.ts`. Bartleby exits with 0 on success, 1 for an error or a problem that `check` finds, and 2 for wrong usage, such as an unknown flag or a bad flag value.
 
 ## Next steps
 
@@ -101,7 +113,7 @@ For `check`, `src/commands/drift.ts` compares `README.md`, `package.json`, `pypr
 
 1. Write the command in `src/commands/`. Gather its values, build a `Plan`, and end with `runPlan`, or `runAddPlan` if it can replace a file in a project you already have. `src/commands/add/styles.ts` is the shortest example.
 2. Register it in `src/cli.ts`. Wrap it in `writes()` so it takes `--dry-run`, `--force`, and `--no-input`, or in `neverReplaces()` if it has no use for `--force`.
-3. Put its help text, report lines, and errors in `src/messages.ts`. Its line in `bartleby --help` goes in `help.summaries`.
+3. Put its help text, report lines, and errors in [the files for each kind](#messages-and-errors) in `src/messages/`. Its line in `bartleby --help` goes in `help.summaries`, in `help.ts`.
 4. Add a line for it to the Usage block in `README.md`, and add it to the list in `site/demo.js`, which Bartleby's page shows. Tests fail until you do.
 5. Add tests in `test/commands/` and a case in `test/dry-run.test.ts`. If the command can't go on without a value, add a case in `test/inputs.test.ts` too. See [Testing](testing.md).
 6. Add a line under Unreleased in `CHANGELOG.md`.

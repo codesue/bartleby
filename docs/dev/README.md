@@ -72,7 +72,7 @@ Replace `REPO` with the path to your Bartleby checkout. Don't install a developm
 
 Three directories affect every project. A change in one can reach every project that uses Bartleby:
 
-- `src/` is the CLI. Each command has its own file in `src/commands/`, and every message people see is in `src/messages.ts`.
+- `src/` is the CLI. Each command has its own file in `src/commands/`, and every message people see is in `src/messages/`. [How Bartleby works](architecture.md#messages-and-errors) says where to add a new one.
 - `templates/` holds the files Bartleby writes, as Nunjucks templates.
 - `assets/` holds `bartleby.css`, the fonts, `copy-buttons.js`, and the styles and script for docs pages.
 
