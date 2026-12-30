@@ -2,7 +2,7 @@
 
 From 1.0, you can move to any later 1.x, and your project keeps working. A change that would break it waits for 2.0.
 
-Before 1.0, any minor version can change how Bartleby works. The [changelog](../CHANGELOG.md) says what changed.
+Before 1.0, any minor version can change how Bartleby works. Check the [changelog](../CHANGELOG.md) for what changed.
 
 ## What stays the same in 1.x
 
@@ -21,7 +21,7 @@ Before 1.0, any minor version can change how Bartleby works. The [changelog](../
 | Code | What it means |
 | --- | --- |
 | `0` | The command finished. It might have warned you, or skipped a file. |
-| `1` | The command stopped, or `bartleby check` found a problem. The error says why, and what to do next. |
+| `1` | The command stopped, or `bartleby check` found a problem. The error includes why, and what to do next. |
 | `2` | The command line is wrong, such as an unknown flag, a missing value, or one that Bartleby can't use. |
 
 ## What can change in any release
@@ -51,4 +51,4 @@ Replace `VERSION` with the version to stay on, such as `1.0.0`. `bartleby update
 
 ## When we replace a name
 
-The old name keeps working until 2.0. The changelog says what to use instead.
+The old name keeps working until 2.0. Check the changelog for what to use instead.

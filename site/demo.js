@@ -932,7 +932,7 @@ void (async () => {
 		},
 		{
 			command: "bartleby check",
-			does: "Lists problems that would stop a release or the project page, and says how to fix them. It also lists differences from Bartleby.",
+			does: "Lists problems that would stop a release or the project page, and how to fix them. It also lists differences from Bartleby.",
 		},
 		{
 			command: "bartleby update",

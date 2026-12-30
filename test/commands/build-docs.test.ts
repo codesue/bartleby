@@ -547,7 +547,7 @@ link](a.md), then ![an image](b.png)
 					'docs_directory = "guides"',
 				),
 			},
-			"Could not find guides/index.md: it's the first page of the docs, and docs_directory in bartleby.toml says where they are.\nAdd guides/index.md, or delete docs_directory, then run bartleby build site again.\n",
+			"Could not find guides/index.md: docs_directory in bartleby.toml makes it the first page of the docs.\nAdd guides/index.md, or delete docs_directory, then run bartleby build site again.\n",
 		],
 		[
 			"a page has no title",

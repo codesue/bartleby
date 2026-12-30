@@ -134,7 +134,7 @@ export const help = {
 			description:
 				"Add README.md: name, tagline, summary, install, usage, contributing, and copyright.",
 			name: "The project's name as people see it, such as Bartleby. It's the README's title.",
-			tagline: `One line that says what the project does, up to ${TAGLINE_LENGTH} characters.`,
+			tagline: `One line about what the project does, up to ${TAGLINE_LENGTH} characters.`,
 			summary:
 				"Two or three sentences: what it does, who it's for, and why you made it.",
 			author:
@@ -229,9 +229,9 @@ export const help = {
 			farewell: {
 				post: "A post about retiring the project, with its releases from CHANGELOG.md.",
 				microblog:
-					"A post saying the project is retired, with a link to its repository.",
+					"A post about retiring the project, with a link to its repository.",
 				newsletter:
-					"A newsletter saying the project is retired, with its releases from CHANGELOG.md.",
+					"A newsletter about retiring the project, with its releases from CHANGELOG.md.",
 			},
 		},
 		title: "The post's title. The file name comes from it.",
@@ -268,7 +268,7 @@ export const help = {
 			"Set a new version in the version files. A release also gets its own section in CHANGELOG.md, with everything that was under Unreleased. Releases and release candidates get release notes in .bartleby/drafts/. Prints the git, GitHub, and publish commands to run, and never runs them.",
 		version: "The new version, such as 0.1.0, 0.1.0-rc.0, or 0.2.0-dev.0.",
 		installGlobally:
-			"Say npm install -g in the release notes, for an npm package with a command. Saved as install_globally in bartleby.toml. Without it, Bartleby uses the saved setting, or else npm install.",
+			"Use npm install -g in the release notes, for an npm package with a command. Saved as install_globally in bartleby.toml. Without it, Bartleby uses the saved setting, or else npm install.",
 	},
 	retire: {
 		description:
@@ -307,6 +307,6 @@ export const help = {
 			"Make a new project directory with a README, changelog, project page, docs, Pages workflow, and .github/. The project starts at version 0.1.0-dev.0.",
 		path: "The directory to make, such as demo. It must be empty or not exist yet.",
 		license:
-			"Add a LICENSE file: MIT or Apache-2.0. Without it, the project has no license, and its README says so and turns away pull requests.",
+			"Add a LICENSE file: MIT or Apache-2.0. Without it, the project has no license, and a note in its README turns away pull requests.",
 	},
 } as const;

@@ -66,7 +66,7 @@ export const checks = {
 		saved: string,
 		workflow: string,
 	): Problem => ({
-		what: `package.json says the repository is ${written}, and ${file} says it's ${saved}. npm needs the one in package.json to match the GitHub repository before ${workflow} can publish.`,
+		what: `The repository is ${written} in package.json and ${saved} in ${file}. npm needs the one in package.json to match the GitHub repository before ${workflow} can publish.`,
 		fix: "Correct the one that's wrong.",
 	}),
 	/** The two texts come first, because they can end with a period of their own. */
@@ -90,7 +90,7 @@ export const checks = {
 	): FileWarning => ({
 		name: `${what}-mismatch`,
 		file: fileA,
-		text: `${fileA} says the ${what} is ${valueA}, and ${fileB} says it's ${valueB}.`,
+		text: `The ${what} is ${valueA} in ${fileA} and ${valueB} in ${fileB}.`,
 	}),
 	/** For a license `file` that Bartleby doesn't recognize. `id` is such as MIT, and `title` is such as MIT License. */
 	otherLicense: (
@@ -101,7 +101,7 @@ export const checks = {
 	): FileWarning => ({
 		name: "license-mismatch",
 		file,
-		text: `${config} says the license is ${id}, but ${file} doesn't look like the ${title}.`,
+		text: `The license in ${config} is ${id}, but ${file} doesn't look like the ${title}.`,
 	}),
 	/** What only one of the two has. Either list can be empty, but not both. */
 	differentKeywords: (
@@ -151,7 +151,7 @@ export const checks = {
 	noVersion: (file: string): FileWarning => ({
 		name: "not-compared",
 		file,
-		text: `${file} doesn't say which version of Bartleby it runs, so check didn't compare it.`,
+		text: `${file} doesn't set the version of Bartleby it runs, so check didn't compare it.`,
 	}),
 	/** A font that isn't there, though `fontsCss` is the same as Bartleby's and uses it. */
 	missingFont: (file: string, fontsCss: string): FileWarning => ({

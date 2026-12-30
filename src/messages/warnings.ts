@@ -144,10 +144,10 @@ export const warnings = {
 		id: string | undefined,
 		rerun: string | undefined,
 	) => {
-		const problem = `Warning: ${file} says the license is ${name}, but there's no license file, so ${listWords(says)}`;
+		const problem = `Warning: the license in ${file} is ${name}, but there's no license file, so this project`;
 		if (rerun === undefined)
-			return `${problem} would say this project has no license. ${id ? `Pass --license ${id} to add one` : "Add a license file first"}, or remove the license from ${file}.`;
-		return `${problem} ${says.length === 1 ? "says" : "say"} this project has no license. ${id ? "To add one," : "Add a license file, then"} run ${rerun}, which replaces files without asking. If the project has no license, remove it from ${file}.`;
+			return `${problem} would have no license in ${listWords(says)}. ${id ? `Pass --license ${id} to add one` : "Add a license file first"}, or remove the license from ${file}.`;
+		return `${problem} has no license in ${listWords(says)}. ${id ? "To add one," : "Add a license file, then"} run ${rerun}, which replaces files without asking. If the project has no license, remove it from ${file}.`;
 	},
 	/**
 	 * Files Bartleby may replace, in a directory that isn't in a git repository.

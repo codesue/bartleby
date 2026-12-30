@@ -37,7 +37,7 @@ The command changes `bartleby.toml` and its files together. In the example, that
 - **In a terminal,** Bartleby asks before it replaces a file. If you keep one that uses the setting, nothing changes.
 - **In a script, or with `--no-input`,** Bartleby stops with an error, and nothing changes. The error names the files to change yourself. To replace them and lose your edits, add `--force`.
 
-Files from other commands can have the old value too. Bartleby lists them, and says what to do about each one:
+Files from other commands can have the old value too. Bartleby lists them, with what to do about each one:
 
 ```text
 Warning: these files might still have the old name:
@@ -45,7 +45,7 @@ Warning: these files might still have the old name:
   RELEASING.md: run bartleby update
 ```
 
-In a script, or with `--no-input`, `bartleby update` doesn't replace a file that differs unless you add `--force`. The warning says how to see the changes first.
+In a script, or with `--no-input`, `bartleby update` doesn't replace a file that differs unless you add `--force`. To see the changes first, run the command in the warning.
 
 To change the site's address, use `bartleby add site --site-url`. It also prints the steps to move the site.
 
@@ -72,7 +72,7 @@ These describe the project in its README, on its page, and on GitHub.
 | Setting | What it's for | Value |
 | --- | --- | --- |
 | `name` | The project's name | Text |
-| `tagline` | One line that says what the project does | Text, up to 100 characters to fit the social preview |
+| `tagline` | One line about what the project does | Text, up to 100 characters to fit the social preview |
 | `summary` | A few sentences about the project | Text |
 | `repository` | Where the code is | A full address, such as `"https://github.com/you/lantern"` |
 | `site_url` | Where the site is, with the project page and any docs | A full address, such as `"https://you.github.io/lantern/"` |
@@ -83,7 +83,7 @@ These describe the project in its README, on its page, and on GitHub.
 
 ### Author
 
-These say who made the project.
+These are about who made the project.
 
 | Setting | What it's for | Value |
 | --- | --- | --- |
@@ -104,13 +104,13 @@ These set how the project looks, and where its icons, styles, and social preview
 
 ### Releases
 
-These decide what `bartleby release` does, and what your release notes say.
+These decide what `bartleby release` does, and what goes in your release notes.
 
 | Setting | What it's for | Value |
 | --- | --- | --- |
 | `version` | The version, until `package.json` or `pyproject.toml` has one | A release such as `"0.1.0"`, a candidate such as `"0.1.0-rc.0"`, or a dev version such as `"0.1.0-dev.0"` |
 | `registries` | Where you publish the project | A list of `"npm"` and `"pypi"`, or `[]` for none |
-| `install_globally` | Whether release notes say `npm install -g`, for a package that people install for its command | `true` or `false` |
+| `install_globally` | Whether release notes use `npm install -g`, for a package that people install for its command | `true` or `false` |
 
 ### Warnings
 
@@ -162,7 +162,7 @@ Left out docs/dev/testing.md (it isn't under Contents in docs/index.md) [docs-no
 
    Replace `docs/dev/` with the file or directory to ignore the warning for. To ignore it everywhere, leave out the colon and the path.
 
-2. Run the command again. It says how many warnings it ignored, so you don't forget them:
+2. Run the command again. It prints how many warnings it ignored, so you don't forget them:
 
    ```text
    Ignored 7 warnings: docs-not-listed
@@ -203,7 +203,7 @@ You can ignore these everywhere, or for one file or directory:
 
 ## If another file has the same value
 
-- **Version:** `bartleby release` changes the version in `package.json`, `pyproject.toml`, and `bartleby.toml` together. If they don't match, it stops and says how to fix them.
+- **Version:** `bartleby release` changes the version in `package.json`, `pyproject.toml`, and `bartleby.toml` together. If they don't match, it stops and prints how to fix them.
 - **License:** Bartleby uses the license file if there is one, or else the `license` setting. If they don't match, `bartleby check` lists the difference.
 - **Tagline, author, and topics:** `bartleby check` lists any that don't match `package.json` or `pyproject.toml`. You can keep a difference you meant, and [ignore it](#ignore-a-warning).
 - **Name and tagline in the README:** `bartleby check` compares the name with the title of `README.md`, and the tagline with the line under it. You can keep these differences too.

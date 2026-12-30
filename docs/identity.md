@@ -39,7 +39,7 @@ The site footer ends with a byline that links to my website:
 By [Suzen Fylke](https://suzenfylke.com).
 ```
 
-It names a person and points back to me, with no logo, no year, and no "made with love." It goes in the site footer only. READMEs already say who made the project in their Copyright or License section, and posts and newsletters appear on a site that has the byline.
+It names a person and points back to me, with no logo, no year, and no "made with love." It goes in the site footer only. READMEs already name who made the project in their Copyright or License section, and posts and newsletters appear on a site that has the byline.
 
 ### The icon
 
@@ -76,13 +76,13 @@ A page made with `bartleby build site` already has its picture. If you build you
    Replace the following:
 
    - `PICTURE_URL`: the picture's full address, such as `https://you.github.io/lantern/social-preview.png`
-   - `ALT_TEXT`: what the picture says, such as `Lantern: Find your way around a new codebase.`
+   - `ALT_TEXT`: the text in the picture, such as `Lantern: Find your way around a new codebase.`
 
 ## READMEs
 
 A README runs in the order a newcomer needs it: what the project does, how to install it, and how to use it. It ends with a Copyright section, or a License section if the project has a license.
 
-- The tagline and summary come first, and say what the project does in plain words.
+- The tagline and summary come first, and describe the project in plain words.
 - Install and Usage show real commands in code blocks, starting with the smallest example.
 - There are no badges. If a status matters, say it in a sentence.
 

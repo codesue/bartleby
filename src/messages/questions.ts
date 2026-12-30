@@ -14,7 +14,7 @@ import {
 export const questions = {
 	name: "What's the project called?",
 	tagline: "What's its tagline?",
-	taglineHint: `One line that says what it does, up to ${TAGLINE_LENGTH} characters`,
+	taglineHint: `One line about what it does, up to ${TAGLINE_LENGTH} characters`,
 	summary: "What does it do?",
 	summaryHint:
 		"Two or three sentences: what it does, who it's for, and why you made it",
@@ -49,14 +49,14 @@ export const questions = {
 	},
 	/** `file` is package.json or pyproject.toml, and `name` is the license it names. */
 	license: (file: string, name: string) =>
-		`${file} says the license is ${name}, but there's no license file. Add one?`,
+		`The license in ${file} is ${name}, but there's no license file. Add one?`,
 	licenseChoices: {
 		no: "No, this project has no license",
 		yes: (title: string) => `Yes, add LICENSE with the ${title}`,
 	},
 	/** For a license Bartleby doesn't have the text of, such as GPL-3.0-only. */
 	noLicenseFile: (file: string, name: string) =>
-		`${file} says the license is ${name}, but there's no license file, so Bartleby's files will say this project has no license. Continue?`,
+		`The license in ${file} is ${name}, but there's no license file, so Bartleby will write its files for a project with no license. Continue?`,
 	noLicenseFileChoices: {
 		no: "No, I'll add a license file first",
 		yes: "Yes, this project has no license",

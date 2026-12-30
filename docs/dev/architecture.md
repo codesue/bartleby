@@ -9,7 +9,7 @@ Take `bartleby add readme`, in `src/commands/add/readme.ts`:
 1. **`src/cli.ts` reads the flags.** It defines every command with commander and calls the command's function with the flags and a context. It also rewords commander's own errors, such as the one for an unknown flag, to match Bartleby's.
 2. **The command gathers values.** Each value comes from its flag first, then from `bartleby.toml`, then from a question. `src/inputs.ts` has the helpers. Outside a terminal, `checkMissing` reports every missing value at once, with the answers that the questions would have offered. `projectOffers` lists those, and gets each one from the same function in `src/details.ts` as the question does.
 3. **The command builds a plan.** A `Plan`, from `src/plan.ts`, lists each file and the contents Bartleby would write there. Nothing has touched the disk yet. `init` and most `add` commands leave this step and the next one to `changeSettings`, [which also saves the settings](#settings).
-4. **`runPlan` carries it out.** It compares each planned file with what's on disk, asks before replacing a changed file, checks that it can write every file, then writes them. `add`, `init`, and `update` call `runAddPlan`, which also warns you when git couldn't restore a file. With `--dry-run`, it describes them instead, and `--force` adds the lines that would change. If nobody edits the files your command replaces, such as built pages, pass `hideChangedLines` to leave those lines out. If your command can't run again after a write fails partway, pass `startAgain`, so [the error says what to do](cli.md#when-a-write-fails).
+4. **`runPlan` carries it out.** It compares each planned file with what's on disk, asks before replacing a changed file, checks that it can write every file, then writes them. `add`, `init`, and `update` call `runAddPlan`, which also warns you when git couldn't restore a file. With `--dry-run`, it describes them instead, and `--force` adds the lines that would change. If nobody edits the files your command replaces, such as built pages, pass `hideChangedLines` to leave those lines out. If your command can't run again after a write fails partway, pass `startAgain`, so [the error includes what to do](cli.md#when-a-write-fails).
 
 Because every write goes through a plan, the dry run can't drift from the real run, and every command is tested the same way.
 
@@ -20,7 +20,7 @@ A plan knows four kinds of file:
 - `addLine`: a file that gains one line, such as `_site/` in `.gitignore`.
 - `edit`: a targeted change that `bartleby release` or `bartleby retire` makes, such as the version in `package.json` or the notice in `README.md`. It's also for `next-steps.md`, which only Bartleby writes.
 
-The last three change without asking, and the report says what changed.
+The last three change without asking, and the report lists what changed.
 
 ## The context
 
@@ -72,7 +72,7 @@ A command that writes files from settings calls `changeSettings`, in `src/comman
 
 `src/full-links.ts` changes the links to files in what Bartleby copies from the changelog, because a link such as `docs/settings.md` leads nowhere outside the repository. In release notes, and in posts and newsletters about a release, each one gets the file's full address on GitHub, at the release's tag. A candidate has no tag, so its notes link to the release branch. The changelog keeps its own links. Links in code and HTML stay as they are. When Bartleby can't change a link, such as one to a heading or in a project with no `repository`, it leaves the link alone and warns you.
 
-`src/workflows.ts` reads which workflows in `.github/workflows/` publish to npm or PyPI. `bartleby release` uses it to say that pushing the tag starts one. `add github`, `init`, `update`, and `check` use it to find two workflows that publish to the same registry.
+`src/workflows.ts` reads which workflows in `.github/workflows/` publish to npm or PyPI. `bartleby release` uses it to print which one starts when you push the tag. `add github`, `init`, `update`, and `check` use it to find two workflows that publish to the same registry.
 
 The workflow that `add github` writes links to the [publishing guide](../publishing.md), so keep that guide in step with the template.
 
@@ -105,7 +105,7 @@ For `check`, `src/commands/drift.ts` compares `README.md`, `package.json`, `pypr
 
 ## Warnings a project can ignore
 
-`src/ignored.ts` has the names a project can put in `ignored_warnings`, and reads the setting. `build site` and `check` pass each named warning through `keep`, which counts the ones to leave out. To give a warning a name, add the name to `src/ignored.ts` and to the [settings guide](../settings.md#ignore-a-warning). [Command rules](cli.md#warnings-a-project-can-ignore) says which warnings get one.
+`src/ignored.ts` has the names a project can put in `ignored_warnings`, and reads the setting. `build site` and `check` pass each named warning through `keep`, which counts the ones to leave out. To give a warning a name, add the name to `src/ignored.ts` and to the [settings guide](../settings.md#ignore-a-warning). For which warnings get one, see [Command rules](cli.md#warnings-a-project-can-ignore).
 
 ## Fonts
 
@@ -135,7 +135,7 @@ Do this for a new version of the font, or to move a character to the other file.
      --flavor=woff2 --output-file=assets/fonts/HankenGrotesk-PART.woff2
    ```
 
-   Replace `PART` with `Latin` or `LatinExt`, and `RANGE` with that file's `unicode-range` from `assets/fonts.css`. For `Latin`, add the accents to the end of the range: `, U+300-304, U+306-30C, U+30F, U+312, U+31B, U+323, U+326-328, U+335-338`. The comment in `fonts.css` says why.
+   Replace `PART` with `Latin` or `LatinExt`, and `RANGE` with that file's `unicode-range` from `assets/fonts.css`. For `Latin`, add the accents to the end of the range: `, U+300-304, U+306-30C, U+30F, U+312, U+31B, U+323, U+326-328, U+335-338`. The comment in `fonts.css` has the reason.
 
 3. Do the same for `HankenGrotesk-Italic`.
 4. Look at a page with Swedish, Polish, and Vietnamese text in Chrome and Safari.

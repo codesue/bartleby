@@ -19,7 +19,7 @@ GitHub's `.gitignore` for Python ignores `site/`, because MkDocs builds into it.
 - `docs/`, if `bartleby.toml` has a `docs_directory`
 - every other file in `site/`, as it is
 
-Every page preloads `HankenGrotesk-Latin.woff2`, the font for most of its text. Otherwise, the browser would find the font only after it read `fonts.css`. The address in the preload has to match the one in `fonts.css`, or the browser downloads the font twice. We don't preload any other font, because it would compete with that one, and a page may not need it. [How Bartleby works](architecture.md#fonts) says how the fonts are split.
+Every page preloads `HankenGrotesk-Latin.woff2`, the font for most of its text. Otherwise, the browser would find the font only after it read `fonts.css`. The address in the preload has to match the one in `fonts.css`, or the browser downloads the font twice. We don't preload any other font, because it would compete with that one, and a page may not need it. For how the fonts are split, see [How Bartleby works](architecture.md#fonts).
 
 `_bartleby/` is only for Bartleby's files, so we can change what's in it in any release. If a project has a file in `site/_bartleby/`, `build site` stops. Everything else that Bartleby writes shares `_site/` with the project's files, so after 1.0, put new files in `_bartleby/`. The favicons and `social-preview.png` stay outside it, because other sites and apps save their addresses.
 
@@ -80,7 +80,7 @@ To use its own page, a project adds `site/404.html`. `build site` copies that fi
 
 ## Docs
 
-With `docs_directory = "docs"` in `bartleby.toml`, `build site` also turns `docs/index.md`, and each page in its Contents section, into HTML in `_site/docs/`. [Add a docs site](../docs-site.md) says how to write one. A project has to ask for this, because plenty of projects have a `docs/index.md` that another tool builds, such as MkDocs.
+With `docs_directory = "docs"` in `bartleby.toml`, `build site` also turns `docs/index.md`, and each page in its Contents section, into HTML in `_site/docs/`. To write a docs site, see [Add a docs site](../docs-site.md). A project has to ask for this, because plenty of projects have a `docs/index.md` that another tool builds, such as MkDocs.
 
 Four files make up the design:
 
@@ -137,7 +137,7 @@ All the text is in the bundled Charter, so the picture comes out the same on eve
 
 The workflow can't change two repository settings itself, so `add site` prints them as next steps: set the Pages source to GitHub Actions, and let version tags deploy to the github-pages environment. It also links to [Set up GitHub Pages with the gh CLI](../github-pages.md), which does the same from the command line. Keep that guide in step with the steps `add site` prints.
 
-A site can also be on another host, with no Pages workflow. [Where the site is](cli.md#where-the-site-is) says what Bartleby does then, and [Publish the site on another host](other-hosts.md) has the steps for people.
+A site can also be on another host, with no Pages workflow. [Where the site is](cli.md#where-the-site-is) covers what Bartleby does then, and [Publish the site on another host](other-hosts.md) has the steps for people.
 
 ### A demo with its own build step
 
@@ -150,7 +150,7 @@ Don't build the demo into `_site/` before you run `bartleby build site`. Bartleb
 
 If a script has to add files to `_site/` itself, have it delete `_site/`, run `bartleby build site`, and then add them. `bartleby preview site` shows the result, because it doesn't build again.
 
-To give the script Bartleby, add `@codesue/bartleby` to the project's `devDependencies`. From then on, `bartleby update` doesn't set the version the workflow runs, and `bartleby check` says that it didn't compare the workflow.
+To give the script Bartleby, add `@codesue/bartleby` to the project's `devDependencies`. From then on, `bartleby update` doesn't set the version the workflow runs, and `bartleby check` lists the workflow as not compared.
 
 ## bartleby.css
 

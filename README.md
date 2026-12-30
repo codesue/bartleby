@@ -14,7 +14,7 @@ Bartleby needs Node 24 or later, and it assumes your project's code is hosted on
 npm install -g @codesue/bartleby
 ```
 
-Until 1.0, a new version can change how commands, settings, and files work. Before you update, check the [changelog](CHANGELOG.md) for what changed and what to do about it. The [stability policy](docs/stability.md) says what won't change after 1.0.
+Until 1.0, a new version can change how commands, settings, and files work. Before you update, check the [changelog](CHANGELOG.md) for what changed and what to do about it. For what won't change after 1.0, read the [stability policy](docs/stability.md).
 
 ## Usage
 
@@ -44,7 +44,7 @@ Each command asks for what you leave out and remembers your answers in `bartleby
 
 When you run `bartleby check`, fix the problems it finds. Keep any difference you meant, such as a section you added to `RELEASING.md`. If you don't want to see a difference again, [ignore it](docs/settings.md#ignore-a-warning). Only a problem makes `check` exit with 1.
 
-A new project has no license unless you choose one with `--license MIT` or `--license Apache-2.0`. Without a license, its README says that the code is only there to read, and that you don't accept pull requests.
+A new project has no license unless you choose one with `--license MIT` or `--license Apache-2.0`. Without a license, its README has a note that the code is only there to read, and that you don't accept pull requests.
 
 To learn more, read these guides:
 

@@ -19,7 +19,7 @@ gh repo create OWNER/REPO --private --source . --push
 
 To make the repository public, use `--public` instead of `--private`. `bartleby new`, `bartleby init`, and `bartleby add site` print this command for your project, and one that sets the repository's description, website, and topics. So does `bartleby add docs`, when it adds the project page.
 
-When the repository is public, you can link to the code, the changelog, and issues in the page's footer. [Choose the footer's links](settings.md#choose-the-footers-links) says how.
+When the repository is public, you can link to the code, the changelog, and issues in the page's footer. To add these links, see [Choose the footer's links](settings.md#choose-the-footers-links).
 
 ## Set the source to GitHub Actions
 
@@ -31,7 +31,7 @@ gh api -X POST repos/OWNER/REPO/pages -f build_type=workflow
 
 This command turns on GitHub Pages and creates the `github-pages` environment, which decides what can publish the page. At first, only `main` can.
 
-If the command says that GitHub Pages is already enabled, change the source instead:
+If the command prints that GitHub Pages is already enabled, change the source instead:
 
 ```sh
 gh api -X PUT repos/OWNER/REPO/pages -f build_type=workflow

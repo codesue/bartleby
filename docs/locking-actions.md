@@ -22,7 +22,7 @@ You need the [gh CLI](https://cli.github.com/), signed in to GitHub.
 
    This command writes the lockfile. It also changes each tag in your workflows to a full version, such as `v7.0.1`. `bartleby check` and `bartleby update` leave those versions as they are.
 
-   If the project publishes to PyPI, the command also says that it can't follow a workspace-local action. You can ignore that message.
+   If the project publishes to PyPI, the command also prints that it can't follow a workspace-local action. You can ignore that message.
 
 3. Commit the lockfile and the workflows together:
 
@@ -39,7 +39,7 @@ Every action that a locked workflow uses must be in the lockfile. After you add 
 gh actions-lock
 ```
 
-Then commit the lockfile with the workflows. If a Bartleby command writes an action that isn't in the lockfile, it tells you to run `gh actions-lock` again.
+Then commit the lockfile with the workflows. If a Bartleby command writes an action that isn't in the lockfile, it prints a step to run `gh actions-lock` again.
 
 When Dependabot moves an action to a new version, it updates the lockfile too. If your project doesn't use Dependabot yet, `bartleby add github` writes a `dependabot.yml` that turns it on.
 

@@ -84,7 +84,7 @@ export const report = {
 			`Would leave pyproject.toml as it is (its version comes from the git tag ${tag})`,
 		/** Neither --install-globally nor install_globally says how to install the npm package `name`. */
 		assumesNotGlobal: (name: string) =>
-			`The release notes would say to install ${name} with npm install. If people should install it globally, pass --install-globally.`,
+			`The release notes would use npm install for ${name}. If people should install it globally, pass --install-globally.`,
 	},
 	done: {
 		new: (file: string, saves?: string[]) =>
@@ -114,7 +114,7 @@ export const report = {
 			`Left pyproject.toml as it is (its version comes from the git tag ${tag})`,
 		/** The release can't run again, so this says what to change by hand. */
 		assumesNotGlobal: (name: string) =>
-			`The release notes say to install ${name} with npm install. If people should install it globally, set install_globally = true in bartleby.toml, and add -g to the command in the release notes.`,
+			`The release notes use npm install for ${name}. If people should install it globally, set install_globally = true in bartleby.toml, and add -g to the command in the release notes.`,
 	},
 	/** After you ask to see the changes, before the question comes again. Also under each file that a dry run with --force would replace. */
 	changedLines: (file: string, groups: DiffLine[][]) =>

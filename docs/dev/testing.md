@@ -50,7 +50,7 @@ A few tests cover every command, template, or shipped file at once, so a new one
 
 - **`dry-run.test.ts`** runs each command with `--dry-run`, then for real. The dry run must change nothing, list exactly the files the real run writes, and leave out the next steps.
 - **`inputs.test.ts`** runs commands outside a terminal with their values missing. The error must name every missing value at once, and suggest what the questions would offer.
-- **`errors.test.ts`** checks that every error says what happened, why, and what to do next.
+- **`errors.test.ts`** checks that every error covers what happened, why, and what to do next.
 - **`templates.test.ts`** renders every template with sample values. Each one must match its snapshot, and its Markdown must pass the Markdown rules.
 - **`voice.test.ts`** checks the templates and every file in `src/messages/` for the words the voice guide bans, and for emoji.
 - **`copy-buttons.browser.test.ts`** clicks the Copy button in a browser, and checks what it copies and that a long line scrolls clear of it.

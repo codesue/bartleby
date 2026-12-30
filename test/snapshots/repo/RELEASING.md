@@ -36,7 +36,7 @@ On main, set the first candidate's version and write its release notes:
 bartleby release 0.1.0-rc.0
 ```
 
-Replace `0.1.0-rc.0` with the candidate's version. `bartleby release` leaves what's under Unreleased where it is, and says in the release notes that this is a candidate. Run the commands it prints: they start the release branch, commit, and push it.
+Replace `0.1.0-rc.0` with the candidate's version. `bartleby release` leaves what's under Unreleased where it is, and adds a line to the release notes that this is a candidate. Run the commands it prints: they start the release branch, commit, and push it.
 
 To try the npm package, pack it into a new directory next to the project and install it there:
 
@@ -81,7 +81,7 @@ Run `bartleby release` on the release branch, or on main if you didn't test a ca
 
 ## Commit, tag, and publish
 
-Check the release notes, then run the commands `bartleby release` printed: commit, tag, push, publish, and create the GitHub release. The GitHub release comes last, so the version is published before its notes are. If you started on main, the commands start the release branch first. If a workflow in `.github/workflows/` publishes the release, `bartleby release` says so. It also prints the commands to publish by hand, for when the workflow can't.
+Check the release notes, then run the commands `bartleby release` printed: commit, tag, push, publish, and create the GitHub release. The GitHub release comes last, so the version is published before its notes are. If you started on main, the commands start the release branch first. If a workflow in `.github/workflows/` publishes the release, `bartleby release` prints which one. It also prints the commands to publish by hand, for when the workflow can't.
 
 ## Bring the release into main
 

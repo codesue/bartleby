@@ -386,7 +386,7 @@ export const errors = {
 	noDocsIndex: (file: string) =>
 		new BartlebyError(
 			`Could not find ${file}`,
-			"it's the first page of the docs, and docs_directory in bartleby.toml says where they are",
+			"docs_directory in bartleby.toml makes it the first page of the docs",
 			`Add ${file}, or delete docs_directory, then run bartleby build site again.`,
 		),
 	/** `line` is the line of `file`, the docs' index.md, with something else on it. */
@@ -529,7 +529,7 @@ export const errors = {
 	) =>
 		new BartlebyError(
 			`Could not tell whether the version is ${versionA} or ${versionB}`,
-			`${fileA} says ${versionA} and ${fileB} says ${versionB}`,
+			`it's ${versionA} in ${fileA} and ${versionB} in ${fileB}`,
 			fix === "deleteB"
 				? `If ${versionA} is right, delete the version line from ${fileB}. If not, set the version in ${fileA} to ${versionB}. Then run the command again.`
 				: `Set the version in ${fileB} to ${fix.aInB}, or the one in ${fileA} to ${fix.bInA}, whichever is right. Then run the command again.`,
@@ -664,14 +664,14 @@ export const errors = {
 	alreadyRetired: (file: string, date: string) =>
 		new BartlebyError(
 			`This project was retired on ${date}`,
-			`${file} says so, and the notice goes in only once`,
+			`the date is in ${file}, and the notice goes in only once`,
 			"To write a farewell post, run bartleby draft post farewell.",
 		),
 	/** `date` is when the project was retired, from `file`. */
 	releaseRetired: (file: string, date: string) =>
 		new BartlebyError(
 			`This project was retired on ${date}`,
-			`${file} says so, and a retired project gets no new releases`,
+			`the date is in ${file}, and a retired project gets no new releases`,
 			`To release it again, delete the notice and the Retired section that bartleby retire added, and the settings it added to ${file}: retired_on, final_release, alternative, and alternative_url. Then run bartleby release again.`,
 		),
 	retireOffMain: (branch: string | undefined) =>

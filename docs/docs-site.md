@@ -129,7 +129,7 @@ To find problems in your docs, and what's left to write, run:
 bartleby check
 ```
 
-It builds nothing. It lists all the problems it finds at once, such as a broken link, a page with no title, or two pages with the same address, and says how to fix each one. It also lists the sections with nothing in them yet, in `index.md` and every page under Contents.
+It builds nothing. It lists all the problems it finds at once, such as a broken link, a page with no title, or two pages with the same address, and how to fix each one. It also lists the sections with nothing in them yet, in `index.md` and every page under Contents.
 
 ## Replace the 404 page
 

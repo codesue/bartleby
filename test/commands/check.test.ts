@@ -193,10 +193,7 @@ describe("bartleby check", () => {
 
 	it.each([
 		["npm run site", "doesn't run Bartleby itself"],
-		[
-			"npx bartleby build site",
-			"doesn't say which version of Bartleby it runs",
-		],
+		["npx bartleby build site", "doesn't set the version of Bartleby it runs"],
 	])(
 		"says it didn't compare a Pages workflow that runs %s",
 		async (command, reason) => {
@@ -453,7 +450,7 @@ describe("bartleby check", () => {
 			[
 				"versions that differ",
 				{ version: "0.2.0-dev.0" },
-				"Could not tell whether the version is 0.2.0-dev.0 or 0.1.0-dev.0: package.json says 0.2.0-dev.0 and bartleby.toml says 0.1.0-dev.0.",
+				"Could not tell whether the version is 0.2.0-dev.0 or 0.1.0-dev.0: it's 0.2.0-dev.0 in package.json and 0.1.0-dev.0 in bartleby.toml.",
 			],
 			[
 				"a version that release can't read",
@@ -468,7 +465,7 @@ describe("bartleby check", () => {
 			[
 				"another repository",
 				{ repository: { url: "git+https://github.com/codesue/old.git" } },
-				"package.json says the repository is git+https://github.com/codesue/old.git, and bartleby.toml says it's https://github.com/codesue/demo.",
+				"The repository is git+https://github.com/codesue/old.git in package.json and https://github.com/codesue/demo in bartleby.toml.",
 			],
 		])("counts %s as a problem", async (_name, changes, message) => {
 			const cwd = await project();
@@ -548,9 +545,9 @@ keywords = ["web fonts", "css"]
 					"",
 					"Differences between this project's files:",
 					'  "Does things." is the description in package.json, and "Does a thing." is the tagline in bartleby.toml. [tagline-mismatch]',
-					"  package.json says the license is ISC, and LICENSE says it's MIT. [license-mismatch]",
+					"  The license is ISC in package.json and MIT in LICENSE. [license-mismatch]",
 					"  The keywords in package.json and the topics in bartleby.toml differ: only the keywords have node-js, and only the topics have web-fonts. [topics-mismatch]",
-					"  pyproject.toml says the author is Ada and Grace, and bartleby.toml says it's Suzen Fylke. [author-mismatch]",
+					"  The author is Ada and Grace in pyproject.toml and Suzen Fylke in bartleby.toml. [author-mismatch]",
 					"",
 				].join("\n"),
 			);
@@ -572,7 +569,7 @@ keywords = ["web fonts", "css"]
 			const result = await cli(["check"], { cwd });
 			expect(result.code).toBe(0);
 			expect(result.stdout).toContain(
-				`${HEADING}  README.md says the name is Lantern, and bartleby.toml says it's Demo. [name-mismatch]\n  "Did a thing." is the line under the title in README.md, and "Does a thing." is the tagline in bartleby.toml. [tagline-mismatch]\n`,
+				`${HEADING}  The name is Lantern in README.md and Demo in bartleby.toml. [name-mismatch]\n  "Did a thing." is the line under the title in README.md, and "Does a thing." is the tagline in bartleby.toml. [tagline-mismatch]\n`,
 			);
 		});
 
@@ -620,12 +617,12 @@ keywords = ["web fonts", "css"]
 		[
 			"LICENSE",
 			"Apache License\nVersion 2.0, January 2004\n",
-			"LICENSE says the license is Apache-2.0, and bartleby.toml says it's MIT.",
+			"The license is Apache-2.0 in LICENSE and MIT in bartleby.toml.",
 		],
 		[
 			"COPYING",
 			"GNU GENERAL PUBLIC LICENSE\nVersion 2, June 1991\n",
-			"bartleby.toml says the license is MIT, but COPYING doesn't look like the MIT License.",
+			"The license in bartleby.toml is MIT, but COPYING doesn't look like the MIT License.",
 		],
 		["LICENSE", "MIT License\n", undefined],
 	])(

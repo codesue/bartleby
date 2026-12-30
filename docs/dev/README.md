@@ -41,7 +41,7 @@ A few kinds of change need one more check:
   npm run site
   ```
 
-  To see the page, run `npm run preview`. [Bartleby's website](website.md#build-and-preview) says how to open it on your phone.
+  To see the page, run `npm run preview`. To open it on your phone, see [Bartleby's website](website.md#build-and-preview).
 
 - **A script on the project page or docs pages**, such as `assets/docs-search.js` or `site/demo.js`, or the HTML it uses. Run the browser tests:
 
@@ -80,7 +80,7 @@ Replace `REPO` with the path to your Bartleby checkout. Don't install a developm
 
 Three directories affect every project. A change in one can reach every project that uses Bartleby:
 
-- `src/` is the CLI. Each command has its own file in `src/commands/`, and every message people see is in `src/messages/`. [How Bartleby works](architecture.md#messages-and-errors) says where to add a new one.
+- `src/` is the CLI. Each command has its own file in `src/commands/`, and every message people see is in `src/messages/`. To add a message, see [How Bartleby works](architecture.md#messages-and-errors).
 - `templates/` holds the files Bartleby writes, as Nunjucks templates.
 - `assets/` holds `bartleby.css`, the fonts, `copy-buttons.js`, and the styles and scripts for docs pages.
 
@@ -103,10 +103,10 @@ These are deliberate choices, not accidents of the code. Change one only on purp
 - **`bartleby.toml` records the configuration that was used.** When a command uses a project setting, it saves it, whether the value came from a flag, an answer, or the project's files. That way, nobody has to remember a flag. Choices for a single run, such as `--dry-run` or a post's title, aren't settings. When the project has its own record, such as the version in `package.json` or the license in `LICENSE`, that's the one that counts.
 - **Drafts stay out of git without your help.** They go in `.bartleby/drafts/`, and `.bartleby/.gitignore` ignores that directory. Bartleby adds no line to a project's `.gitignore` for drafts and never edits the global gitignore.
 - **Output is plain.** The name carries the Melville joke, so flags, directories, messages, and errors stay plain.
-- **Projects have no license by default.** Bartleby itself has the MIT License. We still don't take pull requests, and its pull request template says so.
+- **Projects have no license by default.** Bartleby itself has the MIT License. We still don't take pull requests, and its pull request template has a note about that.
 - **The byline goes in the site footer only,** not in READMEs, release notes, posts, or newsletters.
 - **The main branch is always `main`.** Bartleby doesn't look for other names.
-- **Names stay fixed after 1.0.** The [stability policy](../stability.md) says what waits for 2.0, and what can change in any release. When in doubt, keep a name fixed: we can add a setting or flag later without 2.0.
+- **Names stay fixed after 1.0.** For what waits for 2.0, and what can change in any release, read the [stability policy](../stability.md). When in doubt, keep a name fixed: we can add a setting or flag later without 2.0.
 
 ## Write it down
 

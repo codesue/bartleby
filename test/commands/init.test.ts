@@ -6,7 +6,7 @@ import { read, write } from "../project.js";
 
 const MIT_TEXT = "MIT License\n\nCopyright (c) 2026 Suzen Fylke\n";
 const LICENSE_QUESTION =
-	"package.json says the license is MIT, but there's no license file. Add one?";
+	"The license in package.json is MIT, but there's no license file. Add one?";
 
 /** Answers for everything the README and project page need. */
 const answers = {
@@ -305,7 +305,7 @@ describe("bartleby init", () => {
 			const result = await cli([...add, ...values], { cwd });
 			expect(result.code).toBe(0);
 			expect(result.stderr).toBe(
-				`Warning: package.json says the license is ${license}, but there's no license file, so README.md and .github/PULL_REQUEST_TEMPLATE.md say this project has no license. ${fix} bartleby init --add readme,github${flag} --force, which replaces files without asking. If the project has no license, remove it from package.json.\n`,
+				`Warning: the license in package.json is ${license}, but there's no license file, so this project has no license in README.md and .github/PULL_REQUEST_TEMPLATE.md. ${fix} bartleby init --add readme,github${flag} --force, which replaces files without asking. If the project has no license, remove it from package.json.\n`,
 			);
 
 			if (license === "ISC") await write(cwd, { LICENSE: "ISC License\n" });
@@ -338,7 +338,7 @@ describe("bartleby init", () => {
 		const cwd = await tempDir();
 		await write(cwd, { "package.json": '{ "license": "ISC" }' });
 		const question =
-			"package.json says the license is ISC, but there's no license file, so Bartleby's files will say this project has no license. Continue?";
+			"The license in package.json is ISC, but there's no license file, so Bartleby will write its files for a project with no license. Continue?";
 		const args = ["init", "--add", "github", "--registries", "none"];
 		args.push("--topics", "", ...REPOSITORY);
 		const no = new FakePrompter({ [question]: "no" });

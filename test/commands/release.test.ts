@@ -248,14 +248,14 @@ describe("bartleby release", () => {
 		expect(candidate.stdout).not.toContain("bartleby.toml");
 		const dryRun = await cli(["release", "0.1.0", "--dry-run"], { cwd });
 		expect(dryRun.stdout).toContain(
-			"\n\nThe release notes would say to install @me/demo with npm install. If people should install it globally, pass --install-globally.\n",
+			"\n\nThe release notes would use npm install for @me/demo. If people should install it globally, pass --install-globally.\n",
 		);
 		const result = await cli(["release", "0.1.0"], { cwd });
 		expect(result.stdout).toContain(
 			"Updated bartleby.toml (saves install_globally)\n",
 		);
 		expect(result.stdout).toContain(
-			"\n\nThe release notes say to install @me/demo with npm install. If people should install it globally, set install_globally = true in bartleby.toml, and add -g to the command in the release notes.\n\nNext, ",
+			"\n\nThe release notes use npm install for @me/demo. If people should install it globally, set install_globally = true in bartleby.toml, and add -g to the command in the release notes.\n\nNext, ",
 		);
 		expect(await read("bartleby.toml")).toContain("install_globally = false\n");
 		expect(await read(NOTES)).toContain("\nnpm install @me/demo@0.1.0\n");
@@ -729,7 +729,7 @@ describe("bartleby release", () => {
 			},
 			args: ["0.1.0"],
 			error:
-				"Could not tell whether the version is 0.1.0-dev.0 or 0.0.9: package.json says 0.1.0-dev.0 and bartleby.toml says 0.0.9.\nIf 0.1.0-dev.0 is right, delete the version line from bartleby.toml.",
+				"Could not tell whether the version is 0.1.0-dev.0 or 0.0.9: it's 0.1.0-dev.0 in package.json and 0.0.9 in bartleby.toml.\nIf 0.1.0-dev.0 is right, delete the version line from bartleby.toml.",
 			code: 1,
 		},
 		{

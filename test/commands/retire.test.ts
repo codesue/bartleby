@@ -453,7 +453,7 @@ describe("bartleby retire", () => {
 		const release = await cli(["release", "0.5.0"], { cwd });
 		expect(release.code).toBe(1);
 		expect(release.stderr).toContain(
-			"This project was retired on 2026-12-23: bartleby.toml says so, and a retired project gets no new releases.",
+			"This project was retired on 2026-12-23: the date is in bartleby.toml, and a retired project gets no new releases.",
 		);
 		expect((await cli(["check"], { cwd })).stdout).not.toContain("Unreleased");
 	});
@@ -465,7 +465,7 @@ describe("bartleby retire", () => {
 			const result = await cli(RETIRE, { cwd });
 			expect(result.code).toBe(1);
 			expect(result.stderr).toContain(
-				"This project was retired on 2026-12-23: bartleby.toml says so, and the notice goes in only once.\nTo write a farewell post, run bartleby draft post farewell.",
+				"This project was retired on 2026-12-23: the date is in bartleby.toml, and the notice goes in only once.\nTo write a farewell post, run bartleby draft post farewell.",
 			);
 		});
 

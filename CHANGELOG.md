@@ -49,6 +49,7 @@ Bartleby can now build a docs site, with search, next to your project page. `bar
 - A new `bartleby.toml` starts with a longer comment, with [the steps for changing a setting](https://codesue.github.io/bartleby/docs/settings/#change-a-setting). To add it to a file you already have, copy it from a new project.
 - `bartleby add readme`, `add site`, and `add docs` offer answers from the files you have, as `bartleby init` does.
 - Bartleby's output is easier to read. `bartleby build site` counts the files that didn't change in one line, and the next steps have more space.
+- Messages, help, and templates have clearer wording. In a project you already have, `bartleby check` lists files such as `RELEASING.md` and the bug report template as differences. To get the new wording, run `bartleby update`.
 
 ### Removed
 
