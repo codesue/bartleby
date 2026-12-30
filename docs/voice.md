@@ -6,6 +6,7 @@ Bartleby projects sound like a knowledgeable colleague: plain, specific, and war
 
 - **Open with what it does.** In the first sentence of a README, post, or release, say what the thing does, in plain words.
 - **Speak as a person.** "I" for yourself, "you" for the reader. In docs about how the project is run, such as `RELEASING.md`, "we" states its policy, as in "We cut releases from a release branch", even when one person runs it.
+- **Plain words.** No idioms, slang, clichés, or jargon.
 - **Evidence over adjectives.** A command, a number, or a screenshot beats "powerful" or "fast".
 - **Welcome, then be exact.** One sentence orients a newcomer; everything after it is precise.
 - **One wry line per page, at most.** Never in errors, warnings, or anything someone reads while stuck, and never in the tool's own output. "I would prefer not to" suits a blog post about Bartleby, not its CLI. The name Bartleby already carries the joke, so flags, directories, and messages stay plain.
