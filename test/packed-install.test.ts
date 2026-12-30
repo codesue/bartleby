@@ -56,6 +56,7 @@ describe("the packed package", () => {
 			"bartleby.css",
 			"docs.css",
 			"docs.js",
+			"docs-search.js",
 			"fonts.css",
 			"copy-buttons.js",
 			"fonts/Charter-Regular.otf",

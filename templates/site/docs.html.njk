@@ -1,4 +1,4 @@
-{#- The layout of every docs page. Its styles are in assets/docs.css, and its script is in assets/docs.js. Its ids start with docs-, so they don't match a heading's. -#}
+{#- The layout of every docs page. Its styles are in assets/docs.css, and its scripts are in assets/docs.js and assets/docs-search.js. Its ids start with docs-, so they don't match a heading's. -#}
 <!DOCTYPE html>
 <html lang="en"{% if accentName %} data-accent="{{ accentName }}"{% endif %}>
 <head>
@@ -25,6 +25,9 @@
 <link rel="stylesheet" href="{{ up }}docs.css">
 <script src="{{ up }}../copy-buttons.js" defer></script>
 <script src="{{ up }}docs.js" defer></script>
+{% if hasSearch %}
+<script src="{{ up }}docs-search.js" defer></script>
+{% endif %}
 {% if accentFill %}
 <style>
   /* A custom accent fills tags and buttons; links use ink, so they always pass contrast. */
@@ -42,6 +45,9 @@
 <div class="docs-side">
 <header class="docs-header">
 <a class="docs-name" href="{{ up }}../">{{ name }}</a>
+{% if hasSearch %}
+<button type="button" class="docs-quiet" data-search hidden>Search</button>
+{% endif %}
 <button type="button" class="docs-quiet docs-menu" popovertarget="docs-contents">Contents</button>
 </header>
 <nav class="docs-contents" id="docs-contents" popover aria-label="Contents">
@@ -87,5 +93,20 @@
 <span class="byline">By <a href="{{ authorWebsite }}">{{ author }}</a>.</span>
 </footer>
 </div>
+{% if hasSearch %}
+<dialog class="docs-search" aria-label="Search" data-index="{{ up }}search.json">
+<form method="dialog">
+<div class="docs-bar">
+<label for="docs-search">Search {{ name }}</label>
+<button type="button" class="docs-quiet" aria-label="Close" title="Close">
+<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" aria-hidden="true"><path d="m1 1 10 10M11 1 1 11"/></svg>
+</button>
+</div>
+<input id="docs-search" type="text" autocomplete="off" enterkeyhint="search" autofocus>
+</form>
+<p class="muted" role="status"></p>
+<ul></ul>
+</dialog>
+{% endif %}
 </body>
 </html>

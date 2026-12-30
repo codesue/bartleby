@@ -24,6 +24,7 @@
 <link rel="stylesheet" href="../../docs.css">
 <script src="../../../copy-buttons.js" defer></script>
 <script src="../../docs.js" defer></script>
+<script src="../../docs-search.js" defer></script>
 </head>
 <body>
 <a class="docs-skip" href="#docs-text">Skip to the text</a>
@@ -32,6 +33,7 @@
 <div class="docs-side">
 <header class="docs-header">
 <a class="docs-name" href="../../../">Lantern</a>
+<button type="button" class="docs-quiet" data-search hidden>Search</button>
 <button type="button" class="docs-quiet docs-menu" popovertarget="docs-contents">Contents</button>
 </header>
 <nav class="docs-contents" id="docs-contents" popover aria-label="Contents">
@@ -100,5 +102,18 @@
 <span class="byline">By <a href="https://suzenfylke.com">Suzen Fylke</a>.</span>
 </footer>
 </div>
+<dialog class="docs-search" aria-label="Search" data-index="../../search.json">
+<form method="dialog">
+<div class="docs-bar">
+<label for="docs-search">Search Lantern</label>
+<button type="button" class="docs-quiet" aria-label="Close" title="Close">
+<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" aria-hidden="true"><path d="m1 1 10 10M11 1 1 11"/></svg>
+</button>
+</div>
+<input id="docs-search" type="text" autocomplete="off" enterkeyhint="search" autofocus>
+</form>
+<p class="muted" role="status"></p>
+<ul></ul>
+</dialog>
 </body>
 </html>

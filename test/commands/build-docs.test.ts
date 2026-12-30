@@ -99,7 +99,14 @@ describe("bartleby build site, with docs_directory", () => {
 		const docs = path.join(dir, "_site/docs");
 		const built = await snapshotTree(docs);
 		expect([...built.keys()].sort()).toEqual(
-			[...PAGES, "docs.css", "docs.js", "guides/images/feeds.png"].sort(),
+			[
+				...PAGES,
+				"docs.css",
+				"docs.js",
+				"docs-search.js",
+				"search.json",
+				"guides/images/feeds.png",
+			].sort(),
 		);
 		for (const page of PAGES) {
 			const html = await readFile(path.join(docs, page), "utf8");
@@ -112,6 +119,95 @@ describe("bartleby build site, with docs_directory", () => {
 		await expect(html.replace(packageVersion(), "VERSION")).toMatchFileSnapshot(
 			"../snapshots/site/docs.html",
 		);
+	});
+
+	it("writes the text under each heading for search", async () => {
+		const dir = await project({
+			"docs/index.md":
+				"# Get started with Lantern\n\nRead `feeds` &amp; more.\n\n## Contents\n\n- [All the *options*](guides/c%23.md)\n",
+			"docs/guides/c#.md": `# Options
+
+Press <kbd>Ctrl</kbd> K,
+then ![a lamp](images/feeds.png) wait.
+
+## The \`--quiet\` flag
+
+| Option | Default |
+| --- | --- |
+| One | \`<none>\` |
+
+- A bullet
+
+  ### In a list
+
+\`\`\`sh
+lantern --quiet
+\`\`\`
+
+## On Windows
+
+<table><tr><td>See <b>C:\\*</b>, or &lt;path&gt;</td><td>Two</td></tr></table>
+
+<!-- Later -->
+
+## Empty
+
+## On Windows
+
+### Paths
+`,
+		});
+		const result = await cli(["build", "site"], { cwd: dir });
+		expect(result.code).toBe(0);
+		const index = await readFile(
+			path.join(dir, "_site/docs/search.json"),
+			"utf8",
+		);
+		const page = "All the options";
+		const address = "guides/c%23/";
+		expect(JSON.parse(index)).toEqual([
+			{
+				page: "Getting started",
+				heading: "",
+				url: "",
+				text: "Read feeds & more.",
+			},
+			{ page, heading: "", url: address, text: "Press Ctrl K, then wait." },
+			{
+				page,
+				heading: "The --quiet flag",
+				url: `${address}#the---quiet-flag`,
+				text: "Option Default One <none> A bullet In a list lantern --quiet",
+			},
+			{
+				page,
+				heading: "On Windows",
+				url: `${address}#on-windows`,
+				text: "See C:\\*, or <path> Two",
+			},
+			{
+				page,
+				heading: "On Windows",
+				url: `${address}#on-windows-1`,
+				text: "",
+			},
+			{ page, heading: "Paths", url: `${address}#paths`, text: "" },
+		]);
+	});
+
+	it("leaves search out of docs with one page", async () => {
+		const dir = await project({ "docs/index.md": "# Lantern\n\nLight it.\n" });
+		const result = await cli(["build", "site"], { cwd: dir });
+		expect(result.code).toBe(0);
+		const docs = path.join(dir, "_site/docs");
+		const built = await snapshotTree(docs);
+		expect([...built.keys()].sort()).toEqual([
+			"docs.css",
+			"docs.js",
+			"index.html",
+		]);
+		const html = await readFile(path.join(docs, "index.html"), "utf8");
+		expect(html).not.toContain("search");
 	});
 
 	it("uses an index or README as its directory's page", async () => {

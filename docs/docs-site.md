@@ -88,6 +88,19 @@ Each block of code gets a Copy button.
 
 To leave yourself a note, write a comment on its own. It stays off the page. So does a `##` section with nothing in it but comments. `build site` warns you which ones, and `bartleby check` lists them under "Still to write."
 
+## Search
+
+Once your docs have a second page, every page has a Search button. You can also press Ctrl+K, or Command+K on a Mac.
+
+`build site` writes the text of your pages to `_site/docs/search.json`. The browser gets that file from your site when someone opens search, so nothing goes to another service.
+
+- **Every word has to match.** If a word isn't in your docs, search looks for a similar word.
+- **Titles come first,** then headings, then the rest of the text.
+
+Search needs JavaScript. Without it, there's no Search button, but the menu still lists every page.
+
+Search works best in docs with up to about 300 pages. In larger docs, the first search can take several seconds on a slow phone. If your docs have more than 300 pages, you can build them with a tool made for large sites. The Markdown can stay as it is.
+
 ## Link to other files
 
 Link to a page by its Markdown file, as you would on GitHub. The project page, `site/index.md`, follows the same rules:
@@ -134,5 +147,5 @@ To see the page, run `bartleby preview site`, then open an address that doesn't 
 
 ## What it leaves out
 
-- **Search and colored code.** If your docs need them, build the docs with a tool made for that. The Markdown can stay as it is.
+- **Colored code.** If your docs need it, build the docs with a tool made for that. The Markdown can stay as it is.
 - **Some of GitHub's Markdown.** Footnotes, task lists, and alerts such as `[!NOTE]` show as plain text.

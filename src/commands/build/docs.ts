@@ -159,9 +159,26 @@ export async function notListed({ directory, pages }: Docs): Promise<string[]> {
 }
 
 /**
+ * What search looks through, as search.json has it: the text under each heading
+ * on each page. Each address starts from the docs' first page.
+ */
+function searchIndex(read: ReadPage[]): string {
+	const entries = read.flatMap(({ link, page }) => {
+		const address = pathToLink(pagePlace(link.file).slice(DOCS_OUT.length));
+		return page.sections.map(({ heading, id, text }) => ({
+			page: link.title,
+			heading,
+			url: heading ? `${address}#${id}` : address,
+			text,
+		}));
+	});
+	return JSON.stringify(entries);
+}
+
+/**
  * Plans the docs in `out`, which is _site/: each of these pages, with docs.css,
- * docs.js, and the images they use. Warns about a section with nothing in it,
- * which the page leaves out.
+ * docs.js, and the images they use. With more than one page, adds search. Warns
+ * about a section with nothing in it, which the page leaves out.
  */
 export async function planDocs(
 	plan: Plan,
@@ -185,6 +202,13 @@ export async function planDocs(
 		);
 	for (const asset of ["docs.css", "docs.js"])
 		plan.write(path.join(out, DOCS_OUT, asset), await readAsset(asset));
+	// On its own, the first page has nothing to find that isn't already in view.
+	const hasSearch = read.length > 1;
+	if (hasSearch) {
+		const script = "docs-search.js";
+		plan.write(path.join(out, DOCS_OUT, script), await readAsset(script));
+		plan.write(path.join(out, DOCS_OUT, "search.json"), searchIndex(read));
+	}
 	for (const [i, { link, page }] of read.entries()) {
 		const place = pagePlace(link.file);
 		const linkTo = (to: DocsLink | undefined) =>
@@ -194,6 +218,7 @@ export async function planDocs(
 		const html = await renderHtml("site/docs.html.njk", {
 			...values,
 			page,
+			hasSearch,
 			url: new URL(pathToLink(place), values.siteUrl).href,
 			// From this page to the docs directory, and so to the project page above it.
 			up: "../".repeat(place.split("/").length - 2),

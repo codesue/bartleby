@@ -26,7 +26,7 @@ const WIDE =
  * an element whose contents are only text. The groups are that element's name,
  * the tag's slash if it's a closing tag, and the tag's name.
  */
-const TAGS =
+export const TAGS =
 	/<!--[\s\S]*?-->|<(script|style|textarea)\b[\s\S]*?<\/\1\s*>|<(\/?)([a-z][\w-]*)(?:"[^"]*"|'[^']*'|[^"'>])*>/gi;
 
 /** Where the first element in `html` ends, after its closing tag. Undefined if it's never closed. */

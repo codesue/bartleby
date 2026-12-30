@@ -76,17 +76,30 @@ To use its own page, a project adds `site/404.html`. `build site` copies that fi
 
 With `docs_directory = "docs"` in `bartleby.toml`, `build site` also turns `docs/index.md`, and each page in its Contents section, into HTML in `_site/docs/`. [Add a docs site](../docs-site.md) says how to write one. A project has to ask for this, because plenty of projects have a `docs/index.md` that another tool builds, such as MkDocs.
 
-Three files make up the design:
+Four files make up the design:
 
 - `templates/site/docs.html.njk` lays out every page.
 - `assets/docs.css` holds only the layout. Its colors, fonts, sizes, and Copy buttons come from `bartleby.css`.
 - `assets/docs.js` starts a long list of contents at the page you're on, and closes the card of contents when the window gets wide enough to show the list beside the page. Without JavaScript, the list starts at the top, and everything else works.
+- `assets/docs-search.js` finds and shows the results of a search.
 
 The Contents section becomes the menu, so the first page leaves it out. `docsContents` in `src/docs.ts` reads the section, and notes the line of anything but `###` headings and links to pages. `build site` stops at the first one, and `bartleby check` lists them all.
 
 On a narrow window, the menu is a card over the page. It's a popover, which the browser opens and closes.
 
 A comment on its own, and a section with nothing in it but comments, are left out of the docs as they are on the project page. `build site` and `bartleby check` name the same sections, because both get them from `parseDocsPage`.
+
+### Search
+
+Docs with more than one page have search. With one page, it could only find what's already in view.
+
+`src/search.ts` collects the text under each heading, and `build site` writes it to `_site/docs/search.json`. The browser gets that file the first time someone opens search. The script shows its Search button itself, so there's no button without JavaScript.
+
+The Astro version of the docs has a copy of `assets/docs-search.js`, and writes a `search.json` with the same entries. If you change the script or the entries, change them there too.
+
+No test runs the script. After you change it, run `npm run preview`, then try a search, a typo, and a word that isn't in the docs. Open a result on the first page and one on another page.
+
+`.htmlvalidate.json` turns off the rule that each form needs a submit button. The card's form has none, because Enter opens the first result.
 
 ### Addresses
 

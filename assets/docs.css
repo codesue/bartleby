@@ -10,6 +10,7 @@
  *   Contents list
  *   Text
  *   Previous and next
+ *   Search
  *   Narrow windows
  *   Phones
  *   Print
@@ -341,6 +342,58 @@
 	text-align: end;
 }
 
+/* ---------- Search ---------- */
+
+/* The same card that the contents open in. */
+.docs-search {
+	inline-size: min(var(--measure) + 2 * var(--space-5) + 2px, 100vw - 2.5rem);
+	max-block-size: min(40rem, 80dvh);
+	margin-block-start: 10dvh;
+	padding: 0 var(--space-5) var(--space-5);
+	scroll-padding-block-start: 9rem;
+	color: var(--ink);
+	background: var(--paper);
+	border: var(--border);
+	border-radius: var(--radius-lg);
+}
+
+.docs-search::backdrop {
+	background: color-mix(in srgb, #1f1e1c 40%, transparent);
+}
+
+/* The field stays put, too, when the results scroll. */
+.docs-search form {
+	position: sticky;
+	inset-block-start: 0;
+	z-index: 1;
+	padding-block-end: var(--space-2);
+	background: var(--paper);
+}
+
+.docs-search ul {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-5);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.docs-search :is(li:first-child, [role="status"]:not(:empty)) {
+	margin-block-start: var(--space-2);
+}
+
+.docs-search [role="status"] {
+	margin: 0;
+}
+
+.docs-search li p {
+	margin: 0;
+	font-size: var(--text-small);
+	color: var(--ink-muted);
+	overflow-wrap: anywhere;
+}
+
 /* ---------- Narrow windows ---------- */
 
 /* With no room for the contents beside the text, there's one column. */
@@ -420,8 +473,9 @@
 		scrollbar-gutter: stable;
 	}
 
-	/* The page stays still behind the open contents. */
-	html:has(.docs-contents:popover-open) {
+	/* The page stays still behind the open contents or search. */
+	html:has(.docs-contents:popover-open),
+	html:has(.docs-search[open]) {
 		overflow: hidden;
 	}
 
@@ -431,7 +485,8 @@
 	 * iPad has no gutter, and would dim this color too.
 	 */
 	@supports not (-webkit-touch-callout: none) {
-		html:has(.docs-contents:popover-open) {
+		html:has(.docs-contents:popover-open),
+		html:has(.docs-search[open]) {
 			background: linear-gradient(var(--paper), var(--paper)) repeat-y
 				color-mix(in srgb, #1f1e1c 40%, var(--paper));
 		}

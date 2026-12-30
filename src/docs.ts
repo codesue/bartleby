@@ -5,6 +5,7 @@
 import type { Token } from "markdown-it";
 import MarkdownIt from "markdown-it";
 import { linkToPath } from "./link-paths.js";
+import { type SearchSection, searchSections } from "./search.js";
 import {
 	changeLinks,
 	isComment,
@@ -41,6 +42,8 @@ export interface DocsPage {
 	html: string;
 	/** The ## headings the page leaves out, because there's nothing under them but comments. */
 	empty: string[];
+	/** The text under each heading, for search. */
+	sections: SearchSection[];
 }
 
 // The docs' HTML is the same as the project page's, except that each table from
@@ -220,5 +223,5 @@ export async function parseDocsPage(
 	}
 
 	const html = renderer.render(tokens, markdown.options, env).trimEnd();
-	return { ...page, html, empty };
+	return { ...page, html, empty, sections: searchSections(tokens) };
 }
