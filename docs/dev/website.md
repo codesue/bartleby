@@ -66,4 +66,6 @@ npm run demo:record
 
 `test/website/demo-data.test.ts` fails until you do, so the demo can't fall behind.
 
+`test/website/demo.browser.test.ts` runs the demo in a browser. After you change `site/demo.js`, run the [browser tests](testing.md#run-the-browser-tests).
+
 Keep the demo simple. Add no new controls or question forms. Where it needs to show more, record real output.

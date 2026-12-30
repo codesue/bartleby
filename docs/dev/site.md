@@ -104,7 +104,7 @@ Docs with more than one page have search. With one page, it could only find what
 
 The Astro version of the docs has a copy of `assets/docs-search.js`, and writes a `search.json` with the same entries. Only their addresses differ, because each one starts from the directory that `search.json` is in. If you change the script or the entries, change them there too.
 
-No test runs the script. After you change it, run `npm run preview`, then try a search, a typo, and a word that isn't in the docs. Open a result on the first page and one on another page.
+After you change the script, run the [browser tests](testing.md#run-the-browser-tests). They try a typo, a word that isn't in the docs, a result on the same page, and one on another page. They can't show an iPhone's keyboard, so try the swipe that puts it away on a phone.
 
 `.htmlvalidate.json` turns off the rule that each form needs a submit button. The card's form has none, because Enter opens the first result.
 

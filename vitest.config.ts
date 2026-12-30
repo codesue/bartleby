@@ -7,7 +7,18 @@ export default defineConfig({
 				test: {
 					name: "unit",
 					include: ["test/**/*.test.ts"],
-					exclude: ["test/packed-install.test.ts"],
+					exclude: ["test/packed-install.test.ts", "test/**/*.browser.test.ts"],
+				},
+			},
+			{
+				// Runs the scripts on built pages in Chromium and WebKit. It needs their
+				// downloads, so it runs on its own: npm run test:browser
+				test: {
+					name: "browser",
+					include: ["test/**/*.browser.test.ts"],
+					testTimeout: 30_000,
+					hookTimeout: 30_000,
+					expect: { poll: { timeout: 10_000 } },
 				},
 			},
 			{

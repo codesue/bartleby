@@ -1,31 +1,19 @@
 // Checks that Bartleby's page has everything site/demo.js needs, that the
 // lists of commands and accents there are complete, and that its docs build.
-import { cp, readFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { buildProgram } from "../../src/cli.js";
 import { packageRoot } from "../../src/paths.js";
 import { accentTones } from "../../src/tokens.js";
-import { cli, FakePrompter, tempDir } from "../helpers.js";
+import { FakePrompter, tempDir } from "../helpers.js";
+import { buildWebsite } from "./build.js";
 
 const script = await readFile(path.join(packageRoot, "site/demo.js"), "utf8");
 
 describe("Bartleby's page", () => {
 	it("gives demo.js every element it looks up by id", async () => {
-		const cwd = await tempDir();
-		// The docs link to the changelog, and build site stops at a broken link.
-		const needed = [
-			"site",
-			"docs",
-			"CHANGELOG.md",
-			"bartleby.toml",
-			"package.json",
-		];
-		for (const name of needed)
-			await cp(path.join(packageRoot, name), path.join(cwd, name), {
-				recursive: true,
-			});
-		expect((await cli(["build", "site"], { cwd })).code).toBe(0);
+		const cwd = await buildWebsite();
 		const page = await readFile(path.join(cwd, "_site/index.html"), "utf8");
 
 		const wanted = [...script.matchAll(/"#([a-z][\w-]*)/g)].map(([, id]) => id);

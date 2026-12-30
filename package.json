@@ -43,6 +43,7 @@
 		"lint": "biome lint && markdownlint-cli2",
 		"typecheck": "tsc --noEmit",
 		"test": "vitest run --project unit",
+		"test:browser": "vitest run --project browser",
 		"test:packed": "vitest run --project packed",
 		"site": "npm run build && node dist/bin.js build site && html-validate _site/index.html _site/404.html \"_site/docs/**/*.html\"",
 		"preview": "npm run site && node dist/bin.js preview site",
@@ -66,6 +67,7 @@
 		"js-yaml": "^5.6.1",
 		"markdownlint": "0.42.2",
 		"markdownlint-cli2": "0.25.0",
+		"playwright": "^1.66.1",
 		"typescript": "^7.1.2",
 		"vitest": "^5.1.2"
 	}

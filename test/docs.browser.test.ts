@@ -1,0 +1,94 @@
+// The scripts on docs pages: docs-search.js, and docs.js for the contents.
+import { expect, it } from "vitest";
+import { inEachBrowser } from "./browser.js";
+import { cli } from "./helpers.js";
+import { project, write } from "./project.js";
+
+/** Builds docs with a first page, an Install page, and as many others as `more`. */
+async function docs(more = 1): Promise<string> {
+	const dir = await project();
+	const names = Array.from({ length: more }, (_, i) => `page-${i + 1}`);
+	const list = names.map((name) => `- [The ${name}](${name}.md)\n`).join("");
+	await write(dir, {
+		"docs/index.md": `# Get started\n\nLight the lantern.\n\n## Next steps\n\nTrim the wick.\n\n## Contents\n\n- [Install](install.md)\n${list}`,
+		"docs/install.md": "# Install\n\n## On a Mac\n\nDownload the oil.\n",
+		...Object.fromEntries(
+			names.map((name) => [`docs/${name}.md`, `# The ${name}\n\nText.\n`]),
+		),
+	});
+	expect((await cli(["build", "site"], { cwd: dir })).code).toBe(0);
+	return dir;
+}
+
+const PHONE = { viewport: { width: 390, height: 700 } };
+const DESKTOP = { width: 1280, height: 700 };
+
+inEachBrowser("docs-search.js", (open) => {
+	it("finds a page from a typo, and opens it with Enter", async () => {
+		const page = await open(await docs(), "docs/");
+		await page.keyboard.press("ControlOrMeta+k");
+		// Two letters are swapped in "download".
+		await page.keyboard.type("donwload");
+		const results = page.locator(".docs-search li a");
+		await expect
+			.poll(() => results.allTextContents())
+			.toEqual(["Install: On a Mac"]);
+		await page.keyboard.press("Enter");
+		await page.waitForURL("**/docs/install/#on-a-mac");
+	});
+
+	it("closes when a result is on the page you're on", async () => {
+		const page = await open(await docs(), "docs/");
+		await page.getByRole("button", { name: "Search" }).click();
+		await page.keyboard.type("wick");
+		await page
+			.getByRole("link", { name: "Getting started: Next steps" })
+			.click();
+		await page.waitForURL("**/docs/#next-steps");
+		expect(await page.locator(".docs-search").isVisible()).toBe(false);
+	});
+
+	it("shows a message when nothing matches, or when the text doesn't load", async () => {
+		const page = await open(await docs(), "docs/");
+		const message = page.locator(".docs-search [role=status]");
+		const text = "**/_bartleby/search.json";
+		await page.route(text, (route) => route.abort());
+		await page.getByRole("button", { name: "Search" }).click();
+		await expect
+			.poll(() => message.textContent())
+			.toContain("Could not load search.");
+
+		// Opening it again tries again.
+		await page.unroute(text);
+		await page.keyboard.press("Escape");
+		await page.getByRole("button", { name: "Search" }).click();
+		await page.keyboard.type("zebra");
+		await expect
+			.poll(() => message.textContent())
+			.toBe('Nothing has "zebra" in it. Try fewer words.');
+	});
+});
+
+inEachBrowser("docs.js", (open) => {
+	it("starts a long list of contents at the page you're on", async () => {
+		const page = await open(await docs(60), "docs/page-50/", {
+			viewport: DESKTOP,
+		});
+		const current = page.locator(".docs-contents [aria-current]");
+		await expect
+			.poll(async () => {
+				const box = await current.boundingBox();
+				return box !== null && box.y > 0 && box.y < DESKTOP.height;
+			})
+			.toBe(true);
+	});
+
+	it("closes the contents card when the window gets wide enough for the list", async () => {
+		const page = await open(await docs(), "docs/", PHONE);
+		await page.getByRole("button", { name: "Contents" }).click();
+		const card = page.locator(".docs-contents:popover-open");
+		await expect.poll(() => card.count()).toBe(1);
+		await page.setViewportSize(DESKTOP);
+		await expect.poll(() => card.count()).toBe(0);
+	});
+});

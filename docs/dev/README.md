@@ -43,6 +43,14 @@ A few kinds of change need one more check:
 
   To see the page, run `npm run preview`. [Bartleby's website](website.md#build-and-preview) says how to open it on your phone.
 
+- **A script on the project page or docs pages**, such as `assets/docs-search.js` or `site/demo.js`, or the HTML it uses. Run the browser tests:
+
+  ```sh
+  npm run test:browser
+  ```
+
+  The first time, [download the browsers](testing.md#run-the-browser-tests).
+
 - **What `new` or `add icon` prints or writes.** Rerecord the demo on Bartleby's page:
 
   ```sh

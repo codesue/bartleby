@@ -28,6 +28,20 @@ jobs:
       - run: npm run check
       - run: npm test
 
+  browser:
+    # Runs the scripts on built pages in Chromium and in WebKit, which is close to Safari.
+    name: Browser tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps --only-shell chromium webkit
+      - run: npm run test:browser
+
   packed-install:
     # Packs the package, checks its files, saves it with the run, then installs
     # it and runs every command in scratch projects. On a release branch, the
