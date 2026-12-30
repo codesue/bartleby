@@ -22,11 +22,11 @@
 	const index = new URL(dialog.dataset.index, location.href);
 
 	/**
-	 * The docs' first page, which the addresses in the index start from. They can't
-	 * start from the index itself: a heading on the first page is only "#heading",
-	 * so it would open search.json.
+	 * The directory the index is in, which its addresses start from. They can't
+	 * start from the index itself: an address that's only "#heading" would open
+	 * search.json.
 	 */
-	const firstPage = new URL(".", index);
+	const directory = new URL(".", index);
 
 	/** The text under each heading, once it's loaded: its page, heading, url, and text. */
 	let sections;
@@ -120,7 +120,7 @@
 	/** A section as an item in the list of results. */
 	function result(section, words) {
 		const link = document.createElement("a");
-		link.href = new URL(section.url, firstPage).href;
+		link.href = new URL(section.url, directory).href;
 		link.textContent = section.heading
 			? `${section.page}: ${section.heading}`
 			: section.page;

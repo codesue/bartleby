@@ -80,17 +80,18 @@ const read = (dir: string, file: string) =>
 const FILES = [
 	"index.html",
 	"404.html",
-	"bartleby.css",
-	"fonts.css",
-	"copy-buttons.js",
-	"fonts/Charter-LICENSE.txt",
-	"fonts/Charter-Regular.woff2",
-	"fonts/HankenGrotesk-Italic.woff2",
-	"fonts/HankenGrotesk-OFL.txt",
-	"fonts/HankenGrotesk.woff2",
-	"fonts/IBMPlexMono-Medium.woff2",
-	"fonts/IBMPlexMono-OFL.txt",
-	"fonts/IBMPlexMono-Regular.woff2",
+	".nojekyll",
+	"_bartleby/bartleby.css",
+	"_bartleby/fonts.css",
+	"_bartleby/copy-buttons.js",
+	"_bartleby/fonts/Charter-LICENSE.txt",
+	"_bartleby/fonts/Charter-Regular.woff2",
+	"_bartleby/fonts/HankenGrotesk-Italic.woff2",
+	"_bartleby/fonts/HankenGrotesk-OFL.txt",
+	"_bartleby/fonts/HankenGrotesk.woff2",
+	"_bartleby/fonts/IBMPlexMono-Medium.woff2",
+	"_bartleby/fonts/IBMPlexMono-OFL.txt",
+	"_bartleby/fonts/IBMPlexMono-Regular.woff2",
 	"favicon.svg",
 	"favicon.png",
 	"apple-touch-icon.png",
@@ -123,10 +124,10 @@ describe("bartleby build site", () => {
 		expect(await htmlProblems("404.html", notFound)).toEqual([]);
 
 		// Every font fonts.css names is in _site/.
-		const fonts = await read(dir, "_site/fonts.css");
+		const fonts = await read(dir, "_site/_bartleby/fonts.css");
 		const urls = [...fonts.matchAll(/url\("([^"]+)"\)/g)].map((m) => m[1]);
 		expect(urls.length).toBeGreaterThan(0);
-		const built = await snapshotTree(path.join(dir, "_site"));
+		const built = await snapshotTree(path.join(dir, "_site/_bartleby"));
 		for (const url of urls) expect(built.has(url ?? "")).toBe(true);
 	});
 
@@ -220,8 +221,8 @@ describe("bartleby build site", () => {
 				`${base}favicon.svg`,
 				`${base}favicon.png`,
 				`${base}apple-touch-icon.png`,
-				`${base}fonts.css`,
-				`${base}bartleby.css`,
+				`${base}_bartleby/fonts.css`,
+				`${base}_bartleby/bartleby.css`,
 				base,
 				`${base}docs/`,
 				base,
@@ -232,14 +233,17 @@ describe("bartleby build site", () => {
 		},
 	);
 
-	it("copies the project's own site/404.html instead of writing one", async () => {
-		const dir = await project({ "site/404.html": "<p>Mine.</p>\n" });
-		const result = await cli(["build", "site"], { cwd: dir });
-		expect(result.code).toBe(0);
-		expect(result.stderr).toBe("");
-		expect(result.stdout.match(/404\.html/g)).toHaveLength(1);
-		expect(await read(dir, "_site/404.html")).toBe("<p>Mine.</p>\n");
-	});
+	it.each(["404.html", ".nojekyll"])(
+		"copies the project's own site/%s instead of writing one",
+		async (file) => {
+			const dir = await project({ [`site/${file}`]: "<p>Mine.</p>\n" });
+			const result = await cli(["build", "site"], { cwd: dir });
+			expect(result.code).toBe(0);
+			expect(result.stderr).toBe("");
+			expect(result.stdout.split(`Wrote _site/${file}\n`)).toHaveLength(2);
+			expect(await read(dir, `_site/${file}`)).toBe("<p>Mine.</p>\n");
+		},
+	);
 
 	it("shows the version from package.json before the one in bartleby.toml, linked to its release", async () => {
 		const dir = await project({ "package.json": '{ "version": "2.3.4" }' });
@@ -446,9 +450,15 @@ describe("bartleby build site", () => {
 		],
 		[
 			"a file in site/ has the name of one it builds",
-			{ "site/bartleby.css": "" },
+			{ "site/favicon.svg": "" },
 			settings,
-			"Could not copy site/bartleby.css into _site/: bartleby build site writes its own bartleby.css.",
+			"Could not copy site/favicon.svg into _site/: bartleby build site writes its own favicon.svg.",
+		],
+		[
+			"site/ has a file for Bartleby's own directory",
+			{ "site/_bartleby/extra.css": "" },
+			settings,
+			"Could not copy site/_bartleby/extra.css into _site/: _bartleby/ there is only for Bartleby's own files.",
 		],
 	])(
 		"stops and writes nothing when %s",

@@ -92,7 +92,7 @@ To leave yourself a note, write a comment on its own. It stays off the page. So 
 
 Once your docs have a second page, every page has a Search button. You can also press Ctrl+K, or Command+K on a Mac.
 
-`build site` writes the text of your pages to `_site/docs/search.json`. The browser gets that file from your site when someone opens search, so nothing goes to another service.
+`build site` writes the text of your pages to `_site/_bartleby/search.json`. The browser gets that file from your site when someone opens search, so nothing goes to another service.
 
 - **Every word has to match.** If a word isn't in your docs, search looks for a similar word.
 - **Titles come first,** then headings, then the rest of the text.

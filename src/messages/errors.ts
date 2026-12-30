@@ -427,6 +427,13 @@ export const errors = {
 			`bartleby build site writes its own ${output}`,
 			`Rename or remove ${file}, then run bartleby build site again.`,
 		),
+	/** A file in site/ would go in the directory in _site/ that's only for Bartleby's files. `directory` is _site/. */
+	siteFileReserved: (file: string, reserved: string, directory: string) =>
+		new BartlebyError(
+			`Could not copy ${file} into ${directory}`,
+			`${reserved} there is only for Bartleby's own files`,
+			`Move ${file} to another directory in site/, then run bartleby build site again.`,
+		),
 	invalidRepository: (flag: string, value: string) =>
 		new BartlebyError(
 			`Could not use "${value}" as the repository`,

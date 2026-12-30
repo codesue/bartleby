@@ -12,13 +12,18 @@ GitHub's `.gitignore` for Python ignores `site/`, because MkDocs builds into it.
 
 - `index.html`, from `site/index.md`, and `site/head.html` if there is one
 - `404.html`, the page people see at an address that doesn't exist, unless the project has its own in `site/`
-- `bartleby.css`, `fonts.css`, the fonts, and `copy-buttons.js`, from Bartleby's package
+- `_bartleby/`, with `bartleby.css`, `fonts.css`, the fonts, and `copy-buttons.js` from Bartleby's package, and what the docs pages use
+- `.nojekyll`, an empty file, unless the project has its own in `site/`
 - the favicons, from the project's initial and accent
 - `social-preview.png`, the picture a shared link to the page shows
 - `docs/`, if `bartleby.toml` has a `docs_directory`
 - every other file in `site/`, as it is
 
-It replaces files in `_site/` without asking, since nobody edits them. It never deletes one, so a file you remove from `site/` stays in your local `_site/` until you delete it. `build site` warns which files in `_site/` it didn't write. The published page doesn't have them, because the workflow builds into an empty `_site/`.
+`_bartleby/` is only for Bartleby's files, so we can change what's in it in any release. If a project has a file in `site/_bartleby/`, `build site` stops. Everything else that Bartleby writes shares `_site/` with the project's files, so after 1.0, put new files in `_bartleby/`. The favicons and `social-preview.png` stay outside it, because other sites and apps save their addresses.
+
+The Pages workflow doesn't need `.nojekyll`. It's for someone who publishes `_site/` from a branch, where GitHub Pages leaves out anything that starts with an underscore unless that file is there.
+
+`build site` replaces files in `_site/` without asking, since nobody edits them. It never deletes one, so a file you remove from `site/` stays in your local `_site/` until you delete it. `build site` warns which files in `_site/` it didn't write. The published page doesn't have them, because the workflow builds into an empty `_site/`.
 
 ## How the page is laid out
 
@@ -93,9 +98,9 @@ A comment on its own, and a section with nothing in it but comments, are left ou
 
 Docs with more than one page have search. With one page, it could only find what's already in view.
 
-`src/search.ts` collects the text under each heading, and `build site` writes it to `_site/docs/search.json`. The browser gets that file the first time someone opens search. The script shows its Search button itself, so there's no button without JavaScript.
+`src/search.ts` collects the text under each heading, and `build site` writes it to `_site/_bartleby/search.json`. The browser gets that file the first time someone opens search. The script shows its Search button itself, so there's no button without JavaScript.
 
-The Astro version of the docs has a copy of `assets/docs-search.js`, and writes a `search.json` with the same entries. If you change the script or the entries, change them there too.
+The Astro version of the docs has a copy of `assets/docs-search.js`, and writes a `search.json` with the same entries. Only their addresses differ, because each one starts from the directory that `search.json` is in. If you change the script or the entries, change them there too.
 
 No test runs the script. After you change it, run `npm run preview`, then try a search, a typo, and a word that isn't in the docs. Open a result on the first page and one on another page.
 

@@ -14,6 +14,7 @@ import type { BartlebyError } from "../../errors.js";
 import {
 	exists,
 	HEAD_FILE,
+	NO_JEKYLL_FILE,
 	NOT_FOUND_FILE,
 	PAGE_DIRECTORY,
 	PAGE_FILE,
@@ -72,7 +73,7 @@ import {
 	readDocs,
 	readDocsPages,
 } from "./docs.js";
-import { type Site, siteLink } from "./links.js";
+import { ASSETS_OUT, type Site, siteLink } from "./links.js";
 
 /** site/index.md, or an error that says how to write it. */
 async function readPage(root: string): Promise<string> {
@@ -446,7 +447,10 @@ async function planImages(
 	await planSocialPreview(plan, out, preview);
 }
 
-/** Plans a copy of each of these files in site/. Fails on one with the name of a file the build writes. */
+/**
+ * Plans a copy of each of these files in site/. Fails on one that would go in
+ * Bartleby's own directory, or that has the name of a file the build writes.
+ */
 async function planCopies(
 	plan: Plan,
 	root: string,
@@ -457,6 +461,8 @@ async function planCopies(
 	for (const file of files) {
 		const target = path.join(out, file);
 		const shown = shownInSite(file);
+		if (`${file}${path.sep}`.startsWith(path.normalize(ASSETS_OUT)))
+			throw errors.siteFileReserved(shown, ASSETS_OUT, SITE_DIRECTORY);
 		if (written.has(target))
 			throw errors.siteFileClash(
 				shown,
@@ -470,12 +476,12 @@ async function planCopies(
 
 /**
  * Builds the project page into _site/: index.html from site/index.md and
- * site/head.html, with bartleby.css, fonts.css, the fonts, copy-buttons.js, the
- * favicons, and the social preview, a 404.html unless site/ has one, the docs if
- * the project has any, and a copy of every other file in site/. At the end,
- * names each page that the docs leave out, with the links to it. Stops if any
- * links are broken, after it has found them all. Leaves out the warnings that
- * bartleby.toml says to ignore, and says how many.
+ * site/head.html, with the favicons, the social preview, and in _bartleby/, the
+ * styles, fonts, and scripts. Adds a 404.html and a .nojekyll unless site/ has
+ * its own, the docs if the project has any, and a copy of every other file in
+ * site/. At the end, names each page that the docs leave out, with the links to
+ * it. Stops if any links are broken, after it has found them all. Leaves out the
+ * warnings that bartleby.toml says to ignore, and says how many.
  * Replaces files in _site/ without asking, because nobody edits them, counts
  * the ones that don't change, and warns about any that aren't in the build.
  */
@@ -506,7 +512,10 @@ export async function buildSite(options: WriteOptions, ctx: Context) {
 	const out = path.join(root, SITE_DIRECTORY);
 	const plan = new Plan(root);
 	await planPages(plan, out, source, title, siteUrl, head, shared);
-	await planStyles(plan, out);
+	// A project's own .nojekyll is copied with the other files in site/.
+	if (!files.includes(NO_JEKYLL_FILE))
+		plan.write(path.join(out, NO_JEKYLL_FILE), "");
+	await planStyles(plan, path.join(out, ASSETS_OUT));
 	await planImages(plan, out, title, values, ignored, ctx);
 	if (docs) {
 		const docsValues = { ...shared, name: title, siteUrl };

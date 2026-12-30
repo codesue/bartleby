@@ -99,14 +99,16 @@ describe("bartleby build site, with docs_directory", () => {
 		const docs = path.join(dir, "_site/docs");
 		const built = await snapshotTree(docs);
 		expect([...built.keys()].sort()).toEqual(
-			[
-				...PAGES,
+			[...PAGES, "guides/images/feeds.png"].sort(),
+		);
+		const assets = await snapshotTree(path.join(dir, "_site/_bartleby"));
+		expect([...assets.keys()]).toEqual(
+			expect.arrayContaining([
 				"docs.css",
 				"docs.js",
 				"docs-search.js",
 				"search.json",
-				"guides/images/feeds.png",
-			].sort(),
+			]),
 		);
 		for (const page of PAGES) {
 			const html = await readFile(path.join(docs, page), "utf8");
@@ -160,16 +162,16 @@ lantern --quiet
 		const result = await cli(["build", "site"], { cwd: dir });
 		expect(result.code).toBe(0);
 		const index = await readFile(
-			path.join(dir, "_site/docs/search.json"),
+			path.join(dir, "_site/_bartleby/search.json"),
 			"utf8",
 		);
 		const page = "All the options";
-		const address = "guides/c%23/";
+		const address = "../docs/guides/c%23/";
 		expect(JSON.parse(index)).toEqual([
 			{
 				page: "Getting started",
 				heading: "",
-				url: "",
+				url: "../docs/",
 				text: "Read feeds & more.",
 			},
 			{ page, heading: "", url: address, text: "Press Ctrl K, then wait." },
@@ -199,14 +201,15 @@ lantern --quiet
 		const dir = await project({ "docs/index.md": "# Lantern\n\nLight it.\n" });
 		const result = await cli(["build", "site"], { cwd: dir });
 		expect(result.code).toBe(0);
-		const docs = path.join(dir, "_site/docs");
-		const built = await snapshotTree(docs);
-		expect([...built.keys()].sort()).toEqual([
-			"docs.css",
-			"docs.js",
-			"index.html",
-		]);
-		const html = await readFile(path.join(docs, "index.html"), "utf8");
+		const assets = [
+			...(await snapshotTree(path.join(dir, "_site/_bartleby"))).keys(),
+		];
+		expect(assets).toEqual(expect.arrayContaining(["docs.css", "docs.js"]));
+		expect(assets.filter((file) => file.includes("search"))).toEqual([]);
+		const html = await readFile(
+			path.join(dir, "_site/docs/index.html"),
+			"utf8",
+		);
 		expect(html).not.toContain("search");
 	});
 

@@ -11,6 +11,12 @@ import type { PageLink } from "../../site.js";
 /** The docs' directory in _site/, whatever it's called in the project. */
 export const DOCS_OUT = "docs/";
 
+/**
+ * Bartleby's own directory in _site/, for the styles, fonts, scripts, and search
+ * index. A project can't put files there, so what's in it can change.
+ */
+export const ASSETS_OUT = "_bartleby/";
+
 /** A link to tell the reader about. Both files are as the reader sees them, such as docs/install.md. */
 export interface FoundLink {
 	/** The Markdown file with the link in it. */

@@ -225,9 +225,11 @@ describe("the packed package", () => {
 		);
 		expect(built).toContain("Wrote _site/index.html\n");
 		expect(built).toContain("Wrote _site/docs/index.html\n");
-		expect(built).toContain("Wrote _site/fonts/HankenGrotesk.woff2\n");
-		expect(await readFile(path.join(app, "demo/_site/bartleby.css"))).toEqual(
-			await readFile(installed),
+		expect(built).toContain(
+			"Wrote _site/_bartleby/fonts/HankenGrotesk.woff2\n",
 		);
+		expect(
+			await readFile(path.join(app, "demo/_site/_bartleby/bartleby.css")),
+		).toEqual(await readFile(installed));
 	});
 });

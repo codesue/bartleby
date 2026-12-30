@@ -52,6 +52,9 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 - In `bartleby.css`, a short page's footer sits at the bottom of the window. Before, it could end partway up, with blank space under it. This covers a `site-footer` directly in a `page`.
 - In `bartleby.css`, the page's background color is on `html`, not `body`, so a page can dim all of the window behind a dialog in Safari. If your styles set a background on `body`, move it to `html`.
 
+- `bartleby build site` puts its styles, fonts, scripts, and search index in a directory of their own, `_site/_bartleby/`. Before, they shared `_site/` with your files. What's in the directory [can change in any release](docs/stability.md#what-can-change-in-any-release), and you can't put files of your own there. If a page of your own in `site/` uses one of the files, such as `bartleby.css`, run `bartleby add styles --out site/styles`, then link to that copy. The first time you build on your computer, Bartleby warns about the old files. To clear them out, delete `_site/`, then build again.
+- `bartleby build site` also writes an empty file, `_site/.nojekyll`. Without it, a site that GitHub Pages publishes from a branch has no styles.
+
 ### Removed
 
 - The `author_blog` setting and its flag, `--author-blog`. Every new project page now has the Writing section, in a comment, and it no longer names your blog. Leave the flag out of your commands. If `author_blog` is in your `bartleby.toml`, you can delete it. Bartleby ignores it.

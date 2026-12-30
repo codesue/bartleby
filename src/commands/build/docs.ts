@@ -16,7 +16,13 @@ import { errors, warnings } from "../../messages.js";
 import { readAsset } from "../../paths.js";
 import { displayPath, type Plan } from "../../plan.js";
 import { renderHtml } from "../../templates.js";
-import { DOCS_OUT, linkBetween, type Site, siteLink } from "./links.js";
+import {
+	ASSETS_OUT,
+	DOCS_OUT,
+	linkBetween,
+	type Site,
+	siteLink,
+} from "./links.js";
 
 /**
  * Where a page goes in _site/: docs/guides/install/ for guides/install.md. An
@@ -160,11 +166,11 @@ export async function notListed({ directory, pages }: Docs): Promise<string[]> {
 
 /**
  * What search looks through, as search.json has it: the text under each heading
- * on each page. Each address starts from the docs' first page.
+ * on each page. Each address starts from the index's own directory.
  */
 function searchIndex(read: ReadPage[]): string {
 	const entries = read.flatMap(({ link, page }) => {
-		const address = pathToLink(pagePlace(link.file).slice(DOCS_OUT.length));
+		const address = linkBetween(ASSETS_OUT, pagePlace(link.file));
 		return page.sections.map(({ heading, id, text }) => ({
 			page: link.title,
 			heading,
@@ -176,9 +182,9 @@ function searchIndex(read: ReadPage[]): string {
 }
 
 /**
- * Plans the docs in `out`, which is _site/: each of these pages, with docs.css,
- * docs.js, and the images they use. With more than one page, adds search. Warns
- * about a section with nothing in it, which the page leaves out.
+ * Plans the docs in `out`, which is _site/: each of these pages, the images they
+ * use, and in _bartleby/, docs.css and docs.js. With more than one page, adds
+ * search. Warns about a section with nothing in it, which the page leaves out.
  */
 export async function planDocs(
 	plan: Plan,
@@ -201,13 +207,13 @@ export async function planDocs(
 			await readBytes(image, plan.display(image)),
 		);
 	for (const asset of ["docs.css", "docs.js"])
-		plan.write(path.join(out, DOCS_OUT, asset), await readAsset(asset));
+		plan.write(path.join(out, ASSETS_OUT, asset), await readAsset(asset));
 	// On its own, the first page has nothing to find that isn't already in view.
 	const hasSearch = read.length > 1;
 	if (hasSearch) {
 		const script = "docs-search.js";
-		plan.write(path.join(out, DOCS_OUT, script), await readAsset(script));
-		plan.write(path.join(out, DOCS_OUT, "search.json"), searchIndex(read));
+		plan.write(path.join(out, ASSETS_OUT, script), await readAsset(script));
+		plan.write(path.join(out, ASSETS_OUT, "search.json"), searchIndex(read));
 	}
 	for (const [i, { link, page }] of read.entries()) {
 		const place = pagePlace(link.file);

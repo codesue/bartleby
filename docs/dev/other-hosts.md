@@ -117,6 +117,7 @@ Without `not_found_handling`, Workers showed an empty page for an address that d
 We still need to:
 
 - Connect a repository to each host, and build the `site` branch.
+- Upload a site with `_site/_bartleby/` to each host. We tried them before the styles, fonts, and scripts moved there.
 - Try Cloudflare Pages.
 - Try a site with a path in its address, such as `https://example.com/lantern/`.
 

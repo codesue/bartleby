@@ -9,7 +9,7 @@ Before 1.0, any minor version can change how Bartleby works. The [changelog](../
 - **Commands and flags.** Each one keeps its name, its defaults, and what it does. [Exit codes](#exit-codes) stay the same, and no command starts to need a new flag.
 - **Settings.** Each setting in `bartleby.toml` keeps its name and the values it accepts. The [settings guide](settings.md) lists them.
 - **Warning names.** Each name you can put in `ignored_warnings` keeps working and keeps its meaning. The settings guide lists them [under Ignore a warning](settings.md#ignore-a-warning).
-- **Files.** The files Bartleby reads and writes keep their names and locations.
+- **Files.** The files Bartleby reads and writes keep their names and locations, except in [`_site/_bartleby/`](#what-can-change-in-any-release).
 - **CSS names.** The classes, custom properties, and data attributes in `bartleby.css` keep their names. The [styles guide](styles.md) lists them.
 - **Imports.** Paths such as `@codesue/bartleby/bartleby.css` keep working.
 - **Publishing.** The workflow stays `publish.yml`, and its environments stay `npm` and `pypi`. npm and PyPI trust them by name.
@@ -28,6 +28,7 @@ Before 1.0, any minor version can change how Bartleby works. The [changelog](../
 
 - **Wording.** This covers messages, help, templates, and the commands Bartleby prints.
 - **The look.** The colors, sizes, and spacing in `bartleby.css` can change.
+- **What's in `_site/_bartleby/`.** `bartleby build site` keeps its styles, fonts, scripts, and search index there. We can add, rename, or remove any of them, so don't link to one from your own HTML. To use the styles on a page of your own, run `bartleby add styles`.
 - **Additions.** We can add commands, flags, optional settings, templates, CSS names, and warning names.
 - **What counts as an edit.** Bartleby can't tell a file from an earlier version from one you've edited. If a template changes, a command that changes a setting can stop at that file. For `RELEASING.md` and the files in `.github/`, run `bartleby update` first.
 - **What `bartleby check` finds.** A later version can report a problem that an earlier one missed. If a later version treats something you ignore as a problem, `check` lists it with the other problems.

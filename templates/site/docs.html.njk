@@ -20,13 +20,13 @@
 <link rel="icon" href="{{ up }}../favicon.svg" type="image/svg+xml">
 <link rel="icon" href="{{ up }}../favicon.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="{{ up }}../apple-touch-icon.png">
-<link rel="stylesheet" href="{{ up }}../fonts.css">
-<link rel="stylesheet" href="{{ up }}../bartleby.css">
-<link rel="stylesheet" href="{{ up }}docs.css">
-<script src="{{ up }}../copy-buttons.js" defer></script>
-<script src="{{ up }}docs.js" defer></script>
+<link rel="stylesheet" href="{{ up }}../_bartleby/fonts.css">
+<link rel="stylesheet" href="{{ up }}../_bartleby/bartleby.css">
+<link rel="stylesheet" href="{{ up }}../_bartleby/docs.css">
+<script src="{{ up }}../_bartleby/copy-buttons.js" defer></script>
+<script src="{{ up }}../_bartleby/docs.js" defer></script>
 {% if hasSearch %}
-<script src="{{ up }}docs-search.js" defer></script>
+<script src="{{ up }}../_bartleby/docs-search.js" defer></script>
 {% endif %}
 {% if accentFill %}
 <style>
@@ -94,7 +94,7 @@
 </footer>
 </div>
 {% if hasSearch %}
-<dialog class="docs-search" aria-label="Search" data-index="{{ up }}search.json">
+<dialog class="docs-search" aria-label="Search" data-index="{{ up }}../_bartleby/search.json">
 <form method="dialog">
 <div class="docs-bar">
 <label for="docs-search">Search {{ name }}</label>
