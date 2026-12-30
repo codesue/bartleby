@@ -10,12 +10,12 @@ The npm package is `@codesue/bartleby`, and the command is `bartleby`, with no s
 
 ## Principles
 
-Five principles settle design and writing calls. When two options both pass, pick the one that looks more like a person made it.
+Five principles help us decide on design and writing. When two options both pass, pick the one that looks more like a person made it.
 
 - **A person made this.** Every project carries a human trace, such as a byline or one hand-chosen detail.
 - **Quiet by default, warm up close.** Surfaces stay calm. Warmth lives in the details: a soft accent, a bookish serif, a small flourish.
 - **Show the work, don't sell it.** Lead with a demo, a figure, or a real example, never adjectives. Every release gets a short write-up.
-- **Friendly, then precise.** Welcome newcomers in a sentence, then be exact. Humor is one wry line at most, never a running bit.
+- **Friendly, then precise.** Welcome newcomers in a sentence, then be exact. Humor is one wry line at most, never a running joke.
 - **Related, not identical.** Projects share type, palette, voice, and signature details. Each gets its own accent and icon.
 
 ## The look
@@ -51,7 +51,7 @@ Each project's icon is its initial in Charter on a rounded square of its soft ac
 
 ## The social preview
 
-A shared link to a project page shows a picture of the page's name, tagline, and address. It's set like the page in dark mode: light ink on the warm near-black, with the address in the project's accent. There's no icon and no byline, so the name carries it.
+A shared link to a project page shows a picture of the page's name, tagline, and address. It's set like the page in dark mode: light ink on the warm near-black, with the address in the project's accent. There's no icon and no byline, so the name stands out.
 
 The picture has room for three lines of tagline, so keep the tagline to 100 characters or fewer. If it doesn't fit, the picture cuts it short after a whole word, and Bartleby warns you.
 
