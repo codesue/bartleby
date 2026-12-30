@@ -40,6 +40,8 @@ The browser tests open built pages in Chromium and WebKit, and run the scripts o
    npm run test:browser
    ```
 
+   On a Mac, keep the screen unlocked while the tests run. When it's locked, clicks in WebKit land in the wrong place, so each test that clicks times out.
+
 ## What the suite checks for you
 
 ### What affects every project
