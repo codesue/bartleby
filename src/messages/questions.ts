@@ -6,6 +6,7 @@ import {
 	type Change,
 	contrastProblem,
 	describeChange,
+	githubNameRule,
 	TAGLINE_LENGTH,
 	topicRule,
 } from "./shared.js";
@@ -136,6 +137,7 @@ export const answerProblems = {
 		"Type a full address that starts with https:// or http://, such as https://example.com.",
 	notRepository:
 		"Type a full address that starts with https:// or http://, such as https://github.com/you/project.",
+	notRepositoryName: `Check the address: ${githubNameRule}.`,
 	notTopic: (topic: string) =>
 		`GitHub doesn't accept "${topic}" as a topic. ${topicRule}`,
 	tooManyTopics: "A GitHub repository can have up to 20 topics.",

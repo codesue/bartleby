@@ -53,6 +53,7 @@ All notable changes to Bartleby are recorded here. The format follows [Keep a Ch
 
 ### Fixed
 
+- Bartleby stops if the repository's address on GitHub has a character that GitHub doesn't allow in a name. Before, it put the name in the commands it prints, so an address such as `https://github.com/you/project;ls` would have run `ls` when you pasted them.
 - When Bartleby can't write a file, such as on a full disk, it no longer leaves half of one. It checks that it can write every file before it starts. If it still has to stop partway, the error names the files it changed and says how to start again.
 - `bartleby build site` leaves out a directory that a link in `site/` leads to, whichever version of Node you use. Before, on newer versions of Node 26, such as 26.15.1, it said that it left the link out, but copied the directory's files into `_site/` anyway. If your `site/` has a link like that, look for those files in `_site/` and delete them.
 - `bartleby check` and `bartleby update` leave the versions of the actions in your workflows to you and Dependabot. Before, `check` listed a version that Dependabot had moved as a difference, and `update` could move it back.

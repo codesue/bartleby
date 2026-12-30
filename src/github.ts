@@ -1,12 +1,11 @@
 // Addresses on GitHub, worked out from a project's repository.
 import { pathToLink } from "./link-paths.js";
 
-/**
- * The owner and name in a GitHub repository's address, such as you and
- * project in https://github.com/you/project. Undefined for a repository
- * anywhere else.
- */
-function githubRepository(
+/** What GitHub allows in the name of an owner or a repository. A shell reads it as it is. */
+const GITHUB_NAME = /^[\w.-]+$/;
+
+/** The first two parts of the path in an address on GitHub, whatever is in them. */
+function githubPath(
 	repository: string,
 ): { owner: string; repo: string } | undefined {
 	if (!URL.canParse(repository)) return undefined;
@@ -16,6 +15,29 @@ function githubRepository(
 	const repo = name?.replace(/\.git$/, "");
 	if (!owner || !repo) return undefined;
 	return { owner, repo };
+}
+
+/**
+ * True for an address on GitHub with a character that GitHub doesn't allow in
+ * a name, such as the semicolon in https://github.com/you/project;ls.
+ */
+export function hasInvalidName(repository: string): boolean {
+	const names = githubPath(repository);
+	if (!names) return false;
+	return !GITHUB_NAME.test(names.owner) || !GITHUB_NAME.test(names.repo);
+}
+
+/**
+ * The owner and name in a GitHub repository's address, such as you and
+ * project in https://github.com/you/project. Undefined for a repository
+ * anywhere else, or one whose names GitHub doesn't allow, because the names go
+ * in commands that people paste.
+ */
+function githubRepository(
+	repository: string,
+): { owner: string; repo: string } | undefined {
+	if (hasInvalidName(repository)) return undefined;
+	return githubPath(repository);
 }
 
 /**

@@ -4,6 +4,7 @@ import path from "node:path";
 import { parse } from "smol-toml";
 import { describe, expect, it } from "vitest";
 import { cli, FakePrompter, tempDir } from "../helpers.js";
+import { write } from "../project.js";
 
 const read = (dir: string, file: string) =>
 	readFile(path.join(dir, file), "utf8");
@@ -312,6 +313,30 @@ describe("bartleby add github", () => {
 			const result = await cli(ADD, { cwd: dir });
 			expect(result.stdout).not.toContain("Next,");
 		});
+	});
+
+	it("stops on a repository whose name would run as a command", async () => {
+		const address = "https://github.com/codesue/demo;ls";
+		const rule =
+			"names on GitHub have only letters, numbers, hyphens, underscores, and periods.\n";
+		const cwd = await tempDir();
+		const flag = await cli(["add", "github", "--repository", address], { cwd });
+		expect(flag.code).toBe(2);
+		expect(flag.stderr).toContain(
+			`Could not use "${address}" as the repository: ${rule}`,
+		);
+		await write(cwd, { "bartleby.toml": `repository = "${address}"\n` });
+		const saved = await cli(["add", "github"], { cwd });
+		expect(saved.code).toBe(1);
+		expect(saved.stderr).toContain(
+			`Could not use repository = "${address}" from bartleby.toml: ${rule}`,
+		);
+		expect(flag.stdout + saved.stdout).toBe("");
+		await write(cwd, { "bartleby.toml": "" });
+		const prompter = new FakePrompter({ "--repository": address });
+		await expect(cli(["add", "github"], { cwd, prompter })).rejects.toThrow(
+			"Check the address: names on GitHub have only letters",
+		);
 	});
 
 	it("prints no gh commands for a project that isn't on GitHub", async () => {

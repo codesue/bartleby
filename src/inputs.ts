@@ -18,6 +18,7 @@ import {
 } from "./details.js";
 import { BartlebyError } from "./errors.js";
 import { publicDirectory } from "./files.js";
+import { hasInvalidName } from "./github.js";
 import {
 	answerProblems,
 	errors,
@@ -221,8 +222,12 @@ export function savedAddress(
 	key: TextSetting,
 ): string | undefined {
 	const saved = textSetting(config, key);
-	if (saved === undefined || isWebAddress(saved)) return saved;
-	throw errors.badSavedValue(CONFIG_FILE, key, saved, webAddress);
+	if (saved === undefined) return undefined;
+	if (!isWebAddress(saved))
+		throw errors.badSavedValue(CONFIG_FILE, key, saved, webAddress);
+	if (key === "repository" && hasInvalidName(saved))
+		throw errors.badSavedRepository(CONFIG_FILE, saved);
+	return saved;
 }
 
 /** Shown under a question about a web address while it's asked. */
@@ -267,7 +272,10 @@ export async function authorWebsiteValue(
 
 /** The repository from --repository. */
 export function repositoryFlag(value: string): string {
-	return addressFlag("--repository", value, errors.invalidRepository);
+	const address = addressFlag("--repository", value, errors.invalidRepository);
+	if (hasInvalidName(address))
+		throw errors.invalidRepositoryName("--repository", address);
+	return address;
 }
 
 /**
@@ -295,6 +303,8 @@ export async function repositoryValue(
 			// Show a repository as the example, not a website.
 			if (problem === answerProblems.notWebsite)
 				return answerProblems.notRepository;
+			if (!problem && hasInvalidName(value.trim()))
+				return answerProblems.notRepositoryName;
 			return problem;
 		},
 	});

@@ -282,6 +282,8 @@ For the rest of `README.md`, and for `site/index.md`, `check` compares only the 
 - **What the commands set:** the description from `tagline`, the website from `site_url`, and the topics from `topics`. They leave out a setting that isn't saved. When `add readme` changes the tagline of a project with an `origin`, it prints how to set the description.
 - **Topics:** `new`, `init`, and `add github` ask for them once, and an empty answer is saved as `[]`. The question offers the keywords in `package.json` or `pyproject.toml`, in the form GitHub accepts: `Node.js` becomes `node-js`.
 
+An address on GitHub is an error if a name in it has a character that GitHub doesn't allow, such as a semicolon. The names go in commands that people paste, and a shell would read the rest as another command.
+
 A project hosted anywhere else gets no gh commands.
 
 ## Where the site is

@@ -1,6 +1,12 @@
 import type { FoundLink } from "../commands/build/links.js";
 import { BartlebyError, EXIT_USAGE } from "../errors.js";
-import { linkLines, listWords, topicRule, webAddress } from "./shared.js";
+import {
+	githubNameRule,
+	linkLines,
+	listWords,
+	topicRule,
+	webAddress,
+} from "./shared.js";
 
 /** A shell reads an unquoted # as the start of a comment, so it drops a color such as #8db872. */
 const quoteHex =
@@ -427,6 +433,21 @@ export const errors = {
 			`it should be ${webAddress}`,
 			`Pass ${flag} with the repository's address, such as ${flag} https://github.com/you/project.`,
 			EXIT_USAGE,
+		),
+	/** For an address on GitHub that can't be a repository's. */
+	invalidRepositoryName: (flag: string, value: string) =>
+		new BartlebyError(
+			`Could not use "${value}" as the repository`,
+			githubNameRule,
+			`Pass ${flag} with the repository's address, such as ${flag} https://github.com/you/project.`,
+			EXIT_USAGE,
+		),
+	/** The same, for the address in bartleby.toml. */
+	badSavedRepository: (file: string, value: string) =>
+		new BartlebyError(
+			`Could not use repository = "${value}" from ${file}`,
+			githubNameRule,
+			`Fix that line of ${file}, then run the command again.`,
 		),
 	invalidTopic: (value: string) =>
 		new BartlebyError(

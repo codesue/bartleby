@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+	hasInvalidName,
 	packageRepositoryName,
 	pagesAddress,
 	releaseLink,
+	repositoryName,
 } from "../src/github.js";
 
 describe("pagesAddress", () => {
@@ -29,6 +31,25 @@ describe("pagesAddress", () => {
 		"not an address",
 	])("gives %j no address", (repository) => {
 		expect(pagesAddress(repository)).toBeUndefined();
+	});
+});
+
+describe("hasInvalidName", () => {
+	it.each([
+		"https://github.com/me/x;ls",
+		"https://github.com/me&ls/x",
+		"https://github.com/me/$(ls)",
+	])("is true for %j, which has no name to put in a command", (repository) => {
+		expect(hasInvalidName(repository)).toBe(true);
+		expect(repositoryName(repository)).toBeUndefined();
+	});
+
+	it.each([
+		"https://github.com/me_co/sketch.js.git",
+		"https://github.com/me/x/tree/main?tab=readme;ls",
+		"https://gitlab.com/me/x;ls",
+	])("is false for %j", (repository) => {
+		expect(hasInvalidName(repository)).toBe(false);
 	});
 });
 

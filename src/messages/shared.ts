@@ -61,3 +61,7 @@ export const topicRule =
 /** What every setting for an address takes. */
 export const webAddress =
 	"a full web address that starts with https:// or http://";
+
+/** What GitHub allows in the names in a repository's address. */
+export const githubNameRule =
+	"names on GitHub have only letters, numbers, hyphens, underscores, and periods";
