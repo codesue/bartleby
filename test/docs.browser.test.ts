@@ -87,9 +87,10 @@ inEachBrowser("docs-search.js", (open) => {
 		);
 		expect(menu.x + menu.width).toBeLessThanOrEqual(width);
 		// Nothing, such as the name in the footer, makes the page scroll sideways.
-		expect(await page.evaluate("document.documentElement.scrollWidth")).toBe(
-			width,
-		);
+		// On Linux, this width can be less, without the room kept for a scroll bar.
+		expect(
+			await page.evaluate("document.documentElement.scrollWidth"),
+		).toBeLessThanOrEqual(width);
 	});
 
 	it("shows a message when nothing matches, or when the text doesn't load", async () => {
