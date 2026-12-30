@@ -25,9 +25,9 @@ if (lit) {
 
 const CODE = "if (lit) {\n\tread();\n}";
 
-async function site(): Promise<string> {
+async function site(markdown = MARKDOWN): Promise<string> {
 	const dir = await project();
-	await write(dir, { "site/index.md": MARKDOWN });
+	await write(dir, { "site/index.md": markdown });
 	expect((await cli(["build", "site"], { cwd: dir })).code).toBe(0);
 	return dir;
 }
@@ -39,7 +39,32 @@ async function replaceClipboard(page: Page, writeText: string) {
 	);
 }
 
+/** Scrolls the code to its end, and returns where its text and its button are. */
+const MEASURE = `(() => {
+	const [pre, button] = document.querySelector(".copyable").children;
+	pre.scrollLeft = pre.scrollWidth;
+	const text = document.createRange();
+	text.selectNodeContents(pre.querySelector("code"));
+	return {
+		text: text.getBoundingClientRect().toJSON(),
+		button: button.getBoundingClientRect().toJSON(),
+	};
+})()`;
+
 inEachBrowser("copy-buttons.js", (open) => {
+	it("puts the button beside the first line, clear of a long one", async () => {
+		const line = "a long line of code ".repeat(20);
+		const page = await open(
+			await site(`# Demo\n\n## Usage\n\n\`\`\`text\n${line}\n\`\`\`\n`),
+		);
+		const { text, button } = (await page.evaluate(MEASURE)) as Record<
+			"text" | "button",
+			{ left: number; right: number; top: number; bottom: number }
+		>;
+		expect(text.right).toBeLessThanOrEqual(button.left);
+		expect(button.top).toBeLessThan(text.bottom);
+	});
+
 	it("copies the code, and shows a check for a moment", async () => {
 		const page = await open(await site());
 		await replaceClipboard(page, "async (text) => { window.copied = text; }");

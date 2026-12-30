@@ -1,5 +1,5 @@
-// Checks that Bartleby's page has everything site/demo.js needs, that the
-// lists of commands and accents there are complete, and that its docs build.
+// Checks that Bartleby's page and docs build, and that the page's lists of
+// commands and accents are complete.
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -12,17 +12,8 @@ import { buildWebsite } from "./build.js";
 const script = await readFile(path.join(packageRoot, "site/demo.js"), "utf8");
 
 describe("Bartleby's page", () => {
-	it("gives demo.js every element it looks up by id", async () => {
-		const cwd = await buildWebsite();
-		const page = await readFile(path.join(cwd, "_site/index.html"), "utf8");
-
-		const wanted = [...script.matchAll(/"#([a-z][\w-]*)/g)].map(([, id]) => id);
-		expect(wanted).toContain("flags");
-		// demo.js makes a few elements itself, such as the terminal's last line.
-		const missing = wanted.filter(
-			(id) => !page.includes(`id="${id}"`) && !script.includes(`id="${id}"`),
-		);
-		expect(missing).toEqual([]);
+	it("builds, with its docs and no broken links", async () => {
+		await buildWebsite();
 	});
 
 	it("lists every command, and everything that add can add", async () => {

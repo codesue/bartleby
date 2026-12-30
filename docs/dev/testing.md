@@ -51,8 +51,7 @@ A few tests cover every command, template, or shipped file at once, so a new one
 - **`errors.test.ts`** checks that every error says what happened, why, and what to do next.
 - **`templates.test.ts`** renders every template with sample values. Each one must match its snapshot, and its Markdown must pass the Markdown rules.
 - **`voice.test.ts`** checks the templates and every file in `src/messages/` for the words the voice guide bans, and for emoji.
-- **`copy-buttons.test.ts`** checks that `bartleby.css` styles the box that `copy-buttons.js` makes.
-- **`copy-buttons.browser.test.ts`** clicks the Copy button in a browser, and checks what it copies.
+- **`copy-buttons.browser.test.ts`** clicks the Copy button in a browser, and checks what it copies and that a long line scrolls clear of it.
 - **`docs.browser.test.ts`** searches the docs in a browser, and checks that the contents open at the page you're on and close when the window gets wider.
 - **`packed-install.test.ts`** compares the package with an exact list of files, so a missing template or a stray file fails it.
 
@@ -60,9 +59,9 @@ A few tests cover every command, template, or shipped file at once, so a new one
 
 The tests in `test/website/` keep Bartleby's page, docs, demo, and README in step with the code:
 
-- **`page.test.ts`** fails when Bartleby's page is missing an element that `site/demo.js` looks up, when its list of commands or accents is missing one, or when a link in the page or the docs it builds is broken.
+- **`page.test.ts`** fails when the list of commands or accents on Bartleby's page is missing one, or when a link in the page or its docs is broken.
 - **`demo-data.test.ts`** fails when the demo no longer matches what `new` and `add icon` print and write. Run `npm run demo:record` to rerecord it.
-- **`demo.browser.test.ts`** runs the demo in a browser, and compares what it prints with the recording. It also tries The look and the voice checker.
+- **`demo.browser.test.ts`** runs the demo in a browser, and compares what it prints with the recording. It also tries The look and the voice checker, and fails when the page is missing an element that `site/demo.js` looks up.
 - **`docs-index.test.ts`** checks that every command named in `docs/index.md` exists. The page doesn't have to list every command.
 - **`guide-links.test.ts`** fails when a link to a guide, in what Bartleby prints or writes, leads to a guide or section that doesn't exist. It also fails when the link goes to GitHub and the guide is on the docs site.
 - **`readme.test.ts`** checks that the README's Usage block lists every command, with the arguments its help shows.

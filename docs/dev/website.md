@@ -28,7 +28,7 @@ The same build makes Bartleby's docs from `docs/index.md` and the guides it list
 
 ## The page's HTML
 
-The HTML for the demo, The look, and the voice checker is in `site/index.md`, with the page's words. `site/demo.js` finds elements by their `id`, so keep the two in step. The script also has the list of accents, and the list of commands under Install. `test/website/page.test.ts` fails if an element, an accent, or a command is missing.
+The HTML for the demo, The look, and the voice checker is in `site/index.md`, with the page's words. `site/demo.js` finds elements by their `id`, so keep the two in step. The script also has the list of accents, and the list of commands under Install. `test/website/page.test.ts` fails if an accent or a command is missing, and the [browser tests](testing.md#run-the-browser-tests) fail if an element is.
 
 The voice checker isn't wide, so Markdown ends its HTML at a blank line. Keep blank lines out of it.
 
