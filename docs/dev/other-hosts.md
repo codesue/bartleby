@@ -108,7 +108,8 @@ Replace `VERSION_TAG` with the release's tag, such as `v0.1.0`. Then upload what
 
 In December 2026, we uploaded a sample site to Cloudflare Workers, Netlify, and Vercel from the command line, with the settings in this guide. On all three:
 
-- The project page and the docs load, with all their files.
+- The project page and the docs load, with their styles, fonts, and scripts from `_bartleby/`.
+- Search in the docs works.
 - An address that doesn't exist, such as `/docs/instal/`, shows the 404 page with its styles.
 - A docs address with no slash at the end, such as `/docs/install`, goes to the one with a slash.
 
@@ -117,7 +118,6 @@ Without `not_found_handling`, Workers showed an empty page for an address that d
 We still need to:
 
 - Connect a repository to each host, and build the `site` branch.
-- Upload a site with `_site/_bartleby/` to each host. We tried them before the styles, fonts, and scripts moved there.
 - Try Cloudflare Pages.
 - Try a site with a path in its address, such as `https://example.com/lantern/`.
 
