@@ -92,7 +92,7 @@ Four files make up the design:
 
 The Contents section becomes the menu, so the first page leaves it out. `docsContents` in `src/docs.ts` reads the section, and notes the line of anything but `###` headings and links to pages. `build site` stops at the first one, and `bartleby check` lists them all.
 
-On a narrow window, the menu is a card over the page. It's a popover, which the browser opens and closes.
+On a narrow window, the menu is a card over the page. It's a popover, which the browser opens and closes. The header stays at the top of the window, so Search and Contents are always in reach.
 
 A comment on its own, and a section with nothing in it but comments, are left out of the docs as they are on the project page. `build site` and `bartleby check` name the same sections, because both get them from `parseDocsPage`.
 

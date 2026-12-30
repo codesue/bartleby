@@ -108,7 +108,8 @@
 	position: absolute;
 	inset-block-start: var(--space-2);
 	inset-inline-start: var(--space-2);
-	z-index: 1;
+	/* Above the header, which stays in view on a narrow window. */
+	z-index: 2;
 	padding: var(--space-2) var(--space-4);
 	background: var(--paper);
 	border-radius: var(--radius-sm);
@@ -394,7 +395,7 @@
 @media (width < 74rem) {
 	.docs {
 		--docs-width: var(--measure);
-		padding-block-start: var(--space-3);
+		padding-block-start: 0;
 	}
 
 	.docs-page {
@@ -406,11 +407,22 @@
 		flex: 1;
 	}
 
+	/*
+	 * Search and Contents stay in view. The space above them is part of the header,
+	 * so it doesn't move when the page scrolls. The background covers the page's
+	 * gutters, too.
+	 */
 	.docs-side {
-		position: static;
+		z-index: 1;
 		align-self: stretch;
-		margin: 0 0 var(--space-6);
-		padding: 0;
+		margin: 0 calc(-1 * var(--page-gutter)) var(--space-6);
+		padding: var(--space-3) var(--page-gutter) 0;
+		background: var(--paper);
+	}
+
+	/* What a link or the keyboard scrolls to stops below the header, not behind it. */
+	html {
+		scroll-padding-block-start: calc(var(--space-3) + var(--control-size));
 	}
 
 	.docs-header {

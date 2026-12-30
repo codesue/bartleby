@@ -10,7 +10,7 @@ async function docs(more = 1): Promise<string> {
 	const names = Array.from({ length: more }, (_, i) => `page-${i + 1}`);
 	const list = names.map((name) => `- [The ${name}](${name}.md)\n`).join("");
 	await write(dir, {
-		"docs/index.md": `# Get started\n\nLight the lantern.\n\n## Next steps\n\nTrim the wick.\n\n## Contents\n\n- [Install](install.md)\n${list}`,
+		"docs/index.md": `# Get started\n\nLight the lantern.\n\n## Next steps\n\n${"Trim the wick.\n\n".repeat(40)}## Contents\n\n- [Install](install.md)\n${list}`,
 		"docs/install.md": "# Install\n\n## On a Mac\n\nDownload the oil.\n",
 		...Object.fromEntries(
 			names.map((name) => [`docs/${name}.md`, `# The ${name}\n\nText.\n`]),
@@ -46,6 +46,27 @@ inEachBrowser("docs-search.js", (open) => {
 			.click();
 		await page.waitForURL("**/docs/#next-steps");
 		expect(await page.locator(".docs-search").isVisible()).toBe(false);
+	});
+
+	it("stays in place on a phone, and opens a result below the header", async () => {
+		const page = await open(await docs(), "docs/", PHONE);
+		const search = page.getByRole("button", { name: "Search" });
+		const before = await search.boundingBox();
+		await page.evaluate("scrollTo(0, document.body.scrollHeight)");
+		await expect.poll(() => page.evaluate("scrollY")).toBeGreaterThan(0);
+		expect(await search.boundingBox()).toEqual(before);
+
+		await search.click();
+		await page.keyboard.type("wick");
+		await page
+			.getByRole("link", { name: "Getting started: Next steps" })
+			.click();
+		await page.waitForURL("**/docs/#next-steps");
+		const header = await page.locator(".docs-side").boundingBox();
+		const heading = await page.locator("#next-steps").boundingBox();
+		if (!header || !heading)
+			throw new Error("The page has no header or heading");
+		expect(heading.y).toBeGreaterThanOrEqual(header.y + header.height);
 	});
 
 	it("shows a message when nothing matches, or when the text doesn't load", async () => {
