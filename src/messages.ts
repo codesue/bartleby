@@ -24,6 +24,7 @@ export {
 	contrastFixes,
 	ignoredCount,
 	type LeftBehindFix,
+	type LinkPlace,
 	taglineFixes,
 	warnings,
 	withName,

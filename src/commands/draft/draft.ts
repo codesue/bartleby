@@ -20,6 +20,7 @@ import {
 } from "../../config.js";
 import type { Context } from "../../context.js";
 import { likelyName } from "../../details.js";
+import { type FullLinks, warnLinks, withFullLinks } from "../../full-links.js";
 import { releaseLink } from "../../github.js";
 import {
 	DRAFTS_DIRECTORY,
@@ -222,8 +223,10 @@ interface Project {
 
 interface Release extends Project {
 	version: string;
-	/** The version's section in the changelog, as Markdown. */
-	changes: string;
+	/** The changelog's summary of the version: plain text for a microblog post, and Markdown for the rest. */
+	summary: string;
+	/** The links in a Markdown summary. */
+	links?: FullLinks;
 	/** The release's page, or undefined for a repository that isn't on GitHub. */
 	link: string | undefined;
 }
@@ -250,11 +253,21 @@ async function projectValues(
 	return { name, repository };
 }
 
-/** The changelog's summary of a release, as plain text for a microblog post and Markdown for the rest. */
-function draftSummary(changes: string, format: Format): string {
+/**
+ * The changelog's summary of a release. Its links to files get the files' full
+ * addresses at the release's tag, except in a microblog post, which has no links.
+ */
+async function draftSummary(
+	changes: string,
+	format: Format,
+	repository: string,
+	version: string,
+	root: string,
+): Promise<{ summary: string; links?: FullLinks }> {
 	const summary = changelogSummary(changes);
-	if (format === "microblog") return plainText(summary);
-	return summary;
+	if (format === "microblog") return { summary: plainText(summary) };
+	const links = await withFullLinks(summary, root, repository, `v${version}`);
+	return { summary: links.text, links };
 }
 
 /** The changelog that a draft about a release takes its changes from. Fails if there isn't one. */
@@ -270,6 +283,7 @@ async function changelogToDraft(
 
 /** What a draft about a release needs: the project's name, the changes, and the link to the notes. */
 async function releaseValues(
+	format: Format,
 	changelog: Changelog,
 	flags: Flags,
 	config: ProjectConfig,
@@ -292,10 +306,18 @@ async function releaseValues(
 	if (!changes) throw errors.notInChangelog(CHANGELOG_FILE, release);
 
 	const project = await projectValues(flags, config, ctx);
+	const { summary, links } = await draftSummary(
+		changes,
+		format,
+		project.repository,
+		release,
+		ctx.cwd,
+	);
 	return {
 		...project,
 		version: release,
-		changes,
+		summary,
+		links,
 		link: releaseLink(project.repository, release),
 	};
 }
@@ -417,7 +439,7 @@ async function draftValues(
 
 	const values: DraftValues = {};
 	if (changelog) {
-		const release = await releaseValues(changelog, flags, config, ctx);
+		const release = await releaseValues(format, changelog, flags, config, ctx);
 		values.release = release;
 		values.defaultTitle = `${release.name} ${release.version}`;
 	}
@@ -474,7 +496,7 @@ function renderDraft(
 		name: project?.name ?? null,
 		repository: project?.repository ?? null,
 		version: release?.version ?? null,
-		summary: release ? draftSummary(release.changes, format) : null,
+		summary: release?.summary ?? null,
 		link: release?.link ?? null,
 		releases: farewell?.releases ?? null,
 	});
@@ -537,6 +559,9 @@ export async function draft(
 	const leftBehind = await findLeftBehind(config, settings, plan, ctx);
 	const outcomes = await runPlan(plan, options, ctx);
 	warnLeftBehind(leftBehind, options, ctx);
+	const links = values.release?.links;
+	if (links && format !== "microblog")
+		warnLinks(links, plan.display(file), format, options.dryRun ?? false, ctx);
 	warnTooLong(format, plan.display(file), values.post, contents, ctx);
 	const written = outcomes.some(
 		(outcome) =>

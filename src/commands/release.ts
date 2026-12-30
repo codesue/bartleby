@@ -21,6 +21,7 @@ import {
 	updateConfig,
 } from "../config.js";
 import type { Context } from "../context.js";
+import { type FullLinks, warnLinks, withFullLinks } from "../full-links.js";
 import { type GitState, readGit } from "../git.js";
 import { DRAFTS_DIRECTORY } from "../gitignore.js";
 import { localDate } from "../inputs.js";
@@ -461,17 +462,27 @@ function finalVersion(version: Version): Version {
 	return { ...version, stage: "release", number: 0 };
 }
 
+/** The release notes that planNotes plans. */
+interface Notes {
+	/** Where they go, as an absolute path. */
+	file: string;
+	links: FullLinks;
+}
+
 /**
  * Plans release notes from what's under Unreleased, and for a release, moves
- * that under the new version in CHANGELOG.md. Returns where the notes go.
+ * that under the new version in CHANGELOG.md. The notes link to files on GitHub
+ * at the release's tag. A candidate has no tag, so its notes link to the release
+ * branch.
  */
 async function planNotes(
 	plan: Plan,
 	changelog: Changelog | undefined,
 	version: Version,
 	installs: string[],
+	repository: string,
 	ctx: Context,
-): Promise<string> {
+): Promise<Notes> {
 	if (!changelog) throw errors.noChangelogToRelease(CHANGELOG_FILE);
 	const formatted = formatVersion(version);
 	const isRelease = version.stage === "release";
@@ -485,21 +496,27 @@ async function planNotes(
 		version: formatted,
 		release: formatVersion(finalVersion(version)),
 	};
-	const notes = path.join(
+	const links = await withFullLinks(
+		unreleased(changelog),
+		plan.cwd,
+		repository,
+		isRelease ? `v${formatted}` : releaseBranch(version),
+	);
+	const file = path.join(
 		plan.cwd,
 		DRAFTS_DIRECTORY,
 		formatted,
 		"release-notes.md",
 	);
 	plan.write(
-		notes,
+		file,
 		await render("release/release-notes.md.njk", {
-			changes: unreleased(changelog),
+			changes: links.text,
 			installs: isRelease ? installs : [],
 			candidate: isRelease ? null : candidate,
 		}),
 	);
-	return notes;
+	return { file, links };
 }
 
 function commitMessage(version: Version, brought: string | undefined): string {
@@ -700,7 +717,7 @@ export async function release(
 	const steps = git
 		? await gitSteps(git, current, version, changelog)
 		: versionSteps(current, version);
-	let notes: string | undefined;
+	let notes: Notes | undefined;
 	if (version.stage !== "dev") {
 		const installs = installCommands(
 			versionFiles,
@@ -708,7 +725,15 @@ export async function release(
 			version,
 			installGlobally,
 		);
-		notes = await planNotes(plan, changelog, version, installs, ctx);
+		const repository = textSetting(config, "repository") ?? "";
+		notes = await planNotes(
+			plan,
+			changelog,
+			version,
+			installs,
+			repository,
+			ctx,
+		);
 	}
 	const workflows = version.stage === "release" ? await ciPublishers(root) : {};
 	const released: Released = {
@@ -717,14 +742,14 @@ export async function release(
 		registries,
 		steps,
 		files: await editedFiles(plan),
-		notes: notes && plan.display(notes),
+		notes: notes && plan.display(notes.file),
 		// Outside a git repository, there are no tags to go by.
 		mayBeFirst: git !== undefined && !(await hasOtherRelease(git, version)),
 		installGlobally,
 	};
 	const next = nextSteps(released, workflows);
 	if (notes) {
-		const saved = await planSteps(plan, path.dirname(notes), {
+		const saved = await planSteps(plan, path.dirname(notes.file), {
 			title: `Next steps for ${formatVersion(version)}`,
 			command: "bartleby release",
 			steps: next,
@@ -734,6 +759,8 @@ export async function release(
 
 	await runPlan(plan, { ...options, startAgain: "undo" }, ctx);
 	const dryRun = options.dryRun ?? false;
+	if (notes)
+		warnLinks(notes.links, plan.display(notes.file), "release", dryRun, ctx);
 	reportAssumptions(version, versionFromTag, install.assumedFor, dryRun, ctx);
 	if (!dryRun) printSteps(next, ctx);
 }

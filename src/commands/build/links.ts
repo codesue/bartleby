@@ -4,7 +4,7 @@
 import path from "node:path";
 import { exists } from "../../files.js";
 import { fileLink } from "../../github.js";
-import { linkToPath, pathToLink } from "../../link-paths.js";
+import { linkedFile, pathToLink } from "../../link-paths.js";
 import { displayPath, isInside } from "../../plan.js";
 import type { PageLink } from "../../site.js";
 
@@ -76,10 +76,9 @@ export async function siteLink(
 	{ url, line, isImage }: PageLink,
 ): Promise<string> {
 	const { root, places, docs, repository } = site;
-	// Another site, the top of this one, or a heading on this page.
-	if (/^([a-z][a-z\d+.-]*:|[/#])/i.test(url)) return url;
-	const [, link = "", hash = ""] = /^([^#]*)(#.*)?$/.exec(url) ?? [];
-	const file = path.resolve(path.dirname(from), linkToPath(link));
+	const linked = linkedFile(from, url);
+	if (!linked) return url;
+	const { file, hash } = linked;
 	const to = displayPath(root, file);
 	const found = { file: displayPath(root, from), line, url, to };
 	if (!(await exists(file))) {

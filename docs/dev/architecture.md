@@ -70,6 +70,8 @@ A command that writes files from settings calls `changeSettings`, in `src/comman
 
 `bartleby release` is the busiest command. `src/semver.ts` parses and orders versions, `src/versions.ts` reads and sets them in `package.json`, `package-lock.json`, `pyproject.toml`, and `bartleby.toml`, and `src/changelog.ts` moves Unreleased under the new version.
 
+`src/full-links.ts` changes the links to files in what Bartleby copies from the changelog, because a link such as `docs/settings.md` leads nowhere outside the repository. In release notes, and in posts and newsletters about a release, each one gets the file's full address on GitHub, at the release's tag. A candidate has no tag, so its notes link to the release branch. The changelog keeps its own links. Links in code and HTML stay as they are. When Bartleby can't change a link, such as one to a heading or in a project with no `repository`, it leaves the link alone and warns you.
+
 `src/workflows.ts` reads which workflows in `.github/workflows/` publish to npm or PyPI. `bartleby release` uses it to say that pushing the tag starts one. `add github`, `init`, `update`, and `check` use it to find two workflows that publish to the same registry.
 
 The workflow that `add github` writes links to the [publishing guide](../publishing.md), so keep that guide in step with the template.

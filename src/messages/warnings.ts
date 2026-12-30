@@ -72,6 +72,15 @@ const leftBehindFixes = {
 
 export type LeftBehindFix = keyof typeof leftBehindFixes;
 
+/** Where a link copied from the changelog doesn't work. */
+const linkPlaces = {
+	release: "on a release page",
+	post: "in a post",
+	newsletter: "in a newsletter",
+} as const;
+
+export type LinkPlace = keyof typeof linkPlaces;
+
 /**
  * Printed to stderr. Bartleby still writes the files, so the advice has to
  * work after they're written, except in a dry run.
@@ -89,6 +98,19 @@ export const warnings = {
 	/** `length` and `limit` are counts of characters. */
 	longMicroblog: (file: string, length: number, limit: number) =>
 		`Warning: ${file} is ${length} characters, over Bluesky's limit of ${limit}. Shorten it before you post it.`,
+	/**
+	 * `links` in `file` were copied from `changelog`, and their files don't
+	 * exist. In a dry run, both are the changelog.
+	 */
+	brokenLinks: (file: string, links: string[], changelog: string) => {
+		const one = links.length === 1;
+		const where =
+			file === changelog ? `in ${file}` : `there and in ${changelog}`;
+		return `Warning: ${file} links to ${listWords(links)}, and ${one ? "there's no such file" : "there are no such files"}. Fix the ${one ? "link" : "links"} ${where}.`;
+	},
+	/** `links` in `file` still need a full address. */
+	relativeLinks: (file: string, links: string[], place: LinkPlace) =>
+		`Warning: ${file} links to ${listWords(links)}, which won't work ${linkPlaces[place]}. Change ${links.length === 1 ? "it to a full address" : "them to full addresses"}.`,
 	/** `files` are the ones that a command leaves with an old value of `settings`, by what to do about them. */
 	leftBehind: (
 		settings: string[],

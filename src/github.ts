@@ -118,17 +118,18 @@ export function isPagesAddress(address: string): boolean {
 /**
  * The address of a file on GitHub, such as
  * https://github.com/you/project/blob/main/LICENSE for its page, or raw/main
- * for the file itself. Undefined for a repository anywhere else, where a file's
- * address could take any form.
+ * for the file itself. `ref` is the tag or branch to get it from. Undefined for
+ * a repository anywhere else, where a file's address could take any form.
  */
 export function fileLink(
 	repository: string,
 	file: string,
 	view: "blob" | "raw",
+	ref = "main",
 ): string | undefined {
 	const github = githubRepository(repository);
 	if (!github) return undefined;
-	return `https://github.com/${github.owner}/${github.repo}/${view}/main/${pathToLink(file)}`;
+	return `https://github.com/${github.owner}/${github.repo}/${view}/${ref}/${pathToLink(file)}`;
 }
 
 /**

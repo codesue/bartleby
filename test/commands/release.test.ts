@@ -490,6 +490,125 @@ describe("bartleby release", () => {
 		);
 	});
 
+	describe("links in the release notes", () => {
+		const REPOSITORY = "https://github.com/me/demo";
+		const changelog = (...lines: string[]) =>
+			["# Changelog", "", "## Unreleased", "", ...lines, ""].join("\n");
+		const linkedProject = (repository: string, ...lines: string[]) =>
+			project({
+				"bartleby.toml": `version = "0.1.0-dev.0"\n${repository}`,
+				"CHANGELOG.md": changelog(...lines),
+				"docs/settings.md": "# Settings\n",
+				"docs/a (b).md": "# A\n",
+				"docs/look.png": "",
+			});
+		const saved = `repository = "${REPOSITORY}"\n`;
+
+		it("lead to the files at the release's tag, and the changelog keeps its own", async () => {
+			const lines = [
+				"See [Settings](docs/settings.md#color) and [the site](https://example.com).",
+				"",
+				"- `[Settings](docs/settings.md)` is a link, and so is [Settings](docs/settings.md)",
+				'  and, on another line, [Settings](./docs/settings.md "All of them").',
+				"  - ![The look](docs/look.png) and [![The look](docs/look.png)](docs/settings.md)",
+				"  - [A](<docs/a (b).md>)",
+				"",
+				"| Code | Link | Again |",
+				"| --- | --- | --- |",
+				"| `[S](docs/settings.md) \\| b` | [S](docs/settings.md) | [S](docs/settings.md) |",
+				"",
+				"```md",
+				"[Settings](docs/settings.md)",
+				"```",
+				"",
+				"<!-- [Settings](docs/settings.md) -->",
+				"",
+				"``Two ` ticks [S](docs/settings.md)`` and [S](docs/settings.md)",
+			];
+			const { cwd, read } = await linkedProject(saved, ...lines);
+			const result = await cli(["release", "0.1.0"], { cwd });
+			expect(result.stderr).toBe("");
+			const blob = `${REPOSITORY}/blob/v0.1.0/docs`;
+			const raw = `${REPOSITORY}/raw/v0.1.0/docs`;
+			expect(await read(NOTES)).toBe(
+				[
+					`See [Settings](${blob}/settings.md#color) and [the site](https://example.com).`,
+					"",
+					`- \`[Settings](docs/settings.md)\` is a link, and so is [Settings](${blob}/settings.md)`,
+					`  and, on another line, [Settings](${blob}/settings.md "All of them").`,
+					`  - ![The look](${raw}/look.png) and [![The look](${raw}/look.png)](${blob}/settings.md)`,
+					`  - [A](${blob}/a%20%28b%29.md)`,
+					"",
+					"| Code | Link | Again |",
+					"| --- | --- | --- |",
+					`| \`[S](docs/settings.md) \\| b\` | [S](${blob}/settings.md) | [S](${blob}/settings.md) |`,
+					"",
+					"```md",
+					"[Settings](docs/settings.md)",
+					"```",
+					"",
+					"<!-- [Settings](docs/settings.md) -->",
+					"",
+					`\`\`Two \` ticks [S](docs/settings.md)\`\` and [S](${blob}/settings.md)`,
+					"",
+				].join("\n"),
+			);
+			expect(await read("CHANGELOG.md")).toContain(lines.join("\n"));
+		});
+
+		it("lead to the release branch for a candidate, which has no tag", async () => {
+			const { cwd, read } = await linkedProject(
+				saved,
+				"[Settings](docs/settings.md)",
+			);
+			await cli(["release", "0.1.0-rc.0"], { cwd });
+			expect(
+				await read(".bartleby/drafts/0.1.0-rc.0/release-notes.md"),
+			).toContain(
+				`[Settings](${REPOSITORY}/blob/release/0.1/docs/settings.md)`,
+			);
+		});
+
+		it("stay as they are, with a warning, when Bartleby can't change them", async () => {
+			const text = "[Themes](docs/themes.md), [Added](#added), and [out](../).";
+			const { cwd, read } = await linkedProject(saved, text);
+			const dryRun = await cli(["release", "0.1.0", "--dry-run"], { cwd });
+			expect(dryRun.stderr).toBe(
+				[
+					"Warning: CHANGELOG.md links to docs/themes.md, and there's no such file. Fix the link in CHANGELOG.md.",
+					"Warning: CHANGELOG.md links to #added and ../, which won't work on a release page. Change them to full addresses.",
+					"",
+				].join("\n"),
+			);
+			const result = await cli(["release", "0.1.0"], { cwd });
+			expect(result.code).toBe(0);
+			expect(result.stderr).toBe(
+				[
+					`Warning: ${NOTES} links to docs/themes.md, and there's no such file. Fix the link there and in CHANGELOG.md.`,
+					`Warning: ${NOTES} links to #added and ../, which won't work on a release page. Change them to full addresses.`,
+					"",
+				].join("\n"),
+			);
+			expect(await read(NOTES)).toBe(`${text}\n`);
+		});
+
+		it.each([
+			["no repository is saved", ""],
+			[
+				"the repository isn't on GitHub",
+				'repository = "https://example.com/me/demo"\n',
+			],
+		])("stay as they are, with a warning, when %s", async (_, repository) => {
+			const text = "[Settings](docs/settings.md)";
+			const { cwd, read } = await linkedProject(repository, text);
+			const result = await cli(["release", "0.1.0"], { cwd });
+			expect(result.stderr).toBe(
+				`Warning: ${NOTES} links to docs/settings.md, which won't work on a release page. Change it to a full address.\n`,
+			);
+			expect(await read(NOTES)).toBe(`${text}\n`);
+		});
+	});
+
 	it("for a dev version, changes only the version when the registries are saved, even with nothing under Unreleased", async () => {
 		const { cwd } = await project({
 			"package.json": packageJson({ version: "0.1.0" }),

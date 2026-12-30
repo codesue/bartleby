@@ -84,6 +84,45 @@ describe("bartleby draft <format> release", () => {
 		},
 	);
 
+	it.each([
+		["post", "demo-0-2-0.md", ["--description", "What's new."]],
+		["newsletter", "newsletter.md", []],
+	])(
+		"gives a %s full addresses for the summary's links to files, and warns about the rest",
+		async (format, file, args) => {
+			const { cwd, read } = await project();
+			const summary =
+				"[Settings](docs/settings.md) and [Themes](docs/themes.md), and [Added](#added).";
+			await writeFile(
+				path.join(cwd, "CHANGELOG.md"),
+				`# Changelog\n\n## 0.2.0\n\n${summary}\n`,
+			);
+			await mkdir(path.join(cwd, "docs"));
+			await writeFile(path.join(cwd, "docs/settings.md"), "# Settings\n");
+			const result = await cli(
+				["draft", format, "release", "--release-version", "0.2.0", ...args],
+				{ cwd },
+			);
+			const draft = `.bartleby/drafts/0.2.0/${file}`;
+			expect(await read(draft)).toContain(
+				`[Settings](${REPOSITORY}/blob/v0.2.0/docs/settings.md) and [Themes](docs/themes.md), and [Added](#added).`,
+			);
+			expect(result.stderr).toBe(
+				[
+					`Warning: ${draft} links to docs/themes.md, and there's no such file. Fix the link there and in CHANGELOG.md.`,
+					`Warning: ${draft} links to #added, which won't work in a ${format}. Change it to a full address.`,
+					"",
+				].join("\n"),
+			);
+
+			const microblog = await cli(
+				["draft", "microblog", "release", "--release-version", "0.2.0"],
+				{ cwd },
+			);
+			expect(microblog.stderr).toBe("");
+		},
+	);
+
 	it("writes a microblog post without changes when the version has no summary", async () => {
 		const { cwd, read } = await project();
 		await cli(["draft", "microblog", "release", "--release-version", "0.1.0"], {
