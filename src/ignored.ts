@@ -19,6 +19,7 @@ export const FILE_WARNINGS = [
 	"renamed-section",
 	"tagline-mismatch",
 	"topics-mismatch",
+	"unused-fonts",
 ] as const;
 
 /** The ones about the icon and social preview, which come from settings. */

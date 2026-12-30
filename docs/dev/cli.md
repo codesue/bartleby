@@ -116,10 +116,12 @@ Bartleby asks every question before it writes anything, so canceling leaves the 
 `update` follows the same table, with a few limits:
 
 - It never changes `README.md`, `CHANGELOG.md`, `SECURITY.md`, `site/index.md`, the docs, or `LICENSE`, even with `--force`.
-- It doesn't add missing files, because you may have removed them on purpose.
+- It doesn't add missing files, because you may have removed them on purpose. The exception is a font that `fonts.css` uses, because without it, the project's pages lose that font. If you keep your own `fonts.css`, `update` adds no fonts.
 - It doesn't replace favicons or the social preview, because a project may have its own.
 - In `publish.yml`, it keeps the versions of the actions, even with `--force`, because Dependabot moves them. `add github --force` replaces them with Bartleby's.
 - In `pages.yml`, it changes only the version range, and doesn't ask first. `check` says if the rest differs, and `add site` compares it.
+
+When `update` or `add styles` replaces a `fonts.css`, and fonts from an earlier Bartleby are still there, it prints the commands that delete them. It can't tell whether something else in the project uses them, so the step says to check. `check` lists them too, as `unused-fonts`.
 
 `add site` and `init` don't bring back a `pages.yml` that someone deleted, because the site may be on another host. [Where the site is](#where-the-site-is) has the rule.
 

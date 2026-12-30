@@ -48,6 +48,9 @@ export const report = {
 	dryRun: {
 		new: (file: string, saves?: string[]) =>
 			`Would write ${file} (${["new", saving(saves)].filter(Boolean).join("; ")})`,
+		/** A font that only the new version of `needs`, such as fonts.css, uses. */
+		newIfReplaced: (file: string, needs: string) =>
+			`Would write ${file} (new, if you replace ${needs})`,
 		update: (file: string, saves: string[]) =>
 			`Would update ${file} (${saving(saves)})`,
 		newAdds: (file: string, line: string) =>
@@ -255,6 +258,11 @@ export const report = {
 		commands: ["bartleby build site", "bartleby preview site"],
 	},
 	freshCopy: { text: freshCopy },
+	/** After a new fonts.css replaces one that used other fonts. `commands` delete them. */
+	oldFonts: (commands: string[]): Step => ({
+		text: "Bartleby's styles no longer use some of the fonts in this project. If nothing else here uses them, delete them:",
+		commands,
+	}),
 	/**
 	 * While preview site runs. `url` is the local address of what's in
 	 * `directory`. `networkUrls` are its addresses for other devices, with --host.

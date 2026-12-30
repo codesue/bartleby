@@ -41,6 +41,11 @@ export interface PlainFile extends BaseFile {
 	 * saved setting changes.
 	 */
 	before?: Contents | null;
+	/**
+	 * The absolute path of a file that uses this one, planned before it. If this
+	 * file is missing, the plan writes it only when that file ends up as planned.
+	 */
+	neededBy?: string;
 }
 
 /** A settings file such as bartleby.toml, and the settings it saves. */
@@ -132,6 +137,11 @@ export class Plan {
 
 	write(filePath: string, contents: Contents, keep?: Keep): this {
 		return this.add({ path: filePath, contents, kind: "file", keep });
+	}
+
+	/** Plans a file only because the one at `neededBy`, which is already in the plan, uses it. */
+	writeFor(neededBy: string, filePath: string, contents: Contents): this {
+		return this.add({ path: filePath, contents, kind: "file", neededBy });
 	}
 
 	/**
@@ -460,7 +470,7 @@ export async function decide(
 	const outcomes: Outcome[] = [];
 	for (const item of found) {
 		if (!isConflict(item)) {
-			outcomes.push(item);
+			if (!isNotNeeded(item, outcomes)) outcomes.push(item);
 			continue;
 		}
 		const { file, display, change, existing } = item;
@@ -473,6 +483,22 @@ export async function decide(
 		outcomes.push({ file, display, status, change, existing });
 	}
 	return outcomes;
+}
+
+/** What happens to the file that `outcome`'s file is written for, if there is one. */
+function neededByOutcome(
+	{ file }: Outcome,
+	outcomes: Outcome[],
+): Outcome | undefined {
+	if (file.kind !== "file" || file.neededBy === undefined) return undefined;
+	return outcomes.find((other) => other.file.path === file.neededBy);
+}
+
+/** True for a missing file that nothing would use, because you keep your own version of the file that needs it. */
+function isNotNeeded(outcome: Outcome, outcomes: Outcome[]): boolean {
+	if (outcome.status !== "new") return false;
+	const status = neededByOutcome(outcome, outcomes)?.status;
+	return status === "skipExists" || status === "skipDeclined";
 }
 
 type ReportLines = typeof report.dryRun | typeof report.done;
@@ -524,7 +550,12 @@ function describeOutcome(outcome: Outcome, dryRun: boolean): string {
 }
 
 export function describe(outcomes: Outcome[], dryRun: boolean): string[] {
-	return outcomes.map((outcome) => describeOutcome(outcome, dryRun));
+	return outcomes.map((outcome) => {
+		const needs = neededByOutcome(outcome, outcomes);
+		if (outcome.status === "new" && needs?.status === "ask")
+			return report.dryRun.newIfReplaced(outcome.display, needs.display);
+		return describeOutcome(outcome, dryRun);
+	});
 }
 
 function isWritten({ status }: Outcome): boolean {

@@ -167,6 +167,7 @@ You can ignore these everywhere, or for one file or directory:
 | `file-diverged` | A file that isn't the same as Bartleby's version | That file |
 | `missing-section` | A section from Bartleby's template that isn't there | `README.md` or `site/index.md` |
 | `renamed-section` | A section with a different name in Bartleby's template | `README.md` or `site/index.md` |
+| `unused-fonts` | Fonts from an earlier Bartleby that `fonts.css` no longer uses | The directory they're in, such as `styles/fonts` |
 | `no-version-range` | A Pages workflow that stays on one version of Bartleby | `.github/workflows/pages.yml` |
 | `not-compared` | A Pages workflow that `check` can't compare, such as one that runs your own script | `.github/workflows/pages.yml` |
 | `name-mismatch` | A title that isn't the project's `name` | `README.md` |

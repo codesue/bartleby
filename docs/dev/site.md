@@ -19,6 +19,8 @@ GitHub's `.gitignore` for Python ignores `site/`, because MkDocs builds into it.
 - `docs/`, if `bartleby.toml` has a `docs_directory`
 - every other file in `site/`, as it is
 
+Every page preloads `HankenGrotesk-Latin.woff2`, the font for most of its text. Otherwise, the browser would find the font only after it read `fonts.css`. The address in the preload has to match the one in `fonts.css`, or the browser downloads the font twice. We don't preload any other font, because it would compete with that one, and a page may not need it. [How Bartleby works](architecture.md#fonts) says how the fonts are split.
+
 `_bartleby/` is only for Bartleby's files, so we can change what's in it in any release. If a project has a file in `site/_bartleby/`, `build site` stops. Everything else that Bartleby writes shares `_site/` with the project's files, so after 1.0, put new files in `_bartleby/`. The favicons and `social-preview.png` stay outside it, because other sites and apps save their addresses.
 
 The Pages workflow doesn't need `.nojekyll`. It's for someone who publishes `_site/` from a branch, where GitHub Pages leaves out anything that starts with an underscore unless that file is there.

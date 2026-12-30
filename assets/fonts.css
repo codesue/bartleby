@@ -3,11 +3,15 @@
  * from bartleby.css so sites that load fonts another way can leave it out.
  * bartleby build site copies it into _site/, with the files in fonts/.
  *
+ * Hanken Grotesk and IBM Plex Mono are split into files by character. With
+ * unicode-range, a browser downloads a file only if the page needs it.
+ *
  * Sources, with their licenses beside them in fonts/:
  *   Charter          Bitstream Charter, from practicaltypography.com, converted to WOFF2
  *                    and with the descent in its hhea table corrected from 236 to -236
- *   Hanken Grotesk   3.013, variable, from github.com/google/fonts, converted to WOFF2
- *   IBM Plex Mono    2.5.0, IBM's own WOFF2 files from the @ibm/plex-mono package
+ *   Hanken Grotesk   3.013, variable, from github.com/google/fonts, split and converted to WOFF2
+ *   IBM Plex Mono    2.5.0, IBM's own split WOFF2 files from the @ibm/plex-mono package,
+ *                    except the ones for Cyrillic
  */
 
 /* Charter is installed on Apple devices, so the installed copy is tried first. */
@@ -22,34 +26,135 @@
 	font-display: swap;
 }
 
+/*
+ * Latin has what most Western European languages use, and the left and right
+ * arrows. LatinExt has the rest, such as Polish and Vietnamese letters and
+ * math signs. Accents that are characters of their own are in both files, but
+ * only in LatinExt's range. Safari needs an accent in the same file as its
+ * letter, and Chrome would use them to build Vietnamese letters that LatinExt
+ * draws better.
+ */
 @font-face {
 	font-family: "Hanken Grotesk";
-	src: url("fonts/HankenGrotesk.woff2") format("woff2");
+	src: url("fonts/HankenGrotesk-Latin.woff2") format("woff2");
 	font-weight: 100 900;
 	font-style: normal;
 	font-display: swap;
+	unicode-range:
+		U+20-7E, U+A0-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+20AC, U+2122, U+2190, U+2192, U+2212, U+FB01-FB02;
 }
 
 @font-face {
 	font-family: "Hanken Grotesk";
-	src: url("fonts/HankenGrotesk-Italic.woff2") format("woff2");
+	src: url("fonts/HankenGrotesk-LatinExt.woff2") format("woff2");
+	font-weight: 100 900;
+	font-style: normal;
+	font-display: swap;
+	unicode-range:
+		U+100-130, U+132-151, U+154-17E, U+18F, U+192, U+19D, U+1A0-1A1, U+1AF-1B0, U+1CD-1D4, U+1E6-1E7, U+1EA-1EB, U+1FA-1FF, U+218-21B, U+232-233, U+237, U+259, U+272, U+2C7, U+2D8-2D9, U+2DB, U+2DD, U+2F5-2F6, U+300-304, U+306-30C, U+30F, U+312, U+31B, U+323, U+326-328, U+335-338, U+374-375, U+37E, U+384-385, U+387, U+394, U+3A9, U+3BC, U+3C0, U+1E20-1E21, U+1E44-1E45, U+1E80-1E85, U+1E9E, U+1EA0-1EF9, U+2015, U+2023, U+2025, U+2031, U+2074, U+20AB, U+20B1, U+20B3-20B4, U+20B8, U+20BD, U+2116, U+2126, U+215B-215E, U+2202, U+2205-2206, U+220F, U+2211, U+2215, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25CA;
+}
+
+@font-face {
+	font-family: "Hanken Grotesk";
+	src: url("fonts/HankenGrotesk-Italic-Latin.woff2") format("woff2");
 	font-weight: 100 900;
 	font-style: italic;
 	font-display: swap;
+	unicode-range:
+		U+20-7E, U+A0-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+20AC, U+2122, U+2190, U+2192, U+2212, U+FB01-FB02;
 }
 
 @font-face {
+	font-family: "Hanken Grotesk";
+	src: url("fonts/HankenGrotesk-Italic-LatinExt.woff2") format("woff2");
+	font-weight: 100 900;
+	font-style: italic;
+	font-display: swap;
+	unicode-range:
+		U+100-130, U+132-151, U+154-17E, U+18F, U+192, U+19D, U+1A0-1A1, U+1AF-1B0, U+1CD-1D4, U+1E6-1E7, U+1EA-1EB, U+1FA-1FF, U+218-21B, U+232-233, U+237, U+259, U+272, U+2C7, U+2D8-2D9, U+2DB, U+2DD, U+2F5-2F6, U+300-304, U+306-30C, U+30F, U+312, U+31B, U+323, U+326-328, U+335-338, U+374-375, U+37E, U+384-385, U+387, U+394, U+3A9, U+3BC, U+3C0, U+1E20-1E21, U+1E44-1E45, U+1E80-1E85, U+1E9E, U+1EA0-1EF9, U+2015, U+2023, U+2025, U+2031, U+2074, U+20AB, U+20B1, U+20B3-20B4, U+20B8, U+20BD, U+2116, U+2126, U+215B-215E, U+2202, U+2205-2206, U+220F, U+2211, U+2215, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25CA;
+}
+
+/*
+ * IBM's names. Latin1 has Western European languages, Latin2 has most others in
+ * the Latin alphabet, Latin3 has Vietnamese, and Pi has arrows, symbols, and
+ * the lines in a file tree.
+ */
+@font-face {
 	font-family: "IBM Plex Mono";
-	src: url("fonts/IBMPlexMono-Regular.woff2") format("woff2");
+	src: url("fonts/IBMPlexMono-Regular-Latin1.woff2") format("woff2");
 	font-weight: 400;
 	font-style: normal;
 	font-display: swap;
+	unicode-range:
+		U+20-7E, U+A0-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+FB01-FB02;
 }
 
 @font-face {
 	font-family: "IBM Plex Mono";
-	src: url("fonts/IBMPlexMono-Medium.woff2") format("woff2");
+	src: url("fonts/IBMPlexMono-Regular-Latin2.woff2") format("woff2");
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+	unicode-range:
+		U+100-101, U+104-130, U+132-151, U+154-17F, U+18F, U+192, U+1A0-1A1, U+1AF-1B0, U+1FA-1FF, U+218-21B, U+237, U+259, U+1E80-1E85, U+1E9E, U+20A1, U+20A4, U+20A6, U+20A8-20AA, U+20AD-20AE, U+20B1-20B2, U+20B4-20B5, U+20B8-20BA, U+20BD, U+20BF;
+}
+
+@font-face {
+	font-family: "IBM Plex Mono";
+	src: url("fonts/IBMPlexMono-Regular-Latin3.woff2") format("woff2");
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+	unicode-range:
+		U+102-103, U+1CD-1DC, U+1E0C-1E0D, U+1E12-1E13, U+1E24-1E25, U+1E36-1E37, U+1E3C-1E3D, U+1E40-1E47, U+1E4A-1E4B, U+1E62-1E63, U+1E6C-1E6D, U+1E70-1E71, U+1E92-1E93, U+1EA0-1EF9, U+20AB;
+}
+
+@font-face {
+	font-family: "IBM Plex Mono";
+	src: url("fonts/IBMPlexMono-Regular-Pi.woff2") format("woff2");
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+	unicode-range:
+		U+3C0, U+E3F, U+2000-200D, U+2010-2012, U+2015, U+2028-2029, U+202F, U+2032-2033, U+203E, U+205F, U+2070, U+2074-2079, U+2080-2089, U+2113, U+2116, U+2126, U+212E, U+2150-2151, U+2153-215E, U+2190-2199, U+21A9-21AA, U+21B0-21B3, U+21B6-21B7, U+21BA-21BB, U+21C4, U+21C6, U+2202, U+2206, U+220F, U+2211, U+2215, U+2219-221A, U+221E, U+222B, U+2236, U+2248, U+2260, U+2264-2265, U+2400-2421, U+2500-259F, U+25CA, U+2713, U+274C, U+2B0E-2B11, U+3000, U+FEFF, U+FFFD;
+}
+
+@font-face {
+	font-family: "IBM Plex Mono";
+	src: url("fonts/IBMPlexMono-Medium-Latin1.woff2") format("woff2");
 	font-weight: 500;
 	font-style: normal;
 	font-display: swap;
+	unicode-range:
+		U+20-7E, U+A0-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+FB01-FB02;
+}
+
+@font-face {
+	font-family: "IBM Plex Mono";
+	src: url("fonts/IBMPlexMono-Medium-Latin2.woff2") format("woff2");
+	font-weight: 500;
+	font-style: normal;
+	font-display: swap;
+	unicode-range:
+		U+100-101, U+104-130, U+132-151, U+154-17F, U+18F, U+192, U+1A0-1A1, U+1AF-1B0, U+1FA-1FF, U+218-21B, U+237, U+259, U+1E80-1E85, U+1E9E, U+20A1, U+20A4, U+20A6, U+20A8-20AA, U+20AD-20AE, U+20B1-20B2, U+20B4-20B5, U+20B8-20BA, U+20BD, U+20BF;
+}
+
+@font-face {
+	font-family: "IBM Plex Mono";
+	src: url("fonts/IBMPlexMono-Medium-Latin3.woff2") format("woff2");
+	font-weight: 500;
+	font-style: normal;
+	font-display: swap;
+	unicode-range:
+		U+102-103, U+1CD-1DC, U+1E0C-1E0D, U+1E12-1E13, U+1E24-1E25, U+1E36-1E37, U+1E3C-1E3D, U+1E40-1E47, U+1E4A-1E4B, U+1E62-1E63, U+1E6C-1E6D, U+1E70-1E71, U+1E92-1E93, U+1EA0-1EF9, U+20AB;
+}
+
+@font-face {
+	font-family: "IBM Plex Mono";
+	src: url("fonts/IBMPlexMono-Medium-Pi.woff2") format("woff2");
+	font-weight: 500;
+	font-style: normal;
+	font-display: swap;
+	unicode-range:
+		U+3C0, U+E3F, U+2000-200D, U+2010-2012, U+2015, U+2028-2029, U+202F, U+2032-2033, U+203E, U+205F, U+2070, U+2074-2079, U+2080-2089, U+2113, U+2116, U+2126, U+212E, U+2150-2151, U+2153-215E, U+2190-2199, U+21A9-21AA, U+21B0-21B3, U+21B6-21B7, U+21BA-21BB, U+21C4, U+21C6, U+2202, U+2206, U+220F, U+2211, U+2215, U+2219-221A, U+221E, U+222B, U+2236, U+2248, U+2260, U+2264-2265, U+2400-2421, U+2500-259F, U+25CA, U+2713, U+274C, U+2B0E-2B11, U+3000, U+FEFF, U+FFFD;
 }

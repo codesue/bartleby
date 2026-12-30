@@ -62,12 +62,20 @@ describe("the packed package", () => {
 			"fonts/Charter-Regular.otf",
 			"fonts/Charter-Regular.woff2",
 			"fonts/Charter-LICENSE.txt",
-			"fonts/HankenGrotesk.woff2",
-			"fonts/HankenGrotesk-Italic.woff2",
+			"fonts/HankenGrotesk-Italic-Latin.woff2",
+			"fonts/HankenGrotesk-Italic-LatinExt.woff2",
+			"fonts/HankenGrotesk-Latin.woff2",
+			"fonts/HankenGrotesk-LatinExt.woff2",
 			"fonts/HankenGrotesk-OFL.txt",
-			"fonts/IBMPlexMono-Regular.woff2",
-			"fonts/IBMPlexMono-Medium.woff2",
+			"fonts/IBMPlexMono-Medium-Latin1.woff2",
+			"fonts/IBMPlexMono-Medium-Latin2.woff2",
+			"fonts/IBMPlexMono-Medium-Latin3.woff2",
+			"fonts/IBMPlexMono-Medium-Pi.woff2",
 			"fonts/IBMPlexMono-OFL.txt",
+			"fonts/IBMPlexMono-Regular-Latin1.woff2",
+			"fonts/IBMPlexMono-Regular-Latin2.woff2",
+			"fonts/IBMPlexMono-Regular-Latin3.woff2",
+			"fonts/IBMPlexMono-Regular-Pi.woff2",
 		];
 		const templates = [
 			"readme/README.md.njk",
@@ -226,7 +234,7 @@ describe("the packed package", () => {
 		expect(built).toContain("Wrote _site/index.html\n");
 		expect(built).toContain("Wrote _site/docs/index.html\n");
 		expect(built).toContain(
-			"Wrote _site/_bartleby/fonts/HankenGrotesk.woff2\n",
+			"Wrote _site/_bartleby/fonts/HankenGrotesk-Latin.woff2\n",
 		);
 		expect(
 			await readFile(path.join(app, "demo/_site/_bartleby/bartleby.css")),

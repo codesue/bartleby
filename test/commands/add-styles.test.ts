@@ -1,4 +1,4 @@
-import { mkdir, readFile } from "node:fs/promises";
+import { mkdir, readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { assetPath } from "../../src/paths.js";
@@ -10,12 +10,20 @@ const master = () => readFile(assetPath("bartleby.css"));
 const FONTS = [
 	"Charter-LICENSE.txt",
 	"Charter-Regular.woff2",
-	"HankenGrotesk-Italic.woff2",
+	"HankenGrotesk-Italic-Latin.woff2",
+	"HankenGrotesk-Italic-LatinExt.woff2",
+	"HankenGrotesk-Latin.woff2",
+	"HankenGrotesk-LatinExt.woff2",
 	"HankenGrotesk-OFL.txt",
-	"HankenGrotesk.woff2",
-	"IBMPlexMono-Medium.woff2",
+	"IBMPlexMono-Medium-Latin1.woff2",
+	"IBMPlexMono-Medium-Latin2.woff2",
+	"IBMPlexMono-Medium-Latin3.woff2",
+	"IBMPlexMono-Medium-Pi.woff2",
 	"IBMPlexMono-OFL.txt",
-	"IBMPlexMono-Regular.woff2",
+	"IBMPlexMono-Regular-Latin1.woff2",
+	"IBMPlexMono-Regular-Latin2.woff2",
+	"IBMPlexMono-Regular-Latin3.woff2",
+	"IBMPlexMono-Regular-Pi.woff2",
 ];
 
 describe("bartleby add styles", () => {
@@ -45,6 +53,15 @@ describe("bartleby add styles", () => {
 			expect(await readFile(path.join(dir, "styles/fonts", file))).toEqual(
 				await readFile(assetPath("fonts", file)),
 			);
+	});
+
+	it("ships exactly the web fonts that fonts.css uses", async () => {
+		const css = await readFile(assetPath("fonts.css"), "utf8");
+		const used = [...css.matchAll(/url\("fonts\/([^"]+)"\)/g)].map((m) => m[1]);
+		const shipped = await readdir(assetPath("fonts"));
+		expect(used.sort()).toEqual(
+			shipped.filter((file) => file.endsWith(".woff2")).sort(),
+		);
 	});
 
 	it("writes to public/ when the project has one", async () => {

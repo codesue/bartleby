@@ -17,7 +17,7 @@ import {
 	PUBLISH_WORKFLOW,
 } from "../workflows.js";
 import { changelogName } from "./add/changelog.js";
-import { planStyles } from "./add/styles.js";
+import { isWebFont, planStyles } from "./add/styles.js";
 import { planChangelog, planGithub, RELEASING_FILE } from "./project-files.js";
 
 /**
@@ -40,12 +40,20 @@ export async function usesRegistries(root: string): Promise<boolean> {
 	return false;
 }
 
-/** Each directory the project's styles may be in, as an absolute path. */
-function stylesDirectories(root: string, config: ProjectConfig): Set<string> {
+/** Each directory with the project's styles in it, as an absolute path. */
+export async function stylesDirectories(
+	root: string,
+	config: ProjectConfig,
+): Promise<string[]> {
 	const directories = [...STYLES_DIRECTORIES];
 	const saved = textSetting(config, "styles_directory");
 	if (saved !== undefined) directories.unshift(saved);
-	return new Set(directories.map((directory) => path.resolve(root, directory)));
+	const found = new Set<string>();
+	for (const directory of directories) {
+		const absolute = path.resolve(root, directory);
+		if (await exists(path.join(absolute, "bartleby.css"))) found.add(absolute);
+	}
+	return [...found];
 }
 
 /**
@@ -64,6 +72,24 @@ async function keepExisting(plan: Plan, planned: Plan): Promise<void> {
 		}
 		plan.write(file, contents);
 	}
+}
+
+/**
+ * Adds the styles in `directory` that the project already has to `plan`. If
+ * fonts.css is one of them, adds the fonts it uses too, even ones the project
+ * doesn't have, because without them its pages would lose their fonts.
+ */
+async function keepExistingStyles(
+	plan: Plan,
+	directory: string,
+): Promise<void> {
+	const planned = await planStyles(new Plan(plan.cwd), directory);
+	await keepExisting(plan, planned);
+	const fontsCss = path.join(directory, "fonts.css");
+	if (!(await exists(fontsCss))) return;
+	for (const { path: file, contents } of planned.files)
+		if (isWebFont(file) && !(await exists(file)))
+			plan.writeFor(fontsCss, file, contents);
 }
 
 /**
@@ -88,9 +114,8 @@ export async function planExisting(
 		plan,
 		await planGithub(new Plan(root), root, registries, license),
 	);
-	for (const directory of stylesDirectories(root, config))
-		if (await exists(path.join(directory, "bartleby.css")))
-			await keepExisting(plan, await planStyles(new Plan(root), directory));
+	for (const directory of await stylesDirectories(root, config))
+		await keepExistingStyles(plan, directory);
 	return plan;
 }
 

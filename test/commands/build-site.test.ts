@@ -86,12 +86,20 @@ const FILES = [
 	"_bartleby/copy-buttons.js",
 	"_bartleby/fonts/Charter-LICENSE.txt",
 	"_bartleby/fonts/Charter-Regular.woff2",
-	"_bartleby/fonts/HankenGrotesk-Italic.woff2",
+	"_bartleby/fonts/HankenGrotesk-Italic-Latin.woff2",
+	"_bartleby/fonts/HankenGrotesk-Italic-LatinExt.woff2",
+	"_bartleby/fonts/HankenGrotesk-Latin.woff2",
+	"_bartleby/fonts/HankenGrotesk-LatinExt.woff2",
 	"_bartleby/fonts/HankenGrotesk-OFL.txt",
-	"_bartleby/fonts/HankenGrotesk.woff2",
-	"_bartleby/fonts/IBMPlexMono-Medium.woff2",
+	"_bartleby/fonts/IBMPlexMono-Medium-Latin1.woff2",
+	"_bartleby/fonts/IBMPlexMono-Medium-Latin2.woff2",
+	"_bartleby/fonts/IBMPlexMono-Medium-Latin3.woff2",
+	"_bartleby/fonts/IBMPlexMono-Medium-Pi.woff2",
 	"_bartleby/fonts/IBMPlexMono-OFL.txt",
-	"_bartleby/fonts/IBMPlexMono-Regular.woff2",
+	"_bartleby/fonts/IBMPlexMono-Regular-Latin1.woff2",
+	"_bartleby/fonts/IBMPlexMono-Regular-Latin2.woff2",
+	"_bartleby/fonts/IBMPlexMono-Regular-Latin3.woff2",
+	"_bartleby/fonts/IBMPlexMono-Regular-Pi.woff2",
 	"favicon.svg",
 	"favicon.png",
 	"apple-touch-icon.png",
@@ -123,12 +131,10 @@ describe("bartleby build site", () => {
 		).toMatchFileSnapshot("../snapshots/site/404.html");
 		expect(await htmlProblems("404.html", notFound)).toEqual([]);
 
-		// Every font fonts.css names is in _site/.
+		// The browser downloads a preloaded font twice if fonts.css has another address for it.
 		const fonts = await read(dir, "_site/_bartleby/fonts.css");
-		const urls = [...fonts.matchAll(/url\("([^"]+)"\)/g)].map((m) => m[1]);
-		expect(urls.length).toBeGreaterThan(0);
-		const built = await snapshotTree(path.join(dir, "_site/_bartleby"));
-		for (const url of urls) expect(built.has(url ?? "")).toBe(true);
+		const preloaded = /rel="preload" href="_bartleby\/([^"]+)"/.exec(html)?.[1];
+		expect(fonts).toContain(`url("${preloaded}")`);
 	});
 
 	it("links the page to its address and its social preview", async () => {
@@ -221,6 +227,7 @@ describe("bartleby build site", () => {
 				`${base}favicon.svg`,
 				`${base}favicon.png`,
 				`${base}apple-touch-icon.png`,
+				`${base}_bartleby/fonts/HankenGrotesk-Latin.woff2`,
 				`${base}_bartleby/fonts.css`,
 				`${base}_bartleby/bartleby.css`,
 				base,

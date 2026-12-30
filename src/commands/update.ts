@@ -26,6 +26,7 @@ import {
 	publishWorkflowRegistries,
 } from "../workflows.js";
 import { registriesValue, warnOtherPublishers } from "./add/github.js";
+import { oldFontsStep } from "./add/styles.js";
 import { missingPageSettings, pageSettings } from "./build/site.js";
 import {
 	planExisting,
@@ -126,6 +127,7 @@ async function updateSteps(
 	const steps: (Step | undefined)[] = [
 		report.updateNext(movedFrom),
 		await lockStep(outcomes, root),
+		await oldFontsStep(outcomes, root),
 	];
 	if (hasPage) steps.push(report.previewPage);
 	steps.push(report.freshCopy);
@@ -136,8 +138,8 @@ async function updateSteps(
  * Moves a project to the running Bartleby: offers the current version of each
  * file it has from Bartleby, sets the range in the Pages workflow, and asks
  * for settings the project needs and hasn't saved. README.md, CHANGELOG.md,
- * site/index.md, and LICENSE are yours, so it never writes them, and it adds
- * no new files.
+ * site/index.md, and LICENSE are yours, so it never writes them. The only new
+ * files it adds are fonts that a project's fonts.css uses.
  */
 export async function updateProject(options: WriteOptions, ctx: Context) {
 	const root = ctx.cwd;
@@ -173,7 +175,8 @@ export async function updateProject(options: WriteOptions, ctx: Context) {
 	if (workflow && !workflow.hasRange)
 		reportNoRange(workflow, range, options.dryRun ?? false, ctx);
 	const changed = outcomes.some(
-		({ status }) => status === "replace" || status === "update",
+		({ status }) =>
+			status === "new" || status === "replace" || status === "update",
 	);
 	if (options.dryRun || !changed) return;
 	printSteps(await updateSteps(root, workflow, hasPage, outcomes), ctx);

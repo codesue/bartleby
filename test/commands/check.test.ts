@@ -657,6 +657,25 @@ keywords = ["web fonts", "css"]
 		expect(result.stdout).toContain("but there's no site/index.md.\n");
 	});
 
+	it("lists a font that's missing, and fonts that fonts.css no longer uses", async () => {
+		const cwd = await tempDir();
+		await cli(["add", "styles"], { cwd });
+		await rm(path.join(cwd, "styles/fonts/HankenGrotesk-Latin.woff2"));
+		await write(cwd, { "styles/fonts/HankenGrotesk.woff2": "old" });
+		const result = await cli(["check"], { cwd });
+		expect(result.code).toBe(0);
+		expect(result.stdout).toBe(
+			[
+				"No problems found.",
+				"",
+				`Differences from Bartleby ${VERSION}:`,
+				"  styles/fonts/HankenGrotesk-Latin.woff2 is missing, and styles/fonts.css uses it. To add it, run bartleby update. [file-diverged]",
+				"  styles/fonts.css no longer uses HankenGrotesk.woff2. If nothing else in this project uses it, delete it from styles/fonts/. [unused-fonts]",
+				"",
+			].join("\n"),
+		);
+	});
+
 	it("stops when the project runs a later Bartleby", async () => {
 		const result = await cli(["check"], { cwd: await project("^99.0.0") });
 		expect(result.code).toBe(1);

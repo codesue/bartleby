@@ -17,6 +17,20 @@ Then link both files in the page's `<head>`, before your own styles:
 
 Replace `styles` with the path from your page to those files, if it's different.
 
+## Load the body font sooner
+
+A browser finds the fonts only after it reads `fonts.css`. To have the page's text in Hanken Grotesk sooner, put this line before the two links:
+
+```html
+<link rel="preload" href="styles/fonts/HankenGrotesk-Latin.woff2" as="font" type="font/woff2" crossorigin>
+```
+
+Keep `crossorigin`, even on your own site. Without it, the browser downloads the font twice.
+
+Don't preload the other fonts. Hanken Grotesk and IBM Plex Mono are split into files by character, so a page downloads only the ones it needs. For example, a page with Polish text also gets `HankenGrotesk-LatinExt.woff2`, and one with a file tree in a code block gets `IBMPlexMono-Regular-Pi.woff2`.
+
+Hanken Grotesk and Charter have no Cyrillic, and neither do the IBM Plex Mono files that Bartleby includes. That text uses the reader's own fonts.
+
 ## What you get without a class
 
 Plain HTML already has Bartleby's look, so start there:

@@ -1,4 +1,6 @@
 import { execFileSync } from "node:child_process";
+import { rm } from "node:fs/promises";
+import path from "node:path";
 import { parse } from "smol-toml";
 import { describe, expect, it } from "vitest";
 import { cli, FakePrompter, snapshotTree, tempDir } from "../helpers.js";
@@ -171,6 +173,54 @@ describe("bartleby update", () => {
 			expect(await snapshotTree(cwd)).toEqual(before);
 		},
 	);
+
+	describe("with the fonts from before 0.4.0", () => {
+		const OLD_CSS = '@font-face { src: url("fonts/HankenGrotesk.woff2"); }\n';
+
+		async function oldStyles() {
+			const cwd = await tempDir();
+			await cli(["add", "styles"], { cwd });
+			await rm(path.join(cwd, "styles/fonts"), { recursive: true });
+			await write(cwd, {
+				"styles/fonts.css": OLD_CSS,
+				"styles/fonts/HankenGrotesk.woff2": "old",
+			});
+			return cwd;
+		}
+
+		it("adds the fonts that the new fonts.css uses, and says how to delete the old ones", async () => {
+			const cwd = await oldStyles();
+			const result = await cli(["update", "--force"], { cwd });
+			expect(result.stdout).toContain(
+				"\n\nBartleby's styles no longer use some of the fonts in this project. If nothing else here uses them, delete them:\n  rm styles/fonts/HankenGrotesk.woff2\n\n",
+			);
+			const css = await read(cwd, "styles/fonts.css");
+			const files = await snapshotTree(path.join(cwd, "styles"));
+			const used = [...css.matchAll(/url\("([^"]+)"\)/g)].map((m) => m[1]);
+			expect(used.length).toBeGreaterThan(0);
+			for (const font of used) expect(files.has(font ?? "")).toBe(true);
+			expect(files.has("fonts/HankenGrotesk.woff2")).toBe(true);
+		});
+
+		it("adds none if you keep your fonts.css", async () => {
+			const cwd = await oldStyles();
+			const before = await snapshotTree(cwd);
+			const dry = await cli(["update", "--dry-run"], {
+				cwd,
+				prompter: new FakePrompter(),
+			});
+			expect(dry.stdout).toContain(
+				"Would write styles/fonts/HankenGrotesk-Latin.woff2 (new, if you replace styles/fonts.css)\n",
+			);
+			const change = /fonts\.css \((adds .*)\)/.exec(dry.stdout)?.[1];
+			const question = `styles/fonts.css already exists. Replacing it ${change}. Replace it?`;
+			const prompter = new FakePrompter({ [question]: "no" });
+			const result = await cli(["update"], { cwd, prompter });
+			expect(prompter.asked).toEqual([question]);
+			expect(result.stdout).not.toContain("woff2");
+			expect(await snapshotTree(cwd)).toEqual(before);
+		});
+	});
 
 	it("stops when the project runs a later Bartleby", async () => {
 		const cwd = await project("^99.0.0");

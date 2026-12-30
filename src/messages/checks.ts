@@ -153,6 +153,25 @@ export const checks = {
 		file,
 		text: `${file} doesn't say which version of Bartleby it runs, so check didn't compare it.`,
 	}),
+	/** A font that isn't there, though `fontsCss` is the same as Bartleby's and uses it. */
+	missingFont: (file: string, fontsCss: string): FileWarning => ({
+		name: "file-diverged",
+		file,
+		text: `${file} is missing, and ${fontsCss} uses it. To add it, run bartleby update.`,
+	}),
+	/** Fonts from an earlier Bartleby. `files` are names in `directory`, such as styles/fonts. */
+	unusedFonts: (
+		directory: string,
+		fontsCss: string,
+		files: string[],
+	): FileWarning => {
+		const them = files.length === 1 ? "it" : "them";
+		return {
+			name: "unused-fonts",
+			file: directory,
+			text: `${fontsCss} no longer uses ${listWords(files)}. If nothing else in this project uses ${them}, delete ${them} from ${directory}/.`,
+		};
+	},
 	emptySections: (file: string, sections: string[]) =>
 		`${file} has nothing under ${listWords(sections, "or")}.`,
 	missingSection: (file: string, heading: string): FileWarning => ({

@@ -9,7 +9,13 @@ import {
 import type { Context } from "../context.js";
 import { measureChange } from "../diff.js";
 import { BartlebyError, ProblemsFoundError } from "../errors.js";
-import { PAGE_FILE, README_FILE, readBytes, readIfExists } from "../files.js";
+import {
+	exists,
+	PAGE_FILE,
+	README_FILE,
+	readBytes,
+	readIfExists,
+} from "../files.js";
 import { pageIgnoredBy } from "../gitignore.js";
 import { compareHeadings } from "../headings.js";
 import {
@@ -35,9 +41,15 @@ import {
 	publishWorkflowRegistries,
 } from "../workflows.js";
 import { pagesWorkflow } from "./add/site.js";
+import { oldFonts } from "./add/styles.js";
 import { missingPageSettings, pageSettings, readSite } from "./build/site.js";
 import { fileDifferences, releaseProblems } from "./drift.js";
-import { planExisting, readWorkflow, type Workflow } from "./existing.js";
+import {
+	planExisting,
+	readWorkflow,
+	stylesDirectories,
+	type Workflow,
+} from "./existing.js";
 
 /** An error that stops another command, as a problem to fix. */
 function asProblem(error: BartlebyError): Problem {
@@ -151,15 +163,48 @@ function differs(existing: Buffer, next: Buffer): boolean {
 	return change === "binary" || change.added > 0 || change.removed > 0;
 }
 
-/** The planned files whose text isn't what's on disk. */
+/** The planned files whose text isn't what's on disk. fontDifferences covers the missing ones. */
 async function differingFiles(plan: Plan): Promise<string[]> {
 	const files: string[] = [];
 	for (const { path: file, contents } of plan.files) {
+		if (!(await exists(file))) continue;
 		const shown = plan.display(file);
 		const existing = await readBytes(file, shown);
 		if (differs(existing, Buffer.from(contents))) files.push(shown);
 	}
 	return files;
+}
+
+/**
+ * The fonts that each fonts.css uses and the project doesn't have, and the ones
+ * from an earlier Bartleby that it no longer uses. A fonts.css that isn't
+ * Bartleby's may use other fonts, so only the second kind counts for it.
+ */
+async function fontDifferences(
+	root: string,
+	config: ProjectConfig,
+	plan: Plan,
+): Promise<FileWarning[]> {
+	const differences: FileWarning[] = [];
+	for (const directory of await stylesDirectories(root, config)) {
+		const file = path.join(directory, "fonts.css");
+		const shown = plan.display(file);
+		const text = await readIfExists(file, shown);
+		if (text === undefined) continue;
+		const planned = plan.files.find((other) => other.path === file);
+		const isOurs =
+			planned && !differs(Buffer.from(text), Buffer.from(planned.contents));
+		if (isOurs)
+			for (const font of plan.files)
+				if (font.kind === "file" && font.neededBy === file)
+					differences.push(checks.missingFont(plan.display(font.path), shown));
+		const unused = await oldFonts(directory, text);
+		if (unused.length === 0) continue;
+		const fonts = plan.display(path.join(directory, "fonts"));
+		const names = unused.map((font) => path.basename(font));
+		differences.push(checks.unusedFonts(fonts, shown, names));
+	}
+	return differences;
 }
 
 /**
@@ -371,6 +416,7 @@ export async function checkProject(ctx: Context) {
 	const readme = await readIfExists(path.join(root, README_FILE), README_FILE);
 	const differences = [
 		...planned.differences,
+		...ignored.keep(await fontDifferences(root, config, plan)),
 		...pages.differences,
 		...ignored.keep(await headingDifferences(root, readme, page, config)),
 	];

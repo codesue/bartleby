@@ -95,7 +95,7 @@ The workflow that `add github` writes links to the [publishing guide](../publish
 
 ## Checking and updating a project
 
-`bartleby check` and `bartleby update` share `src/commands/existing.ts`. It builds the same plans as `add`, then keeps only the files the project already has. It looks for styles in `styles_directory`, and in the directories `add styles` uses by default. It also reads the project's Bartleby version from the Pages workflow, the only place that records it. `update` changes only that version in the workflow, and `check` compares the rest. In both workflows, `keepActionVersions` in `src/workflows.ts` leaves the versions of actions to the project.
+`bartleby check` and `bartleby update` share `src/commands/existing.ts`. It builds the same plans as `add`, then keeps only the files the project already has, and the fonts that its `fonts.css` uses. It looks for styles in `styles_directory`, and in the directories `add styles` uses by default. It also reads the project's Bartleby version from the Pages workflow, the only place that records it. `update` changes only that version in the workflow, and `check` compares the rest. In both workflows, `keepActionVersions` in `src/workflows.ts` leaves the versions of actions to the project.
 
 When you add a command under `add`, add its plan to `existing.ts`, unless it only writes a page for people to edit, as `add docs` does, or a picture that a project may replace with its own, as `add icon` and `add social-preview` do.
 
@@ -104,6 +104,39 @@ For `check`, `src/commands/drift.ts` compares `README.md`, `package.json`, `pypr
 ## Warnings a project can ignore
 
 `src/ignored.ts` has the names a project can put in `ignored_warnings`, and reads the setting. `build site` and `check` pass each named warning through `keep`, which counts the ones to leave out. To give a warning a name, add the name to `src/ignored.ts` and to the [settings guide](../settings.md#ignore-a-warning). [Command rules](cli.md#warnings-a-project-can-ignore) says which warnings get one.
+
+## Fonts
+
+`assets/fonts.css` loads the fonts in `assets/fonts/`. Hanken Grotesk and IBM Plex Mono are split into files by character, so a page downloads only what it needs:
+
+- **Charter** is whole. The WOFF2 file is for pages, and the OTF is for [icons and the social preview](#icons-and-the-social-preview).
+- **Hanken Grotesk** has two files for each style. `Latin` is the one most pages need, so the pages that Bartleby builds preload it. `LatinExt` has every other character in the font.
+- **IBM Plex Mono** uses IBM's own split files, with IBM's names. "Plex" is a reserved font name, so its license doesn't let us split the font ourselves. We leave out Cyrillic, because the other two fonts don't have it. None of IBM's split files have the combining accents, so in Safari, a letter in code that's stored as two characters, such as `a` and `◌̊`, uses the system's font.
+
+`add styles` writes these files into projects, so their names stay the same after 1.0. If you replace a font with one that has another name, add the old name to `OLD_FONTS` in `src/commands/add/styles.ts`. Don't use an old name for a file with fewer characters, because a page in someone's project may link to it.
+
+### Split Hanken Grotesk again
+
+Do this for a new version of the font, or to move a character to the other file. You need [uv](https://docs.astral.sh/uv/).
+
+1. Get the whole font, as WOFF2. For version 3.013, it's in the tag for Bartleby 0.3.2:
+
+   ```sh
+   git show v0.3.2:assets/fonts/HankenGrotesk.woff2 > /tmp/HankenGrotesk.woff2
+   ```
+
+2. Make each file:
+
+   ```sh
+   uvx --from 'fonttools[woff]==4.65.0' pyftsubset /tmp/HankenGrotesk.woff2 \
+     --unicodes='RANGE' --layout-features='*' --name-IDs='*' --notdef-outline \
+     --flavor=woff2 --output-file=assets/fonts/HankenGrotesk-PART.woff2
+   ```
+
+   Replace `PART` with `Latin` or `LatinExt`, and `RANGE` with that file's `unicode-range` from `assets/fonts.css`. For `Latin`, add the accents to the end of the range: `, U+300-304, U+306-30C, U+30F, U+312, U+31B, U+323, U+326-328, U+335-338`. The comment in `fonts.css` says why.
+
+3. Do the same for `HankenGrotesk-Italic`.
+4. Look at a page with Swedish, Polish, and Vietnamese text in Chrome and Safari.
 
 ## Icons and the social preview
 
