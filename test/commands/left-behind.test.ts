@@ -51,8 +51,8 @@ describe("the warning for files with an old value", () => {
 			"add github",
 			["--repository", "https://github.com/you/wick"],
 			[
-				"this file might still have the old repository:",
-				"  site/index.md: change it by hand",
+				"these files might still have the old repository:",
+				"  site/index.md and .github/SECURITY.md: change them by hand",
 			],
 		],
 		[

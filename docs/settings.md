@@ -57,7 +57,7 @@ The files you already have don't change. To update them:
 
 - **README, changelog, and first docs page:** edit them yourself.
 - **Project page:** the title and text are in `site/index.md`, so change them there. For anything else, such as the accent, build the page again.
-- **`RELEASING.md` and the files in `.github/`:** run `bartleby update`.
+- **`RELEASING.md` and the files in `.github/`:** run `bartleby update`. It leaves `SECURITY.md` alone, so if you change `repository`, change the link there yourself.
 - **Icons:** run `bartleby add icon --force`.
 - **Social preview:** if you added one with `bartleby add social-preview`, run that again with `--force`. `bartleby build site` draws its own each time.
 

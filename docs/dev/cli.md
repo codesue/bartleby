@@ -115,13 +115,15 @@ Bartleby asks every question before it writes anything, so canceling leaves the 
 
 `update` follows the same table, with a few limits:
 
-- It never changes `README.md`, `CHANGELOG.md`, `site/index.md`, the docs, or `LICENSE`, even with `--force`.
+- It never changes `README.md`, `CHANGELOG.md`, `SECURITY.md`, `site/index.md`, the docs, or `LICENSE`, even with `--force`.
 - It doesn't add missing files, because you may have removed them on purpose.
 - It doesn't replace favicons or the social preview, because a project may have its own.
 - In `publish.yml`, it keeps the versions of the actions, even with `--force`, because Dependabot moves them. `add github --force` replaces them with Bartleby's.
 - In `pages.yml`, it changes only the version range, and doesn't ask first. `check` says if the rest differs, and `add site` compares it.
 
 `add site` and `init` don't bring back a `pages.yml` that someone deleted, because the site may be on another host. [Where the site is](#where-the-site-is) has the rule.
+
+`add github` and `init` write `.github/SECURITY.md` only if the project has no security policy there, at the top level, or in `docs/`. GitHub shows the one in `.github/` first, so a new one could hide yours. Bartleby never replaces a policy, even with `--force`, and `check` doesn't compare it, because you write part of it.
 
 `new` writes only into a directory that doesn't exist yet or is empty. A directory still counts as empty if it holds only `.git`, as in a clone of an empty repository, or `.DS_Store`. In any other directory, `new` stops and suggests `bartleby init`. And Bartleby never deletes a file.
 
@@ -281,10 +283,11 @@ For the rest of `README.md`, and for `site/index.md`, `check` compares only the 
 - **An `origin` remote:** `new` prints `gh repo edit`, and the other commands print it only when they change one of the settings it uses. It's safe to run again. To change the topics, run `add github` with `--topics`, which also removes the ones you leave out. It finds those by comparing the new topics with the ones saved in `bartleby.toml`, not with GitHub. So if you delete a topic from the file by hand, or don't run the printed command, remove that topic on GitHub yourself.
 - **What the commands set:** the description from `tagline`, the website from `site_url`, and the topics from `topics`. They leave out a setting that isn't saved. When `add readme` changes the tagline of a project with an `origin`, it prints how to set the description.
 - **Topics:** `new`, `init`, and `add github` ask for them once, and an empty answer is saved as `[]`. The question offers the keywords in `package.json` or `pyproject.toml`, in the form GitHub accepts: `Node.js` becomes `node-js`.
+- **Private vulnerability reporting:** a command that writes `SECURITY.md` prints how to turn this on, because the file links to the repository's private report form. GitHub has the form only for public repositories. `check` can't tell whether it's on, because Bartleby never asks GitHub.
 
 An address on GitHub is an error if a name in it has a character that GitHub doesn't allow, such as a semicolon. The names go in commands that people paste, and a shell would read the rest as another command.
 
-A project hosted anywhere else gets no gh commands.
+A project hosted anywhere else gets no gh commands, and no `SECURITY.md`.
 
 ## Where the site is
 

@@ -215,6 +215,11 @@ const samples: Record<string, Sample> = {
 		values: { license: mit },
 		snapshot: "repo/.github/PULL_REQUEST_TEMPLATE-licensed.md",
 	},
+	"security policy": {
+		template: "repo/.github/SECURITY.md.njk",
+		values: { repository: "https://github.com/codesue/bartleby" },
+		snapshot: "repo/.github/SECURITY.md",
+	},
 	"dependabot.yml for npm and PyPI": {
 		template: "repo/.github/dependabot.yml.njk",
 		values: { ecosystems: ecosystems(["npm", "pypi"]) },

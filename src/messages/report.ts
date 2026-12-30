@@ -212,6 +212,13 @@ export const report = {
 				"Before the first release, set up trusted publishing and approval for PyPI. For npm, publish the first version by hand, then do the same:";
 		return { text, link: PUBLISHING_GUIDE };
 	},
+	/** After add github, init, or new writes the security policy, `file`. A new repository is private, and GitHub has the form only for public ones. */
+	reportPrivately: (file: string, repository: string): Step => ({
+		text: `After the repository is public, turn on private vulnerability reporting, so people can use the form that ${file} links to:`,
+		commands: [
+			`gh api -X PUT repos/${repository}/private-vulnerability-reporting`,
+		],
+	}),
 	/** After a command writes the page, or update changes a project that has one. */
 	previewPage: {
 		text: "To preview the page locally, run:",

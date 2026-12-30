@@ -14,6 +14,7 @@ window.BARTLEBY_DEMO = {
 					"Wrote %name%/.github/ISSUE_TEMPLATE/idea.md",
 					"Wrote %name%/.github/PULL_REQUEST_TEMPLATE.md",
 					"Wrote %name%/.github/dependabot.yml",
+					"Wrote %name%/.github/SECURITY.md",
 					"Wrote %name%/.gitignore",
 					"Wrote %name%/bartleby.toml (saves name, tagline, summary, author, author_website, repository, site_url, initial, accent, docs_directory, registries, topics, and version)"
 				],
@@ -28,6 +29,7 @@ window.BARTLEBY_DEMO = {
 					"Would write %name%/.github/ISSUE_TEMPLATE/idea.md (new)",
 					"Would write %name%/.github/PULL_REQUEST_TEMPLATE.md (new)",
 					"Would write %name%/.github/dependabot.yml (new)",
+					"Would write %name%/.github/SECURITY.md (new)",
 					"Would write %name%/.gitignore (new)",
 					"Would write %name%/bartleby.toml (new; saves name, tagline, summary, author, author_website, repository, site_url, initial, accent, docs_directory, registries, topics, and version)"
 				]
@@ -65,6 +67,9 @@ window.BARTLEBY_DEMO = {
 					"",
 					"To change them with the gh CLI instead:",
 					"  https://github.com/codesue/bartleby/blob/main/docs/github-pages.md",
+					"",
+					"After the repository is public, turn on private vulnerability reporting, so people can use the form that .github/SECURITY.md links to:",
+					"  gh api -X PUT repos/codesue/demo/private-vulnerability-reporting",
 					"",
 					"Before you publish the docs, write the first page in docs/index.md. Describe how to install %name% and try it, then list your other pages under Contents.",
 					"",
@@ -124,6 +129,10 @@ window.BARTLEBY_DEMO = {
 					"text": "# Opens pull requests that keep dependencies up to date.\nversion: 2\nupdates:\n  - package-ecosystem: github-actions\n    directory: /\n    schedule:\n      interval: weekly\n"
 				},
 				{
+					"path": ".github/SECURITY.md",
+					"text": "# Security\n\nPlease don't open a public issue for a security problem. [Report it privately on GitHub](https://github.com/codesue/demo/security/advisories/new) instead.\n\nOnly the latest version gets security fixes.\n\n<!-- What counts as a security problem in this project? Say what someone could do that they shouldn't be able to. -->\n"
+				},
+				{
 					"path": ".gitignore",
 					"text": "# The project page, built by bartleby build site.\n_site/\n"
 				},
@@ -148,6 +157,7 @@ window.BARTLEBY_DEMO = {
 					"Wrote %name%/.github/ISSUE_TEMPLATE/idea.md",
 					"Wrote %name%/.github/PULL_REQUEST_TEMPLATE.md",
 					"Wrote %name%/.github/dependabot.yml",
+					"Wrote %name%/.github/SECURITY.md",
 					"Wrote %name%/.gitignore",
 					"Wrote %name%/bartleby.toml (saves name, tagline, summary, author, author_website, repository, site_url, initial, accent, docs_directory, registries, topics, license, and version)"
 				],
@@ -163,6 +173,7 @@ window.BARTLEBY_DEMO = {
 					"Would write %name%/.github/ISSUE_TEMPLATE/idea.md (new)",
 					"Would write %name%/.github/PULL_REQUEST_TEMPLATE.md (new)",
 					"Would write %name%/.github/dependabot.yml (new)",
+					"Would write %name%/.github/SECURITY.md (new)",
 					"Would write %name%/.gitignore (new)",
 					"Would write %name%/bartleby.toml (new; saves name, tagline, summary, author, author_website, repository, site_url, initial, accent, docs_directory, registries, topics, license, and version)"
 				]
@@ -200,6 +211,9 @@ window.BARTLEBY_DEMO = {
 					"",
 					"To change them with the gh CLI instead:",
 					"  https://github.com/codesue/bartleby/blob/main/docs/github-pages.md",
+					"",
+					"After the repository is public, turn on private vulnerability reporting, so people can use the form that .github/SECURITY.md links to:",
+					"  gh api -X PUT repos/codesue/demo/private-vulnerability-reporting",
 					"",
 					"Before you publish the docs, write the first page in docs/index.md. Describe how to install %name% and try it, then list your other pages under Contents.",
 					"",
@@ -261,6 +275,10 @@ window.BARTLEBY_DEMO = {
 				{
 					"path": ".github/dependabot.yml",
 					"text": "# Opens pull requests that keep dependencies up to date.\nversion: 2\nupdates:\n  - package-ecosystem: github-actions\n    directory: /\n    schedule:\n      interval: weekly\n"
+				},
+				{
+					"path": ".github/SECURITY.md",
+					"text": "# Security\n\nPlease don't open a public issue for a security problem. [Report it privately on GitHub](https://github.com/codesue/demo/security/advisories/new) instead.\n\nOnly the latest version gets security fixes.\n\n<!-- What counts as a security problem in this project? Say what someone could do that they shouldn't be able to. -->\n"
 				},
 				{
 					"path": ".gitignore",

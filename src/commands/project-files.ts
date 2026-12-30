@@ -5,7 +5,7 @@ import path from "node:path";
 import { CHANGELOG_FILE } from "../changelog.js";
 import { type ProjectConfig, textSetting } from "../config.js";
 import type { Context } from "../context.js";
-import { PAGE_FILE, README_FILE } from "../files.js";
+import { exists, PAGE_FILE, README_FILE } from "../files.js";
 import { repositoryPage } from "../github.js";
 import { drawIcon, loadCharter } from "../icon.js";
 import { keepYear, type License } from "../license.js";
@@ -35,6 +35,12 @@ export const GITHUB_FILES = [
 	"PULL_REQUEST_TEMPLATE.md",
 	"dependabot.yml",
 ];
+
+/** The security policy that Bartleby writes. */
+export const SECURITY_FILE = ".github/SECURITY.md";
+
+/** Where a project can have its security policy, in the order GitHub looks. */
+const SECURITY_FILES = [SECURITY_FILE, "SECURITY.md", "docs/SECURITY.md"];
 
 /** The icons `add icon` writes. */
 export const ICON_FILES = {
@@ -112,6 +118,42 @@ export async function planGithub(
 			keepActionVersions,
 		);
 	return plan;
+}
+
+/** The security policy that GitHub shows for the project in `root`, or undefined if it has none. */
+export async function securityFile(root: string): Promise<string | undefined> {
+	for (const file of SECURITY_FILES)
+		if (await exists(path.join(root, file))) return file;
+	return undefined;
+}
+
+/** Plans a security policy in `file`, which links to the repository's private report form. */
+export async function planSecurity(
+	plan: Plan,
+	root: string,
+	repository: string,
+	file = SECURITY_FILE,
+): Promise<Plan> {
+	const contents = await render(`repo/${SECURITY_FILE}.njk`, {
+		repository: repositoryPage(repository) ?? repository,
+	});
+	return plan.write(path.join(root, file), contents);
+}
+
+/**
+ * Plans a security policy for a project that has none. It isn't in planGithub,
+ * because people write part of it: check and update would list every one as
+ * different, and --force would replace it. Only a repository on GitHub has the
+ * report form.
+ */
+export async function planNewSecurity(
+	plan: Plan,
+	root: string,
+	repository: string,
+): Promise<Plan> {
+	if (!repositoryPage(repository)) return plan;
+	if (await securityFile(root)) return plan;
+	return planSecurity(plan, root, repository);
 }
 
 /**

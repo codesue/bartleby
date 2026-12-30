@@ -180,7 +180,7 @@ export const help = {
 		},
 		github: {
 			description:
-				"Add .github/: issue templates, a pull request template, dependabot.yml, and a workflow that publishes to the registries when you push a version tag. Prints the gh commands that create the repository, or set its description, website, and topics, and never runs them.",
+				"Add .github/: issue templates, a pull request template, SECURITY.md, dependabot.yml, and a workflow that publishes to the registries when you push a version tag. Prints the gh commands that create the repository, or set its description, website, and topics, and never runs them.",
 			repository:
 				"The project's repository, such as https://github.com/you/project. The gh commands Bartleby prints use it.",
 			topics:

@@ -40,6 +40,7 @@ const FILES = [
 	".github/ISSUE_TEMPLATE/idea.md",
 	".github/PULL_REQUEST_TEMPLATE.md",
 	".github/dependabot.yml",
+	".github/SECURITY.md",
 ];
 
 describe("bartleby new", () => {
@@ -87,6 +88,9 @@ describe("bartleby new", () => {
 				"",
 				"To change them with the gh CLI instead:",
 				"  https://github.com/codesue/bartleby/blob/main/docs/github-pages.md",
+				"",
+				"After the repository is public, turn on private vulnerability reporting, so people can use the form that .github/SECURITY.md links to:",
+				"  gh api -X PUT repos/codesue/demo/private-vulnerability-reporting",
 				"",
 				"Before you publish the docs, write the first page in docs/index.md. Describe how to install Demo and try it, then list your other pages under Contents.",
 				"",

@@ -4,7 +4,7 @@ import path from "node:path";
 import { parse } from "smol-toml";
 import { describe, expect, it } from "vitest";
 import { cli, FakePrompter, tempDir } from "../helpers.js";
-import { write } from "../project.js";
+import { project, write } from "../project.js";
 
 const read = (dir: string, file: string) =>
 	readFile(path.join(dir, file), "utf8");
@@ -40,6 +40,7 @@ describe("bartleby add github", () => {
 				"Wrote .github/PULL_REQUEST_TEMPLATE.md",
 				"Wrote .github/dependabot.yml",
 				"Wrote .github/workflows/publish.yml",
+				"Wrote .github/SECURITY.md",
 				"Wrote bartleby.toml (saves repository and registries)",
 				"",
 				"Next, start a git repository:",
@@ -60,6 +61,9 @@ describe("bartleby add github", () => {
 				"",
 				"To learn more about locking actions:",
 				"  https://github.com/codesue/bartleby/blob/main/docs/locking-actions.md",
+				"",
+				"After the repository is public, turn on private vulnerability reporting, so people can use the form that .github/SECURITY.md links to:",
+				"  gh api -X PUT repos/codesue/demo/private-vulnerability-reporting",
 				"",
 				"npm can't trust a workflow until the package exists, so publish the first version by hand. Then set up trusted publishing and approval:",
 				"  https://github.com/codesue/bartleby/blob/main/docs/publishing.md",
@@ -315,6 +319,35 @@ describe("bartleby add github", () => {
 		});
 	});
 
+	it.each([".github/SECURITY.md", "SECURITY.md", "docs/SECURITY.md"])(
+		"leaves the project's own %s alone, even with --force",
+		async (file) => {
+			const dir = await tempDir();
+			await write(dir, { [file]: "Write to me.\n" });
+			const result = await cli([...ADD, "--force"], { cwd: dir });
+			expect(result.stdout).not.toContain("SECURITY.md");
+			expect(result.stdout).not.toContain("private-vulnerability-reporting");
+			expect(await read(dir, file)).toBe("Write to me.\n");
+			if (file !== ".github/SECURITY.md")
+				await expect(read(dir, ".github/SECURITY.md")).rejects.toThrow(
+					/ENOENT/,
+				);
+		},
+	);
+
+	it("writes a security policy that check and update leave alone", async () => {
+		const cwd = await project();
+		const policy = await read(cwd, ".github/SECURITY.md");
+		expect(policy).toContain(
+			"(https://github.com/codesue/demo/security/advisories/new)",
+		);
+		await write(cwd, { ".github/SECURITY.md": `${policy}Mine.\n` });
+		const check = await cli(["check"], { cwd });
+		expect(check.stdout).not.toContain("SECURITY.md");
+		await cli(["update", "--force"], { cwd });
+		expect(await read(cwd, ".github/SECURITY.md")).toContain("Mine.");
+	});
+
 	it("stops on a repository whose name would run as a command", async () => {
 		const address = "https://github.com/codesue/demo;ls";
 		const rule =
@@ -352,6 +385,7 @@ describe("bartleby add github", () => {
 		const result = await cli(args, { cwd: dir });
 		expect(result.code).toBe(0);
 		expect(result.stdout).not.toMatch(/^ {2}gh /m);
+		expect(result.stdout).not.toContain("SECURITY.md");
 	});
 
 	it.each([

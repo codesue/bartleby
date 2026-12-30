@@ -31,8 +31,11 @@ import {
 	planIcon,
 	planPage,
 	planReadme,
+	planSecurity,
 	planSocialPreview,
 	RELEASING_FILE,
+	SECURITY_FILE,
+	securityFile,
 } from "./project-files.js";
 
 /** The files that a change leaves with an old value. */
@@ -71,6 +74,8 @@ async function planEverything(
 	await planPage(plan, root, { ...readme, repository: text("repository") });
 	await planDocs(plan, root, { directory: docsDirectory(config), ...readme });
 	await planGithub(plan, root, registries, license);
+	const security = await securityFile(root);
+	await planSecurity(plan, root, text("repository"), security);
 
 	const accent = resolveAccent(text("accent"), await accentTones());
 	if (!accent) return plan;
@@ -166,6 +171,8 @@ function fixFor(root: string, file: string): LeftBehindFix {
 	if (name === SOCIAL_PREVIEW.file) return "socialPreview";
 	if (Object.values<string>(ICON_FILES).includes(name)) return "icon";
 	if (name === RELEASING_FILE) return "update";
+	// People write part of the security policy, so update leaves it alone.
+	if (name === path.basename(SECURITY_FILE)) return "byHand";
 	if (isInside(path.join(root, ".github"), file)) return "update";
 	return "byHand";
 }

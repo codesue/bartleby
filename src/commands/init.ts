@@ -71,6 +71,7 @@ import {
 	planChangelog,
 	planDocs,
 	planGithub,
+	planNewSecurity,
 	planReadme,
 	RELEASING_FILE,
 } from "./project-files.js";
@@ -78,6 +79,7 @@ import {
 	detailsStep,
 	existingProjectSteps,
 	type RepositoryDetails,
+	reportingStep,
 	repositoryDetails,
 } from "./repository.js";
 
@@ -529,8 +531,10 @@ async function planInit(
 		await planLicense(plan, root, licenses.toWrite, settings.author ?? "", ctx);
 	if (site) await planSite(plan, root, site, leavesOutWorkflow);
 	if (docs) await planDocs(plan, root, docs);
-	if (chosen.includes("github"))
+	if (chosen.includes("github")) {
 		await planGithub(plan, root, registries, license);
+		await planNewSecurity(plan, root, settings.repository ?? "");
+	}
 	if (site) await planSiteIgnore(plan, root);
 	return plan;
 }
@@ -575,6 +579,7 @@ async function initSteps(
 		);
 	else if (isOnGithub) steps.push(await lockStep(outcomes, root));
 	if (site && leavesOut) steps.push(restoreStep(site.repository));
+	if (github) steps.push(reportingStep(github, outcomes, root));
 	if (chosen.includes("github") && wroteNewPublishWorkflow(outcomes, root))
 		steps.push(report.publishNext(registries));
 	const isFirst = !steps.some(Boolean);

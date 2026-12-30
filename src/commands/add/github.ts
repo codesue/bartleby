@@ -29,8 +29,12 @@ import { parseTopics, topicsValue } from "../../topics.js";
 import { otherPublishers, PUBLISH_WORKFLOW } from "../../workflows.js";
 import { changeSettings } from "../change-settings.js";
 import { lockStep } from "../lock.js";
-import { planGithub } from "../project-files.js";
-import { existingProjectSteps, repositoryDetails } from "../repository.js";
+import { planGithub, planNewSecurity } from "../project-files.js";
+import {
+	existingProjectSteps,
+	reportingStep,
+	repositoryDetails,
+} from "../repository.js";
 
 export interface AddGithubOptions extends WriteOptions {
 	repository?: string;
@@ -98,7 +102,8 @@ export function wroteNewPublishWorkflow(
 
 /**
  * Writes .github/ and saves the repository, registries, and topics in
- * bartleby.toml. Warns about any other workflow that publishes to the same
+ * bartleby.toml. Leaves out the security policy if the project has one, or
+ * isn't on GitHub. Warns about any other workflow that publishes to the same
  * registries. Prints how to create the GitHub repository, or set its details.
  */
 export async function addGithub(options: AddGithubOptions, ctx: Context) {
@@ -132,13 +137,13 @@ export async function addGithub(options: AddGithubOptions, ctx: Context) {
 	const { outcomes, changed } = await changeSettings(
 		config,
 		values,
-		async (from, quiet) =>
-			planGithub(
-				new Plan(ctx.cwd),
-				ctx.cwd,
-				await registriesValue(undefined, from, ctx.cwd, quiet),
-				license,
-			),
+		async (from, quiet) => {
+			const plan = new Plan(ctx.cwd);
+			const saved = await registriesValue(undefined, from, ctx.cwd, quiet);
+			await planGithub(plan, ctx.cwd, saved, license);
+			const address = textSetting(from, "repository") ?? "";
+			return planNewSecurity(plan, ctx.cwd, address);
+		},
 		options,
 		ctx,
 	);
@@ -149,6 +154,7 @@ export async function addGithub(options: AddGithubOptions, ctx: Context) {
 		steps.push(
 			...(await existingProjectSteps(github, changed, ctx.cwd)),
 			await lockStep(outcomes, ctx.cwd),
+			reportingStep(github, outcomes, ctx.cwd),
 		);
 	if (wroteNewPublishWorkflow(outcomes, ctx.cwd))
 		steps.push(report.publishNext(registries));

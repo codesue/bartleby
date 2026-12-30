@@ -47,12 +47,14 @@ import {
 	planChangelog,
 	planDocs,
 	planGithub,
+	planNewSecurity,
 	planReadme,
 } from "./project-files.js";
 import {
 	createStep,
 	describeStep,
 	type RepositoryDetails,
+	reportingStep,
 	repositoryDetails,
 } from "./repository.js";
 
@@ -200,6 +202,7 @@ export async function newProject(
 	await planDocs(plan, root, docs);
 	await planSite(plan, root, site);
 	await planGithub(plan, root, registries, license);
+	await planNewSecurity(plan, root, site.repository);
 	plan.write(
 		path.join(root, ".gitignore"),
 		await render("repo/.gitignore.njk", {}),
@@ -236,6 +239,7 @@ export async function newProject(
 			root,
 		)),
 	);
+	if (github) steps.push(reportingStep(github, outcomes, root));
 	// The directory was empty, so there's no package.json yet.
 	if (registries.includes("npm")) steps.push(report.packageNext(FIRST_VERSION));
 	if (registries.length > 0) steps.push(report.publishNext(registries));

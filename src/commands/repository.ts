@@ -3,6 +3,7 @@
 // origin remote, or else set its description, website, and topics. add readme
 // and add social-preview print how to set only what they change. Bartleby asks git, not GitHub, whether
 // there's a repository, so it needs no network.
+import path from "node:path";
 import {
 	listSetting,
 	type ProjectConfig,
@@ -14,9 +15,11 @@ import { readGit } from "../git.js";
 import { repositoryName } from "../github.js";
 import { savedAddress } from "../inputs.js";
 import { report } from "../messages.js";
+import { type Outcome, wroteNewFile } from "../plan.js";
 import { shellQuote } from "../shell.js";
 import type { Step } from "../steps.js";
 import { isTopic, savedTopics } from "../topics.js";
+import { SECURITY_FILE } from "./project-files.js";
 
 /** What a project's GitHub repository should say. */
 export interface RepositoryDetails {
@@ -144,6 +147,20 @@ export async function existingProjectSteps(
 	if (!git.origin) return [createStep(details, "commit")];
 	if (!DETAILS.some((key) => changed.includes(key))) return [];
 	return [describeStep(details, "Next")];
+}
+
+/**
+ * How to turn on private vulnerability reporting, when the plan wrote a
+ * security policy where there was none. The policy links to the report form,
+ * which GitHub has only with that setting on.
+ */
+export function reportingStep(
+	{ name }: RepositoryDetails,
+	outcomes: Outcome[],
+	root: string,
+): Step | undefined {
+	if (!wroteNewFile(outcomes, path.join(root, SECURITY_FILE))) return undefined;
+	return report.reportPrivately(SECURITY_FILE, name);
 }
 
 /**

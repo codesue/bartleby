@@ -24,7 +24,7 @@ export const questions = {
 		changelog: { label: "Changelog", hint: "CHANGELOG.md and RELEASING.md" },
 		github: {
 			label: "GitHub files",
-			hint: "Issue and pull request templates, dependabot.yml, and a publish workflow",
+			hint: "Issue and pull request templates, SECURITY.md, dependabot.yml, and a publish workflow",
 		},
 		site: {
 			label: "Project page",

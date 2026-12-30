@@ -26,7 +26,7 @@ bartleby add readme                   # add README.md
 bartleby add icon                     # add favicon.svg, favicon.png, and apple-touch-icon.png
 bartleby add social-preview           # add social-preview.png, for a site that Bartleby doesn't build
 bartleby add changelog                # add CHANGELOG.md and RELEASING.md
-bartleby add github                   # add issue and pull request templates, dependabot.yml, and publish.yml
+bartleby add github                   # add issue and pull request templates, SECURITY.md, dependabot.yml, and publish.yml
 bartleby add site                     # add site/index.md and a GitHub Pages workflow
 bartleby add docs                     # add docs/index.md, and a project page if you don't have one
 bartleby build site                   # build the project page and docs into _site/
