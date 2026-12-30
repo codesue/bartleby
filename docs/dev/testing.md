@@ -43,6 +43,7 @@ The tests in `test/website/` keep Bartleby's page, docs, demo, and README in ste
 - **`page.test.ts`** fails when Bartleby's page is missing an element that `site/demo.js` looks up, when its list of commands or accents is missing one, or when a link in the page or the docs it builds is broken.
 - **`demo-data.test.ts`** fails when the demo no longer matches what `new` and `add icon` print and write. Run `npm run demo:record` to rerecord it.
 - **`docs-index.test.ts`** checks that every command named in `docs/index.md` exists. The page doesn't have to list every command.
+- **`guide-links.test.ts`** fails when a link to a guide, in what Bartleby prints or writes, leads to a guide or section that doesn't exist. It also fails when the link goes to GitHub and the guide is on the docs site.
 - **`readme.test.ts`** checks that the README's Usage block lists every command, with the arguments its help shows.
 - **`settings.test.ts`** checks that the settings guide lists every setting, and every warning you can ignore.
 - **`styles.test.ts`** checks that the styles guide lists every class, custom property, and data attribute in `bartleby.css`.

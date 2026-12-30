@@ -8,7 +8,7 @@
 # plans, so from a private one, the release goes to PyPI without approval.
 # Set up trusted publishing and approval, before the first release for PyPI and
 # after it for npm:
-# https://github.com/codesue/bartleby/blob/main/docs/publishing.md
+# https://codesue.github.io/bartleby/docs/publishing/
 name: Publish
 
 on:

@@ -15,6 +15,7 @@ export { report } from "./messages/report.js";
 export {
 	type Change,
 	listWords,
+	SETTINGS_GUIDE,
 	TAGLINE_LENGTH,
 	tagline,
 	webAddress,

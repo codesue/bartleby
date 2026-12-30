@@ -12,7 +12,7 @@ accent = "moss"
 `;
 
 const NEXT =
-	"\nNext, add the picture to the <head> of your pages. The guide has the tags:\n  https://github.com/codesue/bartleby/blob/main/docs/identity.md#the-social-preview\n";
+	"\nNext, add the picture to the <head> of your pages. The guide has the tags:\n  https://codesue.github.io/bartleby/docs/identity/#the-social-preview\n";
 
 const add = ["add", "social-preview"];
 

@@ -14,13 +14,13 @@ To publish when you push a version tag, the project needs `.github/workflows/pub
 bartleby add github
 ```
 
-Then set up trusted publishing and approval for PyPI. [Set up publishing to npm and PyPI](https://github.com/codesue/bartleby/blob/main/docs/publishing.md) has the steps.
+Then set up trusted publishing and approval for PyPI. [Set up publishing to npm and PyPI](https://codesue.github.io/bartleby/docs/publishing/) has the steps.
 
 npm can't trust a workflow until the package exists, so we publish the first version to npm by hand. `bartleby release` prints the command. Pushing the tag still starts the workflow, and its npm job fails for that version.
 
 ## After the first release
 
-Before the next release, set up trusted publishing and approval for npm. [Set up publishing to npm and PyPI](https://github.com/codesue/bartleby/blob/main/docs/publishing.md#set-up-npm) has the steps.
+Before the next release, set up trusted publishing and approval for npm. [Set up publishing to npm and PyPI](https://codesue.github.io/bartleby/docs/publishing/#set-up-npm) has the steps.
 
 ## List what changed
 
@@ -125,6 +125,6 @@ Then release 0.1.1 from [Set the version](#set-the-version), and bring it into m
 
 If the Pages workflow publishes the project's page, pushing a version tag publishes it. To publish a page fix between releases, cherry-pick it onto the release branch. Then run the Pages workflow from the Actions tab, and choose the release branch. Don't run it from main: main's page would show the next dev version.
 
-Before the first time, in the repository's Settings, under Environments, open github-pages and add a branch rule for `release/*`. To add it from the command line instead, see [Set up GitHub Pages with the gh CLI](https://github.com/codesue/bartleby/blob/main/docs/github-pages.md).
+Before the first time, in the repository's Settings, under Environments, open github-pages and add a branch rule for `release/*`. To add it from the command line instead, see [Set up GitHub Pages with the gh CLI](https://codesue.github.io/bartleby/docs/github-pages/).
 
 If the site is on another host, pushing a tag doesn't publish it. [Publish the site on another host](https://github.com/codesue/bartleby/blob/main/docs/dev/other-hosts.md) has the steps.

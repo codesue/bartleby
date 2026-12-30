@@ -4,7 +4,7 @@
 # npm can't trust a workflow until the package exists, so publish the first
 # version by hand. This workflow's npm job fails for that version.
 # After the first release, set up trusted publishing and approval:
-# https://github.com/codesue/bartleby/blob/main/docs/publishing.md
+# https://codesue.github.io/bartleby/docs/publishing/
 name: Publish
 
 on:

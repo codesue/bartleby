@@ -82,9 +82,9 @@ The rest are only for Bartleby:
 - `docs/` holds Bartleby's docs, including these guides. `docs/index.md` is the first page of its docs site, and lists the pages for people who use Bartleby.
 - `test/` holds the tests. `test/website/` checks Bartleby's website and README. The other tests check what affects every project, with snapshots of every template in `test/snapshots/`.
 
-Don't rename or move a guide in `docs/` that people use. Bartleby's messages, the files it writes, and `bartleby.css` link to some of them on GitHub, and a new `bartleby.toml` links to the settings guide on Bartleby's site, so the links in people's projects would break.
+Don't rename or move a guide in `docs/` that people use. Bartleby's messages, the files it writes, and `bartleby.css` link to some of them on Bartleby's docs site, so the links in people's projects would break.
 
-The npm package ships `dist/`, `assets/`, and `templates/`. It leaves out `docs/`, `site/`, and `test/`, so the steps that Bartleby prints link to the guides on GitHub.
+The npm package ships `dist/`, `assets/`, and `templates/`. It leaves out `docs/`, `site/`, and `test/`, so the steps that Bartleby prints link to the guides on the docs site. The site has the guides for the latest release, while main can have changes that nobody can use yet. The guides in `docs/dev/` aren't on the site, so link to those on GitHub.
 
 ## Ground rules
 

@@ -4,7 +4,7 @@ import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { parse, stringify, TomlError } from "smol-toml";
 import { readIfExists } from "./files.js";
-import { errors } from "./messages.js";
+import { errors, SETTINGS_GUIDE } from "./messages.js";
 
 export const CONFIG_FILE = "bartleby.toml";
 
@@ -15,7 +15,7 @@ export const CONFIG_FILE = "bartleby.toml";
 const HEADER = `# Bartleby's settings for this project. Commands read their defaults from here.
 # Other files repeat some of these values, such as the README, icons, and social preview.
 # To change a setting everywhere, follow the steps in
-# https://codesue.github.io/bartleby/docs/settings/#change-a-setting
+# ${SETTINGS_GUIDE}#change-a-setting
 # Then check the project:
 #   npx @codesue/bartleby check
 

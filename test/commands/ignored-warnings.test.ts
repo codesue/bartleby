@@ -142,7 +142,7 @@ describe("ignored_warnings", () => {
 		["low-contrast:site/", "Did you mean low-contrast?"],
 		[
 			"broken-link",
-			"To see the ones you can, go to https://github.com/codesue/bartleby/blob/main/docs/settings.md#ignore-a-warning",
+			"To see the ones you can, go to https://codesue.github.io/bartleby/docs/settings/#ignore-a-warning",
 		],
 	])("warns about %s, and goes on", async (item, advice) => {
 		const cwd = await project([item], { "docs/a.md": "# A\n" });

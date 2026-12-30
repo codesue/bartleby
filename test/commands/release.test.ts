@@ -756,7 +756,7 @@ describe("bartleby release", () => {
 				];
 				const trust = [
 					"If npm doesn't trust the workflow yet, set up trusted publishing and approval before the next release:",
-					"  https://github.com/codesue/bartleby/blob/main/docs/publishing.md",
+					"  https://codesue.github.io/bartleby/docs/publishing/",
 				];
 				expect(stdout).toContain(`\n${publish.join("\n")}\n${pypi}`);
 				expect(stdout).toContain(

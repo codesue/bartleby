@@ -41,7 +41,7 @@ describe("bartleby add docs", () => {
 				"Next, write the first page in docs/index.md. Describe how to install Lantern and try it, then list your other pages under Contents.",
 				"",
 				"To learn more about writing docs:",
-				"  https://github.com/codesue/bartleby/blob/main/docs/docs-site.md",
+				"  https://codesue.github.io/bartleby/docs/docs-site/",
 				"",
 				"To link to the docs from the project page, add a Docs section to site/index.md, or remove the comment marks around the one that's there:",
 				"  ## Docs",

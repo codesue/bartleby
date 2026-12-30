@@ -4,7 +4,7 @@
 # required reviewers only for public repositories on its Free, Pro, and Team
 # plans, so from a private one, the release goes to PyPI without approval.
 # Before the first release, set up trusted publishing and approval:
-# https://github.com/codesue/bartleby/blob/main/docs/publishing.md
+# https://codesue.github.io/bartleby/docs/publishing/
 name: Publish
 
 on:

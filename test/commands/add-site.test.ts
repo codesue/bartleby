@@ -61,7 +61,7 @@ describe("bartleby add site", () => {
 				'  git commit -m "chore: lock the actions"',
 				"",
 				"To learn more about locking actions:",
-				"  https://github.com/codesue/bartleby/blob/main/docs/locking-actions.md",
+				"  https://codesue.github.io/bartleby/docs/locking-actions/",
 				"",
 				"If the site will be on GitHub Pages, change these in the repository's Settings before you publish it:",
 				"  Under Pages, set Source to GitHub Actions.",
@@ -69,7 +69,7 @@ describe("bartleby add site", () => {
 				"  In github-pages, also add a branch rule for release/*, so you can republish the page from a release branch.",
 				"",
 				"To change them with the gh CLI instead:",
-				"  https://github.com/codesue/bartleby/blob/main/docs/github-pages.md",
+				"  https://codesue.github.io/bartleby/docs/github-pages/",
 				"",
 				"To preview the page locally, run:",
 				"  bartleby build site",
@@ -189,7 +189,7 @@ describe("bartleby add site", () => {
 		const move = async (address: string) =>
 			(await cli(["add", "site", "--site-url", address], { cwd: dir })).stdout;
 		const setDomain =
-			"If the site is still on GitHub Pages, open Pages in the repository's Settings and set Custom domain to demo.example.com. Do this before you change the domain's DNS records. To use the gh CLI instead:\n  https://github.com/codesue/bartleby/blob/main/docs/github-pages.md#optional-use-your-own-domain\n";
+			"If the site is still on GitHub Pages, open Pages in the repository's Settings and set Custom domain to demo.example.com. Do this before you change the domain's DNS records. To use the gh CLI instead:\n  https://codesue.github.io/bartleby/docs/github-pages/#optional-use-your-own-domain\n";
 		const moving = `If the site is moving to another host, delete ${PAGES}. To publish the site there:\n  https://github.com/codesue/bartleby/blob/main/docs/dev/other-hosts.md\n`;
 		const unlock =
 			"Then remove the workflow from .github/workflows/actions.lock:\n  gh actions-lock\n";

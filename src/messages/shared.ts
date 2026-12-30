@@ -6,12 +6,15 @@ export const tagline = "A copy clerk for your projects.";
 export const TAGLINE_LENGTH = 100;
 
 export const REPOSITORY = "https://github.com/codesue/bartleby";
-export const PAGES_GUIDE = `${REPOSITORY}/blob/main/docs/github-pages.md`;
-export const DOCS_GUIDE = `${REPOSITORY}/blob/main/docs/docs-site.md`;
-export const PUBLISHING_GUIDE = `${REPOSITORY}/blob/main/docs/publishing.md`;
-export const LOCKING_GUIDE = `${REPOSITORY}/blob/main/docs/locking-actions.md`;
-export const SETTINGS_GUIDE = `${REPOSITORY}/blob/main/docs/settings.md`;
-export const SOCIAL_PREVIEW_GUIDE = `${REPOSITORY}/blob/main/docs/identity.md#the-social-preview`;
+/** Bartleby's docs site. A guide's address there is its file name, without .md. */
+const DOCS_SITE = "https://codesue.github.io/bartleby/docs";
+export const PAGES_GUIDE = `${DOCS_SITE}/github-pages/`;
+export const DOCS_GUIDE = `${DOCS_SITE}/docs-site/`;
+export const PUBLISHING_GUIDE = `${DOCS_SITE}/publishing/`;
+export const LOCKING_GUIDE = `${DOCS_SITE}/locking-actions/`;
+export const SETTINGS_GUIDE = `${DOCS_SITE}/settings/`;
+export const SOCIAL_PREVIEW_GUIDE = `${DOCS_SITE}/identity/#the-social-preview`;
+/** On GitHub, because the guides in docs/dev/ aren't on the docs site. */
 export const OTHER_HOSTS_GUIDE = `${REPOSITORY}/blob/main/docs/dev/other-hosts.md`;
 
 /** In update's help, and after it changes a project. */

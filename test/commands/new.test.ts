@@ -79,7 +79,7 @@ describe("bartleby new", () => {
 				'  git commit -m "chore: lock the actions"',
 				"",
 				"To learn more about locking actions:",
-				"  https://github.com/codesue/bartleby/blob/main/docs/locking-actions.md",
+				"  https://codesue.github.io/bartleby/docs/locking-actions/",
 				"",
 				"If the site will be on GitHub Pages, change these in the repository's Settings before you publish it:",
 				"  Under Pages, set Source to GitHub Actions.",
@@ -87,7 +87,7 @@ describe("bartleby new", () => {
 				"  In github-pages, also add a branch rule for release/*, so you can republish the page from a release branch.",
 				"",
 				"To change them with the gh CLI instead:",
-				"  https://github.com/codesue/bartleby/blob/main/docs/github-pages.md",
+				"  https://codesue.github.io/bartleby/docs/github-pages/",
 				"",
 				"After the repository is public, turn on private vulnerability reporting, so people can use the form that .github/SECURITY.md links to:",
 				"  gh api -X PUT repos/codesue/demo/private-vulnerability-reporting",
@@ -95,7 +95,7 @@ describe("bartleby new", () => {
 				"Before you publish the docs, write the first page in docs/index.md. Describe how to install Demo and try it, then list your other pages under Contents.",
 				"",
 				"To learn more about writing docs:",
-				"  https://github.com/codesue/bartleby/blob/main/docs/docs-site.md",
+				"  https://codesue.github.io/bartleby/docs/docs-site/",
 				"",
 				"To link to the docs from the project page, add a Docs section to site/index.md, or remove the comment marks around the one that's there:",
 				"  ## Docs",
@@ -147,7 +147,7 @@ describe("bartleby new", () => {
 			"Wrote demo/.github/workflows/publish.yml\n",
 		);
 		expect(result.stdout).toContain(
-			"\n\nBefore the first release, set up trusted publishing and approval for PyPI. For npm, publish the first version by hand, then do the same:\n  https://github.com/codesue/bartleby/blob/main/docs/publishing.md\n\n",
+			"\n\nBefore the first release, set up trusted publishing and approval for PyPI. For npm, publish the first version by hand, then do the same:\n  https://codesue.github.io/bartleby/docs/publishing/\n\n",
 		);
 		const workflow = await read(
 			path.join(dir, "demo"),
