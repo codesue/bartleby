@@ -98,7 +98,7 @@ describe("Plan", () => {
 		);
 	});
 
-	it("with --dry-run in a terminal, says it would ask, and asks nothing", async () => {
+	it("with --dry-run in a terminal, reports that it would ask, and asks nothing", async () => {
 		const dir = await tempDir();
 		await writeFile(path.join(dir, "old.txt"), "old");
 		const { ctx, lines, prompter } = context(dir, new FakePrompter());

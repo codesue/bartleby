@@ -105,7 +105,7 @@ async function updateRegistries(
 	return { registries: answered, answered };
 }
 
-/** Says that the Pages workflow stays as it is, because it runs a version or a tag instead of a range. */
+/** Reports that the Pages workflow stays as it is, because it runs a version or a tag instead of a range. */
 function reportNoRange(
 	{ runs }: Workflow,
 	range: string,

@@ -7,7 +7,7 @@ import { project, RANGE, read, WORKFLOW, write } from "../project.js";
 
 const VERSION = packageVersion();
 
-/** What check says about a new project's README, page, and docs, which start with empty sections. */
+/** What check prints about a new project's README, page, and docs, which start with empty sections. */
 const UNWRITTEN = [
 	"Still to write:",
 	"  README.md has nothing under Install or Usage.",
@@ -37,7 +37,7 @@ describe("bartleby check", () => {
 		expect((await cli(["check"], { cwd })).stdout).toBe(`${matches}\n`);
 	});
 
-	it("says when a project has no files to compare", async () => {
+	it("reports when a project has no files to compare", async () => {
 		const cwd = await tempDir();
 		await write(cwd, { "bartleby.toml": 'name = "Demo"\n' });
 		expect(await cli(["check"], { cwd })).toEqual({
@@ -115,7 +115,7 @@ describe("bartleby check", () => {
 		);
 	});
 
-	it("says how to compare a Pages workflow that isn't Bartleby's", async () => {
+	it("prints how to compare a Pages workflow that isn't Bartleby's", async () => {
 		const cwd = await project("^0.1.0");
 		const workflow = await read(cwd, WORKFLOW);
 		await write(cwd, {
@@ -182,7 +182,7 @@ describe("bartleby check", () => {
 	it("compares the rest of a Pages workflow that stays on one version", async () => {
 		const cwd = await project();
 		const workflow = await read(cwd, WORKFLOW);
-		// Only the command, as docs/stability.md says, and not the comment at the top.
+		// Only the command, as in docs/stability.md, and not the comment at the top.
 		await write(cwd, {
 			[WORKFLOW]: workflow.replace(`bartleby@${RANGE}`, `bartleby@${VERSION}`),
 		});
@@ -195,7 +195,7 @@ describe("bartleby check", () => {
 		["npm run site", "doesn't run Bartleby itself"],
 		["npx bartleby build site", "doesn't set the version of Bartleby it runs"],
 	])(
-		"says it didn't compare a Pages workflow that runs %s",
+		"reports that it didn't compare a Pages workflow that runs %s",
 		async (command, reason) => {
 			const cwd = await project();
 			const workflow = await read(cwd, WORKFLOW);
@@ -681,7 +681,7 @@ keywords = ["web fonts", "css"]
 		);
 	});
 
-	it("explains a directory with nothing to check", async () => {
+	it("reports a directory with nothing to check", async () => {
 		const cwd = await tempDir();
 		await write(cwd, { "README.md": "# Mine\n" });
 		const result = await cli(["check"], { cwd });

@@ -137,7 +137,7 @@ describe("bartleby new", () => {
 		);
 	});
 
-	it("with registries, writes the publish workflow and says how to set it up", async () => {
+	it("with registries, writes the publish workflow and prints how to set it up", async () => {
 		const dir = await tempDir();
 		const result = await cli(
 			["new", "demo", ...flags, "--registries", "npm,pypi"],
@@ -157,7 +157,7 @@ describe("bartleby new", () => {
 		expect(workflow).toContain("pypa/gh-action-pypi-publish");
 	});
 
-	it("says to make a package.json for npm, which publish.yml needs", async () => {
+	it("prints a step to make a package.json for npm, which publish.yml needs", async () => {
 		const dir = await tempDir();
 		const stepsFor = async (registries: string) => {
 			const args = ["new", registries, ...flags, "--registries", registries];

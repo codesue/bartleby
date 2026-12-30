@@ -92,7 +92,7 @@ describe("bartleby add github", () => {
 		);
 	});
 
-	it("says how to set up publishing only when the workflow is new", async () => {
+	it("prints how to set up publishing only when the workflow is new", async () => {
 		const dir = await tempDir();
 		const first = await cli([...ADD, "--registries", "pypi"], { cwd: dir });
 		expect(first.stdout).toContain(
@@ -205,7 +205,7 @@ describe("bartleby add github", () => {
 		expect(await ecosystems(dir)).toEqual(["github-actions"]);
 	});
 
-	it("explains a package.json it can't read", async () => {
+	it("reports a package.json it can't read", async () => {
 		const dir = await tempDir();
 		await writeFile(path.join(dir, "package.json"), "{ nope");
 		const result = await cli(ADD, { cwd: dir });
@@ -251,7 +251,7 @@ describe("bartleby add github", () => {
 		expect(result.stderr).toMatch(message);
 	});
 
-	it("explains a saved topic that GitHub doesn't accept, before it writes", async () => {
+	it("reports a saved topic that GitHub doesn't accept, before it writes", async () => {
 		const dir = await tempDir();
 		await writeFile(path.join(dir, "bartleby.toml"), 'topics = ["Node.js"]\n');
 		const result = await cli(ADD, { cwd: dir });
@@ -266,7 +266,7 @@ describe("bartleby add github", () => {
 		const git = (dir: string, ...args: string[]) =>
 			execFileSync("git", args, { cwd: dir });
 
-		it("says how to create the GitHub repository until there's an origin", async () => {
+		it("prints how to create the GitHub repository until there's an origin", async () => {
 			const dir = await tempDir();
 			git(dir, "init", "--quiet");
 			const create =

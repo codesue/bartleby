@@ -21,7 +21,7 @@ import { isWebFont, planStyles } from "./add/styles.js";
 import { planChangelog, planGithub, RELEASING_FILE } from "./project-files.js";
 
 /**
- * Where add styles writes when bartleby.toml doesn't say: public/, styles/, or
+ * Where add styles writes when bartleby.toml has no directory: public/, styles/, or
  * the top-level directory, which 0.2.0 used.
  */
 const STYLES_DIRECTORIES = ["public", "styles", "."];

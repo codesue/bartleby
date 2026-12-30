@@ -53,7 +53,7 @@ function neverReplaces(command: Command): Command {
 		.addOption(new Option("--no-input", help.noInput));
 }
 
-/** Adds the flags for what a README says about a project, which add readme, add site, add docs, init, and new take. */
+/** Adds the flags for the project details in a README, which add readme, add site, add docs, init, and new take. */
 function readmeOptions(command: Command): Command {
 	return command
 		.option("--name <name>", help.add.readme.name)
@@ -427,7 +427,7 @@ export async function run(argv: string[], ctx: Context): Promise<number> {
 	try {
 		const program = buildProgram(ctx);
 		// bartleby help draft post does what bartleby draft post --help does. The
-		// list of commands leaves it out, because it says how to get help already.
+		// list of commands leaves it out, because it already shows how to get help.
 		if (argv[0] === "help") findCommand(program, argv.slice(1)).help();
 		// For a command it doesn't have, commander would show the program's help.
 		if (argv.includes("--help") || argv.includes("-h"))

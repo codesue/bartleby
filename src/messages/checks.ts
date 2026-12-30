@@ -215,8 +215,8 @@ export const checks = {
 	/**
 	 * Everything check found. `unwritten` are the sections with nothing in them
 	 * yet, `mismatches` are differences between the project's own files,
-	 * `differences` are from Bartleby, and `comparisons` say how to see them.
-	 * `ignored` says how many of both the project ignores, if it does.
+	 * `differences` are from Bartleby, and `comparisons` show how to see them.
+	 * `ignored` is the line with how many of both the project ignores, if any.
 	 */
 	report: (
 		problems: Problem[],

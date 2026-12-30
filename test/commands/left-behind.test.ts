@@ -79,7 +79,7 @@ describe("the warning for files with an old value", () => {
 		expect(result.stderr).toBe(`Warning: ${[lead, ...files].join("\n")}\n`);
 	});
 
-	it("in a terminal, says to run update, which asks", async () => {
+	it("in a terminal, suggests update, which asks", async () => {
 		const cwd = await project();
 		const prompter = new FakePrompter();
 		prompter.choose = async () => "yes";
@@ -147,7 +147,7 @@ describe("the warning for files with an old value", () => {
 		);
 	});
 
-	it("says nothing if you stop the command", async () => {
+	it("prints nothing if you stop the command", async () => {
 		const cwd = await project();
 		const prompter = new FakePrompter();
 		prompter.choose = async () => "no";

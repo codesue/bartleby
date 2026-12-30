@@ -180,7 +180,7 @@ describe("bartleby add icon", () => {
 		);
 	});
 
-	it("says a changed icon changes the PNGs' contents", async () => {
+	it("reports that a changed icon changes the PNGs' contents", async () => {
 		const dir = await tempDir();
 		await cli(["add", "icon", "--initial", "B", "--accent", "teal"], {
 			cwd: dir,
@@ -293,7 +293,7 @@ describe("bartleby add icon", () => {
 			'accent = "wax"\n',
 			/^Could not use accent = "wax" from bartleby\.toml: it should be an accent name or a hex color/,
 		],
-	])("explains a bad saved value: %j", async (toml, message) => {
+	])("reports a bad saved value: %j", async (toml, message) => {
 		const dir = await tempDir();
 		await writeFile(path.join(dir, "bartleby.toml"), toml);
 		const flags = toml.startsWith("initial")

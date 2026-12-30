@@ -30,7 +30,7 @@ describe("BartlebyError", () => {
 			...(LISTS[name] ?? Array(make.length).fill("VALUE")),
 		);
 
-		it("says what happened, why, and what to do next", () => {
+		it("covers what happened, why, and what to do next", () => {
 			expect(error).toBeInstanceOf(BartlebyError);
 			expect(error.why).not.toMatch(/\.$/);
 			expect(error.next).toMatch(/[.?]$/);

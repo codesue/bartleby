@@ -115,7 +115,7 @@ export function booleanSetting(
 }
 
 /** True if `text` is valid TOML with the values in `raw` and no others. */
-function saysOnly(text: string, raw: Record<string, unknown>): boolean {
+function hasOnly(text: string, raw: Record<string, unknown>): boolean {
 	try {
 		// smol-toml's tables have no prototype, so compare plain copies.
 		return isDeepStrictEqual({ ...parse(text) }, { ...raw });
@@ -199,8 +199,8 @@ function editInPlace(
 	}
 
 	const edited = `${lines.join(eol)}${eol}`;
-	// Check the edit says what a full rewrite would, or don't use it.
-	if (!saysOnly(edited, { ...raw, ...values })) return undefined;
+	// Use the edit only if it has the same settings as a full rewrite.
+	if (!hasOnly(edited, { ...raw, ...values })) return undefined;
 	return edited;
 }
 

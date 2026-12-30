@@ -125,7 +125,7 @@ describe("bartleby add site", () => {
 		expect(stdout).not.toContain("host");
 	});
 
-	it("says to set a domain that has no path as the site's custom domain", async () => {
+	it("prints a step to set a domain that has no path as the site's custom domain", async () => {
 		const dir = await tempDir();
 		const args = ["add", "site", ...at("https://demo.example.com")];
 		const { stdout } = await cli(args, { cwd: dir });
@@ -134,7 +134,7 @@ describe("bartleby add site", () => {
 		);
 	});
 
-	it("leaves out a workflow that was deleted, and says how to get it back", async () => {
+	it("leaves out a workflow that was deleted, and prints how to get it back", async () => {
 		const dir = await tempDir();
 		await cli(["add", "site", ...flags], { cwd: dir });
 		await rm(path.join(dir, PAGES));
@@ -183,7 +183,7 @@ describe("bartleby add site", () => {
 		expect(stdout).toContain(`Wrote ${PAGES}\n`);
 	});
 
-	it("says what to do about GitHub Pages when the address changes", async () => {
+	it("prints what to do about GitHub Pages when the address changes", async () => {
 		const dir = await tempDir();
 		await cli(["add", "site", ...flags], { cwd: dir });
 		const move = async (address: string) =>

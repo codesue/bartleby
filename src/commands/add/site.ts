@@ -200,7 +200,7 @@ export async function planSite(
 
 /**
  * What a new project page needs, from the flags, bartleby.toml, or a question.
- * The questions offer what the project's files say.
+ * The questions offer what it finds in the project's files.
  * Warns when .gitignore ignores site/, because the workflow can't build a page
  * git leaves out.
  */

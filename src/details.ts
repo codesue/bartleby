@@ -1,10 +1,9 @@
-// What an existing project's files say about it: its name, description,
-// author, license, and keywords. `init`, `add readme`, and `add site` offer
-// these as answers, `add github` offers the keywords, and `check` compares them
-// with bartleby.toml. The
-// functions that start with "likely" work out what a question offers, and so
-// what the error suggests when Bartleby can't ask. They only read the files
-// and git.
+// The details in an existing project's files: its name, description, author,
+// license, and keywords. `init`, `add readme`, and `add site` offer these as
+// answers, `add github` offers the keywords, and `check` compares them with
+// bartleby.toml. The functions that start with "likely" work out what a question
+// offers, and so what the error suggests when Bartleby can't ask. They only read
+// the files and git.
 import path from "node:path";
 import { BartlebyError } from "./errors.js";
 import { exists, README_FILE, readIfExists } from "./files.js";
@@ -43,7 +42,7 @@ export interface ProjectDetails {
 	keywords?: string[];
 }
 
-/** What package.json or pyproject.toml says about a project. */
+/** The project details in package.json or pyproject.toml. */
 export interface PackageDetails {
 	file: "package.json" | "pyproject.toml";
 	name?: string;
@@ -105,7 +104,7 @@ function keywords(source: unknown): string[] | undefined {
 	return found.length > 0 ? found : undefined;
 }
 
-/** What package.json and then pyproject.toml say, for the ones the project has. */
+/** The details in package.json, then pyproject.toml, for the ones the project has. */
 export async function packageDetails(root: string): Promise<PackageDetails[]> {
 	const found: PackageDetails[] = [];
 	const manifest = (await readPackageJson(root))?.data;
@@ -147,7 +146,7 @@ function suggestion(
 }
 
 /**
- * Reads what the project's files say about it. package.json comes before
+ * Reads the project's details from its files. package.json comes before
  * pyproject.toml, and the README's title comes before a package's name, which
  * is often different from the name people see.
  */
@@ -220,8 +219,8 @@ export function likelySiteUrl(repository: string): Suggestion | undefined {
 
 /**
  * The first letter of `name`, as a capital. Undefined if Charter doesn't have
- * it, because Bartleby couldn't draw the icon. `nameFrom` says which name it
- * is.
+ * it, because Bartleby couldn't draw the icon. `nameFrom` describes the
+ * name.
  */
 export async function likelyInitial(
 	name: string,

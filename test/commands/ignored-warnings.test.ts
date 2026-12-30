@@ -58,7 +58,7 @@ describe("ignored_warnings", () => {
 		);
 	});
 
-	it("ignores a difference for one file, and still says how to compare the others", async () => {
+	it("ignores a difference for one file, and still prints how to compare the others", async () => {
 		const cwd = await project(["file-diverged:RELEASING.md"], {
 			"RELEASING.md": "# Mine\n",
 			".github/dependabot.yml": "version: 2\n",
@@ -73,7 +73,7 @@ describe("ignored_warnings", () => {
 		);
 	});
 
-	it("counts each name when it ignores several, and doesn't say that the project matches", async () => {
+	it("counts each name when it ignores several, and doesn't report that the project matches", async () => {
 		const cwd = await project(
 			["file-diverged", "missing-section", "name-mismatch"],
 			{
@@ -90,7 +90,7 @@ describe("ignored_warnings", () => {
 		});
 	});
 
-	it("says what it ignored in a project with no files from Bartleby", async () => {
+	it("reports what it ignored in a project with no files from Bartleby", async () => {
 		const cwd = await tempDir();
 		await write(cwd, {
 			"bartleby.toml":
@@ -123,7 +123,7 @@ describe("ignored_warnings", () => {
 		expect(icon.stderr).toMatch(/^Warning: the letter's contrast .*\.\n$/);
 	});
 
-	it("says what it ignored before a broken link stops the build", async () => {
+	it("reports what it ignored before a broken link stops the build", async () => {
 		const cwd = await project(["docs-not-listed"], {
 			"docs/index.md": "# Demo\n\n[Gone](gone.md)\n",
 			"docs/a.md": "# A\n",

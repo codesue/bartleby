@@ -149,7 +149,7 @@ describe("bartleby draft <format> release", () => {
 		expect(text).not.toContain("The first release.");
 	});
 
-	it("writes a post titled after the release, unless --title says otherwise", async () => {
+	it("writes a post titled after the release, unless --title sets another title", async () => {
 		const { cwd, read } = await project();
 		const post = ["draft", "post", "release", "--release-version", "0.2.0"];
 		const result = await cli([...post, "--description", "What's new."], {
@@ -345,7 +345,7 @@ describe("bartleby draft <format> farewell", () => {
 		);
 	});
 
-	it("writes a newsletter and a post titled after the farewell, unless --title says otherwise", async () => {
+	it("writes a newsletter and a post titled after the farewell, unless --title sets another title", async () => {
 		const { cwd, read } = await project();
 		await cli(["draft", "newsletter", "farewell"], { cwd });
 		const newsletter = await read(".bartleby/drafts/farewell/newsletter.md");

@@ -89,7 +89,7 @@ type Choice = (typeof CHOICES)[number];
 
 /**
  * The files each choice writes. The docs have none here, because docs_directory
- * says where they go, and `check` doesn't compare them.
+ * sets where they go, and `check` doesn't compare them.
  */
 const FILES: Record<Choice, string[]> = {
 	readme: [README_FILE],
@@ -99,7 +99,7 @@ const FILES: Record<Choice, string[]> = {
 	docs: [],
 };
 
-/** The file that says which license the project has, for each choice with one. */
+/** The file that shows which license the project has, for each choice with one. */
 const MENTIONS_LICENSE = {
 	readme: README_FILE,
 	github: ".github/PULL_REQUEST_TEMPLATE.md",
@@ -311,7 +311,7 @@ async function continueUnlicensed(
 
 /**
  * Warns that the project's files name a license it has no file for, when
- * Bartleby couldn't ask and a file it wrote says there's no license.
+ * Bartleby couldn't ask and a file it wrote has a note that there's no license.
  */
 function warnNoLicenseFile(
 	{ file, name }: NamedLicense,
@@ -319,20 +319,22 @@ function warnNoLicenseFile(
 	dryRun: boolean,
 	ctx: Context,
 ): void {
-	const says: string[] = [];
+	const unlicensed: string[] = [];
 	const add: string[] = [];
 	for (const [choice, mentions] of Object.entries(MENTIONS_LICENSE)) {
 		const outcome = outcomes.find(({ display }) => display === mentions);
 		if (!outcome || outcome.status.startsWith("skip")) continue;
-		says.push(mentions);
+		unlicensed.push(mentions);
 		add.push(choice);
 	}
-	if (says.length === 0) return;
+	if (unlicensed.length === 0) return;
 	const id = licenseByName(name)?.id;
 	let rerun: string | undefined;
 	if (!dryRun)
 		rerun = `bartleby init --add ${add.join(",")}${id ? ` --license ${id}` : ""} --force`;
-	ctx.stderr.write(`${warnings.noLicenseFile(file, name, says, id, rerun)}\n`);
+	ctx.stderr.write(
+		`${warnings.noLicenseFile(file, name, unlicensed, id, rerun)}\n`,
+	);
 }
 
 /** True if the project keeps a file of its own where Bartleby has one too. */
@@ -398,8 +400,8 @@ interface Licenses {
 
 /**
  * Works out the project's license. Asks about one that package.json or
- * pyproject.toml names with no file for it, if a file being added says which
- * license the project has. Undefined if you choose to add a license file first.
+ * pyproject.toml names with no file for it, if a file being added shows
+ * which license the project has. Undefined if you choose to add a license file first.
  */
 async function chooseLicenses(
 	fromFlag: KnownLicense | undefined,
@@ -595,8 +597,8 @@ async function initSteps(
 
 /**
  * Adds Bartleby to an existing project: any of the README, changelog, GitHub
- * files, project page, and docs, with bartleby.toml. Its questions offer what
- * the project's files say, and it asks them all before it writes anything.
+ * files, project page, and docs, with bartleby.toml. Its questions offer what it
+ * finds in the project's files, and it asks them all before it writes anything.
  */
 export async function initProject(options: InitOptions, ctx: Context) {
 	const root = ctx.cwd;

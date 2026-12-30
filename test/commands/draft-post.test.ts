@@ -178,7 +178,7 @@ describe("bartleby draft post", () => {
 			expect(text).toContain("## Why I built it");
 		});
 
-		it("says what each question is for, and rejects a title with no letters or digits", async () => {
+		it("shows what each question is for, and rejects a title with no letters or digits", async () => {
 			const { cwd } = await project();
 			const asked: TextQuestion[] = [];
 			const prompter = new FakePrompter({

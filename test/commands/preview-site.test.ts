@@ -131,7 +131,7 @@ Press Ctrl+C to stop the server.
 		expect(await response.text()).toBe("<p>Page</p>");
 	});
 
-	it("says so when there's no network for --host", async () => {
+	it("reports when there's no network for --host", async () => {
 		onNetwork();
 		const cwd = await directory({ "_site/index.html": "<p>Page</p>" });
 		const { stdout } = await run(cwd, { host: true });
@@ -145,7 +145,7 @@ Press Ctrl+C to stop the server.
 `);
 	});
 
-	it("stops when there's no page in _site/, and says how to make one", async () => {
+	it("stops when there's no page in _site/, and prints how to make one", async () => {
 		const cwd = await directory({ "_site/docs/index.html": "<p>Docs</p>" });
 		expect(await cli(["preview", "site"], { cwd })).toEqual({
 			code: 1,

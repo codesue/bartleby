@@ -217,7 +217,7 @@ describe("bartleby init", () => {
 		expect(await snapshotTree(cwd)).toEqual(await snapshotTree(other));
 	});
 
-	it("adds the page that the docs need, and says so", async () => {
+	it("adds the page that the docs need, and reports it", async () => {
 		const cwd = await tempDir();
 		const result = await cli(["init", "--add", "docs", ...SITE_FLAGS], { cwd });
 		expect(result.code).toBe(0);
@@ -322,7 +322,7 @@ describe("bartleby init", () => {
 		},
 	);
 
-	it("doesn't warn about a missing license file when it writes nothing that mentions a license", async () => {
+	it("doesn't warn about a missing license file when it writes nothing about a license", async () => {
 		const cwd = await tempDir();
 		await write(cwd, {
 			"package.json": '{ "license": "MIT" }',

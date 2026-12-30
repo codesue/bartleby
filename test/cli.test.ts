@@ -63,7 +63,7 @@ describe("bartleby", () => {
 		},
 	);
 
-	it("says in new's help which version a project starts at", async () => {
+	it("shows in new's help which version a project starts at", async () => {
 		const result = await cli(["new", "--help"], { cwd: await tempDir() });
 		const help = result.stdout.replace(/\s+/g, " ");
 		expect(help).toContain(`The project starts at version ${FIRST_VERSION}.`);
@@ -106,7 +106,7 @@ describe("bartleby", () => {
 		expect(result.stderr.slice(0, message.length)).toBe(message);
 	});
 
-	it("uses exit code 2 when add isn't told what to add", async () => {
+	it("uses exit code 2 when add is missing what to add", async () => {
 		const result = await cli(["add"], { cwd: await tempDir() });
 		expect(result.code).toBe(2);
 		expect(result.stderr).toContain("styles");
@@ -125,7 +125,7 @@ describe("bartleby", () => {
 		);
 	});
 
-	it("with --no-input, never asks in a terminal and says why", async () => {
+	it("with --no-input, never asks in a terminal and gives the reason", async () => {
 		const dir = await tempDir();
 		const prompter = new FakePrompter({});
 		const result = await cli(

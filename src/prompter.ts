@@ -41,7 +41,7 @@ export interface ChooseQuestion {
 export interface Prompter {
 	/** False outside a terminal or with --no-input. Commands never ask when this is false. */
 	readonly interactive: boolean;
-	/** True when --no-input turned questions off, so errors can say so. */
+	/** True when --no-input turned questions off, so errors can include that. */
 	readonly noInput?: boolean;
 	text(question: TextQuestion): Promise<string>;
 	select<T extends string>(question: SelectQuestion<T>): Promise<T>;

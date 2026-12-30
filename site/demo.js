@@ -436,7 +436,7 @@ void (async () => {
 			return;
 		}
 		const recorded = DATA.icon.replace[change];
-		// A dry run never asks. It says it would ask before replacing each file.
+		// A dry run never asks. It prints that it would ask before replacing each file.
 		if (form.dryRun) {
 			await printReport(recorded.dryRun);
 			await saveSettings(form, accent);
@@ -659,7 +659,7 @@ void (async () => {
 		showForm();
 	});
 
-	/** Copies `text`, and says so on the button for a moment. */
+	/** Copies `text`, and shows that on the button for a moment. */
 	async function copy(text, button) {
 		const label = button.textContent;
 		try {
@@ -813,7 +813,7 @@ void (async () => {
 	const EMOJI = /\p{Extended_Pictographic}\uFE0F?/gu;
 	const LONGEST_SENTENCE = 25;
 
-	/** What to say about the words to avoid in `text`. Empty if it has none. */
+	/** Feedback on the words to avoid in `text`. Empty if it has none. */
 	function wordProblems(text) {
 		const words = (text.match(WORDS_TO_AVOID) ?? []).map((word) =>
 			word.toLowerCase(),
@@ -826,7 +826,7 @@ void (async () => {
 		];
 	}
 
-	/** What to say about the emoji in `text`. Empty if it has none. */
+	/** Feedback on the emoji in `text`. Empty if it has none. */
 	function emojiProblems(text) {
 		const emoji = text.match(EMOJI) ?? [];
 		if (emoji.length === 0) return [];
@@ -834,7 +834,7 @@ void (async () => {
 		return [`${count} in prose. The words can carry the meaning on their own.`];
 	}
 
-	/** What to say about each sentence in `text` that's too long. */
+	/** Feedback on each sentence in `text` that's too long. */
 	function sentenceProblems(text) {
 		const problems = [];
 		const sentences = text

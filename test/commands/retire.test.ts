@@ -188,7 +188,7 @@ describe("bartleby retire", () => {
 		expect(result.stdout).toContain("Updated CHANGELOG.md");
 	});
 
-	it("says the project was retired before its first release when the changelog has none", async () => {
+	it("writes that the project was retired before its first release when the changelog has none", async () => {
 		const cwd = await project();
 		const result = await cli(RETIRE, { cwd });
 		expect(result.stdout).not.toContain("npm deprecate");
@@ -371,7 +371,7 @@ describe("bartleby retire", () => {
 		);
 	});
 
-	it("says to publish the page on the site's host when there's no Pages workflow", async () => {
+	it("prints a step to publish the page on the site's host when there's no Pages workflow", async () => {
 		const cwd = await released();
 		await rm(path.join(cwd, WORKFLOW));
 		const { stdout } = await cli(RETIRE, { cwd });
@@ -422,7 +422,7 @@ describe("bartleby retire", () => {
 		);
 	});
 
-	it("says nothing about publishing a page with no address saved and no Pages workflow", async () => {
+	it("prints nothing about publishing a page with no address saved and no Pages workflow", async () => {
 		const cwd = await tempDir();
 		await write(cwd, { "site/index.md": "# Demo\n" });
 		const { code, stdout } = await cli(

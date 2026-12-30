@@ -122,7 +122,7 @@ async function socialPreviewValues(
 /**
  * Writes the social preview for a site that Bartleby doesn't build, and saves
  * what it shows, and where it is, in bartleby.toml so running it again asks
- * nothing. After the first time, says how to add the picture to a page.
+ * nothing. After the first time, prints how to add the picture to a page.
  */
 export async function addSocialPreview(
 	options: AddSocialPreviewOptions,

@@ -362,7 +362,7 @@ async function workflowDifferences(
 	}
 	const differences: FileWarning[] = [];
 	const comparisons: string[] = [];
-	// With no page, there's already a problem that says to run add site.
+	// With no page, there's already a problem, with add site as the fix.
 	if (page !== undefined && (await workflowDiffers(workflow))) {
 		differences.push(...ignored.keep([checks.differentFile(PAGES_WORKFLOW)]));
 		if (differences.length > 0)
@@ -383,8 +383,8 @@ async function workflowDifferences(
  * Reports what's out of date or would stop another command, where the
  * project's own files don't agree, what's still to write, and how the project
  * differs from the running Bartleby. Only the first kind is a problem, which
- * makes the exit code 1. Leaves out the differences that bartleby.toml says to
- * ignore, and says how many. Writes nothing and asks nothing.
+ * makes the exit code 1. Leaves out the differences that bartleby.toml
+ * ignores, and prints how many. Writes nothing and asks nothing.
  */
 export async function checkProject(ctx: Context) {
 	const root = ctx.cwd;

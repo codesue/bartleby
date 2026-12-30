@@ -1,8 +1,8 @@
 import { freshCopy, REPOSITORY, TAGLINE_LENGTH, tagline } from "./shared.js";
 
 /**
- * An Examples section for --help: one command per line, with a comment that
- * says what it does, lined up as in the README's Usage.
+ * An Examples section for --help: one command per line, with a comment on
+ * what it does, lined up as in the README's Usage.
  */
 function examples(rows: [command: string, comment: string][]): string {
 	const width = Math.max(...rows.map(([command]) => command.length));
@@ -33,7 +33,7 @@ export const help = {
 	previewHeading: "What you can preview:",
 	formatsHeading: "Formats:",
 	templatesHeading: "Templates:",
-	/** Each command's line in bartleby --help. The command's own help says more. */
+	/** Each command's line in bartleby --help. The command's own help has more. */
 	summaries: {
 		new: "Start a new project in its own directory.",
 		init: "Add Bartleby to a project you already have.",
@@ -52,7 +52,7 @@ export const help = {
 		`Source and docs: ${REPOSITORY}`,
 		`Report a bug or share an idea: ${REPOSITORY}/issues`,
 	].join("\n"),
-	/** Example commands, each with a comment that says what it does. */
+	/** Example commands, each with a comment on what it does. */
 	examples: {
 		program: examples([
 			["bartleby new lantern", "a new project in lantern/"],

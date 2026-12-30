@@ -409,7 +409,7 @@ async function subjectValue(flags: Flags, ctx: Context): Promise<string> {
 	return answer.trim();
 }
 
-/** What a draft says. Which values it has depends on its template and format. */
+/** What goes in a draft. Which values it has depends on its template and format. */
 interface DraftValues {
 	release?: Release;
 	farewell?: Farewell;
@@ -458,7 +458,7 @@ async function draftValues(
 /**
  * Where a draft goes, as an absolute path. `out` is the directory from --out.
  * In .bartleby/drafts/, a release or farewell has a directory of its own. With
- * --out there's none, so the file's name says what the draft is about.
+ * --out there's none, so what the draft is about goes in the file's name.
  */
 function draftFile(
 	format: Format,

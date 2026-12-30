@@ -12,7 +12,7 @@ describe("compareHeadings", () => {
 		).toEqual([]);
 	});
 
-	it("says which sections are missing or have another name", () => {
+	it("lists which sections are missing or have another name", () => {
 		expect(compare("Installation", "Contributors")).toEqual([
 			{ heading: "Install", called: "Installation" },
 			{ heading: "Usage", called: undefined },
@@ -20,7 +20,7 @@ describe("compareHeadings", () => {
 		]);
 	});
 
-	it("doesn't mention another name when the section is there too", () => {
+	it("leaves out another name when the section is there too", () => {
 		expect(compare("Install", "Installation", "Usage", "Contributing")).toEqual(
 			[],
 		);

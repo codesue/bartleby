@@ -33,7 +33,7 @@
 			button.title = "Copied";
 			button.innerHTML = CHECK;
 		} catch {
-			// The browser said no, so select the code for the reader to copy.
+			// The browser didn't allow it, so select the code for the reader to copy.
 			getSelection().selectAllChildren(pre);
 			button.title = "Selected";
 		}

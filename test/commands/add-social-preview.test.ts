@@ -26,7 +26,7 @@ const picture = (cwd: string, directory: string) =>
 	readFile(path.join(cwd, directory, "social-preview.png"));
 
 describe("bartleby add social-preview", () => {
-	it("writes the picture to images/, saves the directory, and says how to use it the first time", async () => {
+	it("writes the picture to images/, saves the directory, and prints how to use it the first time", async () => {
 		const cwd = await project();
 		expect(await cli(add, { cwd })).toEqual({
 			code: 0,
@@ -98,7 +98,7 @@ describe("bartleby add social-preview", () => {
 		expect(prompter.asked).toEqual([]);
 	});
 
-	it("says how to change the description and website on GitHub when they change", async () => {
+	it("prints how to change the description and website on GitHub when they change", async () => {
 		const cwd = await project(
 			`${SETTINGS}repository = "https://github.com/ada/lantern"\n`,
 		);

@@ -64,7 +64,7 @@ describe("changing a saved setting", () => {
 		expect(readme).toContain("Copyright © 2024 Suzen Fylke");
 	});
 
-	it("writes nothing when a file that uses it has edits, and says what to do", async () => {
+	it("writes nothing when a file that uses it has edits, and prints what to do", async () => {
 		const cwd = await project();
 		await edit(cwd, PUBLISH, "npm ci", "npm ci --ignore-scripts");
 		await write(cwd, { [BUG]: "Mine.\n" });
@@ -211,7 +211,7 @@ describe("changing a saved setting in a terminal", () => {
 		expect(await snapshotTree(cwd)).toEqual(before);
 	});
 
-	it("says how to keep your edits, if the file you keep has any", async () => {
+	it("prints how to keep your edits, if the file you keep has any", async () => {
 		const cwd = await project();
 		await edit(cwd, PUBLISH, "npm ci", "npm ci --ignore-scripts");
 		const prompter = answers("yes", { [PUBLISH]: "no" });

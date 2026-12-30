@@ -1,7 +1,7 @@
 // bartleby retire: marks a project as retired. It adds a notice to README.md,
 // below the tagline, and to site/index.md, below the title, where the page
 // shows it under the tagline. It adds a Retired section to CHANGELOG.md, and
-// saves what the notice says in bartleby.toml. Bartleby prints the commands
+// saves what's in the notice in bartleby.toml. Bartleby prints the commands
 // that publish the page and archive the repository, and never runs them.
 import path from "node:path";
 import {
@@ -293,7 +293,7 @@ async function checkCanRetire(
 	return git;
 }
 
-/** The files that say a project is retired. A project has at least one. */
+/** The files that show a project is retired. A project has at least one. */
 interface NoticeFiles {
 	readme: string | undefined;
 	page: string | undefined;
@@ -309,7 +309,7 @@ async function readNoticeFiles(root: string): Promise<NoticeFiles> {
 	return { readme, page, changelog };
 }
 
-/** What the notice says about the project, from flags, its files, or questions. */
+/** What goes in the notice, from flags, its files, or questions. */
 interface Answers {
 	name: string;
 	repository: string;
@@ -330,7 +330,7 @@ async function retireAnswers(
 		"--name": options.name ?? textSetting(config, "name"),
 		"--repository": flags.repository ?? textSetting(config, "repository"),
 	};
-	// The changelog says which release was the last.
+	// The changelog shows which release was the last.
 	if (!changelog) needs["--final-release"] = flags.finalRelease;
 	await checkMissing(needs, ctx, projectOffers(options, config, root));
 	const name = await textValue(

@@ -15,7 +15,7 @@ export function withName({ name, text }: NamedWarning): string {
 	return [`${first} [${name}]`, ...rest].join("\n");
 }
 
-/** How many warnings a command left out, because bartleby.toml says to ignore them. */
+/** How many warnings a command left out, because bartleby.toml ignores them. */
 export function ignoredCount(counts: [name: WarningName, count: number][]) {
 	const total = counts.reduce((sum, [, count]) => sum + count, 0);
 	const lead = `Ignored ${total} ${total === 1 ? "warning" : "warnings"}`;
@@ -133,21 +133,21 @@ export const warnings = {
 	otherPublisher: (workflow: string, registries: string[], ours: string) =>
 		`Warning: ${workflow} publishes to ${listWords(registries)}, and so does ${ours}, so two workflows would try to publish each release. Delete one of them.`,
 	/**
-	 * `says` are the files that say the project has no license, and `id` is
+	 * `unlicensed` are the files that show the project has no license, and `id` is
 	 * what --license takes, if Bartleby has the license's text. `rerun`
 	 * replaces those files, and is left out in a dry run.
 	 */
 	noLicenseFile: (
 		file: string,
 		name: string,
-		says: string[],
+		unlicensed: string[],
 		id: string | undefined,
 		rerun: string | undefined,
 	) => {
 		const problem = `Warning: the license in ${file} is ${name}, but there's no license file, so this project`;
 		if (rerun === undefined)
-			return `${problem} would have no license in ${listWords(says)}. ${id ? `Pass --license ${id} to add one` : "Add a license file first"}, or remove the license from ${file}.`;
-		return `${problem} has no license in ${listWords(says)}. ${id ? "To add one," : "Add a license file, then"} run ${rerun}, which replaces files without asking. If the project has no license, remove it from ${file}.`;
+			return `${problem} would have no license in ${listWords(unlicensed)}. ${id ? `Pass --license ${id} to add one` : "Add a license file first"}, or remove the license from ${file}.`;
+		return `${problem} has no license in ${listWords(unlicensed)}. ${id ? "To add one," : "Add a license file, then"} run ${rerun}, which replaces files without asking. If the project has no license, remove it from ${file}.`;
 	},
 	/**
 	 * Files Bartleby may replace, in a directory that isn't in a git repository.

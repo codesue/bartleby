@@ -17,7 +17,7 @@ export const DOCS_OUT = "docs/";
  */
 export const ASSETS_OUT = "_bartleby/";
 
-/** A link to tell the reader about. Both files are as the reader sees them, such as docs/install.md. */
+/** A link to report. Both files are as the reader sees them, such as docs/install.md. */
 export interface FoundLink {
 	/** The Markdown file with the link in it. */
 	file: string;

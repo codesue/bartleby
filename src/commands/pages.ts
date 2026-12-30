@@ -1,7 +1,6 @@
 // The next steps for a project's Pages workflow, which new, init, add site,
-// and add docs print. The site's address says whether it's on GitHub Pages
-// only when it ends in github.io, because a site there can have a domain of its
-// own. For any other address, the steps cover another host too.
+// and add docs print. Only an address that ends in github.io is
+// sure to be on GitHub Pages, because a site there can have a domain of its own. For any other address, the steps cover another host too.
 import path from "node:path";
 import { type ProjectConfig, textSetting } from "../config.js";
 import type { Context } from "../context.js";
@@ -43,7 +42,7 @@ export async function deletedWorkflow(
 	return !(await exists(path.join(root, PAGES_WORKFLOW)));
 }
 
-/** Says that the command left the workflow out, or would in a dry run. */
+/** Reports that the command left the workflow out, or would in a dry run. */
 export function reportLeftOut(dryRun: boolean, ctx: Context): void {
 	const lines = dryRun ? report.dryRun : report.done;
 	ctx.stdout.write(`${lines.leftOutWorkflow(PAGES_WORKFLOW)}\n`);

@@ -196,7 +196,7 @@ async function licenseDifference(
 }
 
 /** True if the README's text is `value`. It has a value as it's saved, so any Markdown in it matches too. */
-const says = ({ source, plain }: LineText, value: string) =>
+const matchesText = ({ source, plain }: LineText, value: string) =>
 	source === value || plain === value;
 
 /**
@@ -214,7 +214,7 @@ async function readmeDifferences(
 
 	const name = textSetting(config, "name");
 	const title = titleText(readme);
-	if (name && title && !says(title, name))
+	if (name && title && !matchesText(title, name))
 		lines.push(
 			checks.differentValue(
 				"name",
@@ -227,7 +227,7 @@ async function readmeDifferences(
 
 	const tagline = textSetting(config, "tagline");
 	const paragraph = paragraphUnderTitle(readme);
-	if (!tagline || !paragraph || says(paragraph, tagline)) return lines;
+	if (!tagline || !paragraph || matchesText(paragraph, tagline)) return lines;
 	if ([...paragraph.plain].length > TAGLINE_LENGTH) return lines;
 	lines.push(
 		checks.differentTagline(

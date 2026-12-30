@@ -44,7 +44,7 @@ export interface FileWarning {
 export type NamedWarning =
 	FileWarning | { name: SiteWarningName; text: string };
 
-/** What ignored_warnings says to ignore. Without `path`, it's every warning with that name. */
+/** An item in ignored_warnings. Without `path`, it's every warning with that name. */
 interface Entry {
 	name: WarningName;
 	path?: string;
@@ -128,7 +128,7 @@ export class IgnoredWarnings {
 		return kept;
 	}
 
-	/** A line that says how many warnings were left out, or undefined if none were. */
+	/** A line with how many warnings were left out, or undefined if none were. */
 	summary(): string | undefined {
 		if (this.counts.size === 0) return undefined;
 		return ignoredCount([...this.counts]);
@@ -136,7 +136,7 @@ export class IgnoredWarnings {
 }
 
 /**
- * The warnings that bartleby.toml says to ignore. Warns about each item that
+ * The warnings that bartleby.toml ignores. Warns about each item that
  * Bartleby can't use, but goes on, because the item hides nothing. It can also
  * be a name that only a later Bartleby has.
  */

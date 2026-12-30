@@ -56,7 +56,7 @@ function letterPath(font: Font, initial: string): string {
 		-box.y1;
 	const x = SIZE / 2 - (box.x1 + box.x2) / 2;
 	const baseline = SIZE / 2 + capHeight / 2;
-	// toPathData flips the path upside down unless told not to: getPath has
+	// Keeps toPathData from turning the path upside down, because getPath has
 	// already turned the font's upward y axis into SVG's downward one.
 	return glyph
 		.getPath(x, baseline, FONT_SIZE)

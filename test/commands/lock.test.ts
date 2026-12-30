@@ -1,4 +1,4 @@
-// The step that says to lock the actions in a project's workflows, or to
+// The step to lock the actions in a project's workflows, or to
 // update the lockfile. new, init, add github, add site, and update print it.
 import { rm } from "node:fs/promises";
 import path from "node:path";
@@ -41,7 +41,7 @@ describe("the step for locking actions", () => {
 		expect(again.stdout).not.toContain("gh actions-lock");
 	});
 
-	it("says to update the lockfile when add github replaces the locked versions", async () => {
+	it("prints a step to update the lockfile when add github replaces the locked versions", async () => {
 		const cwd = await project();
 		await lock(cwd);
 		const result = await cli(["add", "github", "--force"], { cwd });
@@ -49,7 +49,7 @@ describe("the step for locking actions", () => {
 		expect(result.stdout).not.toContain(LOCK);
 	});
 
-	it("says to update the lockfile for a new workflow", async () => {
+	it("prints a step to update the lockfile for a new workflow", async () => {
 		const cwd = await project();
 		await lock(cwd);
 		await rm(path.join(cwd, PUBLISH));
@@ -61,7 +61,7 @@ describe("the step for locking actions", () => {
 		expect(result.stdout).toContain(UPDATE);
 	});
 
-	it("says to update the lockfile after update only when there's a new action", async () => {
+	it("prints a step to update the lockfile after update only when there's a new action", async () => {
 		const cwd = await project();
 		await lock(cwd);
 		await write(cwd, { [PUBLISH]: `${await read(cwd, PUBLISH)}# Mine.\n` });

@@ -117,11 +117,11 @@ function hasOnlyOld(text: string, old: string, next: string): boolean {
 }
 
 /**
- * True if an edited file still says what it did before the change. A value such
+ * True if an edited file still has a value from before the change. A value such
  * as the name is in the file word for word, so it looks for the old one. Others,
  * such as registries, change whole lines, so it looks for those.
  */
-function saysOldValue(
+function editedHasOldValue(
 	file: PlainFile,
 	existing: Buffer,
 	values: [old: unknown, next: unknown][],
@@ -160,9 +160,9 @@ function hasOldValue(
 	const { usesChange, isEdited } = compareWithBefore(file, existing);
 	if (!usesChange) return false;
 	if (!isEdited) return true;
-	// There's no telling what a picture that Bartleby didn't draw shows.
+	// Bartleby can't read what's in a picture that it didn't draw.
 	if (typeof file.contents !== "string") return false;
-	return saysOldValue(file, existing, values);
+	return editedHasOldValue(file, existing, values);
 }
 
 /** What to do about a file with an old value. The ones people write are theirs to change. */

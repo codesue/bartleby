@@ -21,7 +21,7 @@ import type { Step } from "../steps.js";
 import { isTopic, savedTopics } from "../topics.js";
 import { SECURITY_FILE } from "./project-files.js";
 
-/** What a project's GitHub repository should say. */
+/** What a project's GitHub repository should have. */
 export interface RepositoryDetails {
 	/** The owner and name, such as you/project. */
 	name: string;

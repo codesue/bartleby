@@ -382,7 +382,7 @@ export const errors = {
 			`bartleby preview site shows the site in ${directory}`,
 			"To add a page with Bartleby, run bartleby add site. To build it, run bartleby build site.",
 		),
-	/** `file` is the docs' index.md, which docs_directory in bartleby.toml says is there. */
+	/** `file` is the docs' index.md, in the directory that docs_directory sets. */
 	noDocsIndex: (file: string) =>
 		new BartlebyError(
 			`Could not find ${file}`,
@@ -516,7 +516,7 @@ export const errors = {
 			`Add version = "0.1.0-dev.0" to ${file}, or a version to package.json or pyproject.toml, then run the command again.`,
 		),
 	/**
-	 * Each file's version as the file writes it. `fix` says how to make them
+	 * Each file's version as the file writes it. `fix` is how to make them
 	 * agree: each version written the way the other file writes versions, or,
 	 * when `fileB` is bartleby.toml, deleting its version line.
 	 */

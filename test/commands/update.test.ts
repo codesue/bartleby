@@ -7,7 +7,7 @@ import { cli, FakePrompter, snapshotTree, tempDir } from "../helpers.js";
 import { project, RANGE, read, WORKFLOW, write } from "../project.js";
 
 describe("bartleby update", () => {
-	it("sets the range in an edited workflow, and says what changed since", async () => {
+	it("sets the range in an edited workflow, and prints where to find what changed since", async () => {
 		const cwd = await project("^0.1.0");
 		const mine = `${await read(cwd, WORKFLOW)}# Mine.\n`;
 		await write(cwd, { [WORKFLOW]: mine });
@@ -154,7 +154,7 @@ describe("bartleby update", () => {
 		["site_url", "site_url", "it"],
 		["tagline|author|site_url", "tagline, author, or site_url", "them"],
 	])(
-		"outside a terminal, explains that %s is missing and changes nothing",
+		"outside a terminal, reports that %s is missing and changes nothing",
 		async (keys, listed, it) => {
 			const cwd = await project("^0.1.0");
 			const toml = await read(cwd, "bartleby.toml");
@@ -188,7 +188,7 @@ describe("bartleby update", () => {
 			return cwd;
 		}
 
-		it("adds the fonts that the new fonts.css uses, and says how to delete the old ones", async () => {
+		it("adds the fonts that the new fonts.css uses, and prints how to delete the old ones", async () => {
 			const cwd = await oldStyles();
 			const result = await cli(["update", "--force"], { cwd });
 			expect(result.stdout).toContain(
@@ -246,7 +246,7 @@ describe("bartleby update", () => {
 		},
 	);
 
-	it("explains a directory with nothing to update", async () => {
+	it("reports a directory with nothing to update", async () => {
 		const cwd = await tempDir();
 		await write(cwd, { "README.md": "# Mine\n" });
 		const result = await cli(["update"], { cwd });

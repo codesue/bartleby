@@ -28,7 +28,7 @@ const isLarge = (before: string[], after: string[]) =>
 
 /**
  * Counts the lines that two files can share, for every pair of places to start
- * from. The function it returns takes a line of each file, and says the most
+ * from. The function it returns takes a line of each file, and returns the most
  * lines that `before`, from line i, and `after`, from line j, can share.
  */
 function countShared(

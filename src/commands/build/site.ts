@@ -75,7 +75,7 @@ import {
 import { type Footer, renderFooter } from "./footer.js";
 import { ASSETS_OUT, DOCS_OUT, type Site, siteLink } from "./links.js";
 
-/** site/index.md, or an error that says how to write it. */
+/** site/index.md, or an error that shows how to write it. */
 async function readPage(root: string): Promise<string> {
 	const page = await readIfExists(path.join(root, PAGE_FILE), PAGE_FILE);
 	if (page === undefined) throw errors.noSitePage(PAGE_FILE);
@@ -242,7 +242,7 @@ function warn(
 		ctx.stderr.write(`${withName(kept)}\n`);
 }
 
-/** Says how many warnings the project ignored, if it did. */
+/** Prints how many warnings the project ignored, if it did. */
 function reportIgnored(ignored: IgnoredWarnings, ctx: Context): void {
 	const summary = ignored.summary();
 	if (summary) ctx.stderr.write(`${summary}\n`);
@@ -345,7 +345,7 @@ async function checkSource(
 	for (const file of leftOut)
 		ctx.stderr.write(`${warnings.linkLeftOut(shownInSite(file))}\n`);
 	if (site.broken.length === 0) return;
-	// Nothing gets written, so this says what the build would leave out.
+	// Nothing gets written, so this lists what the build would leave out.
 	if (docs) await reportLeftOut(docs, site, true, ignored, ctx);
 	reportIgnored(ignored, ctx);
 	throw errors.brokenLinks(site.broken);
@@ -483,7 +483,7 @@ async function planCopies(
  * its own, the docs if the project has any, and a copy of every other file in
  * site/. At the end, names each page that the docs leave out, with the links to
  * it. Stops if any links are broken, after it has found them all. Leaves out the
- * warnings that bartleby.toml says to ignore, and says how many.
+ * warnings that bartleby.toml ignores, and prints how many.
  * Replaces files in _site/ without asking, because nobody edits them, counts
  * the ones that don't change, and warns about any that aren't in the build.
  */

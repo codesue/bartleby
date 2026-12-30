@@ -72,8 +72,8 @@ export function licenseByName(name: string): KnownLicense | undefined {
 /**
  * Whether `name`, the license in package.json or pyproject.toml, can mean
  * `license`. Names vary, such as MIT, MIT License, and Apache Software
- * License, so it looks for the license's first word. True when there's no
- * telling, because Bartleby doesn't recognize the project's license file or
+ * License, so it looks for the license's first word. True when it
+ * can't be sure, because Bartleby doesn't recognize the project's license file or
  * the name only points to one.
  */
 export function showsLicense(name: string, license: License): boolean {
@@ -113,7 +113,7 @@ export async function licenseInFile(
 	const file = await licenseFile(root);
 	if (file === undefined) return undefined;
 	const text = (await readIfExists(path.join(root, file), file)) ?? "";
-	// A longer license can mention another one, so look only at the start.
+	// A longer license can name another one, so look only at the start.
 	const start = text.slice(0, 300);
 	const known = LICENSES.find((license) => license.wording.test(start));
 	return { title: known?.title ?? UNKNOWN_TITLE, file };

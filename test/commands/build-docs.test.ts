@@ -56,7 +56,7 @@ A list of posts. See [the draft](draft.md) and [the license](../../LICENSE#terms
 Go [up](#whats-a-feed) or [away](https://example.com/feeds.md).
 `;
 
-/** What the build says about the draft, which feeds.md links to. */
+/** What the build prints about the draft, which feeds.md links to. */
 const LEFT_OUT = `docs/guides/draft.md (it isn't under Contents in docs/index.md) [docs-not-listed]
   This link to it goes to the repository instead:
     docs/guides/feeds.md, line 7: draft.md
@@ -271,7 +271,7 @@ lantern --quiet
 		);
 	});
 
-	it("leaves out comments and sections with nothing else in them, and says so", async () => {
+	it("leaves out comments and sections with nothing else in them, and reports the sections", async () => {
 		const guidance = "<!-- How to install it.\n\n- [Later](later.md)\n-->";
 		const dir = await project({
 			"docs/index.md": `# Lantern\n\n${guidance}\n\n## Install\n\n${guidance}\n\n## Try *it*\n\n## Usage\n\n### From a script\n\n## Contents\n\n${guidance}\n\n- [Install](install.md)\n\n## More\n`,
@@ -403,7 +403,7 @@ Light it.
 		["a paragraph", "[Install](install.md)"],
 		["a numbered list", "1. [Install](install.md)"],
 		["a smaller heading", "#### Install"],
-	])("stops at %s under Contents, and says which line", async (_name, line) => {
+	])("stops at %s under Contents, and names the line", async (_name, line) => {
 		const dir = await project({
 			"docs/index.md": `# Lantern\n\n## Contents\n\n### Guides\n\n- [Commands](commands.md)\n\n### More\n\n${line}\n`,
 		});
@@ -435,7 +435,7 @@ Light it.
 		expect(result.stdout.match(/feeds\.png/g)).toHaveLength(1);
 	});
 
-	it("says which pages it would leave out, in a dry run", async () => {
+	it("lists the pages it would leave out, in a dry run", async () => {
 		const dir = await project();
 		const result = await cli(["build", "site", "--dry-run"], { cwd: dir });
 		expect(result.stderr).toBe(`Would leave out ${LEFT_OUT}`);
@@ -473,7 +473,7 @@ Fix each link or add its file, then run bartleby build site again.
 		expect(await snapshotTree(dir)).toEqual(before);
 	});
 
-	it("says which line a link is on, wherever it is", async () => {
+	it("names the line a link is on, wherever it is", async () => {
 		const dir = await project({
 			"docs/index.md":
 				"# Lantern\n\n## Contents\n\n- [Commands](commands.md)\n",
@@ -517,7 +517,7 @@ link](a.md), then ![an image](b.png)
 		]);
 	});
 
-	it("says nothing about links that are meant to go to the repository", async () => {
+	it("prints nothing about links that are meant to go to the repository", async () => {
 		const dir = await project({
 			"docs/guides/feeds.md":
 				"# Feeds\n\n[Changes](../../CHANGELOG.md), [the license](../../LICENSE), [pictures](images/), and [one](images/feeds.png).\n",

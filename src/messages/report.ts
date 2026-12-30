@@ -82,7 +82,7 @@ export const report = {
 		/** pyproject.toml declares dynamic = ["version"]. */
 		versionFromTag: (tag: string) =>
 			`Would leave pyproject.toml as it is (its version comes from the git tag ${tag})`,
-		/** Neither --install-globally nor install_globally says how to install the npm package `name`. */
+		/** Neither --install-globally nor install_globally is set, for the npm package `name`. */
 		assumesNotGlobal: (name: string) =>
 			`The release notes would use npm install for ${name}. If people should install it globally, pass --install-globally.`,
 	},
@@ -112,7 +112,7 @@ export const report = {
 			`Left ${file} as it is (it runs Bartleby ${runs}, not a range such as ${range})`,
 		versionFromTag: (tag: string) =>
 			`Left pyproject.toml as it is (its version comes from the git tag ${tag})`,
-		/** The release can't run again, so this says what to change by hand. */
+		/** The release can't run again, so this shows what to change by hand. */
 		assumesNotGlobal: (name: string) =>
 			`The release notes use npm install for ${name}. If people should install it globally, set install_globally = true in bartleby.toml, and add -g to the command in the release notes.`,
 	},
@@ -314,7 +314,7 @@ export const report = {
 	/** When you choose to release what's under Unreleased before retiring a project. */
 	releaseFirst:
 		"Nothing was written. Run bartleby release, then run bartleby retire again.",
-	/** After update. `since` is the version the project was on, if its Pages workflow says. */
+	/** After update. `since` is the version the project was on, if its Pages workflow has one. */
 	updateNext: (since: string | undefined): Step => ({
 		text: `Next, check what changed in Bartleby${since ? ` since ${since}` : ""}, in case something needs your input:`,
 		link: `${REPOSITORY}/blob/main/CHANGELOG.md`,

@@ -209,7 +209,7 @@ function installCommands(
 
 /**
  * The command that publishes to npm. npm publishes a scoped package, such as
- * @codesue/bartleby, as private unless told otherwise, so a scoped package
+ * @codesue/bartleby, as private by default, so a scoped package
  * gets --access public, unless package.json's publishConfig sets the access.
  */
 function npmPublishCommand({ packageJson }: VersionFiles): string {
@@ -592,8 +592,8 @@ function nextSteps(
 
 	const byHand = registries.filter((registry) => !workflows[registry]);
 	commands.push(...publishCommands(versionFiles, byHand));
-	// The GitHub release comes last, because its notes say how to install the
-	// version. When a workflow publishes, it waits for that.
+	// The GitHub release comes last, because its notes have the command that
+	// installs the version. When a workflow publishes, it waits for that.
 	const createRelease = `gh release create v${formatVersion(version)} --notes-file ${shellQuote(notes)}`;
 	const waits = byHand.length < registries.length;
 	if (!waits) commands.push(createRelease);
@@ -615,11 +615,11 @@ function nextSteps(
 	return steps;
 }
 
-/** How the release notes say to install an npm package with a command. */
+/** How to install an npm package with a command, for the release notes. */
 interface Install {
-	/** True to install it globally. Undefined for a package with no command, or when nothing says and the version has no notes. */
+	/** True to install it globally. Undefined for a package with no command, or when nothing sets it and the version has no notes. */
 	globally: boolean | undefined;
-	/** The package's name, when nothing says how to install it and a release's notes need to. */
+	/** The package's name, when nothing sets how to install it and a release's notes need that. */
 	assumedFor?: string;
 }
 
@@ -633,7 +633,7 @@ function chooseInstall(
 	if (packageName === undefined) return { globally: undefined };
 	const globally =
 		options.installGlobally || booleanSetting(config, "install_globally");
-	// Only a release's notes say how to install it, so nothing else needs this.
+	// Only a release's notes have the install command, so nothing else needs this.
 	if (globally === undefined && version.stage === "release")
 		return { globally: false, assumedFor: packageName };
 	return { globally };
@@ -655,7 +655,7 @@ function planVersion(
 	}
 }
 
-/** Says when a tag sets the version in pyproject.toml, and when the release notes assume npm install. */
+/** Reports when a tag sets the version in pyproject.toml, and when the release notes assume npm install. */
 function reportAssumptions(
 	version: Version,
 	versionFromTag: boolean,
@@ -679,8 +679,8 @@ function reportAssumptions(
  * steps that commit, push, and publish the version, and saves them beside the
  * release notes. A dev version has no notes, and its steps are only printed.
  *
- * When neither --install-globally nor bartleby.toml says how to install an
- * npm package with a command, the notes say npm install, and Bartleby says so.
+ * When neither --install-globally nor bartleby.toml sets how to install an npm
+ * package with a command, the notes use npm install, and Bartleby reports that.
  */
 export async function release(
 	versionArg: string | undefined,

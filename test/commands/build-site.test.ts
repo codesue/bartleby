@@ -305,7 +305,7 @@ describe("bartleby build site", () => {
 		expect(built.has("assets/logo.svg")).toBe(false);
 	});
 
-	it("says what it would write when there's no _site/ yet, with --dry-run", async () => {
+	it("lists what it would write when there's no _site/ yet, with --dry-run", async () => {
 		const dir = await project();
 		const result = await cli(["build", "site", "--dry-run"], { cwd: dir });
 		expect(result.code).toBe(0);
@@ -392,7 +392,7 @@ describe("bartleby build site", () => {
 		expect(result.stderr).toBe("");
 	});
 
-	it("leaves out a section with nothing in it but comments, and says so", async () => {
+	it("leaves out a section with nothing in it but comments, and reports it", async () => {
 		const dir = await project({
 			"site/index.md":
 				"# Lantern\n\n## Install\n\n<!-- How to install it. -->\n\n## Usage\n\nLight it.\n\n## Writing\n",

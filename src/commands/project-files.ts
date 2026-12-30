@@ -70,8 +70,8 @@ export async function planReadme(
 
 /**
  * Plans CHANGELOG.md in Keep a Changelog format, starting with an Unreleased
- * section, and RELEASING.md, the checklist for a release. RELEASING.md says
- * how to try a candidate from each of `registries`.
+ * section, and RELEASING.md, the checklist for a release. RELEASING.md has
+ * the steps to try a candidate from each of `registries`.
  */
 export async function planChangelog(
 	plan: Plan,

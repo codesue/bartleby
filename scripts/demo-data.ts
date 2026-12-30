@@ -145,7 +145,7 @@ export interface DemoData {
 			{
 				questions: string[];
 				replaced: string[];
-				/** What it says if you keep each file, which stops the command. */
+				/** What it prints if you keep each file, which stops the command. */
 				kept: string[];
 				dryRun: string[];
 			}

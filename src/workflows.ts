@@ -1,8 +1,8 @@
 // A project's GitHub Actions workflows: the one that publishes its page, and
 // the ones that publish its releases. Bartleby reads the release workflows so
-// `release` can say that pushing the tag starts one, and so `add github`,
-// `init`, `update`, and `check` can say when two of them publish to the same
-// registry.
+// `release` can print which one starts when you push the tag, and so
+// `add github`, `init`, `update`, and `check` can report when two of them
+// publish to the same registry.
 import { readdir } from "node:fs/promises";
 import path from "node:path";
 import { readIfExists } from "./files.js";

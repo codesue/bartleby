@@ -128,7 +128,7 @@ describe("bartleby add readme", () => {
 			"name = 3\n",
 			/^Could not read name from bartleby\.toml: it should be text/,
 		],
-	])("explains a bad bartleby.toml: %j", async (toml, message) => {
+	])("reports a bad bartleby.toml: %j", async (toml, message) => {
 		const dir = await tempDir();
 		await writeFile(path.join(dir, "bartleby.toml"), toml);
 		const result = await cli(["add", "readme", ...flags], { cwd: dir });
@@ -191,7 +191,7 @@ describe("bartleby add readme", () => {
 		);
 	});
 
-	it("explains a license it doesn't know in bartleby.toml", async () => {
+	it("reports a license it doesn't know in bartleby.toml", async () => {
 		const dir = await tempDir();
 		await writeFile(path.join(dir, "bartleby.toml"), 'license = "GPL"\n');
 		const result = await cli(["add", "readme", ...flags], { cwd: dir });
@@ -210,7 +210,7 @@ describe("bartleby add readme", () => {
 		expect(await read(dir, "README.md")).toContain("Copyright © 2031");
 	});
 
-	it("says how to change the description on GitHub when the tagline changes", async () => {
+	it("prints how to change the description on GitHub when the tagline changes", async () => {
 		const dir = await tempDir();
 		await writeFile(
 			path.join(dir, "bartleby.toml"),

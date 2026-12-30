@@ -238,7 +238,7 @@ describe("bartleby release", () => {
 		);
 	});
 
-	it("says npm install for a package with a command, and how to change that", async () => {
+	it("uses npm install for a package with a command, and prints how to change that", async () => {
 		const { cwd, read } = await project({
 			"package.json": packageJson({ bin: "bin.js" }),
 			"bartleby.toml": 'registries = ["npm"]\n',
@@ -267,7 +267,7 @@ describe("bartleby release", () => {
 		["bin", { bin: "bin.js" }],
 		["directories.bin", { directories: { bin: "bin" } }],
 	])(
-		"with --install-globally, saves it and says npm install -g for a command in %s",
+		"with --install-globally, saves it and uses npm install -g for a command in %s",
 		async (_, fields) => {
 			const { cwd, read } = await project({
 				"package.json": packageJson(fields),
@@ -309,7 +309,7 @@ describe("bartleby release", () => {
 		},
 	);
 
-	it("explains an install_globally that isn't true or false, and changes nothing", async () => {
+	it("reports an install_globally that isn't true or false, and changes nothing", async () => {
 		const { cwd } = await project({
 			"package.json": packageJson({ bin: "bin.js" }),
 			"bartleby.toml": 'install_globally = "no"\n',
@@ -332,7 +332,7 @@ describe("bartleby release", () => {
 		expect(result.stdout).toContain(`  npm publish\n  ${GITHUB_RELEASE}\n`);
 	});
 
-	it("says a workflow stages the npm release, and how to stage it by hand", async () => {
+	it("reports that a workflow stages the npm release, and prints how to stage it by hand", async () => {
 		const { cwd } = await project({
 			"package.json": packageJson({}),
 			// A dry run doesn't publish, so ci.yml doesn't count.
@@ -371,7 +371,7 @@ describe("bartleby release", () => {
 		);
 	});
 
-	it("says a workflow publishes to PyPI, and still lists npm's command", async () => {
+	it("reports that a workflow publishes to PyPI, and still lists npm's command", async () => {
 		const { cwd } = await project({
 			"package.json": packageJson({}),
 			"pyproject.toml": pyproject,
@@ -447,7 +447,7 @@ describe("bartleby release", () => {
 		expect(await read("pyproject.toml")).toContain('version = "0.1.0"\n');
 	});
 
-	it("says the version comes from the tag when pyproject.toml has none", async () => {
+	it("reports that the version comes from the tag when pyproject.toml has none", async () => {
 		const { cwd, read } = await project({
 			"pyproject.toml": '[project]\nname = "demo"\ndynamic = ["version"]\n',
 			"bartleby.toml": 'version = "0.1.0-dev.0"\n',
@@ -463,7 +463,7 @@ describe("bartleby release", () => {
 		expect(await read("bartleby.toml")).toContain('version = "0.1.0"');
 	});
 
-	it("for a release candidate, starts the release branch, writes release notes that say so, and leaves Unreleased in place", async () => {
+	it("for a release candidate, starts the release branch, writes release notes marked as a candidate's, and leaves Unreleased in place", async () => {
 		const { cwd, read } = await project({ "package.json": packageJson({}) });
 		const result = await cli(["release", "0.1.0-rc.0"], { cwd });
 		const notes = ".bartleby/drafts/0.1.0-rc.0/release-notes.md";
@@ -797,7 +797,7 @@ describe("bartleby release", () => {
 		},
 	);
 
-	it("stops when there's no CHANGELOG.md, and says how to add one", async () => {
+	it("stops when there's no CHANGELOG.md, and prints how to add one", async () => {
 		const cwd = await tempDir();
 		await writeFile(path.join(cwd, "package.json"), packageJson({}));
 		const result = await cli(["release", "0.1.0"], { cwd });
@@ -858,7 +858,7 @@ describe("bartleby release", () => {
 			const pypi =
 				"\nPushing the tag starts .github/workflows/publish.yml, which publishes the release to PyPI.";
 
-			it("before any release has a tag, says to publish npm's first version by hand", async () => {
+			it("before any release has a tag, prints a step to publish npm's first version by hand", async () => {
 				const { cwd, git, read } = await gitProject(files);
 				// A candidate's tag isn't a release's.
 				git("tag", "v0.1.0-rc.0");
@@ -887,7 +887,7 @@ describe("bartleby release", () => {
 					expect(steps).toContain(line.trim());
 			});
 
-			it("after a release has a tag, says to approve the staged release", async () => {
+			it("after a release has a tag, prints a step to approve the staged release", async () => {
 				const { cwd, git } = await gitProject(files);
 				git("tag", "v0.0.1");
 				const { stdout } = await cli(["release", "0.1.0"], { cwd });

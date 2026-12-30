@@ -68,7 +68,7 @@ interface EditedFile extends BaseFile {
 
 /**
  * A file the plan writes. Only a plain file is replaced after asking; the
- * other kinds change an existing file without asking, and say how.
+ * other kinds change an existing file without asking, and report how.
  */
 export type PlannedFile = PlainFile | SettingsFile | LineFile | EditedFile;
 
@@ -442,8 +442,8 @@ async function settleConflict(
 
 /**
  * Works out what would happen to each file. In a terminal, asks before
- * replacing a file unless --force was passed; with --dry-run it only says
- * it would ask. Writes nothing.
+ * replacing a file unless --force was passed; with --dry-run it only
+ * reports that it would ask. Writes nothing.
  *
  * When the command changes a saved setting, every file that uses it changes
  * too, or nothing does. Outside a terminal, a file with edits in the way is an

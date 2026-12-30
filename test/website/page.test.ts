@@ -24,7 +24,7 @@ describe("Bartleby's page", () => {
 			stderr: { write: () => true },
 			now: new Date(),
 		});
-		// The first word after bartleby, and what the list says it does.
+		// The first word after bartleby, and its description in the list.
 		const listed = new Map(
 			[
 				...script.matchAll(
