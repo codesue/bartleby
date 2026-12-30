@@ -4,7 +4,7 @@
 // (npm run demo:record).
 
 // Everything is inside a function, so no name here becomes a global.
-(() => {
+void (async () => {
 	const DATA = window.BARTLEBY_DEMO;
 
 	const find = (selector) => document.querySelector(selector);
@@ -34,6 +34,12 @@
 	// from it.
 	const pageStyle = getComputedStyle(document.documentElement);
 	const token = (name) => pageStyle.getPropertyValue(name).trim();
+
+	// WebKit can run this script before the styles load, when there are no colors
+	// to read yet. So wait for them.
+	if (token("--paper") === "")
+		await new Promise((resolve) => addEventListener("load", resolve));
+
 	const LETTER_COLOR = token("--accent-ink");
 	const LETTER_FONT = token("--font-display");
 
