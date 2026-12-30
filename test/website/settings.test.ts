@@ -32,6 +32,7 @@ const SETTINGS: Record<TextSetting | ListSetting | BooleanSetting, true> = {
 	alternative_url: true,
 	registries: true,
 	topics: true,
+	footer_links: true,
 	install_globally: true,
 	ignored_warnings: true,
 };

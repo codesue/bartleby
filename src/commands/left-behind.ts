@@ -71,7 +71,7 @@ async function planEverything(
 		const file = { ...known, file: license.file };
 		await planLicense(plan, root, file, readme.author, ctx);
 	}
-	await planPage(plan, root, { ...readme, repository: text("repository") });
+	await planPage(plan, root, readme);
 	await planDocs(plan, root, { directory: docsDirectory(config), ...readme });
 	await planGithub(plan, root, registries, license);
 	const security = await securityFile(root);

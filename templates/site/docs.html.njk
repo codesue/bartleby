@@ -89,10 +89,7 @@
 </main>
 </div>
 
-<footer class="site-footer">
-<span><a href="{{ up }}../">{{ name }}</a>{% if version %} <span aria-hidden="true">·</span> {% if releaseLink %}<a href="{{ releaseLink }}">{{ version }}</a>{% else %}{{ version }}{% endif %}{% endif %}</span>
-<span class="byline">By <a href="{{ authorWebsite }}">{{ author }}</a>.</span>
-</footer>
+{{ footer | safe }}
 </div>
 {% if hasSearch %}
 <dialog class="docs-search" aria-label="Search" data-index="{{ up }}../_bartleby/search.json">

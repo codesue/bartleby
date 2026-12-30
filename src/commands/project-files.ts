@@ -156,20 +156,15 @@ export async function planNewSecurity(
 	return planSecurity(plan, root, repository);
 }
 
-/**
- * Plans site/index.md, which starts with the name and summary. Only a page for
- * a repository on GitHub links to its code and issues.
- */
+/** Plans site/index.md, which starts with the name and summary. */
 export async function planPage(
 	plan: Plan,
 	root: string,
-	values: { name: string; summary: string; repository: string },
+	{ name, summary }: { name: string; summary: string },
 ): Promise<Plan> {
-	const { name, summary, repository } = values;
-	const github = repositoryPage(repository) ?? null;
 	return plan.write(
 		path.join(root, PAGE_FILE),
-		await render("site/index.md.njk", { name, summary, github }),
+		await render("site/index.md.njk", { name, summary }),
 	);
 }
 

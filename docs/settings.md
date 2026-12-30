@@ -77,6 +77,7 @@ These describe the project in its README, on its page, and on GitHub.
 | `repository` | Where the code is | A full address, such as `"https://github.com/you/lantern"` |
 | `site_url` | Where the site is, with the project page and any docs | A full address, such as `"https://you.github.io/lantern/"` |
 | `docs_directory` | Where the docs are, for [a docs site](docs-site.md) next to the project page | A directory in the project, such as `"docs"` |
+| `footer_links` | [The links in the footer](#choose-the-footers-links) of the project page and the docs | A list of `"docs"`, `"code"`, `"changelog"`, and `"issues"`, or `[]` for none |
 | `topics` | The repository's topics on GitHub | A list of up to 20, or `[]` for none. Use lowercase letters, numbers, and hyphens. |
 | `license` | The license that Bartleby added | `"MIT"` or `"Apache-2.0"` |
 
@@ -129,6 +130,20 @@ You can't set this one with a flag. Edit it in `bartleby.toml`.
 | `final_release` | The project's final release, if it had one | A version, such as `"0.4.1"` |
 | `alternative` | A project to use instead | Text |
 | `alternative_url` | Where that project is | A full address, such as `"https://example.com"` |
+
+## Choose the footer's links
+
+The footer of the project page and the docs can link to the docs, the code, the changelog, and issues. To choose the links, list them in `footer_links` in `bartleby.toml`, in the order you want. There's no flag for this setting:
+
+```toml
+footer_links = ["docs", "code", "changelog", "issues"]
+```
+
+Then build the site again.
+
+Without this setting, the footer links only to the docs. People can't open the links to a private repository, so add `"code"`, `"changelog"`, and `"issues"` when the repository is public. If you don't take issues, leave out `"issues"`.
+
+The footer leaves out a link with nowhere to go, such as `"docs"` in a project without a docs site, or `"changelog"` without a `CHANGELOG.md`. If the repository isn't on GitHub, the footer can link to the code, but not to the changelog or issues.
 
 ## Ignore a warning
 

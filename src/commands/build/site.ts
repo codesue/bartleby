@@ -21,7 +21,7 @@ import {
 	readBytes,
 	readIfExists,
 } from "../../files.js";
-import { releaseLink } from "../../github.js";
+import { type FooterLink, footerLinks } from "../../footer.js";
 import { SITE_DIRECTORY } from "../../gitignore.js";
 import {
 	type IgnoredWarnings,
@@ -48,7 +48,6 @@ import {
 import { packageVersion } from "../../paths.js";
 import { displayPath, Plan, runPlan, type WriteOptions } from "../../plan.js";
 import { NonInteractivePrompter } from "../../prompter.js";
-import { formatVersion, parseVersion } from "../../semver.js";
 import {
 	changeLinks,
 	emptySections,
@@ -73,7 +72,8 @@ import {
 	readDocs,
 	readDocsPages,
 } from "./docs.js";
-import { ASSETS_OUT, type Site, siteLink } from "./links.js";
+import { type Footer, renderFooter } from "./footer.js";
+import { ASSETS_OUT, DOCS_OUT, type Site, siteLink } from "./links.js";
 
 /** site/index.md, or an error that says how to write it. */
 async function readPage(root: string): Promise<string> {
@@ -225,17 +225,6 @@ export async function pageSettings(
 	return { tagline, author, authorWebsite, repository, siteUrl, icon };
 }
 
-/**
- * The version's release on GitHub, which the footer links to. Null for a dev
- * version or candidate, which has no GitHub release, and for a repository
- * that isn't on GitHub.
- */
-function releasePage(repository: string, version: string): string | null {
-	const parsed = parseVersion(version);
-	if (parsed?.stage !== "release") return null;
-	return releaseLink(repository, formatVersion(parsed)) ?? null;
-}
-
 /** The page's intro, split so its first text joins the title and tagline. */
 function introParts(page: Page) {
 	const [first, ...rest] = page.intro;
@@ -271,6 +260,8 @@ export interface SiteSource {
 	docsProblems: BartlebyError[];
 	docsPages: ReadPage[];
 	site: Site;
+	/** The links in the footer of every page. */
+	footer: FooterLink[];
 }
 
 /**
@@ -303,6 +294,8 @@ export async function readSite(
 	const tokens = markdown.parse(source, {});
 	await changeLinks(tokens, (link) => siteLink(site, pageFile, link));
 	const docsPages = docs ? await readDocsPages(docs, site) : [];
+	const docsLink = docs && DOCS_OUT;
+	const footer = await footerLinks(root, config, repository, docsLink);
 	return {
 		tokens,
 		files,
@@ -311,6 +304,7 @@ export async function readSite(
 		docsProblems: problems,
 		docsPages,
 		site,
+		footer,
 	};
 }
 
@@ -369,10 +363,19 @@ function sharedValues(
 	title: string,
 	values: PageValues,
 	version: string | undefined,
+	links: FooterLink[],
 ) {
 	const { accent } = values.icon;
 	const named = isNamed(accent.setting);
+	const footer: Footer = {
+		name: title,
+		version: version ?? null,
+		links,
+		author: values.author,
+		authorWebsite: values.authorWebsite,
+	};
 	return {
+		footer,
 		tagline: values.tagline,
 		socialPreview: {
 			url: new URL(SOCIAL_PREVIEW.file, values.siteUrl).href,
@@ -380,12 +383,8 @@ function sharedValues(
 			height: SOCIAL_PREVIEW.height,
 			alt: `${title}: ${values.tagline}`,
 		},
-		author: values.author,
-		authorWebsite: values.authorWebsite,
 		accentName: named ? accent.setting : null,
 		accentFill: named ? null : accent.fill,
-		version: version ?? null,
-		releaseLink: version ? releasePage(values.repository, version) : null,
 		bartlebyVersion: packageVersion(),
 	};
 }
@@ -409,16 +408,19 @@ async function planPages(
 		...introParts(page),
 		url: siteUrl,
 		head: head?.trim() || null,
+		footer: await renderFooter(shared.footer, null),
 	});
 	plan.write(path.join(out, "index.html"), html);
 
 	// A project's own 404.html is copied with the other files in site/.
 	if (files.includes(NOT_FOUND_FILE)) return;
+	const base = sitePath(siteUrl);
 	const notFound = await renderHtml("site/404.html.njk", {
 		...shared,
 		name: title,
-		base: sitePath(siteUrl),
+		base,
 		hasDocs: docs !== undefined,
+		footer: await renderFooter(shared.footer, base),
 	});
 	plan.write(path.join(out, NOT_FOUND_FILE), notFound);
 }
@@ -508,7 +510,7 @@ export async function buildSite(options: WriteOptions, ctx: Context) {
 
 	const head = await readIfExists(path.join(root, HEAD_FILE), HEAD_FILE);
 	const version = await projectVersion(root, config);
-	const shared = sharedValues(title, values, version);
+	const shared = sharedValues(title, values, version, source.footer);
 	const out = path.join(root, SITE_DIRECTORY);
 	const plan = new Plan(root);
 	await planPages(plan, out, source, title, siteUrl, head, shared);

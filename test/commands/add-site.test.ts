@@ -256,22 +256,20 @@ describe("bartleby add site", () => {
 		);
 	});
 
-	it("has Docs and Writing sections and links to GitHub in comments, so the page leaves them out", async () => {
+	it("has Docs and Writing sections in comments, so the page leaves them out", async () => {
 		const dir = await tempDir();
 		await cli(["add", "site", ...flags], { cwd: dir });
 		const page = await read(dir, "site/index.md");
-		for (const start of ["## Docs\n", "The [source code](", "## Writing\n"])
+		for (const start of ["## Docs\n", "## Writing\n"])
 			expect(page).toContain(`<!--\n${start}`);
 		expect((await cli(["build", "site"], { cwd: dir })).code).toBe(0);
 		const html = await read(dir, "_site/index.html");
 		expect(html).not.toMatch(/<h2[^>]*>(Docs|Writing)</);
-		expect(html).not.toContain("github.com/codesue/demo/issues");
 	});
 
-	it("builds the Docs and Writing sections and the links to GitHub without their comment marks", async () => {
+	it("builds the Docs and Writing sections without their comment marks", async () => {
 		const dir = await tempDir();
 		await cli(["add", "docs", ...flags], { cwd: dir });
-		await writeFile(path.join(dir, "CHANGELOG.md"), "# Changelog\n");
 		await writeFile(path.join(dir, "docs/GUIDE.md"), "# Guide\n");
 		const page = await read(dir, "site/index.md");
 		await writeFile(
@@ -287,30 +285,7 @@ describe("bartleby add site", () => {
 		expect(html).toContain(
 			'<li><a href="docs/">Getting started</a><span>Install it and try it.</span></li>',
 		);
-		expect(html).toContain(
-			'<a href="https://github.com/codesue/demo/blob/main/CHANGELOG.md">changelog</a>',
-		);
-		expect(html).toContain('<a href="https://github.com/codesue/demo/issues">');
 	});
-
-	it.each([
-		["https://github.com/codesue/demo.git", true],
-		["https://codeberg.org/me/demo", false],
-	])(
-		"links to the code and issues only for a repository on GitHub: %s",
-		async (repository, has) => {
-			const dir = await tempDir();
-			const args = ["add", "site", ...flags, "--repository", repository];
-			await cli(args, { cwd: dir });
-			const page = await read(dir, "site/index.md");
-			expect(
-				page.includes("The [source code](https://github.com/codesue/demo)"),
-			).toBe(has);
-			expect(page.includes("(https://github.com/codesue/demo/issues)")).toBe(
-				has,
-			);
-		},
-	);
 
 	it("leaves .gitignore alone when it already ignores _site/", async () => {
 		const dir = await tempDir();

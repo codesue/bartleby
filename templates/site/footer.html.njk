@@ -1,0 +1,9 @@
+{#- The footer of every page on the site. `home` is the way to the project page, or null on the page itself, where the name isn't a link. Each dot stays with the link before it, so a line never starts with one. -#}
+<footer class="site-footer">
+{% if home !== null or links.length %}
+<nav aria-label="Project">{% if home !== null %}<a href="{{ home }}">{{ name }}{% if version %} {{ version }}{% endif %}</a>{% else %}{{ name }}{% if version %} {{ version }}{% endif %}{% endif %}{% for link in links %}&nbsp;<span aria-hidden="true">·</span> <a href="{{ (home or "") if link.onSite else "" }}{{ link.href }}">{{ link.label }}</a>{% endfor %}</nav>
+{% else %}
+<span>{{ name }}{% if version %} {{ version }}{% endif %}</span>
+{% endif %}
+<span class="byline">By <a href="{{ authorWebsite }}">{{ author }}</a>.</span>
+</footer>

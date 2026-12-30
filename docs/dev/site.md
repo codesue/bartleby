@@ -34,11 +34,10 @@ The page follows one simple shape:
 - The `#` heading becomes the title, with the tagline from `bartleby.toml` under it.
 - Each `##` heading starts a section, with its heading as a small label beside the text.
 - An HTML block with the class `wide-figure`, such as `<figure class="wide-figure">`, spans the whole page. That's where demos go. It runs to its closing tag, past any blank lines. Everything in it is HTML, so Bartleby leaves Markdown in it as you typed it.
-- The footer shows the project's name, its version, and the byline. The version links to its release in `repository`, from `bartleby.toml`. A dev version or release candidate has no GitHub release, so it isn't a link, and neither is the version of a project that isn't on GitHub.
+- The footer has the project's name and version, the links in [`footer_links`](../settings.md#choose-the-footers-links), and the byline. It's the same on the project page, the docs, and `404.html`. The name and version are one link to the project page, except on that page. Without `footer_links`, the footer has no links to GitHub, because Bartleby can't tell whether people can open the repository. `src/footer.ts` works out the links, and `templates/site/footer.html.njk` lays them out.
 - A retired project's page shows a notice under the tagline, in an `aside` with the class `retired`. `bartleby retire` writes it into `site/index.md`, right after the title.
-- A new page ends with three parts in comments, which stay off the page until someone removes the comment marks:
+- A new page ends with two parts in comments, which stay off the page until someone removes the comment marks:
   - A Docs section, for the guides people look up most. It's a Markdown list, and each item is a link, a colon, and a description. `build site` takes out the colon and lines up the descriptions next to the links.
-  - A paragraph that links to the code, the changelog, and issues. Not every project has a public repository or takes issues. It has no heading, because two sentences look too small as a section, so it ends the section above it. If the repository isn't on GitHub, the page doesn't have it.
   - A Writing section, for blog posts about the project. It's a Markdown list too, and each item is only a link.
 
 The Docs and Writing lists have no bullets, because `build site` gives them the class `link-list`. They get it only in sections with those names. If an item has another form, such as a sentence with no link, the whole list stays an ordinary one. `src/site.ts` has the rules.

@@ -130,8 +130,6 @@ npm install -g @codesue/bartleby
 - [Docs site](../docs/docs-site.md): Publish a project page and a docs site.
 - [Publishing](../docs/publishing.md): Release to npm or PyPI when you push a tag.
 
-The [source code](https://github.com/codesue/bartleby) and the [changelog](../CHANGELOG.md) are on GitHub. If you find a bug or have an idea, please [open an issue](https://github.com/codesue/bartleby/issues).
-
 <!-- When the first post about Bartleby is live, remove the comment marks around this section. List every post, newest first. -->
 
 <!--

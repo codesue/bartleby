@@ -189,10 +189,10 @@ export async function pagesWorkflow(): Promise<string> {
 export async function planSite(
 	plan: Plan,
 	root: string,
-	{ readme, repository }: SiteValues,
+	{ readme }: SiteValues,
 	leavesOutWorkflow = false,
 ): Promise<Plan> {
-	await planPage(plan, root, { ...readme, repository });
+	await planPage(plan, root, readme);
 	if (!leavesOutWorkflow)
 		plan.write(path.join(root, PAGES_WORKFLOW), await pagesWorkflow());
 	return plan;

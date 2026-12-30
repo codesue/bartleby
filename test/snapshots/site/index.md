@@ -25,12 +25,6 @@ Bartleby sets up new projects with the same README, styles, and favicon, so each
 - [GUIDE_TITLE](../docs/GUIDE.md): GUIDE_DESCRIPTION
 -->
 
-<!-- If people can see the repository, remove the comment marks around this paragraph. It has no heading, so it ends the section above it. Keep only what fits the project. If it doesn't take issues, for example, delete that sentence. -->
-
-<!--
-The [source code](https://github.com/codesue/bartleby) and the [changelog](../CHANGELOG.md) are on GitHub. If you find a bug or have an idea, please [open an issue](https://github.com/codesue/bartleby/issues).
--->
-
 <!-- When the first post about Bartleby is live, remove the comment marks around this section. List every post, newest first. -->
 
 <!--

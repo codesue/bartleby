@@ -233,7 +233,7 @@ describe("bartleby build site", () => {
 				base,
 				`${base}docs/`,
 				base,
-				"https://github.com/codesue/lantern/releases/tag/v2.3.4",
+				`${base}docs/`,
 				"https://suzenfylke.com",
 			]);
 			expect(await htmlProblems("404.html", html)).toEqual([]);
@@ -252,25 +252,11 @@ describe("bartleby build site", () => {
 		},
 	);
 
-	it("shows the version from package.json before the one in bartleby.toml, linked to its release", async () => {
+	it("shows the version from package.json before the one in bartleby.toml", async () => {
 		const dir = await project({ "package.json": '{ "version": "2.3.4" }' });
 		await cli(["build", "site"], { cwd: dir });
-		const html = await read(dir, "_site/index.html");
-		expect(html).toContain(
-			'<span>Lantern <span aria-hidden="true">·</span> <a href="https://github.com/codesue/lantern/releases/tag/v2.3.4">2.3.4</a></span>',
-		);
-		expect(await htmlProblems("index.html", html)).toEqual([]);
-	});
-
-	it.each([
-		["a dev version", "1.2.0-dev.0", settings.repository],
-		["a candidate", "1.2.0-rc.0", settings.repository],
-		["a project not on GitHub", "1.2.0", "https://example.com/lantern"],
-	])("doesn't link the version of %s", async (_name, version, repository) => {
-		const dir = await project({}, { ...settings, version, repository });
-		await cli(["build", "site"], { cwd: dir });
 		expect(await read(dir, "_site/index.html")).toContain(
-			`<span>Lantern <span aria-hidden="true">·</span> ${version}</span>`,
+			"<span>Lantern 2.3.4</span>",
 		);
 	});
 

@@ -782,6 +782,24 @@ aside.retired strong {
 	border-block-start: var(--border);
 }
 
+.site-footer a {
+	color: inherit;
+}
+
+/* A row of links needs no underlines. The byline does, because its link is in a sentence. */
+.site-footer nav a {
+	text-decoration: none;
+}
+
+.site-footer a:hover {
+	color: var(--accent);
+}
+
+.site-footer nav a:hover {
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+}
+
 /*
  * On a short page, the footer sits at the bottom of the window. The offset moves
  * it down as far as .page allows, so it never covers anything. Unlike a flex

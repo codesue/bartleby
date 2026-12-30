@@ -16,6 +16,7 @@ import { errors, warnings } from "../../messages.js";
 import { readAsset } from "../../paths.js";
 import { displayPath, type Plan } from "../../plan.js";
 import { renderHtml } from "../../templates.js";
+import { type Footer, renderFooter } from "./footer.js";
 import {
 	ASSETS_OUT,
 	DOCS_OUT,
@@ -37,6 +38,7 @@ const pagePlace = (file: string) =>
 /** The values the docs share with the project page. */
 interface DocsValues {
 	siteUrl: string;
+	footer: Footer;
 	[value: string]: unknown;
 }
 
@@ -221,13 +223,15 @@ export async function planDocs(
 			to
 				? { title: to.title, href: linkBetween(place, pagePlace(to.file)) }
 				: null;
+		// From this page to the docs directory, and so to the project page above it.
+		const up = "../".repeat(place.split("/").length - 2);
 		const html = await renderHtml("site/docs.html.njk", {
 			...values,
 			page,
 			hasSearch,
 			url: new URL(pathToLink(place), values.siteUrl).href,
-			// From this page to the docs directory, and so to the project page above it.
-			up: "../".repeat(place.split("/").length - 2),
+			up,
+			footer: await renderFooter(values.footer, `${up}../`),
 			groups: groups.map(({ label, pages }) => ({
 				label,
 				pages: pages.map((to) => ({ ...linkTo(to), current: to === link })),

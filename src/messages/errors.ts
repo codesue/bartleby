@@ -208,6 +208,13 @@ export const errors = {
 			`it should be ${expected}`,
 			`Fix that line of ${file}, or delete it to be asked again, then run the command again.`,
 		),
+	/** `known` is "docs, code, changelog, and issues". */
+	unknownFooterLink: (file: string, value: string, known: string) =>
+		new BartlebyError(
+			`Could not use "${value}" in footer_links from ${file}`,
+			`the footer can link to ${known}`,
+			`Take "${value}" out of footer_links, then run the command again.`,
+		),
 	/** `noInput` is true when --no-input, not the lack of a terminal, kept Bartleby from asking. `suggested` is one of suggestions. */
 	missingValues: (flags: string[], noInput = false, suggested = "") => {
 		const one = flags.length === 1;

@@ -102,6 +102,7 @@ describe("the packed package", () => {
 			"site/index.html.njk",
 			"site/404.html.njk",
 			"site/docs.html.njk",
+			"site/footer.html.njk",
 			"site/docs.md.njk",
 			"steps/next-steps.md.njk",
 		];

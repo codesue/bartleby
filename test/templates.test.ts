@@ -249,17 +249,8 @@ const samples: Record<string, Sample> = {
 	},
 	"project page": {
 		template: "site/index.md.njk",
-		values: {
-			name: readme.name,
-			summary: readme.summary,
-			github: "https://github.com/codesue/bartleby",
-		},
+		values: { name: readme.name, summary: readme.summary },
 		snapshot: "site/index.md",
-	},
-	"project page for a repository that isn't on GitHub": {
-		template: "site/index.md.njk",
-		values: { name: readme.name, summary: readme.summary, github: null },
-		snapshot: "site/index-not-github.md",
 	},
 	"Pages workflow": {
 		template: "site/.github/workflows/pages.yml.njk",
