@@ -65,7 +65,13 @@ inEachBrowser("docs-search.js", (open) => {
 		await page.keyboard.type("zebra");
 		await expect
 			.poll(() => message.textContent())
-			.toBe('Nothing has "zebra" in it. Try fewer words.');
+			.toBe('The docs don\'t mention "zebra".');
+
+		// With more than one word, fewer can help.
+		await page.keyboard.type(" wick");
+		await expect
+			.poll(() => message.textContent())
+			.toBe('The docs don\'t mention "zebra wick". Try fewer words.');
 	});
 });
 
