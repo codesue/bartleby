@@ -284,22 +284,16 @@
 	margin-block-start: var(--space-4);
 }
 
-/* A wide table scrolls on its own. */
-.docs-table {
-	margin-block-start: var(--space-4);
-	overflow-x: auto;
-}
-
-.docs-table table {
+.docs-article .table-scroll table {
 	font-size: var(--text-code);
 }
 
-.docs-table :is(th, td):first-child {
+.docs-article .table-scroll :is(th, td):first-child {
 	padding-inline-start: 0;
 }
 
 /* Enough room for a few words, so that a narrow column isn't one word wide. */
-.docs-table :is(th, td):not(:first-child) {
+.docs-article .table-scroll :is(th, td):not(:first-child) {
 	min-inline-size: 9rem;
 }
 

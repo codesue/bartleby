@@ -36,7 +36,7 @@ The page follows one simple shape:
 
 The Docs and Writing lists have no bullets, because `build site` gives them the class `link-list`. They get it only in sections with those names. If an item has another form, such as a sentence with no link, the whole list stays an ordinary one. `src/site.ts` has the rules.
 
-A code block takes keyboard focus, so people can scroll a long line without a mouse. Bartleby changes only code blocks written in Markdown. In your own HTML, add `tabindex="0"` to a `<pre>` that can scroll. Biome warns against that attribute, so `biome.json` turns the rule off for the HTML that needs it.
+A code block takes keyboard focus, so people can scroll a long line without a mouse. A table goes in a box with the class `table-scroll`, which takes focus too, so a wide one scrolls without moving the page. Bartleby changes only code blocks and tables written in Markdown. In your own HTML, add `tabindex="0"` to a `<pre>` that can scroll, and put a wide table in [a box of its own](../styles.md#wide-tables). Biome warns against `tabindex` there, so `biome.json` turns the rule off for the HTML that needs it.
 
 `copy-buttons.js` puts each block of code in a box with a Copy button, on the page and in the docs. It leaves out code in a wide figure or in a custom element, such as a live demo's. The [styles guide](../styles.md#copy-buttons) has the rules.
 

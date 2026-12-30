@@ -3,7 +3,6 @@
 // pages are on the site, their order, and their groups.
 
 import type { Token } from "markdown-it";
-import MarkdownIt from "markdown-it";
 import { linkToPath } from "./link-paths.js";
 import { type SearchSection, searchSections } from "./search.js";
 import {
@@ -45,16 +44,6 @@ export interface DocsPage {
 	/** The text under each heading, for search. */
 	sections: SearchSection[];
 }
-
-// The docs' HTML is the same as the project page's, except that each table from
-// Markdown gets a box to scroll in, so a wide one doesn't move the page. The
-// keyboard can scroll only what it can focus.
-const { renderer } = new MarkdownIt();
-Object.assign(renderer.rules, markdown.renderer.rules, {
-	table_open: () =>
-		'<div class="docs-table" role="group" aria-label="Table" tabindex="0">\n<table>\n',
-	table_close: () => "</table>\n</div>\n",
-});
 
 /** The page in the docs directory that a link in index.md goes to, if it goes to one. */
 function pageFile(link: Token | undefined): string | undefined {
@@ -222,6 +211,8 @@ export async function parseDocsPage(
 		if (token.type === "paragraph_open") page.description ||= text;
 	}
 
-	const html = renderer.render(tokens, markdown.options, env).trimEnd();
+	const html = markdown.renderer
+		.render(tokens, markdown.options, env)
+		.trimEnd();
 	return { ...page, html, empty, sections: searchSections(tokens) };
 }

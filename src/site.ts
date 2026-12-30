@@ -17,6 +17,12 @@ for (const name of ["fence", "code_block"] as const) {
 		render(...args).replace(/^<pre/, '<pre tabindex="0"');
 }
 
+// A wide table scrolls in a box of its own, so it doesn't move the page. The box
+// takes focus too, so the keyboard can scroll it.
+markdown.renderer.rules.table_open = () =>
+	'<div class="table-scroll" role="group" aria-label="Table" tabindex="0">\n<table>\n';
+markdown.renderer.rules.table_close = () => "</table>\n</div>\n";
+
 /** An HTML block whose first element has the class "wide-figure", on its own or among others. */
 const WIDE =
 	/^<[a-z][\w-]*\b[^>]*\bclass\s*=\s*(["'])(?:[^"']*\s)?wide-figure(?:\s[^"']*)?\1/i;

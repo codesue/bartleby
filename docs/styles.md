@@ -126,6 +126,25 @@ A wide figure looks like this:
 | `link-list` | A list of links, with no bullets. To describe a link, put a `<span>` after it. Bartleby adds this class to the lists in a page's Writing section and [Docs section](docs-site.md#set-it-up). |
 | `retired` | The notice that `bartleby retire` adds, on an `<aside>` |
 
+### Wide tables
+
+A table with many columns can be wider than a phone. To let it scroll without moving the page, put it in a box:
+
+```html
+<div class="table-scroll" role="group" aria-label="Download sizes" tabindex="0">
+  <table>
+    <tr><th>Pages</th><th>Script</th><th>Index</th></tr>
+    <tr><td>100</td><td>1.8 kB</td><td>121 kB</td></tr>
+  </table>
+</div>
+```
+
+| Class | What it's for |
+| --- | --- |
+| `table-scroll` | A box around a table that might not fit. Keep the `tabindex`, so people can scroll it with the keyboard, and say what the table shows in the `aria-label`. |
+
+On a page made with `bartleby build site`, each table you write in Markdown has the box already.
+
 ### Copy buttons
 
 On a page made with `bartleby build site`, each block of code has a Copy button. To add the buttons to a page of your own, load the script that `bartleby add styles` writes:

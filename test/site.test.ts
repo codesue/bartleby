@@ -35,6 +35,17 @@ describe("parsePage", () => {
 		]);
 	});
 
+	it("puts a table from Markdown in a box that scrolls, and leaves a <table> in HTML alone", () => {
+		const table = "<table><tr><td>Mine</td></tr></table>";
+		const page = parsePage(`# Demo\n\n| Size |\n| --- |\n\n${table}\n`);
+		expect(page?.intro).toEqual([
+			{
+				html: `<div class="table-scroll" role="group" aria-label="Table" tabindex="0">\n<table>\n<thead>\n<tr>\n<th>Size</th>\n</tr>\n</thead>\n</table>\n</div>\n${table}`,
+				wide: false,
+			},
+		]);
+	});
+
 	it("leaves out a section inside a comment", () => {
 		const page = parsePage(
 			"# Demo\n\n## Usage\n\nRun it.\n\n<!--\n## Writing\n\nPosts.\n\n<ul>\n<li>One</li>\n</ul>\n-->\n",

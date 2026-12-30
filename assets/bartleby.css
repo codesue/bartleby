@@ -377,6 +377,15 @@ th {
 	font-weight: 600;
 }
 
+/* A box around a table that might be too wide for its container. The table scrolls, and the page doesn't. */
+.table-scroll {
+	overflow-x: auto;
+}
+
+* + .table-scroll {
+	margin-block-start: var(--space-4);
+}
+
 /* ---------- Media ---------- */
 
 /* Images and videos fit their container and keep their shape. */
