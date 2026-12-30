@@ -11,7 +11,7 @@ Bartleby projects sound like a knowledgeable colleague: plain, specific, and war
 - **Welcome, then be exact.** One sentence orients a newcomer; everything after it is precise.
 - **One wry line per page, at most.** Never in errors, warnings, or anything someone reads while stuck, and never in the tool's own output. "I would prefer not to" suits a blog post about Bartleby, not its CLI. The name Bartleby already carries the joke, so flags, directories, and messages stay plain.
 - **Errors cover what, why, and what next.** Name the file or value, the cause, and the fix.
-- **Short and active.** Sentences under 25 words, active voice, sentence-case headings, no emoji in prose.
+- **Short and active.** Sentences under 25 words, active voice, sentence-case headings, no emoji.
 - **Serial comma.** A list of three or more gets a comma before "and" or "or": "the name, tagline, and summary".
 
 ## Words to avoid
