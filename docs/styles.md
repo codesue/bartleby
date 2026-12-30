@@ -90,7 +90,7 @@ A page is one centered column. Each section has a small label beside its content
 | Class | What it's for |
 | --- | --- |
 | `page` | The column that holds the whole page |
-| `section` | A label and its content. Sections keep their distance, even when a script puts them in an element of their own. |
+| `section` | A label and its content. The space between sections stays the same, even when a script wraps each one in an element. |
 | `section-label` | The label |
 | `section-body` | The content, no wider than about 70 characters |
 | `wide-figure` | A figure or demo that's wider than the text. Put it in a `section`, beside `section-body` and not in it. |
@@ -179,7 +179,7 @@ A block of code is a `<code>` in a `<pre>`, which is what Markdown makes. Some b
 
 - **Code in a `wide-figure`**, because it's part of the picture.
 - **Code in a custom element**, such as `<my-demo>`, because the element might have a button of its own.
-- **Code that another script adds later**, because this one runs once, as the page loads.
+- **Code that another script adds later**, because `copy-buttons.js` runs once, as the page loads.
 
 Without JavaScript, there are no buttons, and everything else works.
 
@@ -272,11 +272,11 @@ Each color except `--accent-ink` and the soft tones changes with the theme.
 | `--space-5`, `--space-6`, `--space-7`, `--space-8` | 24px, 32px, 48px, and 64px |
 | `--border` | A thin line, such as `border: var(--border)` |
 | `--radius-sm`, `--radius-md`, `--radius-lg` | Corners of 4px, 8px, and 12px |
-| `--control-size` | The least height of a button or field, 44px |
-| `--measure` | The widest that text gets, about 70 characters |
+| `--control-size` | The minimum height of a button or field, 44px |
+| `--measure` | The maximum width of text, about 70 characters |
 | `--page-width` | The width of the page's labels and text |
 | `--page-gutter` | The space at the sides of the page |
-| `--wide-figure-width` | The widest that a `wide-figure` gets |
+| `--wide-figure-width` | The maximum width of a `wide-figure` |
 | `--label-width` | The width of the section labels |
 | `--section-gap` | The space between sections |
 
