@@ -327,6 +327,28 @@ describe("bartleby build site", () => {
 		expect(result.stdout).not.toContain("Edited.");
 	});
 
+	it("counts the files that don't change in one line", async () => {
+		const dir = await project();
+		await cli(["build", "site"], { cwd: dir });
+		const all = FILES.length;
+
+		const dryRun = await cli(["build", "site", "--dry-run"], { cwd: dir });
+		expect(dryRun.stdout).toBe(
+			`Would leave ${all} files as they are (no changes)\n`,
+		);
+		const again = await cli(["build", "site"], { cwd: dir });
+		expect(again.code).toBe(0);
+		expect(again.stdout).toBe(`Left ${all} files as they are (no changes)\n`);
+
+		await writeFile(path.join(dir, "_site/index.html"), "<p>Edited.</p>\n");
+		const oneChanged = await cli(["build", "site"], { cwd: dir });
+		expect(oneChanged.stdout).toMatch(
+			new RegExp(
+				`^Replaced _site/index\\.html \\(.*\\)\nLeft ${all - 1} files as they are \\(no changes\\)\n$`,
+			),
+		);
+	});
+
 	it("lists the files in _site/ that it didn't write, and leaves them there", async () => {
 		const dir = await project({ "site/old.txt": "", "site/images/a.png": "" });
 		await cli(["build", "site"], { cwd: dir });

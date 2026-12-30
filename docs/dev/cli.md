@@ -100,7 +100,7 @@ A broken link isn't a warning. `build site` lists every broken link in the proje
 
 | The file | What Bartleby does |
 | --- | --- |
-| Is the same | Leaves it alone, and says so |
+| Is the same | Leaves it alone, and says so. `build site` [only counts it](#output) |
 | Differs, in a terminal | Asks first, says how many lines would change, and can show them |
 | Differs, outside a terminal | Skips it, and suggests `--force` |
 | Differs, with `--force` | Replaces it |
@@ -198,6 +198,13 @@ Bartleby reports one line for each file. A dry run says what it would do:
 Would write styles/bartleby.css (new)
 Would leave bartleby.toml as it is (no changes)
 Would skip README.md (exists; use --force to replace it)
+```
+
+`build site` doesn't print a line for every file. It names the files it writes, and counts the unchanged ones in one line, because nobody edits them:
+
+```text
+Replaced _site/docs/install/index.html (adds 4 lines and removes 3 lines)
+Left 20 files as they are (no changes)
 ```
 
 An error says what happened, why, and what to do next:

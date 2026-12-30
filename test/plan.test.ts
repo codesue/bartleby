@@ -282,6 +282,25 @@ describe("Plan", () => {
 		expect(lines).toEqual(["Left same.txt as it is (no changes)"]);
 	});
 
+	it("counts the unchanged files at the end with countUnchanged", async () => {
+		const dir = await tempDir();
+		await writeFile(path.join(dir, "same.txt"), "same");
+		const { ctx, lines } = context(dir);
+		const plan = new Plan(dir)
+			.write("same.txt", "same")
+			.write("new.txt", "new");
+		await runPlan(plan, { countUnchanged: true, dryRun: true }, ctx);
+		await runPlan(plan, { countUnchanged: true }, ctx);
+		await runPlan(plan, { countUnchanged: true }, ctx);
+		expect(lines).toEqual([
+			"Would write new.txt (new)",
+			"Would leave 1 file as it is (no changes)",
+			"Wrote new.txt",
+			"Left 1 file as it is (no changes)",
+			"Left 2 files as they are (no changes)",
+		]);
+	});
+
 	it("asks every question before writing anything", async () => {
 		const dir = await tempDir();
 		await writeFile(path.join(dir, "b.txt"), "old");

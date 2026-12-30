@@ -99,6 +99,8 @@ export interface PlanOptions extends WriteOptions {
 	startAgain?: StartAgain;
 	/** Leave out the changed lines that --dry-run and --force show, for files that nobody edits, such as built pages. */
 	hideChangedLines?: boolean;
+	/** Count the unchanged files in one line at the end, instead of a line for each, for files that nobody edits. */
+	countUnchanged?: boolean;
 }
 
 /** True when `file` is `directory` or inside it, on any drive or system. */
@@ -547,6 +549,8 @@ async function checkAllCanBeWritten(outcomes: Outcome[]): Promise<void> {
  *
  * With --dry-run and --force, it also shows the lines that each replacement
  * would change, because outside a terminal there's no question that offers to.
+ *
+ * With countUnchanged, one line at the end counts the files that don't change.
  */
 export async function runPlan(
 	plan: Plan,
@@ -560,7 +564,12 @@ export async function runPlan(
 		dryRun && options.force && !options.hideChangedLines;
 	if (!dryRun) await checkAllCanBeWritten(outcomes);
 	const written: string[] = [];
+	let unchanged = 0;
 	for (const [index, outcome] of outcomes.entries()) {
+		if (options.countUnchanged && outcome.status === "unchanged") {
+			unchanged += 1;
+			continue;
+		}
 		if (!dryRun && isWritten(outcome)) {
 			const { file, display } = outcome;
 			try {
@@ -577,6 +586,10 @@ export async function runPlan(
 			const changed = describeChangedLines(file, display, existing);
 			if (changed) ctx.stdout.write(`${changed}\n`);
 		}
+	}
+	if (unchanged > 0) {
+		const { unchangedCount } = dryRun ? report.dryRun : report.done;
+		ctx.stdout.write(`${unchangedCount(unchanged)}\n`);
 	}
 	return outcomes;
 }

@@ -39,6 +39,10 @@ const linksToIt = (links: FoundLink[]) => {
 	return ["", `  ${intro} to the repository instead:`, ...lines].join("\n");
 };
 
+/** Unchanged files, as in "20 files as they are". */
+const filesAsTheyAre = (count: number) =>
+	count === 1 ? "1 file as it is" : `${count} files as they are`;
+
 /** One line per planned file. `file` is the path as shown to the reader. */
 export const report = {
 	dryRun: {
@@ -55,6 +59,9 @@ export const report = {
 		replace: (file: string, change: Change) =>
 			`Would replace ${file} (${describeChange(change)})`,
 		unchanged: (file: string) => `Would leave ${file} as it is (no changes)`,
+		/** build site, which counts the unchanged files in one line. */
+		unchangedCount: (count: number) =>
+			`Would leave ${filesAsTheyAre(count)} (no changes)`,
 		/** add site and init, when someone deleted the Pages workflow. */
 		leftOutWorkflow: (file: string) =>
 			`Would leave out ${file} (this project has a page without it)`,
@@ -88,6 +95,8 @@ export const report = {
 		replace: (file: string, change: Change) =>
 			`Replaced ${file} (${describeChange(change)})`,
 		unchanged: (file: string) => `Left ${file} as it is (no changes)`,
+		unchangedCount: (count: number) =>
+			`Left ${filesAsTheyAre(count)} (no changes)`,
 		/** add site and init, when someone deleted the Pages workflow. */
 		leftOutWorkflow: (file: string) =>
 			`Left out ${file} (this project has a page without it)`,

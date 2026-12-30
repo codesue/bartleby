@@ -476,8 +476,8 @@ async function planCopies(
  * names each page that the docs leave out, with the links to it. Stops if any
  * links are broken, after it has found them all. Leaves out the warnings that
  * bartleby.toml says to ignore, and says how many.
- * Replaces files in _site/ without asking, because nobody edits them, and warns
- * about any it didn't write.
+ * Replaces files in _site/ without asking, because nobody edits them, counts
+ * the ones that don't change, and warns about any that aren't in the build.
  */
 export async function buildSite(options: WriteOptions, ctx: Context) {
 	const root = ctx.cwd;
@@ -516,7 +516,12 @@ export async function buildSite(options: WriteOptions, ctx: Context) {
 
 	const outcomes = await runPlan(
 		plan,
-		{ dryRun: options.dryRun, force: true, hideChangedLines: true },
+		{
+			dryRun: options.dryRun,
+			force: true,
+			hideChangedLines: true,
+			countUnchanged: true,
+		},
 		ctx,
 	);
 	if (docs)
