@@ -8,8 +8,18 @@ import { errors } from "./messages.js";
 
 export const CONFIG_FILE = "bartleby.toml";
 
-const HEADER =
-	"# Bartleby's settings for this project. Bartleby commands read their defaults from here.\n\n";
+/**
+ * The comment at the top of a new bartleby.toml, for people and coding agents.
+ * It has the package's full name, because bartleby on npm is another project.
+ */
+const HEADER = `# Bartleby's settings for this project. Commands read their defaults from here.
+# Other files repeat some of these values, such as the README, icons, and social preview.
+# To change a setting everywhere, follow the steps in
+# https://codesue.github.io/bartleby/docs/settings/#change-a-setting
+# Then check the project:
+#   npx @codesue/bartleby check
+
+`;
 
 /** Settings stored as text. Other keys in the file are kept as they are. */
 export type TextSetting =

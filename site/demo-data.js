@@ -138,7 +138,7 @@ window.BARTLEBY_DEMO = {
 				},
 				{
 					"path": "bartleby.toml",
-					"text": "# Bartleby's settings for this project. Bartleby commands read their defaults from here.\n\nname = \"%name%\"\ntagline = \"%tagline%\"\nsummary = \"{{summary}}\"\nauthor = \"Suzen Fylke\"\nauthor_website = \"https://suzenfylke.com\"\nrepository = \"https://github.com/codesue/demo\"\nsite_url = \"https://codesue.github.io/demo/\"\ninitial = \"%initial%\"\naccent = \"%accent%\"\ndocs_directory = \"docs\"\nregistries = []\ntopics = []\nversion = \"0.1.0-dev.0\"\n"
+					"text": "# Bartleby's settings for this project. Commands read their defaults from here.\n# Other files repeat some of these values, such as the README, icons, and social preview.\n# To change a setting everywhere, follow the steps in\n# https://codesue.github.io/bartleby/docs/settings/#change-a-setting\n# Then check the project:\n#   npx @codesue/bartleby check\n\nname = \"%name%\"\ntagline = \"%tagline%\"\nsummary = \"{{summary}}\"\nauthor = \"Suzen Fylke\"\nauthor_website = \"https://suzenfylke.com\"\nrepository = \"https://github.com/codesue/demo\"\nsite_url = \"https://codesue.github.io/demo/\"\ninitial = \"%initial%\"\naccent = \"%accent%\"\ndocs_directory = \"docs\"\nregistries = []\ntopics = []\nversion = \"0.1.0-dev.0\"\n"
 				}
 			],
 			"readme": "<h1>%name%</h1>\n<p class=\"sub\">%tagline%</p>\n<p><span class=\"tag\">{{summary}}</span></p>\n<h2>Install</h2>\n<p><span class=\"tag\">{{how to install it}}</span></p>\n<h2>Usage</h2>\n<p><span class=\"tag\">{{the smallest real example}}</span></p>\n<h2>Contributing</h2>\n<p>I'm not accepting pull requests for this project. It intentionally has no license, so I can't take in outside code. If you've found a bug or have an idea, please open an issue instead.</p>\n<h2>Copyright</h2>\n<p>Copyright © %year% Suzen Fylke. All rights reserved.</p>\n<p>This project intentionally does not have a license. You can read the code, but I haven't given permission to copy, change, or redistribute it.</p>"
@@ -286,7 +286,7 @@ window.BARTLEBY_DEMO = {
 				},
 				{
 					"path": "bartleby.toml",
-					"text": "# Bartleby's settings for this project. Bartleby commands read their defaults from here.\n\nname = \"%name%\"\ntagline = \"%tagline%\"\nsummary = \"{{summary}}\"\nauthor = \"Suzen Fylke\"\nauthor_website = \"https://suzenfylke.com\"\nrepository = \"https://github.com/codesue/demo\"\nsite_url = \"https://codesue.github.io/demo/\"\ninitial = \"%initial%\"\naccent = \"%accent%\"\ndocs_directory = \"docs\"\nregistries = []\ntopics = []\nlicense = \"MIT\"\nversion = \"0.1.0-dev.0\"\n"
+					"text": "# Bartleby's settings for this project. Commands read their defaults from here.\n# Other files repeat some of these values, such as the README, icons, and social preview.\n# To change a setting everywhere, follow the steps in\n# https://codesue.github.io/bartleby/docs/settings/#change-a-setting\n# Then check the project:\n#   npx @codesue/bartleby check\n\nname = \"%name%\"\ntagline = \"%tagline%\"\nsummary = \"{{summary}}\"\nauthor = \"Suzen Fylke\"\nauthor_website = \"https://suzenfylke.com\"\nrepository = \"https://github.com/codesue/demo\"\nsite_url = \"https://codesue.github.io/demo/\"\ninitial = \"%initial%\"\naccent = \"%accent%\"\ndocs_directory = \"docs\"\nregistries = []\ntopics = []\nlicense = \"MIT\"\nversion = \"0.1.0-dev.0\"\n"
 				}
 			],
 			"readme": "<h1>%name%</h1>\n<p class=\"sub\">%tagline%</p>\n<p><span class=\"tag\">{{summary}}</span></p>\n<h2>Install</h2>\n<p><span class=\"tag\">{{how to install it}}</span></p>\n<h2>Usage</h2>\n<p><span class=\"tag\">{{the smallest real example}}</span></p>\n<h2>Contributing</h2>\n<p>Bug reports, ideas, and pull requests are welcome. Before a large change, please open an issue so we can talk it over first.</p>\n<h2>License</h2>\n<p>%name% is released under the <a href=\"#\">MIT License</a>.</p>"
@@ -323,7 +323,7 @@ window.BARTLEBY_DEMO = {
 				"Would write icons/apple-touch-icon.png (new)",
 				"Would write bartleby.toml (new; saves initial, accent, and icons_directory)"
 			],
-			"toml": "# Bartleby's settings for this project. Bartleby commands read their defaults from here.\n\ninitial = \"%initial%\"\naccent = \"%accent%\"\nicons_directory = \"icons\"\n"
+			"toml": "# Bartleby's settings for this project. Commands read their defaults from here.\n# Other files repeat some of these values, such as the README, icons, and social preview.\n# To change a setting everywhere, follow the steps in\n# https://codesue.github.io/bartleby/docs/settings/#change-a-setting\n# Then check the project:\n#   npx @codesue/bartleby check\n\ninitial = \"%initial%\"\naccent = \"%accent%\"\nicons_directory = \"icons\"\n"
 		},
 		"same": {
 			"done": [

@@ -6,6 +6,7 @@ import type {
 	ListSetting,
 	TextSetting,
 } from "../../src/config.js";
+import { updateConfig } from "../../src/config.js";
 import { FILE_WARNINGS, SITE_WARNINGS } from "../../src/ignored.js";
 import { packageRoot } from "../../src/paths.js";
 
@@ -52,5 +53,14 @@ describe("docs/settings.md", () => {
 			([, name]) => name,
 		);
 		expect(listed.sort()).toEqual([...FILE_WARNINGS, ...SITE_WARNINGS].sort());
+	});
+
+	it("has the section that a new bartleby.toml links to", async () => {
+		const { contents } = updateConfig({ raw: {} }, { name: "Lantern" });
+		const settings = await readFile(`${packageRoot}/bartleby.toml`, "utf8");
+		const site = /^site_url = "(.+)"$/m.exec(settings)?.[1];
+		expect(contents).toContain(`\n# ${site}docs/settings/#change-a-setting\n`);
+		const guide = await readFile(`${packageRoot}/docs/settings.md`, "utf8");
+		expect(guide).toContain("\n## Change a setting\n");
 	});
 });

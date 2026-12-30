@@ -56,7 +56,7 @@ A value a template uses but isn't given is an error, never an empty gap. HTML te
 
 ## Settings
 
-`src/config.ts` reads and writes `bartleby.toml`. Saving a setting keeps the file's comments, layout, and any keys Bartleby doesn't know. When you add a setting, add it to the [settings guide](../settings.md) too. When you rename one before 1.0, say in the changelog how to rename it by hand. We don't keep code for old names.
+`src/config.ts` reads and writes `bartleby.toml`. Saving a setting keeps the file's comments, layout, and any keys Bartleby doesn't know. A new file starts with a comment for people and coding agents. Bartleby never updates that comment in a file that exists, so keep the details in the settings guide it links to. When you add a setting, add it to the [settings guide](../settings.md) too. When you rename one before 1.0, say in the changelog how to rename it by hand. We don't keep code for old names.
 
 A command that writes files from settings calls `changeSettings`, in `src/commands/change-settings.ts`, so that [the files and the settings change together](cli.md#when-a-setting-changes). Pass it the new settings and a function that plans the files from a set of settings:
 
