@@ -431,8 +431,13 @@
 		align-items: center;
 	}
 
+	/* One line, so a long name doesn't make the header taller. The footer has all of it. */
 	.docs-name {
+		min-inline-size: 0;
 		margin-inline-end: auto;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 
 	.docs-quiet {

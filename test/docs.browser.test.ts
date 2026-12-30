@@ -2,7 +2,7 @@
 import { expect, it } from "vitest";
 import { inEachBrowser } from "./browser.js";
 import { cli } from "./helpers.js";
-import { project, write } from "./project.js";
+import { project, read, write } from "./project.js";
 
 /** Builds docs with a first page, an Install page, and as many others as `more`. */
 async function docs(more = 1): Promise<string> {
@@ -67,6 +67,25 @@ inEachBrowser("docs-search.js", (open) => {
 		if (!header || !heading)
 			throw new Error("The page has no header or heading");
 		expect(heading.y).toBeGreaterThanOrEqual(header.y + header.height);
+	});
+
+	it("keeps Search and Contents in view beside a long name", async () => {
+		const dir = await docs();
+		const name = "Lantern".repeat(12);
+		const index = await read(dir, "site/index.md");
+		await write(dir, { "site/index.md": index.replace("# Demo", `# ${name}`) });
+		expect((await cli(["build", "site"], { cwd: dir })).code).toBe(0);
+		const page = await open(dir, "docs/", PHONE);
+		expect(await page.locator(".docs-name").textContent()).toBe(name);
+		const menu = await page
+			.getByRole("button", { name: "Contents" })
+			.boundingBox();
+		if (!menu) throw new Error("The page has no Contents button");
+		expect(menu.x + menu.width).toBeLessThanOrEqual(PHONE.viewport.width);
+		// Nothing, such as the name in the footer, makes the page scroll sideways.
+		expect(await page.evaluate("document.documentElement.scrollWidth")).toBe(
+			PHONE.viewport.width,
+		);
 	});
 
 	it("shows a message when nothing matches, or when the text doesn't load", async () => {

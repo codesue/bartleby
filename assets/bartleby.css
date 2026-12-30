@@ -777,6 +777,8 @@ aside.retired strong {
 	padding-block-start: var(--space-5);
 	font-size: var(--text-small);
 	color: var(--ink-muted);
+	/* A name that's one long word breaks, so it can't make the page wider. */
+	overflow-wrap: anywhere;
 	border-block-start: var(--border);
 }
 
