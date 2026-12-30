@@ -248,7 +248,7 @@ describe("bartleby init", () => {
 			"needs a project page, and .gitignore ignores site/",
 		],
 		[
-			"they need a page and another tool may use site/",
+			"they need a page and another tool might use site/",
 			{ "site/index.html": "<p>Mine.</p>\n" },
 			"needs a project page, and there's already a site/ directory",
 		],
@@ -345,7 +345,7 @@ describe("bartleby init", () => {
 		expect(await cli(args, { cwd, prompter: no })).toEqual({
 			code: 0,
 			stdout:
-				"Nothing was written. Add a license file, then run bartleby init again.\n",
+				"No files changed. Add a license file, then run bartleby init again.\n",
 			stderr: "",
 		});
 		expect(no.offered[question]).toBe("no");
@@ -375,7 +375,7 @@ describe("bartleby init", () => {
 		const result = await cli(["init"], { cwd, prompter });
 		expect(result).toEqual({
 			code: 0,
-			stdout: "You didn't choose anything to add, so nothing was written.\n",
+			stdout: "You didn't choose anything to add, so no files changed.\n",
 			stderr: "",
 		});
 		expect((await snapshotTree(cwd)).size).toBe(0);

@@ -144,7 +144,7 @@ export function caretRange(version: Version): string {
 /**
  * True if npm treats the two versions as compatible, so the earlier one's
  * range includes the later one. Before 1.0, they must share a minor version.
- * From 1.0, they only need to share a major version.
+ * From 1.0, they need to share only a major version.
  */
 export function areCompatible(a: Version, b: Version): boolean {
 	if (a.major !== b.major) return false;

@@ -4,9 +4,9 @@ Every Bartleby project can have a one-page site, with docs next to it. You write
 
 ## What a project commits, and what's built
 
-A project commits only what someone edits: `site/index.md`, anything else in `site/` such as `head.html`, images, or a demo script, and the Pages workflow. Everything in `_site/` is built, by the workflow when it publishes, or by you to preview. Git ignores `_site/`.
+A project commits only what someone edits: `site/index.md`, anything else in `site/` such as `head.html`, images, or a demo script, and the Pages workflow. The workflow builds everything in `_site/` when it publishes, and you can build it yourself to preview the site. Git ignores `_site/`.
 
-GitHub's `.gitignore` for Python ignores `site/`, because MkDocs builds into it. `bartleby add site` warns when a project's `.gitignore` does, since git would leave the page out.
+GitHub's `.gitignore` for Python ignores `site/`, because MkDocs builds into it. `bartleby add site` warns when a project's `.gitignore` does, because git would leave the page out.
 
 `bartleby build site` writes these into `_site/`:
 
@@ -19,13 +19,13 @@ GitHub's `.gitignore` for Python ignores `site/`, because MkDocs builds into it.
 - `docs/`, if `bartleby.toml` has a `docs_directory`
 - every other file in `site/`, as it is
 
-Every page preloads `HankenGrotesk-Latin.woff2`, the font for most of its text. Otherwise, the browser would find the font only after it read `fonts.css`. The address in the preload has to match the one in `fonts.css`, or the browser downloads the font twice. We don't preload any other font, because it would compete with that one, and a page may not need it. For how the fonts are split, see [How Bartleby works](architecture.md#fonts).
+Every page preloads `HankenGrotesk-Latin.woff2`, the font for most of its text. Otherwise, the browser would find the font only after it read `fonts.css`. The address in the preload has to match the one in `fonts.css`, or the browser downloads the font twice. We don't preload any other font, because it would compete with that one, and a page might not need it. For how the fonts are split, see [How Bartleby works](architecture.md#fonts).
 
 `_bartleby/` is only for Bartleby's files, so we can change what's in it in any release. If a project has a file in `site/_bartleby/`, `build site` stops. Everything else that Bartleby writes shares `_site/` with the project's files, so after 1.0, put new files in `_bartleby/`. The favicons and `social-preview.png` stay outside it, because other sites and apps save their addresses.
 
 The Pages workflow doesn't need `.nojekyll`. It's for someone who publishes `_site/` from a branch, where GitHub Pages leaves out anything that starts with an underscore unless that file is there.
 
-`build site` replaces files in `_site/` without asking, since nobody edits them. It never deletes one, so a file you remove from `site/` stays in your local `_site/` until you delete it. `build site` warns which files in `_site/` it didn't write. The published page doesn't have them, because the workflow builds into an empty `_site/`.
+`build site` replaces files in `_site/` without asking, because nobody edits them. It never deletes one, so a file you remove from `site/` stays in your local `_site/` until you delete it. `build site` warns which files in `_site/` it didn't write. The published page doesn't have them, because the workflow builds into an empty `_site/`.
 
 ## How the page is laid out
 
@@ -46,9 +46,9 @@ A code block takes keyboard focus, so people can scroll a long line without a mo
 
 `copy-buttons.js` puts each block of code in a box with a Copy button, on the page and in the docs. It leaves out code in a wide figure or in a custom element, such as a live demo's. The [styles guide](../styles.md#copy-buttons) has the rules.
 
-HTML is allowed anywhere, so a page can hold a live demo. An HTML comment on its own, such as the guidance in a new page, is left out. So is a section with nothing in it but comments, and `build site` warns which ones.
+You can use HTML anywhere, so a page can hold a live demo. `build site` leaves out an HTML comment on its own, such as the guidance in a new page. It also leaves out a section with nothing in it but comments, and warns which ones.
 
-Every page is marked as English, with `lang="en"`. The templates and the byline are in English, and there's no setting to change it.
+Every page has `lang="en"`, because the templates and the byline are in English. There's no setting to change it.
 
 A link or image in the Markdown leads to a file in the project, so it works on GitHub too. On the site, it goes to that file's page or copy, or else to the file on GitHub. HTML in a page stays as it is, so its addresses are the ones on the site. `src/commands/build/links.ts` has these rules, and the docs follow them too.
 
@@ -80,7 +80,7 @@ To use its own page, a project adds `site/404.html`. `build site` copies that fi
 
 ## Docs
 
-With `docs_directory = "docs"` in `bartleby.toml`, `build site` also turns `docs/index.md`, and each page in its Contents section, into HTML in `_site/docs/`. To write a docs site, see [Add a docs site](../docs-site.md). A project has to ask for this, because plenty of projects have a `docs/index.md` that another tool builds, such as MkDocs.
+With `docs_directory = "docs"` in `bartleby.toml`, `build site` also turns `docs/index.md`, and each page in its Contents section, into HTML in `_site/docs/`. To write a docs site, see [Add a docs site](../docs-site.md). A project has to ask for this, because many projects have a `docs/index.md` that another tool builds, such as MkDocs.
 
 Four files make up the design:
 
@@ -91,9 +91,9 @@ Four files make up the design:
 
 The Contents section becomes the menu, so the first page leaves it out. `docsContents` in `src/docs.ts` reads the section, and notes the line of anything but `###` headings and links to pages. `build site` stops at the first one, and `bartleby check` lists them all.
 
-On a narrow window, the menu is a card over the page. It's a popover, which the browser opens and closes. The header stays at the top of the window, so Search and Contents are always in reach.
+On a narrow window, the menu is a card over the page. It's a popover, which the browser opens and closes. The header stays at the top of the window, so people can always get to Search and Contents.
 
-A comment on its own, and a section with nothing in it but comments, are left out of the docs as they are on the project page. `build site` and `bartleby check` name the same sections, because both get them from `parseDocsPage`.
+The docs leave out a comment on its own, and a section with nothing in it but comments, as the project page does. `build site` and `bartleby check` name the same sections, because both get them from `parseDocsPage`.
 
 ### Search
 
@@ -123,19 +123,19 @@ It serves `_site/` at the path in `site_url`, such as `/project/`, so a link tha
 
 The site's address comes from `site_url` in `bartleby.toml`, such as `https://you.github.io/project/`. `bartleby new`, `add site`, and `init` ask for the project's repository first. When it's on GitHub, they offer its GitHub Pages address. Like every setting `build site` reads, a missing `site_url` is an error.
 
-The address goes in the page's canonical link and its Open Graph tags, which point to `social-preview.png`. Social sites and chat apps need a full address for that picture, which is why the setting is required.
+The address goes in the page's canonical link and its Open Graph tags, which point to `social-preview.png`. Social sites and chat apps need a full address for that picture, so the setting is required.
 
 ### The social preview
 
 `src/social-preview.ts` draws a 1200 × 630 picture in the page's dark theme: the name in Charter, the tagline under it in muted ink, and the address in the accent's link color. A custom accent's address uses ink, as its links do on the page. The name shrinks to fit, and the tagline wraps to three lines at most.
 
-All the text is in the bundled Charter, so the picture comes out the same on every computer. Charter covers Western European languages, such as English, Swedish, and Italian. A character it doesn't have, such as Polish ź, Greek, or an emoji, is left out, and `build site` warns which ones.
+All the text is in the bundled Charter, so the picture comes out the same on every computer. Charter covers Western European languages, such as English, Swedish, and Italian. `build site` leaves out characters that Charter doesn't have, such as Polish ź, Greek, or an emoji, and warns which ones.
 
 ## Publishing
 
 `bartleby add site` writes a Pages workflow, `pages.yml`, that runs when you push a version tag such as `v0.1.0`, or when you run it from the Actions tab. It installs the newest Bartleby release in the range the project was made with, builds the page, and publishes it with GitHub Pages. Before 1.0, that range doesn't include the next minor version. To move to it, run `bartleby update`. From 1.0, the range includes every later 1.x.
 
-The workflow can't change two repository settings itself, so `add site` prints them as next steps: set the Pages source to GitHub Actions, and let version tags deploy to the github-pages environment. It also links to [Set up GitHub Pages with the gh CLI](../github-pages.md), which does the same from the command line. Keep that guide in step with the steps `add site` prints.
+The workflow can't change two repository settings itself, so `add site` prints them as next steps: set the Pages source to GitHub Actions, and let version tags deploy to the github-pages environment. It also links to [Set up GitHub Pages with the gh CLI](../github-pages.md), which does the same from the command line. When you change the steps `add site` prints, update that guide too.
 
 A site can also be on another host, with no Pages workflow. [Where the site is](cli.md#where-the-site-is) covers what Bartleby does then, and [Publish the site on another host](other-hosts.md) has the steps for people.
 
@@ -154,12 +154,12 @@ To give the script Bartleby, add `@codesue/bartleby` to the project's `devDepend
 
 ## bartleby.css
 
-`assets/bartleby.css` is the only place colors and type are defined. Every project copies it, so a change here reaches every project's page.
+Only `assets/bartleby.css` defines colors and type. Every project copies it, so a change here reaches every project's page.
 
 - `src/tokens.ts` reads the accent colors from it for the favicons.
 - `test/tokens.test.ts` checks that each accent's text color, `--ink`, and `--ink-muted` pass WCAG AA contrast in both themes.
 - The [styles guide](../styles.md) lists every class, custom property, and data attribute. When you add one, add it there too. `test/website/styles.test.ts` fails until you do.
-- No test opens a browser. After you change how something looks, or change `copy-buttons.js`, check it in both themes, at desktop and phone widths. Check fields on an iPhone or in the iOS Simulator too, because date fields and menus have their own rules there.
+- No test checks how a page looks. After you change how something looks, or change `copy-buttons.js`, check it in both themes, at desktop and phone widths. Check fields on an iPhone or in the iOS Simulator too, because date fields and menus have their own rules there.
 - Biome formats the CSS, with one property per line.
 
 The roles behind the colors and type are in [Identity](../identity.md).

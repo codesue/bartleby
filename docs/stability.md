@@ -36,7 +36,7 @@ Before 1.0, any minor version can change how Bartleby works. Check the [changelo
 ## What this means for you
 
 - **In a script,** rely on [exit codes](#exit-codes), not on the text Bartleby prints.
-- **In CI,** `bartleby check` can start to fail after Bartleby updates. A new problem is always something that would stop a release or prevent your page from being published.
+- **In CI,** `bartleby check` can start to fail after Bartleby updates. A new problem is always something that would stop a release or stop you from publishing your page.
 - **On your page,** the look can shift a little when you publish. The Pages workflow installs the newest 1.x each time it runs.
 
 ### Keep your page on one version

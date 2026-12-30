@@ -22,9 +22,9 @@ export const SLUG_LIMIT = 60;
 /**
  * Lowercase letters and digits separated by single hyphens. Latin letters
  * lose their accents, so "Crème" becomes "creme"; letters in other scripts
- * stay as they are. Apostrophes are removed, and every other run of
- * characters becomes one hyphen. A slug longer than SLUG_LIMIT is cut at the
- * last hyphen that fits. Empty when the title has no letters or digits.
+ * stay as they are. Removes apostrophes, and turns every other run of
+ * characters into one hyphen. Cuts a slug longer than SLUG_LIMIT at the last
+ * hyphen that fits. Empty when the title has no letters or digits.
  */
 export function slugify(title: string): string {
 	const slug = title

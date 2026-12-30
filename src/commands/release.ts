@@ -62,11 +62,11 @@ export interface ReleaseOptions extends WriteOptions {
 
 /**
  * The first dev version of `version`'s minor, such as 0.2.0-dev.0 for 0.2.0,
- * when going from `current` to `version` can only be done on main while main
- * holds a release version, such as in a project that started using Bartleby
- * after a release. A release branch holds one minor version, so it never goes
- * from a release to another minor version's candidate or release. Only used
- * outside a git repository: in one, Bartleby reads the branch instead.
+ * if main has to move to it before `version`. That happens when main holds a
+ * release version, such as in a project that started using Bartleby after a
+ * release. A release branch holds one minor version, so only main goes from a
+ * release to another minor version. Bartleby uses this only outside a git
+ * repository. In one, it reads the branch instead.
  */
 function devVersionFirst(
 	current: Version,
@@ -80,7 +80,7 @@ function devVersionFirst(
 
 /**
  * A version from the argument, which must come after `current`. Without git,
- * `checkMain` also turns away a version that needs main to hold a dev version.
+ * `checkMain` also rejects a version that needs main to hold a dev version.
  */
 function versionArgument(
 	value: string,

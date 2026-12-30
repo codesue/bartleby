@@ -71,7 +71,7 @@ function accentFlag(tones: Map<string, string>, value: string): Accent {
 	return accent;
 }
 
-/** Fails on an --initial or --accent that iconValues would turn away, so nothing is asked first. */
+/** Fails on an --initial or --accent that iconValues would reject, so nothing is asked first. */
 export async function checkIconFlags(options: {
 	initial?: string;
 	accent?: string;

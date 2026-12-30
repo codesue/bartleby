@@ -202,7 +202,7 @@ describe("bartleby add icon", () => {
 	it("asks about an accent with low contrast before it writes, and lets you pick another", async () => {
 		const dir = await tempDir();
 		const question =
-			"With this accent, the letter's contrast with #333333 is 1.3:1, below 4.5:1, so it may be hard to read. Use it anyway?";
+			"With this accent, the letter's contrast with #333333 is 1.3:1, below 4.5:1, so it might be hard to read. Use it anyway?";
 		const args = ["add", "icon", "--initial", "B", "--accent", "#333"];
 		const picks = new FakePrompter({ [question]: "no", "--accent": "moss" });
 		const picked = await cli(args, { cwd: dir, prompter: picks });
@@ -237,7 +237,7 @@ describe("bartleby add icon", () => {
 		);
 		expect(result.code).toBe(0);
 		expect(result.stderr).toBe(
-			"Warning: the letter's contrast with #333333 is 1.3:1, below 4.5:1, so it may be hard to read. For a clearer icon, pick a lighter accent and replace these icons, as in bartleby add icon --accent moss --force.\n",
+			"Warning: the letter's contrast with #333333 is 1.3:1, below 4.5:1, so it might be hard to read. For a clearer icon, pick a lighter accent and replace these icons, as in bartleby add icon --accent moss --force.\n",
 		);
 		expect(result.stdout).toMatch(/^Wrote my icons\/favicon\.svg\n/);
 

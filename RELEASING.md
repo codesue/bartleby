@@ -29,7 +29,7 @@ In the repository's Settings:
 
 ### Set up publishing to npm
 
-The Publish workflow, `publish.yml`, stages each release on npm. npm's trusted publishing lets it sign in without a stored token, and adds provenance to every release from a public repository. Trusted publishing only works for a package that's already on npm, so the first version is published by hand.
+The Publish workflow, `publish.yml`, stages each release on npm. npm's trusted publishing lets it sign in without a stored token, and adds provenance to every release from a public repository. Trusted publishing works only for a package that's already on npm, so we publish the first version by hand.
 
 1. Create the `npm` environment and limit it to version tags:
 
@@ -38,7 +38,7 @@ The Publish workflow, `publish.yml`, stages each release on npm. npm's trusted p
    gh api -X POST repos/codesue/bartleby/environments/npm/deployment-branch-policies -f name='v*' -f type=tag
    ```
 
-   GitHub only adds a tag rule to an environment that uses custom rules, so the first command creates `npm` with custom rules in place of the protected-branches limit. The second adds a rule for tags that match `v*`.
+   GitHub adds a tag rule only to an environment that uses custom rules. The first command creates `npm` with custom rules in place of the protected-branches limit, and the second adds a rule for tags that match `v*`.
 
 2. Skip this step while the repository is private: on the Free, Pro, and Team plans, GitHub offers required reviewers only for public repositories. After the repository is public, open `npm` in the repository's Settings, under Environments, and add required reviewers. Clear Allow administrators to bypass configured protection rules, so the run waits for approval even when you push the tag.
 

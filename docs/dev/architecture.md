@@ -1,6 +1,6 @@
 # How Bartleby works
 
-Every Bartleby command does the same thing in the same order: it gathers values, plans the files it would write, and then writes them or describes them. When you know that path, you can read any command.
+Every command that writes files works in the same order: it gathers values, plans the files, and then writes them or describes them. When you know that order, you can read any of them.
 
 ## From command to files
 
@@ -8,10 +8,10 @@ Take `bartleby add readme`, in `src/commands/add/readme.ts`:
 
 1. **`src/cli.ts` reads the flags.** It defines every command with commander and calls the command's function with the flags and a context. It also rewords commander's own errors, such as the one for an unknown flag, to match Bartleby's.
 2. **The command gathers values.** Each value comes from its flag first, then from `bartleby.toml`, then from a question. `src/inputs.ts` has the helpers. Outside a terminal, `checkMissing` reports every missing value at once, with the answers that the questions would have offered. `projectOffers` lists those, and gets each one from the same function in `src/details.ts` as the question does.
-3. **The command builds a plan.** A `Plan`, from `src/plan.ts`, lists each file and the contents Bartleby would write there. Nothing has touched the disk yet. `init` and most `add` commands leave this step and the next one to `changeSettings`, [which also saves the settings](#settings).
+3. **The command builds a plan.** A `Plan`, from `src/plan.ts`, lists each file and the contents Bartleby would write there. Bartleby hasn't written anything yet. `init` and most `add` commands leave this step and the next one to `changeSettings`, [which also saves the settings](#settings).
 4. **`runPlan` carries it out.** It compares each planned file with what's on disk, asks before replacing a changed file, checks that it can write every file, then writes them. `add`, `init`, and `update` call `runAddPlan`, which also warns you when git couldn't restore a file. With `--dry-run`, it describes them instead, and `--force` adds the lines that would change. If nobody edits the files your command replaces, such as built pages, pass `hideChangedLines` to leave those lines out. If your command can't run again after a write fails partway, pass `startAgain`, so [the error includes what to do](cli.md#when-a-write-fails).
 
-Because every write goes through a plan, the dry run can't drift from the real run, and every command is tested the same way.
+Because every write goes through a plan, a dry run always matches the real run, and we can test every command the same way.
 
 A plan knows four kinds of file:
 
@@ -24,7 +24,7 @@ The last three change without asking, and the report lists what changed.
 
 ## The context
 
-A command never reaches for `process.cwd()`, the terminal, or the clock. It gets them from a `Context`, in `src/context.ts`: the working directory, a prompter for questions, stdout, stderr, and the current time. `src/bin.ts` passes the real ones, and tests pass fakes.
+A command never uses `process.cwd()`, the terminal, or the clock directly. It gets them from a `Context`, in `src/context.ts`: the working directory, a prompter for questions, stdout, stderr, and the current time. `src/bin.ts` passes the real ones, and tests pass fakes.
 
 ## Messages and errors
 
@@ -46,7 +46,7 @@ An error Bartleby expects is a `BartlebyError` with three parts: what happened, 
 
 ## Next steps
 
-A command ends with a list of steps, such as the commands that create a repository. Each one is a `Step` from `src/steps.ts`: a sentence, then the commands to run or a page to open. `printSteps` prints them. `release` and `retire` also call `planSteps`, which adds `next-steps.md` to the plan, so they work out their steps before anything is written.
+A command ends with a list of steps, such as the commands that create a repository. Each one is a `Step` from `src/steps.ts`: a sentence, then the commands to run or a page to open. `printSteps` prints them. `release` and `retire` also call `planSteps`, which adds `next-steps.md` to the plan, so they work out their steps before Bartleby writes anything.
 
 ## Templates
 
@@ -68,13 +68,13 @@ A command that writes files from settings calls `changeSettings`, in `src/comman
 
 ## Versions and git
 
-`bartleby release` is the busiest command. `src/semver.ts` parses and orders versions, `src/versions.ts` reads and sets them in `package.json`, `package-lock.json`, `pyproject.toml`, and `bartleby.toml`, and `src/changelog.ts` moves Unreleased under the new version.
+`bartleby release` uses several modules. `src/semver.ts` parses and orders versions, `src/versions.ts` reads and sets them in `package.json`, `package-lock.json`, `pyproject.toml`, and `bartleby.toml`, and `src/changelog.ts` moves Unreleased under the new version.
 
 `src/full-links.ts` changes the links to files in what Bartleby copies from the changelog, because a link such as `docs/settings.md` leads nowhere outside the repository. In release notes, and in posts and newsletters about a release, each one gets the file's full address on GitHub, at the release's tag. A candidate has no tag, so its notes link to the release branch. The changelog keeps its own links. Links in code and HTML stay as they are. When Bartleby can't change a link, such as one to a heading or in a project with no `repository`, it leaves the link alone and warns you.
 
 `src/workflows.ts` reads which workflows in `.github/workflows/` publish to npm or PyPI. `bartleby release` uses it to print which one starts when you push the tag. `add github`, `init`, `update`, and `check` use it to find two workflows that publish to the same registry.
 
-The workflow that `add github` writes links to the [publishing guide](../publishing.md), so keep that guide in step with the template.
+The workflow that `add github` writes links to the [publishing guide](../publishing.md), so update that guide when you change the template.
 
 `src/git.ts` reads the project's git state, and never changes it. What it reads depends on the command:
 
@@ -99,7 +99,7 @@ The workflow that `add github` writes links to the [publishing guide](../publish
 
 `bartleby check` and `bartleby update` share `src/commands/existing.ts`. It builds the same plans as `add`, then keeps only the files the project already has, and the fonts that its `fonts.css` uses. It looks for styles in `styles_directory`, and in the directories `add styles` uses by default. It also reads the project's Bartleby version from the Pages workflow, the only place that records it. `update` changes only that version in the workflow, and `check` compares the rest. In both workflows, `keepActionVersions` in `src/workflows.ts` leaves the versions of actions to the project.
 
-When you add a command under `add`, add its plan to `existing.ts`, unless it only writes a page for people to edit, as `add docs` does, or a picture that a project may replace with its own, as `add icon` and `add social-preview` do.
+When you add a command under `add`, add its plan to `existing.ts`. Leave out a page for people to edit, such as the one from `add docs`. Also leave out a picture that a project might replace with its own, such as the ones from `add icon` and `add social-preview`.
 
 For `check`, `src/commands/drift.ts` compares `README.md`, `package.json`, `pyproject.toml`, and the license file with `bartleby.toml`, and looks for the lockfile that `publish.yml` needs.
 
@@ -115,7 +115,7 @@ For `check`, `src/commands/drift.ts` compares `README.md`, `package.json`, `pypr
 - **Hanken Grotesk** has two files for each style. `Latin` is the one most pages need, so the pages that Bartleby builds preload it. `LatinExt` has every other character in the font.
 - **IBM Plex Mono** uses IBM's own split files, with IBM's names. "Plex" is a reserved font name, so its license doesn't let us split the font ourselves. We leave out Cyrillic, because the other two fonts don't have it. None of IBM's split files have the combining accents, so in Safari, a letter in code that's stored as two characters, such as `a` and `◌̊`, uses the system's font.
 
-`add styles` writes these files into projects, so their names stay the same after 1.0. If you replace a font with one that has another name, add the old name to `OLD_FONTS` in `src/commands/add/styles.ts`. Don't use an old name for a file with fewer characters, because a page in someone's project may link to it.
+`add styles` writes these files into projects, so their names stay the same after 1.0. If you replace a font with one that has another name, add the old name to `OLD_FONTS` in `src/commands/add/styles.ts`. Don't use an old name for a file with fewer characters, because a page in someone's project might link to it.
 
 ### Split Hanken Grotesk again
 
@@ -142,9 +142,9 @@ Do this for a new version of the font, or to move a character to the other file.
 
 ## Icons and the social preview
 
-`src/icon.ts` draws the favicon. It reads the initial's outline from the bundled Charter font with opentype.js and writes it into the SVG as a path, so the icon needs no installed fonts. resvg renders the PNGs from that same SVG. `src/tokens.ts` reads the accent colors from `bartleby.css`, so the CSS stays the only place they're defined.
+`src/icon.ts` draws the favicon. It reads the initial's outline from the bundled Charter font with opentype.js and writes it into the SVG as a path, so the icon needs no installed fonts. resvg renders the PNGs from that same SVG. `src/tokens.ts` reads the accent colors from `bartleby.css`, so only the CSS defines them.
 
-`src/social-preview.ts` draws the social preview the same way, with its text as paths from Charter. A character Charter doesn't have is left out, so the picture never depends on the fonts a computer has installed. `build site` and `add social-preview` both use the plan in `src/commands/project-files.ts`, so they draw the same picture.
+`src/social-preview.ts` draws the social preview the same way, with its text as paths from Charter. It leaves out any character that Charter doesn't have, so the picture never depends on the fonts a computer has installed. `build site` and `add social-preview` both use the plan in `src/commands/project-files.ts`, so they draw the same picture.
 
 ## Docs
 
@@ -178,18 +178,18 @@ Read [Command rules](cli.md) first, so the new command behaves like the others.
 
 ## Dependencies
 
-Each dependency earns its place:
+Bartleby depends on these packages:
 
 | Package | What it does |
 | --- | --- |
 | commander | Parses commands and flags, and writes the help |
 | @clack/prompts | Asks questions in a terminal |
-| nunjucks | Renders the templates. Its syntax is Jinja's, so the templates could move to a Python tool someday |
+| nunjucks | Renders the templates. Its syntax is Jinja's, so a Python tool could use the same templates |
 | smol-toml | Reads and writes `bartleby.toml` |
 | markdown-it | Turns the Markdown in the project page and the docs into HTML |
 | opentype.js | Reads glyph outlines from the bundled Charter font |
 | @resvg/resvg-js | Renders the favicon and social preview PNGs from SVG, with no system libraries |
 
-For development, Biome lints and formats code, markdownlint checks Markdown, html-validate checks the built pages, and Vitest runs the tests. Biome and markdownlint are pinned to exact versions, so a new rule never fails CI by surprise. Dependabot checks for updates every week. It leaves `@types/node` on the oldest Node that `engines` allows, so code that needs a newer Node fails to type-check.
+For development, Biome lints and formats code, markdownlint checks Markdown, html-validate checks the built pages, and Vitest runs the tests. We pin Biome and markdownlint to exact versions, so a new rule can't fail CI until we update them. Dependabot checks for updates every week. It leaves `@types/node` on the oldest Node that `engines` allows, so code that needs a newer Node fails to type-check.
 
 Dependabot doesn't read the templates. Before a minor release, compare the actions in the workflow templates with their newest releases.

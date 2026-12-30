@@ -399,7 +399,7 @@ async function pageToPublish(
 	release: string | null,
 	commit: string,
 ): Promise<Retired["page"]> {
-	// The workflow may run the project's own script, which readWorkflow leaves out.
+	// The workflow might run the project's own script, which readWorkflow leaves out.
 	const usesPages = await exists(path.join(root, PAGES_WORKFLOW));
 	// With no address saved, Bartleby can't have built the site for another host.
 	const hasAddress = textSetting(config, "site_url") !== undefined;

@@ -419,7 +419,7 @@ describe("bartleby new", () => {
 		["--site-url", "suzenfylke.com/demo"],
 		["--initial", "DD"],
 		["--accent", "chartreuse"],
-	])("turns away %s %j before it asks anything", async (flag, value) => {
+	])("rejects %s %j before it asks anything", async (flag, value) => {
 		const dir = await tempDir();
 		for (const command of [
 			["new"],

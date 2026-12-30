@@ -17,7 +17,7 @@ export const help = {
 	version: "Print the version number.",
 	help: "Show help for a command.",
 	afterError: "(Run bartleby --help to see the commands and options.)",
-	dryRun: "Show what would be written, and write nothing.",
+	dryRun: "Show what the command would write, and write nothing.",
 	force: "Replace files that already exist without asking.",
 	noInput:
 		"Never ask questions, even in a terminal. A missing value is an error that names its flag.",
@@ -307,6 +307,6 @@ export const help = {
 			"Make a new project directory with a README, changelog, project page, docs, Pages workflow, and .github/. The project starts at version 0.1.0-dev.0.",
 		path: "The directory to make, such as demo. It must be empty or not exist yet.",
 		license:
-			"Add a LICENSE file: MIT or Apache-2.0. Without it, the project has no license, and a note in its README turns away pull requests.",
+			"Add a LICENSE file: MIT or Apache-2.0. Without it, the project has no license, and its README has a note that you don't accept pull requests.",
 	},
 } as const;

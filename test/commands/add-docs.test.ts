@@ -161,7 +161,7 @@ describe("bartleby add docs", () => {
 		expect(await read(dir, "docs/index.md")).toContain("\nIt reads feeds.\n");
 	});
 
-	it("turns away a flag that only a new page uses", async () => {
+	it("rejects a flag that only a new page uses", async () => {
 		const dir = await project();
 		const before = await snapshotTree(dir);
 		const result = await cli(

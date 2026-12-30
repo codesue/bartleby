@@ -1,8 +1,8 @@
 // The next steps for a project's GitHub repository, which new, init,
 // add github, and add site print: create the repository if the project has no
 // origin remote, or else set its description, website, and topics. add readme
-// and add social-preview print how to set only what they change. Bartleby asks git, not GitHub, whether
-// there's a repository, so it needs no network.
+// and add social-preview print how to set only what they change. Bartleby asks
+// git, not GitHub, whether there's a repository, so it needs no network.
 import path from "node:path";
 import {
 	listSetting,
@@ -28,7 +28,7 @@ export interface RepositoryDetails {
 	description?: string;
 	website?: string;
 	topics?: string[];
-	/** Topics that were saved before and aren't in `topics`, so they may still be on GitHub. */
+	/** Topics that were saved before and aren't in `topics`, so they might still be on GitHub. */
 	removedTopics?: string[];
 }
 

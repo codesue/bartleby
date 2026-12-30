@@ -122,13 +122,13 @@ export const report = {
 			`Replacing ${file} removes the lines marked - and adds the lines marked +:`,
 			groups.map((lines) => lines.map(diffLine).join("\n")).join("\n  ...\n"),
 		].join("\n"),
-	canceled: "Canceled. Nothing was written.",
+	canceled: "Canceled. No files changed.",
 	/**
 	 * `file` has to change with `settings`. If it has edits, `toEdit` are all
 	 * the files that do.
 	 */
 	keptFile: (settings: string[], file: string, toEdit: string[]) => {
-		const kept = `Nothing was written, because changing the ${listWords(settings)} also changes ${file}, which you kept.`;
+		const kept = `No files changed. Changing the ${listWords(settings)} also changes ${file}, which you kept.`;
 		if (toEdit.length === 0) return kept;
 		return `${kept} To keep your edits, change ${listWords([...toEdit, "bartleby.toml"])} by hand.`;
 	},
@@ -156,7 +156,7 @@ export const report = {
 		text: ".github/workflows/actions.lock is missing actions that the workflows use. Update it, then commit it with the workflows:",
 		commands: ["gh actions-lock"],
 	}),
-	/** When the site may not be on GitHub Pages, before the step that locks the workflow's actions. */
+	/** When the site might not be on GitHub Pages, before the step that locks the workflow's actions. */
 	otherHost: (workflow: string): Step => ({
 		text: `If the site won't be on GitHub Pages, delete ${workflow}. To publish the site on another host:`,
 		link: OTHER_HOSTS_GUIDE,
@@ -182,7 +182,7 @@ export const report = {
 	}),
 	/**
 	 * After add docs, add site, init, or new writes the Pages workflow.
-	 * `onPages` is true for a github.io address. Any other may be on another
+	 * `onPages` is true for a github.io address. Any other might be on another
 	 * host. `domain` is the one to set for this repository, if it needs one.
 	 */
 	pagesNext: (onPages: boolean, domain?: string): Step => ({
@@ -307,13 +307,13 @@ export const report = {
 	docsAddPage:
 		"The docs need a project page, and this project has none, so Bartleby adds that too.",
 	/** When nothing is ticked in init. */
-	nothingChosen: "You didn't choose anything to add, so nothing was written.",
+	nothingChosen: "You didn't choose anything to add, so no files changed.",
 	/** When you choose to add a license file before running init. */
 	licenseFirst:
-		"Nothing was written. Add a license file, then run bartleby init again.",
+		"No files changed. Add a license file, then run bartleby init again.",
 	/** When you choose to release what's under Unreleased before retiring a project. */
 	releaseFirst:
-		"Nothing was written. Run bartleby release, then run bartleby retire again.",
+		"No files changed. Run bartleby release, then run bartleby retire again.",
 	/** After update. `since` is the version the project was on, if its Pages workflow has one. */
 	updateNext: (since: string | undefined): Step => ({
 		text: `Next, check what changed in Bartleby${since ? ` since ${since}` : ""}, in case something needs your input:`,

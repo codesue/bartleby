@@ -130,7 +130,7 @@ async function siteFindings(
 		const unwritten = docsPages
 			.filter(({ page }) => page.empty.length > 0)
 			.map(({ shown, page }) => checks.emptySections(shown, page.empty));
-		// Until the contents are fixed, a page may only seem to be missing from them.
+		// Until the contents are fixed, a page might only seem to be missing from them.
 		if (!docs || docsProblems.length > 0)
 			return { problems, unwritten, differences: [] };
 		const differences = site.notOnSite.map((link) =>
@@ -178,7 +178,7 @@ async function differingFiles(plan: Plan): Promise<string[]> {
 /**
  * The fonts that each fonts.css uses and the project doesn't have, and the ones
  * from an earlier Bartleby that it no longer uses. A fonts.css that isn't
- * Bartleby's may use other fonts, so only the second kind counts for it.
+ * Bartleby's might use other fonts, so only the second kind counts for it.
  */
 async function fontDifferences(
 	root: string,
@@ -354,7 +354,7 @@ async function workflowDifferences(
 	inTerminal: boolean,
 ): Promise<Differences> {
 	if (!workflow) {
-		// With no page, the workflow may publish something that isn't Bartleby's.
+		// With no page, the workflow might publish something that isn't Bartleby's.
 		if (page === undefined) return { differences: [], comparisons: [] };
 		const reason = await notCompared(root);
 		const differences = reason ? ignored.keep([reason]) : [];

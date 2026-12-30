@@ -74,7 +74,7 @@ export async function registriesValue(
 
 /**
  * Warns about each workflow other than publish.yml that also publishes to
- * one of `registries`, since Bartleby never deletes a file.
+ * one of `registries`, because Bartleby never deletes a file.
  */
 export async function warnOtherPublishers(
 	root: string,

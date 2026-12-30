@@ -275,7 +275,7 @@ export const errors = {
 			`Could not change ${listWords(settings)}`,
 			`replacing ${listWords(edited)} could lose your edits`,
 			[
-				`Nothing was written. To keep your edits, change ${listWords([...using, "bartleby.toml"])} by hand.`,
+				`No files changed. To keep your edits, change ${listWords([...using, "bartleby.toml"])} by hand.`,
 				`Or run the command again with --force, which discards everything you wrote in ${listWords(discarded)}.`,
 			].join("\n"),
 		),
@@ -284,7 +284,7 @@ export const errors = {
 		new BartlebyError(
 			`Could not change ${listWords(settings)}`,
 			`the project wouldn't need ${listWords(files)} anymore, and Bartleby never deletes a file`,
-			`Nothing was written. Delete ${listWords(files)}, then run the command again.`,
+			`No files changed. Delete ${listWords(files)}, then run the command again.`,
 		),
 	pathIsDirectory: (file: string) =>
 		new BartlebyError(
@@ -309,7 +309,7 @@ export const errors = {
 			`Could not write ${file}`,
 			reason,
 			written.length === 0
-				? "Nothing was written. Fix that, then run the command again."
+				? "No files changed. Fix that, then run the command again."
 				: stoppedPartway[startAgain](written),
 		),
 	badVersionFile: (file: string, reason: string) =>

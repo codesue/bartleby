@@ -72,7 +72,7 @@ export const questions = {
 	hexHint: "#8db872",
 	path: "Where should the new project go?",
 	pathHint: "demo",
-	registries: "Where will it be published?",
+	registries: "Where will you publish it?",
 	topics: "Which topics describe it on GitHub?",
 	topicsHint: "Separated by commas, or leave it empty for none",
 	title: "What's the post's title?",

@@ -4,7 +4,7 @@ Bartleby's website is its project page, with a live demo, and its docs. `bartleb
 
 ## Build and preview
 
-The website is built from this repository with the code you're working on, not from npm. Bartleby's `pages.yml` runs the same build as CI. Build the website and check the HTML of the project page, the 404 page, and every docs page:
+Bartleby builds its website with the code in this repository, not the package on npm. Bartleby's `pages.yml` runs the same build as CI. Build the website and check the HTML of the project page, the 404 page, and every docs page:
 
 ```sh
 npm run site
@@ -28,7 +28,7 @@ The same build makes Bartleby's docs from `docs/index.md` and the guides it list
 
 ## The page's HTML
 
-The HTML for the demo, The look, and the voice checker is in `site/index.md`, with the page's words. `site/demo.js` finds elements by their `id`, so keep the two in step. The script also has the list of accents, and the list of commands under Install. `test/website/page.test.ts` fails if an accent or a command is missing, and the [browser tests](testing.md#run-the-browser-tests) fail if an element is.
+The HTML for the demo, The look, and the voice checker is in `site/index.md`, with the page's words. `site/demo.js` finds elements by their `id`, so if you change an `id`, change it in both files. The script also has the list of accents, and the list of commands under Install. `test/website/page.test.ts` fails if an accent or a command is missing, and the [browser tests](testing.md#run-the-browser-tests) fail if an element is.
 
 The voice checker isn't wide, so Markdown ends its HTML at a blank line. Keep blank lines out of it.
 
@@ -40,7 +40,7 @@ The Docs section lists the guides people look up most, not all of them. The docs
 
 The page lists every post about Bartleby on codesue.com, newest first. We update the list by hand:
 
-1. Check that the post opens in a private browser window, so a draft never gets listed.
+1. Check that the post opens in a private browser window, so you never list a draft.
 
 2. On main, add the post to the top of the list in `site/index.md`:
 
@@ -52,7 +52,7 @@ The page lists every post about Bartleby on codesue.com, newest first. We update
 
 3. To show the post before the next release, [pick the commit onto the release branch](../../RELEASING.md#pick-the-fix-onto-the-release-branch) and push it. Then [republish the page](../../RELEASING.md#republish-the-page).
 
-If a post is renamed or moved, change its line. If a post is removed, delete its line. Then republish the page the same way.
+If you rename or move a post, change its line. If you remove a post, delete its line. Then republish the page the same way.
 
 ## The Try it demo
 
@@ -64,7 +64,7 @@ The demo on the page is a simulation in `site/demo.js`. It doesn't run Bartleby.
 npm run demo:record
 ```
 
-`test/website/demo-data.test.ts` fails until you do, so the demo can't fall behind.
+`test/website/demo-data.test.ts` fails until you do, so the demo always matches the commands.
 
 `test/website/demo.browser.test.ts` runs the demo in a browser. After you change `site/demo.js`, run the [browser tests](testing.md#run-the-browser-tests).
 

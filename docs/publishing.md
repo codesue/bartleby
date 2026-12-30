@@ -1,6 +1,6 @@
 # Set up publishing to npm and PyPI
 
-A project that Bartleby sets up for npm or PyPI has a workflow, `.github/workflows/publish.yml`, that publishes a release when you push a version tag such as `v0.1.0`. It signs in with trusted publishing, so no token is stored in the repository or in GitHub. Each release waits for your approval before anyone can install it.
+A project that Bartleby sets up for npm or PyPI has a workflow, `.github/workflows/publish.yml`, that publishes a release when you push a version tag such as `v0.1.0`. It signs in with trusted publishing, so there's no token in the repository or in GitHub. Each release waits for your approval before anyone can install it.
 
 If your project doesn't have the workflow, add it, along with issue and pull request templates:
 
@@ -45,7 +45,7 @@ gh api -X PUT repos/OWNER/REPO/environments/pypi -F 'deployment_branch_policy[pr
 gh api -X POST repos/OWNER/REPO/environments/pypi/deployment-branch-policies -f name='v*' -f type=tag
 ```
 
-GitHub only adds a tag rule to an environment that uses custom rules, so the first command of each pair turns them on. The second adds the rule for tags that match `v*`.
+GitHub adds a tag rule only to an environment that uses custom rules, so the first command of each pair turns them on. The second adds the rule for tags that match `v*`.
 
 A private repository on the Free plan has no environments. To use them, make the repository public or move to a paid plan, such as GitHub Pro.
 

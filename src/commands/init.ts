@@ -151,7 +151,7 @@ async function countExisting(root: string, choice: Choice): Promise<number> {
 	return found.filter(Boolean).length;
 }
 
-/** Why the project page starts without a tick: another tool may use site/. */
+/** Why the project page starts without a tick: another tool might use site/. */
 async function reasonNoSite(root: string): Promise<string | undefined> {
 	const reasons = questions.notTicked;
 	if ((await pageIgnoredBy(root)).length > 0) return reasons.siteIgnored;
@@ -161,8 +161,8 @@ async function reasonNoSite(root: string): Promise<string | undefined> {
 }
 
 /**
- * Why the docs start without a tick: another tool may use their directory, or
- * they'd add a project page that starts without one.
+ * Why the docs start without a tick: another tool might use their directory,
+ * or they'd add a project page that starts without one.
  */
 async function reasonNoDocs(
 	root: string,
@@ -179,7 +179,7 @@ async function reasonNoDocs(
 
 /**
  * Why a choice starts without a tick, or undefined if it starts with one: the
- * project has all its files, or another tool may use its directory.
+ * project has all its files, or another tool might use its directory.
  */
 async function reasonNotTicked(
 	root: string,

@@ -18,7 +18,7 @@
 
 	/**
 	 * True for code in a custom element, such as Callie's <callie-py>. That code
-	 * belongs to the element, which may have a Copy button of its own.
+	 * belongs to the element, which might have a Copy button of its own.
 	 */
 	function isInCustomElement(element) {
 		for (let at = element.parentElement; at; at = at.parentElement)

@@ -110,13 +110,13 @@ inEachBrowser("docs-search.js", (open) => {
 		await page.keyboard.type("zebra");
 		await expect
 			.poll(() => message.textContent())
-			.toBe('The docs don\'t mention "zebra".');
+			.toBe('No results for "zebra".');
 
 		// With more than one word, fewer can help.
 		await page.keyboard.type(" wick");
 		await expect
 			.poll(() => message.textContent())
-			.toBe('The docs don\'t mention "zebra wick". Try fewer words.');
+			.toBe('No results for "zebra wick". Try fewer words.');
 	});
 });
 

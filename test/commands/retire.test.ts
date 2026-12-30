@@ -175,7 +175,7 @@ describe("bartleby retire", () => {
 		expect(await cli(RETIRE, { cwd, prompter: no })).toEqual({
 			code: 0,
 			stdout:
-				"Nothing was written. Run bartleby release, then run bartleby retire again.\n",
+				"No files changed. Run bartleby release, then run bartleby retire again.\n",
 			stderr: "",
 		});
 		expect(no.asked).toEqual([question]);

@@ -76,7 +76,7 @@ export const EXTENSIONS: Record<Format, string> = {
 	newsletter: "md",
 };
 
-/** Past this many characters, search results and link previews may cut a description off. */
+/** Past this many characters, search results and link previews might cut a description off. */
 const DESCRIPTION_LIMIT = 160;
 
 /** Bluesky's limit, which is lower than Mastodon's. */

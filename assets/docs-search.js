@@ -146,7 +146,7 @@
 			.slice(0, LIMIT);
 		list.append(...found.map(({ section }) => result(section, words)));
 		if (found.length > 0) return;
-		message.textContent = `The docs don't mention "${input.value.trim()}".`;
+		message.textContent = `No results for "${input.value.trim()}".`;
 		// A result has every word, so with more than one, fewer can find more.
 		if (typed.length > 1) message.textContent += " Try fewer words.";
 	}

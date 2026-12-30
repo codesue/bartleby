@@ -76,7 +76,7 @@ export interface SiteValues {
 }
 
 /**
- * Fails on any flag siteValues would turn away. Call it before asking
+ * Fails on any flag siteValues would reject. Call it before asking
  * anything, so a typo in a flag doesn't cost someone the answers they typed.
  */
 export async function checkSiteFlags(options: AddSiteOptions): Promise<void> {

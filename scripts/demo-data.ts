@@ -226,7 +226,7 @@ function markSample(text: string): string {
 
 /**
  * A line after the files, with %path% for the directory in `cd` and
- * %description% for the tagline in `gh repo edit`, since new quotes them
+ * %description% for the tagline in `gh repo edit`, because new quotes them
  * for the shell there.
  */
 function markNote(line: string): string {
@@ -544,7 +544,7 @@ export function demoScript(data: DemoData): string {
 export const DEMO_FILE = new URL("../site/demo-data.js", import.meta.url);
 
 if (import.meta.main) {
-	// The built CLI, since Node can't run src/ without a build.
+	// The built CLI, because Node can't run src/ without a build.
 	const cli: { run: Run } = await import(
 		new URL("../dist/cli.js", import.meta.url).href
 	);

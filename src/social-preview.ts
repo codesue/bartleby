@@ -2,8 +2,8 @@
 // shows. It's set like the page's dark theme: the name in Charter, the
 // tagline in muted ink, and the page's address in the accent's link color.
 // The text is drawn as paths from the bundled Charter, so the PNG needs no
-// installed fonts and comes out the same everywhere. A character Charter
-// doesn't have is left out.
+// installed fonts and comes out the same everywhere. Leaves out any character
+// that Charter doesn't have.
 import { Resvg } from "@resvg/resvg-js";
 import type { Font } from "opentype.js";
 
@@ -14,7 +14,7 @@ export const SOCIAL_PREVIEW = {
 } as const;
 
 const MARGIN = 88;
-/** The text column. Wider lines are harder to take in at a glance. */
+/** The text column. Wider lines are harder to read. */
 const TEXT_WIDTH = 720;
 /** The name starts this large, and shrinks to fit, down to the smallest size. */
 const NAME = { largest: 120, smallest: 64, baseline: 270 };

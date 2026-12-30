@@ -114,7 +114,7 @@ describe("bartleby draft post", () => {
 		});
 		expect(result.code).toBe(0);
 		expect(result.stderr).toBe(
-			`Warning: the description in ${SHOWN} is 161 characters, over 160, so search results and link previews may cut it off.\n`,
+			`Warning: the description in ${SHOWN} is 161 characters, over 160, so search results and link previews might cut it off.\n`,
 		);
 		expect(await readFile(post, "utf8")).toContain(long);
 

@@ -34,7 +34,7 @@ interface Section {
 }
 
 /**
- * The first word of a ## heading, which may be in brackets, as in
+ * The first word of a ## heading, which can be in brackets, as in
  * ## [0.1.0] - 2026-12-17. A version is written without a v, so ## v0.1.0
  * counts as 0.1.0.
  */

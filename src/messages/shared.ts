@@ -51,7 +51,7 @@ export const contrastProblem = (
 	ratio: number,
 	minimum: number,
 ) =>
-	`the letter's contrast with ${color} is ${(Math.floor(ratio * 10) / 10).toFixed(1)}:1, below ${minimum}:1, so it may be hard to read`;
+	`the letter's contrast with ${color} is ${(Math.floor(ratio * 10) / 10).toFixed(1)}:1, below ${minimum}:1, so it might be hard to read`;
 
 /** Each link on a line of its own, such as "  docs/feeds.md, line 7: setup.md#mac". */
 export const linkLines = (links: FoundLink[]) =>

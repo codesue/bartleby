@@ -1,4 +1,4 @@
-// Keeps docs/settings.md in step with the settings in bartleby.toml.
+// Checks that docs/settings.md matches the settings in bartleby.toml.
 import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
 import type {

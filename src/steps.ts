@@ -40,8 +40,8 @@ export function printSteps(steps: (Step | undefined)[], ctx: Context): void {
 /**
  * Plans next-steps.md in `directory`, inside .bartleby/drafts/, and returns its
  * path as shown to the reader. `command` is the one that prints the steps,
- * such as bartleby release. Steps left from an earlier run are replaced
- * without asking, because they'd be out of date.
+ * such as bartleby release. Replaces the steps from an earlier run without
+ * asking, because they'd be out of date.
  */
 export async function planSteps(
 	plan: Plan,

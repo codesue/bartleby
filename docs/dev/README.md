@@ -21,7 +21,7 @@ npm run check
 npm test
 ```
 
-`npm run check` runs TypeScript, Biome, and markdownlint. To fix formatting and the Markdown problems that can be fixed automatically, run:
+`npm run check` runs TypeScript, Biome, and markdownlint. To fix the formatting, and the Markdown problems that markdownlint can fix, run:
 
 ```sh
 npm run format
@@ -92,7 +92,7 @@ The rest are only for Bartleby:
 
 Don't rename or move a guide in `docs/` that people use. Bartleby's messages, the files it writes, and `bartleby.css` link to some of them on Bartleby's docs site, so the links in people's projects would break.
 
-The npm package ships `dist/`, `assets/`, and `templates/`. It leaves out `docs/`, `site/`, and `test/`, so the steps that Bartleby prints link to the guides on the docs site. The site has the guides for the latest release, while main can have changes that nobody can use yet. The guides in `docs/dev/` aren't on the site, so link to those on GitHub.
+The npm package ships `dist/`, `assets/`, and `templates/`. It leaves out `docs/`, `site/`, and `test/`, so the steps that Bartleby prints link to the guides on the docs site. The site has the guides for the latest release. Main can have changes that nobody can use yet. The guides in `docs/dev/` aren't on the site, so link to those on GitHub.
 
 ## Ground rules
 
@@ -122,6 +122,6 @@ These are deliberate choices, not accidents of the code. Change one only on purp
 - [Testing](testing.md): what the tests cover, and how to write a new one.
 - [The project page](site.md): how `bartleby build site` works for every project.
 - [Publish the site on another host](other-hosts.md): experimental steps for Cloudflare, Netlify, and Vercel, and what we still need to try. Bartleby's messages link to it, so if you move it, leave a page at the old address that links to the new one.
-- [Bartleby's website](website.md): how Bartleby's page, docs, and demo are built.
+- [Bartleby's website](website.md): how we build Bartleby's page, docs, and demo.
 - [Identity](../identity.md): the look every Bartleby project shares.
 - [Releasing](../../RELEASING.md): how we cut a release.

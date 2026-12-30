@@ -1,4 +1,4 @@
-// Keeps docs/styles.md in step with the names in bartleby.css.
+// Checks that docs/styles.md matches the names in bartleby.css.
 import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
 import { packageRoot, readAsset } from "../../src/paths.js";

@@ -1,11 +1,11 @@
 # Command rules
 
-Bartleby should feel like one tool, whichever command you run. These rules keep the commands consistent. The commands themselves are listed in the README's Usage section, and each one's `--help` lists its options.
+These rules keep the commands consistent, so Bartleby feels like one tool. The README's Usage section lists the commands, and each one's `--help` lists its options.
 
 ## Names
 
 - **A command is one plain verb.** The word after it names what you get: `add styles`, `draft post`, `build site`.
-- **A name matches what really happens.** Bartleby writes files, drafts text, and prints commands. No command is named as if it publishes, sends, or archives anything. `retire` marks a project as retired in its files, and prints `gh repo archive` for you to run.
+- **A name matches what the command does.** Bartleby writes files, drafts text, and prints commands. No command has a name that suggests it publishes, sends, or archives anything. `retire` marks a project as retired in its files, and prints `gh repo archive` for you to run.
 - **Values go in flags,** such as `--initial L`, not in positional arguments. The exceptions are the path for `new`, the version for `release`, and the template for `draft`.
 - **`--version` is Bartleby's own version.** That's why the release template takes `--release-version`.
 - **We write "directory",** not "folder", in setting names, messages, and docs.
@@ -16,7 +16,7 @@ Bartleby should feel like one tool, whichever command you run. These rules keep 
 
 Most commands that write take these three:
 
-- `--dry-run` shows what would be written and writes nothing.
+- `--dry-run` shows what the command would write, and writes nothing.
 - `--force` replaces changed files without asking.
 - `--no-input` never asks, even in a terminal.
 
@@ -116,14 +116,14 @@ Bartleby asks every question before it writes anything, so canceling leaves the 
 `update` follows the same table, with a few limits:
 
 - It never changes `README.md`, `CHANGELOG.md`, `SECURITY.md`, `site/index.md`, the docs, or `LICENSE`, even with `--force`.
-- It doesn't add missing files, because you may have removed them on purpose. The exception is a font that `fonts.css` uses, because without it, the project's pages lose that font. If you keep your own `fonts.css`, `update` adds no fonts.
-- It doesn't replace favicons or the social preview, because a project may have its own.
+- It doesn't add missing files, because you might have removed them on purpose. The exception is a font that `fonts.css` uses, because without it, the project's pages lose that font. If you keep your own `fonts.css`, `update` adds no fonts.
+- It doesn't replace favicons or the social preview, because a project might have its own.
 - In `publish.yml`, it keeps the versions of the actions, even with `--force`, because Dependabot moves them. `add github --force` replaces them with Bartleby's.
 - In `pages.yml`, it changes only the version range, and doesn't ask first. `check` lists it if the rest differs, and `add site` compares it.
 
 When `update` or `add styles` replaces a `fonts.css`, and fonts from an earlier Bartleby are still there, it prints the commands that delete them. It can't tell whether something else in the project uses them, so check before you run them. `check` lists them too, as `unused-fonts`.
 
-`add site` and `init` don't bring back a `pages.yml` that someone deleted, because the site may be on another host. [Where the site is](#where-the-site-is) has the rule.
+`add site` and `init` don't bring back a `pages.yml` that someone deleted, because the site might be on another host. [Where the site is](#where-the-site-is) has the rule.
 
 `add github` and `init` write `.github/SECURITY.md` only if the project has no security policy there, at the top level, or in `docs/`. GitHub shows the one in `.github/` first, so a new one could hide yours. Bartleby never replaces a policy, even with `--force`, and `check` doesn't compare it, because you write part of it.
 
@@ -170,7 +170,7 @@ The wording is "the changes" because `update --force` replaces every file that d
 
 `draft` and `retire` can change the name and repository, so they give this warning too.
 
-A file that nobody edited is always listed. In one with edits, Bartleby looks for the old value, such as the name, or for the lines that would change, such as the ones about a registry. It can be wrong, so the warning uses "might". Bartleby leaves out a picture that it didn't draw, because it can't tell what the picture shows.
+The warning always lists a file that nobody edited. In one with edits, Bartleby looks for the old value, such as the name, or for the lines that would change, such as the ones about a registry. It can be wrong, so the warning uses "might". Bartleby leaves out a picture that it didn't draw, because it can't tell what the picture shows.
 
 ## When a write fails
 
@@ -186,11 +186,11 @@ A failed write never leaves a project in a state that's hard to understand:
 
 `init` asks what to add, then asks only for what those choices need. It takes the same names in `--add`, as in `--add readme,changelog`. A flag that none of them uses is an error.
 
-- **What starts ticked:** anything with a missing file. The project page starts unticked if there's a `site/` directory or `.gitignore` ignores `site/`, because a tool such as MkDocs may build there. The docs start unticked if their directory exists, because another tool may use it. They also start unticked if they'd add a project page that starts unticked.
+- **What starts ticked:** anything with a missing file. The project page starts unticked if there's a `site/` directory or `.gitignore` ignores `site/`, because a tool such as MkDocs might build there. The docs start unticked if their directory exists, because another tool might use it. They also start unticked if they'd add a project page that starts unticked.
 - **Docs need a project page:** if you pick the docs in a project with no page, `init` prints that it adds the page too, and asks what the page needs.
 - **What it offers as answers:** [what it finds in the project's files](#questions), and the keywords in `package.json` or `pyproject.toml`. It asks for the repository, then offers that repository's GitHub Pages address. It never changes the files it reads.
 - **Licenses:** `init` never replaces a license file with a different license, even with `--force`. If there's no license file, but `package.json` or `pyproject.toml` names MIT or Apache-2.0, it offers to add one. For any other license, it asks whether to go on without a license file.
-- **Versions:** it doesn't save a version for a project that has none, because that project may already have releases.
+- **Versions:** it doesn't save a version for a project that has none, because that project might already have releases.
 
 ## Output
 
@@ -264,7 +264,7 @@ In a project with a page, `check` reads `site/index.md` and the docs with the sa
 - Two pages have the same address.
 - A page has no title.
 
-While the first three need a fix, `check` can't be sure which pages are on the site, so it doesn't list links to pages that aren't.
+Until you fix the first three, `check` can't be sure which pages are on the site, so it doesn't list links to pages that aren't.
 
 `check` also compares the values that `README.md`, `package.json`, `pyproject.toml`, and the license file share with `bartleby.toml`. It skips a value that only one side has, and leaves it to you to decide which side is right:
 
@@ -288,10 +288,10 @@ For the rest of `README.md`, and for `site/index.md`, `check` compares only the 
 
 `new`, `init`, `add github`, and `add site` print the commands that put a project on GitHub. So does `add docs`, when it adds the project page. Bartleby never runs them.
 
-- **No `origin` remote:** it prints `gh repo create` on every run until there's one, with `--private` because you can make a repository public later. It asks git, not GitHub, so it works offline, and GitHub gives the same answer for a missing repository as for a private one you can't see. In case the repository exists, it also prints how to connect the directory to it.
+- **No `origin` remote:** it prints `gh repo create` on every run until there's one, with `--private` because you can make a repository public later. It asks git, so it works offline. It doesn't ask GitHub, because GitHub gives the same answer for a missing repository as for a private one you can't see. In case the repository exists, it also prints how to connect the directory to it.
 - **An `origin` remote:** `new` prints `gh repo edit`, and the other commands print it only when they change one of the settings it uses. It's safe to run again. To change the topics, run `add github` with `--topics`, which also removes the ones you leave out. It finds those by comparing the new topics with the ones saved in `bartleby.toml`, not with GitHub. So if you delete a topic from the file by hand, or don't run the printed command, remove that topic on GitHub yourself.
 - **What the commands set:** the description from `tagline`, the website from `site_url`, and the topics from `topics`. They leave out a setting that isn't saved. When `add readme` changes the tagline of a project with an `origin`, it prints how to set the description.
-- **Topics:** `new`, `init`, and `add github` ask for them once, and an empty answer is saved as `[]`. The question offers the keywords in `package.json` or `pyproject.toml`, in the form GitHub accepts: `Node.js` becomes `node-js`.
+- **Topics:** `new`, `init`, and `add github` ask for them once, and save an empty answer as `[]`. The question offers the keywords in `package.json` or `pyproject.toml`, in the form GitHub accepts: `Node.js` becomes `node-js`.
 - **Private vulnerability reporting:** a command that writes `SECURITY.md` prints how to turn this on, because the file links to the repository's private report form. GitHub has the form only for public repositories. `check` can't tell whether it's on, because Bartleby never asks GitHub.
 
 An address on GitHub is an error if a name in it has a character that GitHub doesn't allow, such as a semicolon. The names go in commands that people paste, and a shell would read the rest as another command.
@@ -330,7 +330,7 @@ Projects move through three stages, and you type each version once. Bartleby wri
 | Release candidate | `0.2.0-rc.0` | `0.2.0rc0` |
 | Release | `0.2.0` | `0.2.0` |
 
-New projects start at `0.1.0-dev.0`. A project's registries are saved in `bartleby.toml`. For a project without them, Bartleby looks at its files:
+New projects start at `0.1.0-dev.0`. `bartleby.toml` has the project's registries. If it has none, Bartleby looks at the project's files:
 
 - A `package.json` that isn't private means npm.
 - A `pyproject.toml` with a `[project]` table means PyPI.
@@ -338,6 +338,6 @@ New projects start at `0.1.0-dev.0`. A project's registries are saved in `bartle
 
 Commands that write save what they find. In a terminal, `add changelog`, `add github`, `init`, and `update` ask you about it first.
 
-A `pyproject.toml` that takes its version from git tags, with `dynamic = ["version"]`, is left alone.
+Bartleby doesn't change a `pyproject.toml` that takes its version from git tags, with `dynamic = ["version"]`.
 
-Only releases get announced. The draft templates for a release won't take a candidate or a dev version.
+We announce only releases, so the draft templates for a release don't take a candidate or a dev version.

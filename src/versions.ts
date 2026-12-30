@@ -142,7 +142,7 @@ function readVersion(
 	return version;
 }
 
-/** package.json, and package-lock.json when there is one, which npm keeps in step. */
+/** package.json, and package-lock.json when there is one, which npm keeps at the same version. */
 async function npmFiles(
 	root: string,
 	manifest: Source | undefined,
@@ -169,7 +169,7 @@ async function npmFiles(
 		files.push({
 			file: "package-lock.json",
 			written,
-			// npm keeps it in step with package.json, so it isn't compared.
+			// npm keeps it at package.json's version, so there's nothing to compare.
 			version: current,
 			contents: (version) => {
 				const formatted = formatVersion(version);
@@ -289,7 +289,7 @@ export async function readVersionFiles(
 		(file) => compareVersions(file.version, first.version) !== 0,
 	);
 	if (differs) {
-		// bartleby.toml is always last, and only holds a version until a version file has one.
+		// bartleby.toml is always last, and holds a version only until a version file has one.
 		const fix =
 			differs.file === CONFIG_FILE
 				? "deleteB"

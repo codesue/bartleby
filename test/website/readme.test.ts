@@ -1,4 +1,4 @@
-// Keeps the README's Usage block in step with the commands.
+// Checks that the README's Usage block matches the commands.
 import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
 import { buildProgram } from "../../src/cli.js";

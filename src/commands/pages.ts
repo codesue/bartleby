@@ -1,6 +1,7 @@
 // The next steps for a project's Pages workflow, which new, init, add site,
-// and add docs print. Only an address that ends in github.io is
-// sure to be on GitHub Pages, because a site there can have a domain of its own. For any other address, the steps cover another host too.
+// and add docs print. Only an address that ends in github.io is sure to be on
+// GitHub Pages, because a site there can have a domain of its own. For any
+// other address, the steps cover another host too.
 import path from "node:path";
 import { type ProjectConfig, textSetting } from "../config.js";
 import type { Context } from "../context.js";
@@ -19,7 +20,7 @@ import { lockStep } from "./lock.js";
 
 /**
  * True when the plan wrote the Pages workflow where there was none, so the
- * repository's Pages settings may still need changing.
+ * repository's Pages settings might still need changing.
  */
 export function wroteNewWorkflow(outcomes: Outcome[], root: string): boolean {
 	return wroteNewFile(outcomes, path.join(root, PAGES_WORKFLOW));

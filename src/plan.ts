@@ -147,7 +147,7 @@ export class Plan {
 	/**
 	 * Compares this plan with `before`, the same command's plan from the
 	 * settings before it changes `changes`. Then carrying out the plan can tell a
-	 * file someone edited from one that only has old values.
+	 * file someone edited from one that has only old values.
 	 */
 	compareWith(before: Plan, changes: string[]): this {
 		this.changes = changes;
@@ -307,7 +307,7 @@ interface Conflict extends Comparison {
 }
 
 /**
- * Warns about the files Bartleby may replace that git couldn't bring back.
+ * Warns about the files Bartleby might replace that git couldn't bring back.
  * `replacingNow` leaves out the advice to commit first, which comes too late with --force.
  */
 async function warnAboutGit(

@@ -28,7 +28,7 @@ export function ignoredCount(counts: [name: WarningName, count: number][]) {
 export const taglineFixes = {
 	/** In a dry run, before anything is written. */
 	dryRun: `Use one with ${TAGLINE_LENGTH} characters or fewer.`,
-	/** After a command that saves the tagline in `file`. The README may have it too. */
+	/** After a command that saves the tagline in `file`. The README might have it too. */
 	setting: (file: string) =>
 		`Shorten it to ${TAGLINE_LENGTH} characters or fewer in ${file}, and anywhere else you use it.`,
 	/** After add social-preview, which saves the tagline in `file`. */
@@ -94,7 +94,7 @@ export const warnings = {
 		`Warning: the tagline is ${length} characters, so ${file} cuts it short. ${fix}`,
 	/** `length` and `limit` are counts of characters. */
 	longDescription: (file: string, length: number, limit: number) =>
-		`Warning: the description in ${file} is ${length} characters, over ${limit}, so search results and link previews may cut it off.`,
+		`Warning: the description in ${file} is ${length} characters, over ${limit}, so search results and link previews might cut it off.`,
 	/** `length` and `limit` are counts of characters. */
 	longMicroblog: (file: string, length: number, limit: number) =>
 		`Warning: ${file} is ${length} characters, over Bluesky's limit of ${limit}. Shorten it before you post it.`,
@@ -150,15 +150,15 @@ export const warnings = {
 		return `${problem} has no license in ${listWords(unlicensed)}. ${id ? "To add one," : "Add a license file, then"} run ${rerun}, which replaces files without asking. If the project has no license, remove it from ${file}.`;
 	},
 	/**
-	 * Files Bartleby may replace, in a directory that isn't in a git repository.
+	 * Files Bartleby might replace, in a directory that isn't in a git repository.
 	 * `replacingNow` is true with --force, when there's no chance to commit first.
 	 */
 	noRepository: (files: string[], replacingNow: boolean) =>
 		`Warning: this directory isn't in a git repository, so you can't undo replacing ${listWords(files)}.${replacingNow ? "" : " Run git init and commit your files first."}`,
-	/** Files Bartleby may replace that changed since their last commit. */
+	/** Files Bartleby might replace that changed since their last commit. */
 	uncommittedChanges: (files: string[], replacingNow: boolean) =>
 		`Warning: ${listWords(files)} ${files.length === 1 ? "has" : "have"} changes that aren't committed, so you can't undo replacing ${files.length === 1 ? "it" : "them"}.${replacingNow ? "" : " Commit the changes first."}`,
-	/** Files Bartleby may replace that have never been committed. */
+	/** Files Bartleby might replace that have never been committed. */
 	neverCommitted: (files: string[], replacingNow: boolean) =>
 		`Warning: ${listWords(files)} ${files.length === 1 ? "isn't" : "aren't"} committed, so you can't undo replacing ${files.length === 1 ? "it" : "them"}.${replacingNow ? "" : ` Commit ${files.length === 1 ? "it" : "them"} first.`}`,
 	/**
@@ -182,6 +182,6 @@ export const warnings = {
 	/** Files in _site/ that build site didn't write, or wouldn't in a dry run. */
 	notInBuild: (files: string[]) => {
 		const one = files.length === 1;
-		return `Warning: ${listWords(files)} ${one ? "isn't" : "aren't"} part of this build, so ${one ? "it" : "they"} may be left from an earlier one. Bartleby never deletes a file, so delete ${one ? "it" : "them"} yourself if you don't need ${one ? "it" : "them"}.`;
+		return `Warning: ${listWords(files)} ${one ? "isn't" : "aren't"} part of this build, so ${one ? "it" : "they"} might be left from an earlier one. Bartleby never deletes a file, so delete ${one ? "it" : "them"} yourself if you don't need ${one ? "it" : "them"}.`;
 	},
 } as const;

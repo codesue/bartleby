@@ -178,7 +178,7 @@ The script puts each block in a box, with its button:
 A block of code is a `<code>` in a `<pre>`, which is what Markdown makes. Some blocks don't get a button:
 
 - **Code in a `wide-figure`**, because it's part of the picture.
-- **Code in a custom element**, such as `<my-demo>`, because the element may have a button of its own.
+- **Code in a custom element**, such as `<my-demo>`, because the element might have a button of its own.
 - **Code that another script adds later**, because this one runs once, as the page loads.
 
 Without JavaScript, there are no buttons, and everything else works.

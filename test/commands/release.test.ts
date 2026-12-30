@@ -640,7 +640,7 @@ describe("bartleby release", () => {
 		expect(await read("package.json")).toContain('"version": "0.1.0-rc.5"');
 	});
 
-	it("after a release, offers the next dev version and a patch, and turns away another minor version", async () => {
+	it("after a release, offers the next dev version and a patch, and rejects another minor version", async () => {
 		const { cwd } = await project({
 			"package.json": packageJson({ version: "1.2.3" }),
 		});

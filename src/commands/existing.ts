@@ -96,7 +96,7 @@ async function keepExistingStyles(
  * Plans the running Bartleby's version of each file the project has from it,
  * for these registries. The Pages workflow isn't one of them, because update
  * changes only its range, and neither are favicons and the social preview,
- * because a project may have its own.
+ * because a project might have its own.
  */
 export async function planExisting(
 	root: string,

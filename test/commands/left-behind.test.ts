@@ -152,7 +152,7 @@ describe("the warning for files with an old value", () => {
 		const prompter = new FakePrompter();
 		prompter.choose = async () => "no";
 		const result = await cli(CHANGELOG_NAME, { cwd, prompter });
-		expect(result.stdout).toContain("Nothing was written");
+		expect(result.stdout).toContain("No files changed");
 		expect(result.stderr).toBe("");
 	});
 

@@ -71,7 +71,7 @@ describe("changing a saved setting", () => {
 		const before = await snapshotTree(cwd);
 		const error = [
 			`Could not change registries: replacing ${PUBLISH} could lose your edits.`,
-			`Nothing was written. To keep your edits, change ${DEPENDABOT}, ${PUBLISH}, and bartleby.toml by hand.`,
+			`No files changed. To keep your edits, change ${DEPENDABOT}, ${PUBLISH}, and bartleby.toml by hand.`,
 			`Or run the command again with --force, which discards everything you wrote in ${BUG} and ${PUBLISH}.`,
 			"",
 		].join("\n");
@@ -146,7 +146,7 @@ describe("changing a saved setting", () => {
 			expect(result).toEqual({
 				code: 1,
 				stdout: "",
-				stderr: `Could not change registries: the project wouldn't need ${PUBLISH} anymore, and Bartleby never deletes a file.\nNothing was written. Delete ${PUBLISH}, then run the command again.\n`,
+				stderr: `Could not change registries: the project wouldn't need ${PUBLISH} anymore, and Bartleby never deletes a file.\nNo files changed. Delete ${PUBLISH}, then run the command again.\n`,
 			});
 			expect(await snapshotTree(cwd)).toEqual(before);
 		}
@@ -204,7 +204,7 @@ describe("changing a saved setting in a terminal", () => {
 		const result = await cli(BOTH_REGISTRIES, { cwd, prompter });
 		expect(result).toEqual({
 			code: 0,
-			stdout: `Nothing was written, because changing the registries also changes ${DEPENDABOT}, which you kept.\n`,
+			stdout: `No files changed. Changing the registries also changes ${DEPENDABOT}, which you kept.\n`,
 			stderr: "",
 		});
 		expect(prompter.asked).toEqual(["--topics", DEPENDABOT]);
@@ -217,7 +217,7 @@ describe("changing a saved setting in a terminal", () => {
 		const prompter = answers("yes", { [PUBLISH]: "no" });
 		const result = await cli(BOTH_REGISTRIES, { cwd, prompter });
 		expect(result.stdout).toBe(
-			`Nothing was written, because changing the registries also changes ${PUBLISH}, which you kept. To keep your edits, change ${DEPENDABOT}, ${PUBLISH}, and bartleby.toml by hand.\n`,
+			`No files changed. Changing the registries also changes ${PUBLISH}, which you kept. To keep your edits, change ${DEPENDABOT}, ${PUBLISH}, and bartleby.toml by hand.\n`,
 		);
 	});
 

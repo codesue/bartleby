@@ -1,6 +1,6 @@
 # Testing
 
-Bartleby's tests run with Vitest. Most of them run the CLI in a temporary directory and check what it printed and wrote, so they test what people actually see.
+Bartleby's tests run with Vitest. Most of them run the CLI in a temporary directory and check what it printed and wrote, so they test what people see.
 
 ## Run the tests
 
@@ -46,7 +46,7 @@ The browser tests open built pages in Chromium and WebKit, and run the scripts o
 
 ### What affects every project
 
-A few tests cover every command, template, or shipped file at once, so a new one is held to the same standard without extra work:
+A few tests cover every command, template, or shipped file at once, so a new one gets the same checks without extra work:
 
 - **`dry-run.test.ts`** runs each command with `--dry-run`, then for real. The dry run must change nothing, list exactly the files the real run writes, and leave out the next steps.
 - **`inputs.test.ts`** runs commands outside a terminal with their values missing. The error must name every missing value at once, and suggest what the questions would offer.
@@ -59,7 +59,7 @@ A few tests cover every command, template, or shipped file at once, so a new one
 
 ### Bartleby's website and README
 
-The tests in `test/website/` keep Bartleby's page, docs, demo, and README in step with the code:
+The tests in `test/website/` check that Bartleby's page, docs, demo, and README match the code:
 
 - **`page.test.ts`** fails when the list of commands or accents on Bartleby's page is missing one, or when a link in the page or its docs is broken.
 - **`demo-data.test.ts`** fails when the demo no longer matches what `new` and `add icon` print and write. Run `npm run demo:record` to rerecord it.
@@ -95,7 +95,7 @@ Keep tests few and specific:
 - **Define only the tests that apply.** Write `if (...) it(...)` rather than `it.runIf()`, and never let a test return early as a pass. Skip a test only for a real platform limit, such as `sh` not existing on Windows.
 - **A test must be able to fail where it runs.** CI runs in UTC, so a test about the local date sets `TZ` itself.
 - **A test must not fail only because the version changed.**
-- **Reach for something simple first.** Before you add a helper or a test tag, check whether a plain test works.
+- **Start with something simple.** Before you add a helper or a test tag, check whether a plain test works.
 
 ### Write a browser test
 

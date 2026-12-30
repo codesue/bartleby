@@ -155,7 +155,7 @@ describe("Plan", () => {
 			ctx,
 		).catch((e) => e);
 		expect(error.message).toBe(
-			"Could not write locked.txt: you don't have permission to write there.\nNothing was written. Fix that, then run the command again.",
+			"Could not write locked.txt: you don't have permission to write there.\nNo files changed. Fix that, then run the command again.",
 		);
 		expect(lines).toEqual([]);
 		expect(await readdir(dir)).toEqual(["locked.txt"]);

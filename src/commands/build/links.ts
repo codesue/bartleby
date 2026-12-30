@@ -97,7 +97,7 @@ export async function siteLink(
 		return linkBetween(places.get(from) ?? "", place) + hash;
 
 	// Anything else is in the repository, but not on the site. For a page in the
-	// docs, that may be a mistake.
+	// docs, that might be a mistake.
 	if (!isImage && inDocs && /\.md$/i.test(file)) add(site.notOnSite, found);
 	const view = isImage ? "raw" : "blob";
 	return `${fileLink(repository, to, view) ?? repository}${hash}`;

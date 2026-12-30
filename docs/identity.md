@@ -23,8 +23,8 @@ Five principles settle design and writing calls. When two options both pass, pic
 Every project shares one paper-and-ink base, the scrivener's materials, and adds its own accent.
 
 - **Paper and ink.** White paper and near-black ink in light mode, and a warm near-black page in dark mode. Body and muted text pass WCAG AA in both themes.
-- **Accents.** Each project picks blue, coral, moss, teal, or plum, or its own hex color. Bartleby is blue. The soft tone fills tags, highlights, and the icon, and is never used for text. The stronger tone is for links and focus rings.
-- **Type.** Charter, a sturdy, bookish serif, sets headings and carries the warmth. Hanken Grotesk keeps body text calm, and IBM Plex Mono sets code. The fonts are served with each page, with no font service.
+- **Accents.** Each project picks blue, coral, moss, teal, or plum, or its own hex color. Bartleby is blue. The soft tone fills tags, highlights, and the icon, but never colors text. The stronger tone is for links and focus rings.
+- **Type.** Charter, a sturdy, bookish serif, sets headings and carries the warmth. Hanken Grotesk keeps body text calm, and IBM Plex Mono sets code. Each site serves its own fonts, with no font service.
 - **Space.** Text runs no wider than about 70 characters a line. Corners round slightly, and borders are 1px rules. There are no drop shadows: depth comes from a surface color on the paper.
 
 ## Signature details
