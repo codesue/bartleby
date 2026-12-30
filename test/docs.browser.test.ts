@@ -81,10 +81,14 @@ inEachBrowser("docs-search.js", (open) => {
 			.getByRole("button", { name: "Contents" })
 			.boundingBox();
 		if (!menu) throw new Error("The page has no Contents button");
-		expect(menu.x + menu.width).toBeLessThanOrEqual(PHONE.viewport.width);
+		// The width without the scroll bar, which takes up space on Linux.
+		const width = await page.evaluate<number>(
+			"document.documentElement.clientWidth",
+		);
+		expect(menu.x + menu.width).toBeLessThanOrEqual(width);
 		// Nothing, such as the name in the footer, makes the page scroll sideways.
 		expect(await page.evaluate("document.documentElement.scrollWidth")).toBe(
-			PHONE.viewport.width,
+			width,
 		);
 	});
 
