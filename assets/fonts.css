@@ -27,6 +27,16 @@
 }
 
 /*
+ * Android shows headings in Noto Serif until Charter arrives. It's wider than
+ * Charter, so without this, the page moves when a heading gets shorter.
+ */
+@font-face {
+	font-family: "Charter Fallback";
+	src: local("Noto Serif");
+	size-adjust: 92%;
+}
+
+/*
  * Latin has what most Western European languages use, and the left and right
  * arrows. LatinExt has the rest, such as Polish and Vietnamese letters and
  * math signs. Accents that are characters of their own are in both files, but

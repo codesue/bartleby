@@ -64,6 +64,14 @@ describe("bartleby add styles", () => {
 		);
 	});
 
+	it("uses every font family from fonts.css in bartleby.css", async () => {
+		const fonts = await readFile(assetPath("fonts.css"), "utf8");
+		const styles = (await master()).toString();
+		const stacks = [...styles.matchAll(/--font-\w+:([^;]+);/g)].join(" ");
+		for (const [, family = ""] of fonts.matchAll(/font-family: ([^;]+);/g))
+			expect(stacks).toContain(family);
+	});
+
 	it("writes to public/ when the project has one", async () => {
 		const dir = await tempDir();
 		await mkdir(path.join(dir, "public"));

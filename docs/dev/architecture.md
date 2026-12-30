@@ -109,7 +109,7 @@ For `check`, `src/commands/drift.ts` compares `README.md`, `package.json`, `pypr
 
 `assets/fonts.css` loads the fonts in `assets/fonts/`. Hanken Grotesk and IBM Plex Mono are split into files by character, so a page downloads only what it needs:
 
-- **Charter** is whole. The WOFF2 file is for pages, and the OTF is for [icons and the social preview](#icons-and-the-social-preview).
+- **Charter** is whole. The WOFF2 file is for pages, and the OTF is for [icons and the social preview](#icons-and-the-social-preview). Until Charter arrives, Android shows headings in Noto Serif, which is wider. `"Charter Fallback"` in `fonts.css` is Noto Serif at 92%, so headings usually break in the same places and the page moves less. Other devices skip it, unless they have Noto Serif. Body text has no fallback like this, because scaling Roboto made more lines move.
 - **Hanken Grotesk** has two files for each style. `Latin` is the one most pages need, so the pages that Bartleby builds preload it. `LatinExt` has every other character in the font.
 - **IBM Plex Mono** uses IBM's own split files, with IBM's names. "Plex" is a reserved font name, so its license doesn't let us split the font ourselves. We leave out Cyrillic, because the other two fonts don't have it. None of IBM's split files have the combining accents, so in Safari, a letter in code that's stored as two characters, such as `a` and `◌̊`, uses the system's font.
 

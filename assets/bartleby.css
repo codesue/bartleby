@@ -69,7 +69,8 @@
 	--accent-soft: var(--blue-soft);
 
 	/* Type */
-	--font-display: Charter, "Bitstream Charter", Georgia, serif;
+	--font-display:
+		Charter, "Charter Fallback", "Bitstream Charter", Georgia, serif;
 	--font-body: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
 	--font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
