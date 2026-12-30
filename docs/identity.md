@@ -45,7 +45,7 @@ It names a person and points back to me, with no logo, no year, and no "made wit
 
 Each project's icon is its initial in Charter on a rounded square of its soft accent. The shape stays the same, and only the letter and color change.
 
-- The letter is the light theme's ink color, which reads well on every accent, so one file works in both themes.
+- The letter is the light theme's ink color, which reads well on every named accent, so one file works in both themes.
 - Bartleby writes `favicon.svg`, a 32px `favicon.png`, and a 180px `apple-touch-icon.png`.
 - The icon is only a favicon. It doesn't appear on pages or in Markdown.
 
