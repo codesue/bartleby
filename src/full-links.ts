@@ -4,7 +4,7 @@
 import path from "node:path";
 import { CHANGELOG_FILE } from "./changelog.js";
 import type { Context } from "./context.js";
-import { exists } from "./files.js";
+import { existsOnGitHub } from "./files.js";
 import { fileLink } from "./github.js";
 import { linkedFile } from "./link-paths.js";
 import { type LinkPlace, warnings } from "./messages.js";
@@ -70,7 +70,7 @@ export async function withFullLinks(
 		const url = address.replace(/^<|>$/g, "");
 		if (FULL_ADDRESS.test(url)) continue;
 		const linked = linkedFile(path.join(root, CHANGELOG_FILE), url);
-		if (linked && !(await exists(linked.file))) {
+		if (linked && !(await existsOnGitHub(root, linked.file))) {
 			broken.add(url);
 			continue;
 		}

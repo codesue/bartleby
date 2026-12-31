@@ -2,7 +2,7 @@
 // to a file in the project, so it works on GitHub too. On the site, it leads to
 // that file's page or copy, or else to the file on GitHub.
 import path from "node:path";
-import { exists } from "../../files.js";
+import { existsOnGitHub } from "../../files.js";
 import { fileLink } from "../../github.js";
 import { linkedFile, pathToLink } from "../../link-paths.js";
 import { displayPath, isInside } from "../../plan.js";
@@ -81,7 +81,7 @@ export async function siteLink(
 	const { file, hash } = linked;
 	const to = displayPath(root, file);
 	const found = { file: displayPath(root, from), line, url, to };
-	if (!(await exists(file))) {
+	if (!(await existsOnGitHub(root, file))) {
 		add(site.broken, found);
 		return url;
 	}

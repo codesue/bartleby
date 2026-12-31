@@ -531,6 +531,19 @@ Fix each link or add its file, then run bartleby build site again.
 		expect(await snapshotTree(dir)).toEqual(before);
 	});
 
+	it("lists a link whose capital letters don't match the file's, which wouldn't work on GitHub", async () => {
+		const dir = await project({
+			"site/index.md": "# Lantern\n\n[Setup](../docs/Setup.md)\n",
+			"docs/index.md": "# Lantern\n\n## Contents\n\n- [Setup](setup.md)\n",
+			"docs/setup.md": "# Setup\n",
+		});
+		const result = await cli(["build", "site"], { cwd: dir });
+		expect(result.code).toBe(1);
+		expect(result.stderr).toContain(
+			"line 3 links to ../docs/Setup.md, and there's no such file",
+		);
+	});
+
 	it("names the line a link is on, wherever it is", async () => {
 		const dir = await project({
 			"docs/index.md":

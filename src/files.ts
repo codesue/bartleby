@@ -4,6 +4,7 @@ import {
 	access,
 	chmod,
 	mkdir,
+	readdir,
 	readFile,
 	realpath,
 	rename,
@@ -38,6 +39,29 @@ export const NO_JEKYLL_FILE = ".nojekyll";
 export async function exists(file: string): Promise<boolean> {
 	const info = await stat(file).catch(() => undefined);
 	return info !== undefined;
+}
+
+/**
+ * True if there's a file or directory at this path, with the same capital
+ * letters. On a Mac, Setup.md also finds setup.md, but on GitHub it doesn't.
+ * Outside `root`, capital letters don't count.
+ */
+export async function existsOnGitHub(
+	root: string,
+	file: string,
+): Promise<boolean> {
+	if (!(await exists(file))) return false;
+	const parts = path.relative(root, file).split(path.sep).filter(Boolean);
+	if (parts[0] === ".." || path.isAbsolute(parts[0] ?? "")) return true;
+	let directory = root;
+	for (const part of parts) {
+		const names = await readdir(directory);
+		// The same accented letter can be written in two ways.
+		const name = part.normalize();
+		if (!names.some((other) => other.normalize() === name)) return false;
+		directory = path.join(directory, part);
+	}
+	return true;
 }
 
 /**

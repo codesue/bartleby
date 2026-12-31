@@ -130,6 +130,8 @@ Link to a page by its Markdown file, as you would on GitHub. The project page, `
 
 `build site` gives the file and line of each link it lists. `bartleby check` lists the same links.
 
+Capital letters count, as they do on GitHub. A link to `Setup.md` is broken if the file is `setup.md`.
+
 Bartleby doesn't check the part of a link after `#`, or links to other sites.
 
 Bartleby changes and checks only links and images written in Markdown. In HTML, write the address that the page should have. `install.md` becomes `docs/install/`, so an image next to it is at `../logo.png`.
