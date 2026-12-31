@@ -10,7 +10,7 @@ The npm package is `@codesue/bartleby`, and the command is `bartleby`, with no s
 
 ## Principles
 
-Five principles help us decide on design and writing. When two options both pass, pick the one that looks more like a person made it.
+Use these five principles to decide on design and writing. When two options both pass, pick the one that looks more like a person made it.
 
 - **A person made this.** Every project carries a human trace, such as a byline or one hand-chosen detail.
 - **Quiet by default, warm up close.** Surfaces stay calm. Warmth lives in the details: a soft accent, a bookish serif, a small flourish.
@@ -24,7 +24,7 @@ Every project shares one paper-and-ink base, the scrivener's materials, and adds
 
 - **Paper and ink.** White paper and near-black ink in light mode, and a warm near-black page in dark mode. Body and muted text pass WCAG AA in both themes.
 - **Accents.** Each project picks blue, coral, moss, teal, or plum, or its own hex color. Bartleby is blue. The soft tone fills tags, highlights, and the icon, but never colors text. The stronger tone is for links and focus rings.
-- **Type.** Charter, a sturdy, bookish serif, sets headings and carries the warmth. Hanken Grotesk keeps body text calm, and IBM Plex Mono sets code. Each site serves its own fonts, with no font service.
+- **Type.** Charter, a sturdy, bookish serif, sets headings and makes the page feel warm. Hanken Grotesk keeps body text calm, and IBM Plex Mono sets code. Each site serves its own fonts, with no font service.
 - **Space.** Text runs no wider than about 70 characters a line. Corners round slightly, and borders are 1px rules. There are no drop shadows: depth comes from a surface color on the paper.
 
 ## Signature details
