@@ -3,7 +3,13 @@ import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parse } from "smol-toml";
 import { describe, expect, it } from "vitest";
-import { cli, FakePrompter, snapshotTree, tempDir } from "../helpers.js";
+import {
+	cli,
+	FakePrompter,
+	snapshotTree,
+	stepOrder,
+	tempDir,
+} from "../helpers.js";
 
 const flags = [
 	"--name",
@@ -378,18 +384,29 @@ describe("bartleby new", () => {
 			"--author",
 			"--author-website",
 			"--repository",
+			"--topics",
+			"--registries",
 			"--site-url",
 			"--initial",
 			"--accent",
-			"--registries",
-			"--topics",
 		]);
+		expect(prompter.asked).toEqual(stepOrder(prompter));
 		const settings = parse(await read(path.join(dir, "demo"), "bartleby.toml"));
 		expect(settings).toMatchObject({
 			accent: "teal",
 			registries: ["npm"],
 			topics: ["css", "fonts"],
 		});
+	});
+
+	it("groups only the questions that flags didn't answer", async () => {
+		const prompter = new FakePrompter({ "--accent": "teal", "--topics": "" });
+		// Leaves out --accent.
+		const answered = [...flags.slice(0, -2), "--registries", "none"];
+		const cwd = await tempDir();
+		await cli(["new", "demo", ...answered], { cwd, prompter });
+		expect(prompter.asked).toEqual(["--topics", "--accent"]);
+		expect(prompter.asked).toEqual(stepOrder(prompter));
 	});
 
 	it("adds the docs as add docs does, and they build", async () => {

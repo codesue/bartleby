@@ -13,6 +13,7 @@ import type {
 	SelectQuestion,
 	TextQuestion,
 } from "../src/prompter.js";
+import { questionSteps } from "../src/question-steps.js";
 
 /** The answer, if it's one of the options. A terminal offers no others. */
 function offered(
@@ -38,6 +39,8 @@ function offered(
 export class FakePrompter implements Prompter {
 	readonly asked: string[] = [];
 	readonly offered: Record<string, unknown> = {};
+	/** The flags that the command grouped into steps. */
+	stepFlags: string[] = [];
 
 	constructor(
 		private readonly answers: Record<string, string | string[]> = {},
@@ -56,6 +59,12 @@ export class FakePrompter implements Prompter {
 			throw new Error(`FakePrompter ran out of answers for "${key}".`);
 		return next;
 	}
+
+	startSteps(flags: string[]) {
+		this.stepFlags = flags;
+	}
+
+	endSteps() {}
 
 	async text(question: TextQuestion) {
 		this.offered[question.flag] = question.initialValue;
@@ -87,6 +96,14 @@ export class FakePrompter implements Prompter {
 		const answer = this.answer(question.message);
 		return offered(answer, question.options, question.message);
 	}
+}
+
+/** The questions a command said it would ask, in the order of their steps. */
+export function stepOrder({ stepFlags }: FakePrompter): string[] {
+	const steps = questionSteps(stepFlags);
+	return steps
+		.flatMap((step) => step.flags)
+		.filter((flag) => stepFlags.includes(flag));
 }
 
 const made: string[] = [];

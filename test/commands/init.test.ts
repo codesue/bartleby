@@ -1,7 +1,13 @@
 import { parse } from "smol-toml";
 import { describe, expect, it } from "vitest";
 import { report } from "../../src/messages.js";
-import { cli, FakePrompter, snapshotTree, tempDir } from "../helpers.js";
+import {
+	cli,
+	FakePrompter,
+	snapshotTree,
+	stepOrder,
+	tempDir,
+} from "../helpers.js";
 import { read, write } from "../project.js";
 
 const MIT_TEXT = "MIT License\n\nCopyright (c) 2026 Suzen Fylke\n";
@@ -56,8 +62,8 @@ describe("bartleby init", () => {
 			"--add",
 			"--name",
 			"--repository",
-			"--registries",
 			"--topics",
+			"--registries",
 		]);
 		// The README is there, and .gitignore ignores site/, which the docs need too.
 		expect(prompter.offered["--add"]).toEqual(["changelog", "github"]);
@@ -120,8 +126,9 @@ describe("bartleby init", () => {
 		expect(prompter.asked).toEqual([
 			"--add",
 			LICENSE_QUESTION,
-			...Object.keys(answers),
+			...stepOrder(prompter),
 		]);
+		expect(prompter.asked).toHaveLength(2 + Object.keys(answers).length);
 		expect(prompter.offered).toMatchObject({
 			"--add": ["readme", "changelog", "github", "site", "docs"],
 			[LICENSE_QUESTION]: "no",
@@ -281,9 +288,10 @@ describe("bartleby init", () => {
 			LICENSE_QUESTION,
 			"--author",
 			"--repository",
-			"--registries",
 			"--topics",
+			"--registries",
 		]);
+		expect(prompter.asked.slice(2)).toEqual(stepOrder(prompter));
 		expect(await read(cwd, "LICENSE")).toContain("2026 Suzen Fylke");
 	});
 

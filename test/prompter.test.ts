@@ -1,3 +1,6 @@
+import { PassThrough } from "node:stream";
+import type { ReadStream, WriteStream } from "node:tty";
+import { stripVTControlCharacters } from "node:util";
 import { describe, expect, it } from "vitest";
 import { colorTile } from "../src/color.js";
 import { BartlebyError, EXIT_USAGE } from "../src/errors.js";
@@ -68,5 +71,55 @@ describe("clackOption", () => {
 	it("leaves an option with no color as it is", () => {
 		const custom = { value: "custom", label: "A custom hex color" };
 		expect(clackOption(custom, true)).toEqual(custom);
+	});
+});
+
+describe("ClackPrompter", () => {
+	/** Asks for a value for each flag, presses Enter, and returns what the terminal shows. */
+	async function ask(
+		prompter: ClackPrompter,
+		stdin: PassThrough,
+		flag: string,
+	) {
+		const answer = prompter.text({
+			message: `${flag}?`,
+			flag,
+			initialValue: "x",
+		});
+		stdin.write("\r");
+		await answer;
+	}
+
+	function terminal() {
+		const stdin = new PassThrough();
+		const stdout = new PassThrough({ encoding: "utf8" });
+		const prompter = new ClackPrompter(
+			stdin as unknown as ReadStream,
+			stdout as unknown as WriteStream,
+		);
+		const shown = () => stripVTControlCharacters(stdout.read() ?? "");
+		return { prompter, stdin, shown };
+	}
+
+	it("puts a heading before each step, and ends the group after it", async () => {
+		const { prompter, stdin, shown } = terminal();
+		prompter.startSteps(["--name", "--tagline", "--accent"]);
+		await ask(prompter, stdin, "--name");
+		expect(shown()).toMatch(/^┌ {2}Step 1 of 2: The project\n│\n/);
+		await ask(prompter, stdin, "--tagline");
+		expect(shown()).not.toContain("Step");
+		await ask(prompter, stdin, "--accent");
+		expect(shown()).toMatch(/^└\n\n┌ {2}Step 2 of 2: The project page\n│\n/);
+		prompter.endSteps();
+		expect(shown()).toBe("└\n\n");
+		prompter.endSteps();
+		expect(shown()).toBe("");
+	});
+
+	it("shows no heading when there's only one step", async () => {
+		const { prompter, stdin, shown } = terminal();
+		prompter.startSteps(["--initial", "--accent"]);
+		await ask(prompter, stdin, "--initial");
+		expect(shown()).toMatch(/^│\n/);
 	});
 });

@@ -16,6 +16,7 @@ import { pageIgnoredBy, planSiteIgnore } from "../gitignore.js";
 import {
 	checkMissing,
 	flagFor,
+	missingFlags,
 	type Needs,
 	projectOffers,
 	repositoryValue,
@@ -30,9 +31,13 @@ import {
 } from "../license.js";
 import { errors, listWords, questions, report, warnings } from "../messages.js";
 import { type Outcome, Plan, type WriteOptions } from "../plan.js";
-import { parseRegistries, type Registry } from "../registries.js";
+import {
+	parseRegistries,
+	type Registry,
+	savedRegistries,
+} from "../registries.js";
 import { printSteps, type Step } from "../steps.js";
-import { parseTopics, topicsValue } from "../topics.js";
+import { parseTopics, savedTopics, topicsValue } from "../topics.js";
 import { PAGES_WORKFLOW } from "../workflows.js";
 import { type DocsValues, docsSteps } from "./add/docs.js";
 import {
@@ -50,11 +55,14 @@ import {
 import {
 	type AddSiteOptions,
 	checkSiteFlags,
+	type MainSiteValues,
+	mainSiteValues,
+	pageValues,
 	planSite,
 	type SiteValues,
 	siteNeeds,
 	siteSettings,
-	siteValues,
+	warnSiteValues,
 } from "./add/site.js";
 import { changeSettings } from "./change-settings.js";
 import { lockStep } from "./lock.js";
@@ -226,6 +234,7 @@ async function chooseWhat(
 		options,
 		initialValues: ticked,
 	});
+	ctx.prompter.endSteps();
 	return CHOICES.filter((choice) => answer.includes(choice));
 }
 
@@ -366,6 +375,11 @@ async function checkValues(
 	return license;
 }
 
+/** A blank line between a message and the question after it, or nothing when Bartleby can't ask. */
+function gapBeforeQuestion(ctx: Context): string {
+	return ctx.prompter.interactive ? "\n" : "";
+}
+
 /** What to add, with the project page if the docs need one. Empty if nothing was chosen. */
 async function chooseWithPage(
 	options: InitOptions,
@@ -378,7 +392,8 @@ async function chooseWithPage(
 	const addsPage = await docsNeedPage(root, chosen);
 	if (addsPage) chosen.push("site");
 	checkFlags(options, chosen);
-	if (addsPage) ctx.stdout.write(`${report.docsAddPage}\n`);
+	if (addsPage)
+		ctx.stdout.write(`${report.docsAddPage}\n${gapBeforeQuestion(ctx)}`);
 	return chosen;
 }
 
@@ -386,7 +401,9 @@ async function chooseWithPage(
 async function warnPageIgnored(root: string, ctx: Context): Promise<void> {
 	const ignoredBy = await pageIgnoredBy(root);
 	if (ignoredBy.length > 0)
-		ctx.stderr.write(`${warnings.pageIgnored(ignoredBy)}\n`);
+		ctx.stderr.write(
+			`${warnings.pageIgnored(ignoredBy)}\n${gapBeforeQuestion(ctx)}`,
+		);
 }
 
 interface Licenses {
@@ -447,68 +464,86 @@ interface InitValues {
 	registries: Registry[];
 }
 
-/** The values that the README and the project page share, or only the name if neither is being added. */
-async function mainValues(
-	{ root, config, options, chosen, details }: Adding,
-	ctx: Context,
-): Promise<InitValues> {
-	if (chosen.includes("site")) {
-		const site = await siteValues(options, config, root, ctx, details);
-		const settings = { ...siteSettings(site) };
-		return { settings, readme: site.readme, site, registries: [] };
-	}
-	if (chosen.includes("readme")) {
-		const readme = await readmeValues(options, config, root, ctx, details);
-		return { settings: { ...readme }, readme, registries: [] };
-	}
-	const settings: Settings = {};
-	if (chosen.includes("changelog") || chosen.includes("docs"))
-		settings.name = await nameValue(options.name, config, root, ctx, details);
-	return { settings, registries: [] };
-}
-
-/** Gathers every value that what's being added needs, asking for any that are missing. */
+/**
+ * Gathers every value that what's being added needs, asking for any that are
+ * missing. The questions are in the order of their steps in question-steps.ts.
+ */
 async function initValues(adding: Adding, ctx: Context): Promise<InitValues> {
 	const { root, config, options, chosen, details, licenses } = adding;
-	const values = await mainValues(adding, ctx);
-	const { settings, readme, site } = values;
-	if (chosen.includes("docs")) {
-		const directory = docsDirectory(config);
-		const name = settings.name ?? "";
-		const summary =
-			readme?.summary ?? (await summaryValue(options.summary, config, ctx));
-		values.docs = { directory, name, summary };
-		settings.summary = summary;
-		settings.docs_directory = directory;
-	}
-	if (licenses.toWrite && !readme)
-		settings.author = await authorValue(options.author, config, ctx, details);
+	const addsSite = chosen.includes("site");
+	const addsDocs = chosen.includes("docs");
 	const addsGithub = chosen.includes("github");
-	if (addsGithub && !site)
+	const addsChangelog = chosen.includes("changelog");
+
+	const settings: Settings = {};
+	let main: MainSiteValues | undefined;
+	let readme: ReadmeValues | undefined;
+	if (addsSite) {
+		main = await mainSiteValues(options, config, root, ctx, details);
+		readme = main.readme;
+	} else if (chosen.includes("readme")) {
+		readme = await readmeValues(options, config, root, ctx, details);
+	} else {
+		if (addsChangelog || addsDocs)
+			settings.name = await nameValue(options.name, config, root, ctx, details);
+		if (addsDocs)
+			settings.summary = await summaryValue(options.summary, config, ctx);
+		if (licenses.toWrite)
+			settings.author = await authorValue(options.author, config, ctx, details);
+	}
+	if (addsGithub && !main)
 		settings.repository = await repositoryValue(
 			options.repository,
 			config,
 			root,
 			ctx,
 		);
-	if (addsGithub || chosen.includes("changelog")) {
-		values.registries = await registriesValue(
-			options.registries,
-			config,
-			root,
-			ctx,
-		);
-		settings.registries = values.registries;
+	const topics = addsGithub
+		? await topicsValue(options.topics, config, ctx, details.keywords)
+		: undefined;
+	const registries =
+		addsGithub || addsChangelog
+			? await registriesValue(options.registries, config, root, ctx)
+			: undefined;
+	const site = main && (await pageValues(main, options, config, ctx));
+
+	if (site) Object.assign(settings, siteSettings(site));
+	else if (readme) Object.assign(settings, readme);
+	let docs: DocsValues | undefined;
+	if (addsDocs) {
+		docs = {
+			directory: docsDirectory(config),
+			name: settings.name ?? "",
+			summary: settings.summary ?? "",
+		};
+		settings.docs_directory = docs.directory;
 	}
-	if (addsGithub)
-		settings.topics = await topicsValue(
-			options.topics,
-			config,
-			ctx,
-			details.keywords,
-		);
+	if (registries) settings.registries = registries;
+	if (addsGithub) settings.topics = topics;
 	settings.license = licenses.added?.id;
-	return values;
+	return { settings, readme, site, docs, registries: registries ?? [] };
+}
+
+/** The flags for the questions that initValues will ask. */
+function questionFlags({
+	options,
+	config,
+	chosen,
+	licenses,
+}: Adding): string[] {
+	const needs = initNeeds(
+		options,
+		config,
+		chosen,
+		licenses.toWrite !== undefined,
+	);
+	const isUsed = (choices: Choice[]) =>
+		choices.some((choice) => chosen.includes(choice));
+	if (isUsed(USED_BY.topics))
+		needs["--topics"] = options.topics ?? savedTopics(config);
+	if (isUsed(USED_BY.registries))
+		needs["--registries"] = options.registries ?? savedRegistries(config);
+	return missingFlags(needs);
 }
 
 /**
@@ -633,8 +668,11 @@ export async function initProject(options: InitOptions, ctx: Context) {
 	);
 
 	const adding = { root, config, options, chosen, details, licenses };
+	ctx.prompter.startSteps(questionFlags(adding));
 	const values = await initValues(adding, ctx);
+	ctx.prompter.endSteps();
 	const { settings, registries } = values;
+	if (values.site) await warnSiteValues(values.site, options, ctx);
 	const github =
 		addsGithub || addsSite ? repositoryDetails(config, settings) : undefined;
 	const { site } = values;

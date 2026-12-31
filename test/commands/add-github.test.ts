@@ -188,6 +188,7 @@ describe("bartleby add github", () => {
 			"--topics": "",
 		});
 		await cli(ADD, { cwd: dir, prompter });
+		expect(prompter.asked).toEqual(["--topics", "--registries"]);
 		expect(prompter.offered["--registries"]).toEqual(["npm"]);
 		expect(await settings(dir)).toMatchObject({ registries: ["pypi"] });
 	});

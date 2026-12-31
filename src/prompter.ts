@@ -1,7 +1,10 @@
+import type { ReadStream, WriteStream } from "node:tty";
+import { styleText } from "node:util";
 import * as clack from "@clack/prompts";
 import { colorTile, showsHexColors, withoutGreen } from "./color.js";
 import { CanceledError } from "./errors.js";
-import { errors } from "./messages.js";
+import { errors, questions } from "./messages.js";
+import { type QuestionStep, questionSteps } from "./question-steps.js";
 
 export interface TextQuestion {
 	message: string;
@@ -57,6 +60,10 @@ export interface Prompter {
 	/** Any number of options, including none. */
 	multiselect<T extends string>(question: MultiselectQuestion<T>): Promise<T[]>;
 	choose(question: ChooseQuestion): Promise<string>;
+	/** Puts a heading before each step of the questions for `flags`. Leave out a flag that won't be asked for. */
+	startSteps(flags: string[]): void;
+	/** Ends the current group of questions. Call it before other output. */
+	endSteps(): void;
 }
 
 /** The problem with a one-line text value, if it has one. */
@@ -83,12 +90,58 @@ export function clackOption<T extends string>(
 
 export class ClackPrompter implements Prompter {
 	readonly interactive = true;
-	private readonly output = withoutGreen(process.stdout);
+	private readonly output: WriteStream;
+	private readonly streams: { input: ReadStream; output: WriteStream };
+	private steps: QuestionStep[] = [];
+	private current: QuestionStep | undefined;
+	/** True when the line beside the questions needs an end. */
+	private isOpen = false;
+
+	constructor(
+		stdin: ReadStream = process.stdin,
+		stdout: WriteStream = process.stdout,
+	) {
+		this.output = withoutGreen(stdout);
+		this.streams = { input: stdin, output: this.output };
+	}
+
+	startSteps(flags: string[]): void {
+		this.endSteps();
+		this.steps = questionSteps(flags);
+	}
+
+	endSteps(): void {
+		this.endGroup();
+		this.steps = [];
+		this.current = undefined;
+	}
+
+	private endGroup(): void {
+		if (this.isOpen)
+			this.output.write(`${styleText("gray", clack.S_BAR_END)}\n\n`);
+		this.isOpen = false;
+	}
+
+	/** Shows the heading for the step that asks for `flag`, unless it's already there. */
+	private showStep(flag: string): void {
+		const step = this.steps.find(({ flags }) => flags.includes(flag));
+		if (step && step !== this.current) {
+			this.endGroup();
+			const number = this.steps.indexOf(step) + 1;
+			const heading = questions.step(number, this.steps.length, step.title);
+			this.output.write(
+				`${styleText("gray", clack.S_BAR_START)}  ${styleText("bold", heading)}\n`,
+			);
+			this.current = step;
+		}
+		this.isOpen = true;
+	}
 
 	async text(question: TextQuestion): Promise<string> {
+		this.showStep(question.flag);
 		const { validate } = question;
 		const answer = await clack.text({
-			output: this.output,
+			...this.streams,
 			message: question.message,
 			placeholder: question.placeholder,
 			initialValue: question.initialValue,
@@ -99,9 +152,10 @@ export class ClackPrompter implements Prompter {
 	}
 
 	async select<T extends string>(question: SelectQuestion<T>): Promise<T> {
-		const showColors = showsHexColors(process.stdout);
+		this.showStep(question.flag);
+		const showColors = showsHexColors(this.output);
 		const answer = await clack.select<T>({
-			output: this.output,
+			...this.streams,
 			message: question.message,
 			options: question.options.map((option) =>
 				clackOption(option, showColors),
@@ -114,8 +168,9 @@ export class ClackPrompter implements Prompter {
 	async multiselect<T extends string>(
 		question: MultiselectQuestion<T>,
 	): Promise<T[]> {
+		this.showStep(question.flag);
 		const answer = await clack.multiselect<T>({
-			output: this.output,
+			...this.streams,
 			message: question.message,
 			options: question.options as clack.Option<T>[],
 			initialValues: question.initialValues,
@@ -125,8 +180,9 @@ export class ClackPrompter implements Prompter {
 	}
 
 	async choose(question: ChooseQuestion): Promise<string> {
+		this.isOpen = true;
 		return unlessCanceled<string>(
-			await clack.select({ ...question, output: this.output }),
+			await clack.select({ ...question, ...this.streams }),
 		);
 	}
 }
@@ -140,6 +196,10 @@ export class NonInteractivePrompter implements Prompter {
 	readonly interactive = false;
 
 	constructor(readonly noInput = false) {}
+
+	startSteps(): void {}
+
+	endSteps(): void {}
 
 	async text(question: TextQuestion): Promise<string> {
 		throw errors.missingValues([question.flag], this.noInput);

@@ -124,14 +124,14 @@ export async function addGithub(options: AddGithubOptions, ctx: Context) {
 		ctx.cwd,
 		ctx,
 	);
+	const { keywords } = await projectDetails(ctx.cwd);
+	const topics = await topicsValue(options.topics, config, ctx, keywords);
 	const registries = await registriesValue(
 		options.registries,
 		config,
 		ctx.cwd,
 		ctx,
 	);
-	const { keywords } = await projectDetails(ctx.cwd);
-	const topics = await topicsValue(options.topics, config, ctx, keywords);
 	const values = { repository, registries, topics };
 	const github = repositoryDetails(config, values);
 	const { outcomes, changed } = await changeSettings(

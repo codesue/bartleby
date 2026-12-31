@@ -131,7 +131,11 @@ export async function authorValue(
 		"author",
 		flag,
 		textSetting(config, "author"),
-		{ message: questions.author, initialValue: details.author?.value },
+		{
+			message: questions.author,
+			placeholder: questions.authorHint,
+			initialValue: details.author?.value,
+		},
 		ctx,
 	);
 }

@@ -36,10 +36,12 @@ import { registriesValue } from "./add/github.js";
 import {
 	type AddSiteOptions,
 	checkSiteFlags,
+	mainSiteValues,
+	pageValues,
 	planSite,
 	siteNeeds,
 	siteSettings,
-	siteValues,
+	warnSiteValues,
 } from "./add/site.js";
 import { publishSteps } from "./pages.js";
 import {
@@ -167,6 +169,14 @@ export async function newProject(
 
 	const config: ProjectConfig = { raw: {} };
 	const needs = siteNeeds(options, config);
+	ctx.prompter.startSteps(
+		missingFlags({
+			path: directoryArgument,
+			...needs,
+			"--topics": options.topics,
+			"--registries": options.registries,
+		}),
+	);
 	const directory = await chooseDirectory(
 		directoryArgument,
 		needs,
@@ -180,20 +190,24 @@ export async function newProject(
 	await checkEmpty(root, shown);
 
 	await checkMissing(needs, ctx, projectOffers(options, config, root));
-	const site = await siteValues(options, config, root, ctx);
-	const { readme } = site;
-	const docs: DocsValues = {
-		directory: docsDirectory(config),
-		name: readme.name,
-		summary: readme.summary,
-	};
+	const main = await mainSiteValues(options, config, root, ctx);
+	const topics = await topicsValue(options.topics, config, ctx);
 	const registries = await registriesValue(
 		options.registries,
 		config,
 		root,
 		ctx,
 	);
-	const topics = await topicsValue(options.topics, config, ctx);
+	const site = await pageValues(main, options, config, ctx);
+	ctx.prompter.endSteps();
+	await warnSiteValues(site, options, ctx);
+
+	const { readme } = site;
+	const docs: DocsValues = {
+		directory: docsDirectory(config),
+		name: readme.name,
+		summary: readme.summary,
+	};
 
 	await planReadme(plan, root, readme, license, ctx);
 	await planChangelog(plan, root, readme.name, registries);

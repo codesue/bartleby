@@ -65,11 +65,14 @@ export interface AddSiteOptions extends ReadmeOptions, WriteOptions {
 	accent?: string;
 }
 
-export interface SiteValues {
+export interface MainSiteValues {
 	readme: ReadmeValues;
 	authorWebsite: string;
 	/** The repository's address, such as https://github.com/you/project. */
 	repository: string;
+}
+
+export interface SiteValues extends MainSiteValues {
 	/** The site's address, such as https://you.github.io/project/. */
 	siteUrl: string;
 	icon: IconValues;
@@ -114,20 +117,16 @@ export async function longTaglineWarning(
 }
 
 /**
- * Everything `build site` needs from bartleby.toml. Asks for any value that
- * wasn't passed or saved: the README values, the author's website, the
- * repository, the site's address, the initial, and the accent. The questions
- * offer what `details` has. Warns about a tagline that's too long for the
- * social preview, and about an --accent that makes the icon's letter hard to
- * read, when Bartleby can't ask about it.
+ * The first half of siteValues: the README values, the author's website, and
+ * the repository.
  */
-export async function siteValues(
+export async function mainSiteValues(
 	options: AddSiteOptions,
 	config: ProjectConfig,
 	root: string,
 	ctx: Context,
 	details: ProjectDetails = {},
-): Promise<SiteValues> {
+): Promise<MainSiteValues> {
 	const readme = await readmeValues(options, config, root, ctx, details);
 	const authorWebsite = await authorWebsiteValue(
 		options.authorWebsite,
@@ -140,8 +139,51 @@ export async function siteValues(
 		root,
 		ctx,
 	);
-	const siteUrl = await siteUrlValue(options.siteUrl, config, ctx, repository);
-	const icon = await iconValues(options, config, readme.name, ctx);
+	return { readme, authorWebsite, repository };
+}
+
+/** The second half of siteValues: the site's address, the initial, and the accent. */
+export async function pageValues(
+	main: MainSiteValues,
+	options: AddSiteOptions,
+	config: ProjectConfig,
+	ctx: Context,
+): Promise<SiteValues> {
+	const siteUrl = await siteUrlValue(
+		options.siteUrl,
+		config,
+		ctx,
+		main.repository,
+	);
+	const icon = await iconValues(options, config, main.readme.name, ctx);
+	return { ...main, siteUrl, icon };
+}
+
+/**
+ * Everything `build site` needs from bartleby.toml. Asks for any value that
+ * wasn't passed or saved. The questions offer what `details` has.
+ */
+export async function siteValues(
+	options: AddSiteOptions,
+	config: ProjectConfig,
+	root: string,
+	ctx: Context,
+	details: ProjectDetails = {},
+): Promise<SiteValues> {
+	const main = await mainSiteValues(options, config, root, ctx, details);
+	return await pageValues(main, options, config, ctx);
+}
+
+/**
+ * Warns about a tagline that's too long for the social preview, and about an
+ * --accent that makes the icon's letter hard to read, when Bartleby can't ask
+ * about it.
+ */
+export async function warnSiteValues(
+	{ readme, icon }: SiteValues,
+	options: AddSiteOptions,
+	ctx: Context,
+): Promise<void> {
 	if (options.accent !== undefined && !ctx.prompter.interactive) {
 		const fix = options.dryRun
 			? contrastFixes.flag
@@ -153,7 +195,6 @@ export async function siteValues(
 		: taglineFixes.setting(CONFIG_FILE);
 	const longTagline = await longTaglineWarning(readme.tagline, taglineFix);
 	if (longTagline) ctx.stderr.write(`${longTagline}\n`);
-	return { readme, authorWebsite, repository, siteUrl, icon };
 }
 
 /** The page's settings, as bartleby.toml saves them. */
@@ -217,6 +258,7 @@ export async function newSiteValues(
 		projectOffers(options, config, ctx.cwd, details),
 	);
 	const values = await siteValues(options, config, ctx.cwd, ctx, details);
+	await warnSiteValues(values, options, ctx);
 	const ignoredBy = await pageIgnoredBy(ctx.cwd);
 	if (ignoredBy.length > 0)
 		ctx.stderr.write(`${warnings.pageIgnored(ignoredBy)}\n`);

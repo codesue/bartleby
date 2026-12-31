@@ -81,6 +81,10 @@ class Answers implements Prompter {
 		return this.answer && !isKept ? "yes" : "no";
 	}
 
+	startSteps() {}
+
+	endSteps() {}
+
 	text(question: { flag: string }): Promise<never> {
 		throw new Error(
 			`The demo script didn't expect a question for ${question.flag}.`,

@@ -12,12 +12,20 @@ import {
 } from "./shared.js";
 
 export const questions = {
-	name: "What's the project called?",
+	/** The heading before each group of questions, in new and init. */
+	step: (number: number, count: number, title: string) =>
+		`Step ${number} of ${count}: ${title}`,
+	steps: {
+		project: "The project",
+		author: "The author",
+		publishing: "GitHub and publishing",
+		page: "The project page",
+	},
+	name: "What's the project's name?",
 	tagline: "What's its tagline?",
 	taglineHint: `One line about what it does, up to ${TAGLINE_LENGTH} characters`,
-	summary: "What does it do?",
-	summaryHint:
-		"Two or three sentences: what it does, who it's for, and why you made it",
+	summary: "How would you describe it in two or three sentences?",
+	summaryHint: "What it does, who it's for, and why you made it",
 	add: "What do you want to add?",
 	addChoices: {
 		readme: { label: "README", hint: "README.md" },
@@ -62,7 +70,7 @@ export const questions = {
 		yes: "Yes, this project has no license",
 	},
 	initial: "Which letter goes on the icon?",
-	accent: "Which accent color?",
+	accent: "Which accent color do you want?",
 	customAccent: "A custom hex color",
 	customAccentHint: "Such as #8db872",
 	lowContrast: (color: string, ratio: number, minimum: number) =>
@@ -70,9 +78,9 @@ export const questions = {
 	lowContrastChoices: { no: "No, pick another accent", yes: "Yes" },
 	hex: "What's the hex color?",
 	hexHint: "#8db872",
-	path: "Where should the new project go?",
-	pathHint: "demo",
-	registries: "Where will you publish it?",
+	path: "Where should the project go?",
+	pathHint: "A new or empty directory, such as lantern",
+	registries: "Which registries will you publish it to, if any?",
 	topics: "Which topics describe it on GitHub?",
 	topicsHint: "Separated by commas, or leave it empty for none",
 	title: "What's the post's title?",
@@ -81,10 +89,11 @@ export const questions = {
 	descriptionHint: "For search results and link previews, up to 160 characters",
 	tags: "Which tags does it have?",
 	tagsHint: "Separated by commas, or leave it empty for none",
-	author: "What name goes in the copyright notice?",
-	authorWebsite: "Which website should the byline link to?",
-	authorWebsiteHint: "https://example.com",
-	siteUrl: "What's the site's address?",
+	author: "Who's the author?",
+	authorHint: "The name to credit, such as in the copyright notice",
+	authorWebsite: "What's the author's website?",
+	authorWebsiteHint: "The footer links to it, such as https://example.com",
+	siteUrl: "What's the project page's address?",
 	siteUrlHint: "https://you.github.io/project/",
 	version: "Which version is this?",
 	versionHints: {
@@ -101,7 +110,7 @@ export const questions = {
 	releaseVersionHint: "0.1.0",
 	subject: "What's it about?",
 	subjectHint: "The file name comes from it",
-	repository: "What's the project's repository?",
+	repository: "What's the repository's address?",
 	/** `file` is CHANGELOG.md. */
 	unreleased: (file: string) =>
 		`${file} lists changes under Unreleased that were never released. Retire the project without releasing them?`,
