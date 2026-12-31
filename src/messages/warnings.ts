@@ -182,6 +182,9 @@ export const warnings = {
 	/** Files in _site/ that build site didn't write, or wouldn't in a dry run. */
 	notInBuild: (files: string[]) => {
 		const one = files.length === 1;
-		return `Warning: ${listWords(files)} ${one ? "isn't" : "aren't"} part of this build, so ${one ? "it" : "they"} might be left from an earlier one. Bartleby never deletes a file, so delete ${one ? "it" : "them"} yourself if you don't need ${one ? "it" : "them"}.`;
+		const lead = one
+			? "Warning: this file isn't part of this build, so it might be left from an earlier one. Bartleby never deletes a file, so if you don't need it, delete it yourself:"
+			: "Warning: these files aren't part of this build, so they might be left from an earlier one. Bartleby never deletes a file, so if you don't need them, delete them yourself:";
+		return [lead, ...files.map((file) => `  ${file}`)].join("\n");
 	},
 } as const;
