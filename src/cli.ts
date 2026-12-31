@@ -58,7 +58,6 @@ function readmeOptions(command: Command): Command {
 	return command
 		.option("--name <name>", help.add.readme.name)
 		.option("--tagline <text>", help.add.readme.tagline)
-		.option("--summary <text>", help.add.readme.summary)
 		.option("--author <name>", help.add.readme.author);
 }
 

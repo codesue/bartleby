@@ -5,7 +5,6 @@ import { read, write } from "../project.js";
 
 const settings = `name = "Lantern"
 tagline = "A quiet reader for your feeds."
-summary = "Lantern shows the feeds you follow as one calm list."
 author = "Suzen Fylke"
 author_website = "https://suzenfylke.com"
 repository = "https://github.com/codesue/lantern"
@@ -38,7 +37,7 @@ describe("bartleby add docs", () => {
 				"Wrote docs/index.md",
 				"Updated bartleby.toml (saves docs_directory)",
 				"",
-				"Next, write the first page in docs/index.md. Describe how to install Lantern and try it, then list your other pages under Contents.",
+				"Next, write the first page in docs/index.md. Describe what Lantern does, how to install it, and how to try it. Then list your other pages under Contents.",
 				"",
 				"To learn more about writing docs:",
 				"  https://codesue.github.io/bartleby/docs/docs-site/",
@@ -55,7 +54,7 @@ describe("bartleby add docs", () => {
 			].join("\n"),
 		);
 		expect(await read(dir, "docs/index.md")).toMatch(
-			/^# Get started with Lantern\n\nLantern shows the feeds you follow as one calm list\.\n/,
+			/^# Get started with Lantern\n\n<!-- Describe the project /,
 		);
 		expect(await read(dir, "site/index.md")).toBe(page);
 		expect(parse(await read(dir, "bartleby.toml")).docs_directory).toBe("docs");
@@ -66,7 +65,6 @@ describe("bartleby add docs", () => {
 		const answers = {
 			"--name": "Lantern",
 			"--tagline": "A quiet reader for your feeds.",
-			"--summary": "Lantern shows the feeds you follow as one calm list.",
 			"--author": "Suzen Fylke",
 			"--author-website": "https://suzenfylke.com",
 			"--repository": "https://github.com/codesue/lantern",
@@ -99,7 +97,7 @@ describe("bartleby add docs", () => {
 		const end = site.stdout.indexOf("\nTo preview the page locally");
 		expect(start).toBeGreaterThan(0);
 		expect(result.stdout).toContain(
-			`${site.stdout.slice(start, end)}\nBefore you publish the docs, write the first page in docs/index.md. Describe how`,
+			`${site.stdout.slice(start, end)}\nBefore you publish the docs, write the first page in docs/index.md. Describe what`,
 		);
 		expect(result.stdout).not.toContain("To preview the page locally");
 		expect(result.stdout).toMatch(
@@ -152,13 +150,15 @@ describe("bartleby add docs", () => {
 		);
 	});
 
-	it("asks only for a name or summary that isn't saved, in a project with a page", async () => {
-		const dir = await project({ "bartleby.toml": 'name = "Lantern"\n' });
-		const prompter = new FakePrompter({ "--summary": "It reads feeds." });
+	it("asks only for a name that isn't saved, in a project with a page", async () => {
+		const dir = await project({ "bartleby.toml": "" });
+		const prompter = new FakePrompter({ "--name": "Lantern" });
 		const result = await cli(["add", "docs"], { cwd: dir, prompter });
 		expect(result.code).toBe(0);
-		expect(prompter.asked).toEqual(["--summary"]);
-		expect(await read(dir, "docs/index.md")).toContain("\nIt reads feeds.\n");
+		expect(prompter.asked).toEqual(["--name"]);
+		expect(await read(dir, "docs/index.md")).toMatch(
+			/^# Get started with Lantern\n/,
+		);
 	});
 
 	it("rejects a flag that only a new page uses", async () => {

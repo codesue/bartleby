@@ -13,7 +13,7 @@ bartleby check
 It changes nothing. It lists up to three kinds of things:
 
 - **Problems** can stop a release or break your site, such as a missing setting or a broken link. Bartleby prints how to fix each one.
-- **Still to write** lists the sections with nothing in them yet, in the README, the project page, and the docs.
+- **Still to write** lists the introductions and sections with nothing in them yet, in the README, the project page, and the docs.
 - **Differences** are places where a file no longer matches Bartleby's version, or where two files don't agree. Keep any you meant. To stop listing one, [ignore it](settings.md#ignore-a-warning).
 
 ### Check every change in CI

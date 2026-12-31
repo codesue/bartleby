@@ -7,7 +7,6 @@ Here's the file for a small npm package:
 ```toml
 name = "Lantern"
 tagline = "Find your way around a new codebase."
-summary = "Lantern draws a map of a codebase. I made it because I kept getting lost."
 author = "Ada Lovelace"
 author_website = "https://example.com"
 repository = "https://github.com/you/lantern"
@@ -73,7 +72,6 @@ These describe the project in its README, on its page, and on GitHub.
 | --- | --- | --- |
 | `name` | The project's name | Text |
 | `tagline` | One line about what the project does | Text, up to 100 characters to fit the social preview |
-| `summary` | A few sentences about the project | Text |
 | `repository` | Where the code is | A full address, such as `"https://github.com/you/lantern"` |
 | `site_url` | Where the site is, with the project page and any docs | A full address, such as `"https://you.github.io/lantern/"` |
 | `docs_directory` | Where the docs are, for [a docs site](docs-site.md) next to the project page | A directory in the project, such as `"docs"` |

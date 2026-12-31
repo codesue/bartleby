@@ -13,7 +13,6 @@ import { packageRoot } from "../../src/paths.js";
 const SETTINGS: Record<TextSetting | ListSetting | BooleanSetting, true> = {
 	name: true,
 	tagline: true,
-	summary: true,
 	author: true,
 	author_website: true,
 	initial: true,

@@ -25,7 +25,6 @@ export async function project(runs = RANGE) {
 	const flags = {
 		name: "Demo",
 		tagline: "Does a thing.",
-		summary: "It does the thing for you.",
 		author: "Suzen Fylke",
 		"author-website": "https://suzenfylke.com",
 		repository: "https://github.com/codesue/demo",

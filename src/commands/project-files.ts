@@ -156,15 +156,15 @@ export async function planNewSecurity(
 	return planSecurity(plan, root, repository);
 }
 
-/** Plans site/index.md, which starts with the name and summary. */
+/** Plans site/index.md, which starts with the name. */
 export async function planPage(
 	plan: Plan,
 	root: string,
-	{ name, summary }: { name: string; summary: string },
+	{ name }: { name: string },
 ): Promise<Plan> {
 	return plan.write(
 		path.join(root, PAGE_FILE),
-		await render("site/index.md.njk", { name, summary }),
+		await render("site/index.md.njk", { name }),
 	);
 }
 
@@ -182,9 +182,9 @@ export function firstDocsPage(root: string, directory: string): string {
 export async function planDocs(
 	plan: Plan,
 	root: string,
-	{ directory, name, summary }: DocsValues,
+	{ directory, name }: DocsValues,
 ): Promise<Plan> {
-	const page = await render("site/docs.md.njk", { name, summary });
+	const page = await render("site/docs.md.njk", { name });
 	return plan.write(firstDocsPage(root, directory), page);
 }
 

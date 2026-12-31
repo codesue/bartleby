@@ -19,7 +19,7 @@ describe("siteUrl", () => {
 });
 
 describe("outside a terminal", () => {
-	const README = ["--name", "--tagline", "--summary", "--author"];
+	const README = ["--name", "--tagline", "--author"];
 	const ICON = ["--initial", "--accent"];
 	const SITE = [
 		...README,
@@ -65,7 +65,7 @@ describe("outside a terminal", () => {
 		});
 		const result = await cli(["add", "readme"], { cwd });
 		expect(result.stderr).toBe(
-			"Missing values for --tagline and --summary: Bartleby only asks questions when it runs in a terminal.\nPass each one with a value, or run the command in a terminal.\n",
+			"Missing a value for --tagline: Bartleby only asks questions when it runs in a terminal.\nPass --tagline with a value, or run the command in a terminal.\n",
 		);
 	});
 });
@@ -97,7 +97,6 @@ describe("what an error suggests when Bartleby can't ask", () => {
 	});
 	/** For the questions that offer nothing. */
 	const ANSWERS = {
-		"--summary": "It tracks moths.",
 		"--tagline": "Tracks moths.",
 		"--author": "Ada",
 		"--author-website": "https://example.com",

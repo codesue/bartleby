@@ -57,7 +57,7 @@ describe("updateConfig", () => {
 	it("changes a value that spans lines, keeping the comments around it", () => {
 		const text = [
 			"# Mine",
-			'summary = """',
+			'tagline = """',
 			"Two",
 			'lines."""',
 			"",
@@ -74,10 +74,10 @@ describe("updateConfig", () => {
 			'version = "1"',
 			"",
 		].join("\n");
-		expect(save(text, { summary: "One line.", topics: ["cli"] })).toBe(
+		expect(save(text, { tagline: "One line.", topics: ["cli"] })).toBe(
 			[
 				"# Mine",
-				'summary = "One line."',
+				'tagline = "One line."',
 				"",
 				"# In this order",
 				'topics = [ "cli" ]',
@@ -93,9 +93,9 @@ describe("updateConfig", () => {
 	});
 
 	it("rewrites the file when a setting's line can't change on its own", () => {
-		const text = 'summary = """\nname = this"""\nname = "Demo"\n';
+		const text = 'tagline = """\nname = this"""\nname = "Demo"\n';
 		expect(parse(save(text, { name: "Lantern" }))).toEqual({
-			summary: "name = this",
+			tagline: "name = this",
 			name: "Lantern",
 		});
 	});

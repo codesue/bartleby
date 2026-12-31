@@ -11,7 +11,7 @@ export interface QuestionStep {
 const STEPS: readonly QuestionStep[] = [
 	{
 		title: questions.steps.project,
-		flags: ["path", "--name", "--tagline", "--summary"],
+		flags: ["path", "--name", "--tagline"],
 	},
 	{
 		title: questions.steps.author,

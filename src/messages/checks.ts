@@ -172,8 +172,13 @@ export const checks = {
 			text: `${fontsCss} no longer uses ${listWords(files)}. If nothing else in this project uses ${them}, delete ${them} from ${directory}/.`,
 		};
 	},
-	emptySections: (file: string, sections: string[]) =>
-		`${file} has nothing under ${listWords(sections, "or")}.`,
+	/** What `file` still needs: an introduction, text in its empty `sections`, or both. */
+	stillToWrite: (file: string, noIntro: boolean, sections: string[]) => {
+		const nothing = `nothing under ${listWords(sections, "or")}`;
+		if (!noIntro) return `${file} has ${nothing}.`;
+		if (sections.length === 0) return `${file} has no introduction.`;
+		return `${file} has no introduction, and ${nothing}.`;
+	},
 	missingSection: (file: string, heading: string): FileWarning => ({
 		name: "missing-section",
 		file,

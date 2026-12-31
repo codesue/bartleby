@@ -7,16 +7,16 @@ import { project, RANGE, read, WORKFLOW, write } from "../project.js";
 
 const VERSION = packageVersion();
 
-/** What check prints about a new project's README, page, and docs, which start with empty sections. */
+/** What check prints about a new project's README, page, and docs, which start with only guidance. */
 const UNWRITTEN = [
 	"Still to write:",
-	"  README.md has nothing under Install or Usage.",
-	"  site/index.md has nothing under Install or Usage.",
-	"  docs/index.md has nothing under Install Demo or Try it.",
+	"  README.md has no introduction, and nothing under Install or Usage.",
+	"  site/index.md has no introduction, and nothing under Install or Usage.",
+	"  docs/index.md has no introduction, and nothing under Install Demo or Try it.",
 ];
 
 describe("bartleby check", () => {
-	it("finds no problems in a new project, and lists the sections to write", async () => {
+	it("finds no problems in a new project, and lists what to write", async () => {
 		const cwd = await project();
 		const matches = `No problems found. This project matches Bartleby ${VERSION}.`;
 		expect(await cli(["check"], { cwd })).toEqual({
@@ -28,10 +28,9 @@ describe("bartleby check", () => {
 		for (const file of ["README.md", "site/index.md", "docs/index.md"]) {
 			const text = await read(cwd, file);
 			await write(cwd, {
-				[file]: text.replace(
-					/^## (Install|Usage|Try it).*$/gm,
-					"$&\n\nRun it.",
-				),
+				[file]: text
+					.replace(/^<!-- Describe .*$/m, "It does a thing for you.")
+					.replace(/^## (Install|Usage|Try it).*$/gm, "$&\n\nRun it."),
 			});
 		}
 		expect((await cli(["check"], { cwd })).stdout).toBe(`${matches}\n`);
@@ -100,8 +99,8 @@ describe("bartleby check", () => {
 					"^No problems found\\.",
 					"",
 					"Still to write:",
-					"  site/index\\.md has nothing under Install or Usage\\.",
-					"  docs/index\\.md has nothing under Install Demo or Try it\\.",
+					"  site/index\\.md has no introduction, and nothing under Install or Usage\\.",
+					"  docs/index\\.md has no introduction, and nothing under Install Demo or Try it\\.",
 					"",
 					"Differences from Bartleby .*:",
 					"  RELEASING\\.md isn't the same as Bartleby's version\\. \\[file-diverged\\]",
@@ -309,7 +308,7 @@ describe("bartleby check", () => {
 				"    Fix the link or add the file.",
 				"",
 				"Still to write:",
-				"  README.md has nothing under Install or Usage.",
+				"  README.md has no introduction, and nothing under Install or Usage.",
 				"",
 				"Differences between this project's files:",
 				"  site/index.md links to ../docs/draft.md on line 9. That page isn't under Contents in docs/index.md, so the link goes to the repository. [docs-not-listed]",
@@ -383,7 +382,7 @@ describe("bartleby check", () => {
 				"    Add a ## Unreleased heading above the latest version.",
 				"",
 				"Still to write:",
-				"  README.md has nothing under Install or Usage.",
+				"  README.md has no introduction, and nothing under Install or Usage.",
 				"  docs/guides/README.md has nothing under Later.",
 				"",
 			].join("\n"),

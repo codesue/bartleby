@@ -27,7 +27,6 @@ import { detailsStep } from "../repository.js";
 export interface ReadmeOptions {
 	name?: string;
 	tagline?: string;
-	summary?: string;
 	author?: string;
 }
 
@@ -36,14 +35,13 @@ export interface AddReadmeOptions extends ReadmeOptions, WriteOptions {}
 export interface ReadmeValues {
 	name: string;
 	tagline: string;
-	summary: string;
 	/** The name in the copyright notice or license. */
 	author: string;
 }
 
 /** Fails on an empty or multi-line README flag, so nothing is asked first. */
 export function checkReadmeFlags(options: ReadmeOptions): void {
-	for (const key of ["name", "tagline", "summary", "author"] as const) {
+	for (const key of ["name", "tagline", "author"] as const) {
 		const value = options[key];
 		if (value !== undefined) lineFlag(`--${key}`, value);
 	}
@@ -57,7 +55,6 @@ export function readmeNeeds(
 	return {
 		"--name": options.name ?? textSetting(config, "name"),
 		"--tagline": options.tagline ?? textSetting(config, "tagline"),
-		"--summary": options.summary ?? textSetting(config, "summary"),
 		"--author": options.author ?? textSetting(config, "author"),
 	};
 }
@@ -105,21 +102,6 @@ export async function taglineValue(
 	);
 }
 
-/** The project's summary, asking if it wasn't passed or saved. */
-export async function summaryValue(
-	flag: string | undefined,
-	config: ProjectConfig,
-	ctx: Context,
-): Promise<string> {
-	return textValue(
-		"summary",
-		flag,
-		textSetting(config, "summary"),
-		{ message: questions.summary, placeholder: questions.summaryHint },
-		ctx,
-	);
-}
-
 /** The name in the copyright notice or license, asking if it wasn't passed or saved. */
 export async function authorValue(
 	flag: string | undefined,
@@ -141,8 +123,8 @@ export async function authorValue(
 }
 
 /**
- * The name, tagline, summary, and author, asking for any that weren't passed
- * or saved. The questions offer what `details` has.
+ * The name, tagline, and author, asking for any that weren't passed or saved.
+ * The questions offer what `details` has.
  */
 export async function readmeValues(
 	options: ReadmeOptions,
@@ -153,15 +135,14 @@ export async function readmeValues(
 ): Promise<ReadmeValues> {
 	const name = await nameValue(options.name, config, root, ctx, details);
 	const tagline = await taglineValue(options.tagline, config, ctx, details);
-	const summary = await summaryValue(options.summary, config, ctx);
 	const author = await authorValue(options.author, config, ctx, details);
-	return { name, tagline, summary, author };
+	return { name, tagline, author };
 }
 
 /**
- * Writes README.md from the name, tagline, summary, and author, and saves
- * them in bartleby.toml so running it again asks nothing. Prints how to set
- * the GitHub repository's description when the tagline changes.
+ * Writes README.md from the name, tagline, and author, and saves them in
+ * bartleby.toml so running it again asks nothing. Prints how to set the GitHub
+ * repository's description when the tagline changes.
  */
 export async function addReadme(options: AddReadmeOptions, ctx: Context) {
 	const config = await readProjectConfig(ctx.cwd);

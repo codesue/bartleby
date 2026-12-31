@@ -116,11 +116,11 @@ describe("bartleby retire", () => {
 		);
 
 		expect(await read(cwd, "README.md")).toMatch(
-			/^# Demo\n\nDoes a thing\.\n\n> \[!IMPORTANT\]\n> \*\*Retired\.\*\* (.+)\n\nIt does the thing for you\.\n/,
+			/^# Demo\n\nDoes a thing\.\n\n> \[!IMPORTANT\]\n> \*\*Retired\.\*\* (.+)\n\n<!-- Describe the project /,
 		);
 		expect(await read(cwd, "README.md")).toContain(`**Retired.** ${NOTICE}\n`);
 		expect(await read(cwd, "site/index.md")).toMatch(
-			/^# Demo\n\n<aside class="retired" aria-label="Project status">\n<p><strong>Retired\.<\/strong> I stopped working on Demo on <time datetime="2026-12-23">December 23, 2026<\/time>\. You can still use <a href="https:\/\/www\.npmjs\.com\/package\/@me\/demo\/v\/0\.4\.1">0\.4\.1<\/a>, .+<\/p>\n<\/aside>\n\nIt does the thing for you\.\n/,
+			/^# Demo\n\n<aside class="retired" aria-label="Project status">\n<p><strong>Retired\.<\/strong> I stopped working on Demo on <time datetime="2026-12-23">December 23, 2026<\/time>\. You can still use <a href="https:\/\/www\.npmjs\.com\/package\/@me\/demo\/v\/0\.4\.1">0\.4\.1<\/a>, .+<\/p>\n<\/aside>\n\n<!-- Describe the project /,
 		);
 		expect(await read(cwd, "CHANGELOG.md")).toBe(
 			CHANGELOG.replace(

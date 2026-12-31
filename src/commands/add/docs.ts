@@ -20,7 +20,7 @@ import { type Outcome, Plan } from "../../plan.js";
 import { printSteps, type Step } from "../../steps.js";
 import { changeSettings } from "../change-settings.js";
 import { docsDirectory, firstDocsPage, planDocs } from "../project-files.js";
-import { checkReadmeFlags, nameValue, summaryValue } from "./readme.js";
+import { checkReadmeFlags, nameValue } from "./readme.js";
 import {
 	type AddSiteOptions,
 	newSiteValues,
@@ -30,7 +30,7 @@ import {
 	siteValues,
 } from "./site.js";
 
-/** The flags that only a new project page uses. The docs use the others, --name and --summary. */
+/** The flags that only a new project page uses. The docs use only --name. */
 const PAGE_ONLY = [
 	"tagline",
 	"author",
@@ -53,18 +53,14 @@ export interface DocsValues {
 	/** Where the docs go, relative to the project, as docs_directory saves it. */
 	directory: string;
 	name: string;
-	summary: string;
 }
 
-/** The values the first page of the docs needs. */
+/** The value the first page of the docs needs. */
 function docsNeeds(options: AddSiteOptions, config: ProjectConfig): Needs {
-	return {
-		"--name": options.name ?? textSetting(config, "name"),
-		"--summary": options.summary ?? textSetting(config, "summary"),
-	};
+	return { "--name": options.name ?? textSetting(config, "name") };
 }
 
-/** What the first page of the docs needs, asking for a value that wasn't passed or saved. */
+/** What the first page of the docs needs, asking for the name if it wasn't passed or saved. */
 async function docsValues(
 	options: AddSiteOptions,
 	config: ProjectConfig,
@@ -73,7 +69,6 @@ async function docsValues(
 	return {
 		directory: docsDirectory(config),
 		name: await nameValue(options.name, config, ctx.cwd, ctx),
-		summary: await summaryValue(options.summary, config, ctx),
 	};
 }
 
@@ -133,16 +128,15 @@ export async function addDocs(options: AddSiteOptions, ctx: Context) {
 		docs = await docsValues(options, config, ctx);
 	} else {
 		const site = await newSiteValues(options, config, ctx);
-		const { name, summary } = site.readme;
-		docs = { directory: docsDirectory(config), name, summary };
+		docs = { directory: docsDirectory(config), name: site.readme.name };
 		page = siteSettings(site);
 		address = site.siteUrl;
 	}
 
-	const { directory, name, summary } = docs;
+	const { directory, name } = docs;
 	const { outcomes, changed } = await changeSettings(
 		config,
-		{ ...page, name, summary, docs_directory: directory },
+		{ ...page, name, docs_directory: directory },
 		async (from, quiet) => {
 			const plan = new Plan(ctx.cwd);
 			if (!hasPage)

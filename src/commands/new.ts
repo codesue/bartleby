@@ -221,7 +221,6 @@ export async function newProject(
 	const docs: DocsValues = {
 		directory: docsDirectory(config),
 		name: readme.name,
-		summary: readme.summary,
 	};
 
 	await planReadme(plan, root, readme, license, ctx);

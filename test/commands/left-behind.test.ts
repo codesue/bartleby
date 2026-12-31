@@ -40,9 +40,9 @@ describe("the warning for files with an old value", () => {
 		],
 		[
 			"add readme",
-			["--name", "Wick", "--summary", "It lists your feeds."],
+			["--name", "Wick", "--author", "Ada Lovelace"],
 			[
-				"these files might still have the old name or summary:",
+				"these files might still have the old name or author:",
 				"  CHANGELOG.md, site/index.md, and docs/index.md: change them by hand",
 				`  RELEASING.md: ${UPDATE}`,
 			],

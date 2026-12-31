@@ -168,12 +168,12 @@ describe("the packed package", () => {
 		);
 
 		const readme = sh(
-			'npx --no-install bartleby add readme --name Demo --tagline "Does a thing." --summary "It does the thing for you." --author "Suzen Fylke"',
+			'npx --no-install bartleby add readme --name Demo --tagline "Does a thing." --author "Suzen Fylke"',
 			app,
 		);
 		expect(readme.trim().split("\n")).toEqual([
 			"Wrote README.md",
-			"Updated bartleby.toml (saves name, tagline, summary, and author)",
+			"Updated bartleby.toml (saves name, tagline, and author)",
 		]);
 		expect(await readFile(path.join(app, "README.md"), "utf8")).toMatch(
 			/^# Demo\n/,
@@ -197,7 +197,7 @@ describe("the packed package", () => {
 		);
 
 		sh(
-			'npx --no-install bartleby new demo --name Demo --tagline "Does a thing." --summary "It does the thing for you." --author "Suzen Fylke" --author-website https://suzenfylke.com --repository https://github.com/codesue/demo --site-url https://suzenfylke.com/demo/ --initial D --accent moss --license MIT',
+			'npx --no-install bartleby new demo --name Demo --tagline "Does a thing." --author "Suzen Fylke" --author-website https://suzenfylke.com --repository https://github.com/codesue/demo --site-url https://suzenfylke.com/demo/ --initial D --accent moss --license MIT',
 			app,
 		);
 		const demo = (await readdir(path.join(app, "demo"), { recursive: true }))

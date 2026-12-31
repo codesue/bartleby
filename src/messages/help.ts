@@ -132,11 +132,9 @@ export const help = {
 		},
 		readme: {
 			description:
-				"Add README.md: name, tagline, summary, install, usage, contributing, and copyright.",
+				"Add README.md: name, tagline, introduction, install, usage, contributing, and copyright.",
 			name: "The project's name as people see it, such as Bartleby. It's the README's title.",
 			tagline: `One line about what the project does, up to ${TAGLINE_LENGTH} characters.`,
-			summary:
-				"Two or three sentences: what it does, who it's for, and why you made it.",
 			author:
 				"Who holds the copyright: the name in the copyright notice or license.",
 		},

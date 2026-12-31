@@ -12,8 +12,6 @@ const flags = [
 	"Demo",
 	"--tagline",
 	"Does a thing.",
-	"--summary",
-	"It does the thing for you.",
 	"--author",
 	"Suzen Fylke",
 ];
@@ -30,18 +28,17 @@ describe("bartleby add readme", () => {
 		expect(result).toEqual({
 			code: 0,
 			stdout:
-				"Wrote README.md\nWrote bartleby.toml (saves name, tagline, summary, and author)\n",
+				"Wrote README.md\nWrote bartleby.toml (saves name, tagline, and author)\n",
 			stderr: "",
 		});
 		const readme = await read(dir, "README.md");
 		expect(readme).toMatch(
-			/^# Demo\n\nDoes a thing\.\n\nIt does the thing for you\.\n/,
+			/^# Demo\n\nDoes a thing\.\n\n<!-- Describe the project /,
 		);
 		expect(readme).toContain("Copyright © 2026 Suzen Fylke.");
 		expect(await settings(dir)).toEqual({
 			name: "Demo",
 			tagline: "Does a thing.",
-			summary: "It does the thing for you.",
 			author: "Suzen Fylke",
 		});
 	});
@@ -52,7 +49,6 @@ describe("bartleby add readme", () => {
 		const prompter = new FakePrompter({
 			"--name": "Demo",
 			"--tagline": "Does a thing.",
-			"--summary": "It does the thing for you.",
 			"--author": "Ada Lovelace",
 		});
 		const text = prompter.text.bind(prompter);
@@ -66,7 +62,6 @@ describe("bartleby add readme", () => {
 		expect(asked.map((q) => q.message)).toEqual([
 			questions.name,
 			questions.tagline,
-			questions.summary,
 			questions.author,
 		]);
 		expect(asked[0]?.initialValue).toBe(path.basename(dir));

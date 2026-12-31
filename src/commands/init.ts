@@ -51,7 +51,6 @@ import {
 	nameValue,
 	type ReadmeValues,
 	readmeValues,
-	summaryValue,
 } from "./add/readme.js";
 import {
 	type AddSiteOptions,
@@ -126,7 +125,6 @@ export interface InitOptions extends AddSiteOptions, WriteOptions {
 const USED_BY = {
 	name: ["readme", "changelog", "site", "docs"],
 	tagline: ["readme", "site"],
-	summary: ["readme", "site", "docs"],
 	author: ["readme", "site"],
 	authorWebsite: ["site"],
 	repository: ["github", "site"],
@@ -488,8 +486,6 @@ async function initValues(adding: Adding, ctx: Context): Promise<InitValues> {
 	} else {
 		if (addsChangelog || addsDocs)
 			settings.name = await nameValue(options.name, config, root, ctx, details);
-		if (addsDocs)
-			settings.summary = await summaryValue(options.summary, config, ctx);
 		if (licenses.toWrite)
 			settings.author = await authorValue(options.author, config, ctx, details);
 	}
@@ -516,7 +512,6 @@ async function initValues(adding: Adding, ctx: Context): Promise<InitValues> {
 		docs = {
 			directory: docsDirectory(config),
 			name: settings.name ?? "",
-			summary: settings.summary ?? "",
 		};
 		settings.docs_directory = docs.directory;
 	}

@@ -12,7 +12,7 @@ bartleby add site
 
 The `#` heading is the page's title, and the tagline from `bartleby.toml` goes under it. Each `##` heading starts a section, with the heading as a small label beside the text.
 
-A new page has two sections to fill in, Install and Usage. Rename them, or add others, to suit the project.
+A new page has an introduction and two sections to fill in, Install and Usage. Rename the sections, or add others, to suit the project.
 
 - **Start with what it does.** Describe it in a sentence or two, before you explain how it works.
 - **Show it working.** Near the top, put a command and its output, a screenshot, or a demo.

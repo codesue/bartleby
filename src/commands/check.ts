@@ -29,7 +29,7 @@ import { packageVersion } from "../paths.js";
 import type { Plan } from "../plan.js";
 import { NonInteractivePrompter } from "../prompter.js";
 import { projectRegistries, REGISTRY_LABELS } from "../registries.js";
-import { emptySections, parsePage } from "../site.js";
+import { emptySections, needsIntro, parsePage } from "../site.js";
 import { render } from "../templates.js";
 import {
 	activeLines,
@@ -96,7 +96,7 @@ async function pageProblems(
 /** What check finds in the project page and the docs. */
 interface SiteFindings {
 	problems: Problem[];
-	/** The docs' sections with nothing in them yet, a line for each page. */
+	/** What's still to write in the docs, a line for each page. */
 	unwritten: string[];
 	differences: FileWarning[];
 }
@@ -127,9 +127,16 @@ async function siteFindings(
 			...untitled.map(({ shown }) => asProblem(errors.noDocsTitle(shown))),
 			...site.broken.map((link) => checks.brokenLink(link)),
 		];
-		const unwritten = docsPages
-			.filter(({ page }) => page.empty.length > 0)
-			.map(({ shown, page }) => checks.emptySections(shown, page.empty));
+		const unwritten: string[] = [];
+		for (const { shown, page } of docsPages) {
+			// Only the first page starts with guidance for an introduction.
+			const noIntro =
+				docs !== undefined &&
+				shown === docs.indexShown &&
+				needsIntro(docs.index);
+			if (noIntro || page.empty.length > 0)
+				unwritten.push(checks.stillToWrite(shown, noIntro, page.empty));
+		}
 		// Until the contents are fixed, a page might only seem to be missing from them.
 		if (!docs || docsProblems.length > 0)
 			return { problems, unwritten, differences: [] };
@@ -249,13 +256,15 @@ async function notCompared(root: string): Promise<FileWarning | undefined> {
 	return checks.notBartleby(PAGES_WORKFLOW);
 }
 
-/** The README's and page's sections with nothing in them yet, a line for each file. */
-function unwrittenSections(files: Record<string, string | undefined>) {
+/** What's still to write in the README and page, a line for each file. The README has the tagline under its title. */
+function stillToWrite(readme = "", page = "", tagline = ""): string[] {
 	const lines: string[] = [];
-	for (const [file, text] of Object.entries(files)) {
-		const empty = emptySections(text ?? "");
-		if (empty.length > 0) lines.push(checks.emptySections(file, empty));
-	}
+	const add = (file: string, noIntro: boolean, empty: string[]) => {
+		if (noIntro || empty.length > 0)
+			lines.push(checks.stillToWrite(file, noIntro, empty));
+	};
+	add(README_FILE, needsIntro(readme, tagline), emptySections(readme));
+	add(PAGE_FILE, needsIntro(page), emptySections(page));
 	return lines;
 }
 
@@ -279,7 +288,6 @@ async function headingDifferences(
 	const text = {
 		name: "",
 		tagline: "",
-		summary: "",
 		author: "",
 		github: null,
 		year: 0,
@@ -433,10 +441,7 @@ export async function checkProject(ctx: Context) {
 		ctx.stdout.write(`${checks.noFiles(version)}\n`);
 		return;
 	}
-	const unwritten = unwrittenSections({
-		[README_FILE]: readme,
-		[PAGE_FILE]: page,
-	});
+	const unwritten = stillToWrite(readme, page, textSetting(config, "tagline"));
 	unwritten.push(...site.unwritten);
 	const comparisons = [...planned.comparisons, ...pages.comparisons];
 	ctx.stdout.write(

@@ -16,7 +16,7 @@ Bartleby can now build a docs site, with search, next to your project page. `bar
 - A new project page has a Docs section to turn on. You write the lists of guides and posts in Markdown, and Bartleby lines them up. For a page you already have, copy the section from a new project.
 - `bartleby add social-preview` draws the picture that a shared link shows, for a site that Bartleby doesn't build. [Identity](https://codesue.github.io/bartleby/docs/identity/#the-social-preview) has the tags for your pages.
 - A site can have [its own domain](https://codesue.github.io/bartleby/docs/github-pages/#optional-use-your-own-domain) or be on another host. If its address isn't on `github.io`, Bartleby prints what to do for each. The [steps for other hosts](https://github.com/codesue/bartleby/blob/main/docs/dev/other-hosts.md) are experimental. If you delete `pages.yml`, `bartleby add site` and `init` no longer write it again.
-- `bartleby check` covers more. It lists broken links, problems that would stop your docs from being built, docs sections with nothing in them, and a README whose name or tagline doesn't match `bartleby.toml`.
+- `bartleby check` covers more. It lists broken links, problems that would stop your docs from being built, introductions you haven't written, docs sections with nothing in them, and a README whose name or tagline doesn't match `bartleby.toml`.
 - You can ignore a warning you don't need. Add its name, such as `docs-not-listed`, to `ignored_warnings` in `bartleby.toml`. [Ignore a warning](https://codesue.github.io/bartleby/docs/settings/#ignore-a-warning) lists the names.
 - When you change a setting with a flag, Bartleby lists the other files that might still have the old value, and how to update each one.
 - When Bartleby can't ask you for a value, such as in a script, the error suggests the answers it would have offered, ready to paste. It never uses one on its own.
@@ -49,6 +49,7 @@ Bartleby can now build a docs site, with search, next to your project page. `bar
 - The workflow that publishes to PyPI names a release of PyPI's publish action, not a branch that moves. In a workflow you already have, replace `release/v1` with `v1.14.3`.
 - A new `bartleby.toml` starts with a longer comment, with [the steps for changing a setting](https://codesue.github.io/bartleby/docs/settings/#change-a-setting). To add it to a file you already have, copy it from a new project.
 - `bartleby add readme`, `add site`, and `add docs` offer answers from the files you have, as `bartleby init` does.
+- Bartleby no longer asks for a summary. A new README, project page, and docs each have a comment where the introduction goes, with what to write, and `bartleby check` lists the ones you haven't written. In a project you already have, remove `summary` from `bartleby.toml`, because nothing uses it. In a script, remove `--summary`, which is now an error.
 - When Bartleby asks for the author, it offers the name in your git settings, unless your project's files have one.
 - In an empty directory, `bartleby new` offers to put the project there. Press Enter to accept, or type the name of another directory.
 - `bartleby new` and `init` group their questions into steps, so you can see how far along you are. Some questions have clearer wording, and the ones about GitHub and publishing come before the ones about your project page.

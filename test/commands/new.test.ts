@@ -17,8 +17,6 @@ const flags = [
 	"Demo",
 	"--tagline",
 	"Does a thing.",
-	"--summary",
-	"It does the thing for you.",
 	"--author",
 	"Suzen Fylke",
 	"--author-website",
@@ -62,7 +60,7 @@ describe("bartleby new", () => {
 			[
 				...FILES.map((file) => `Wrote demo/${file}`),
 				"Wrote demo/.gitignore",
-				"Wrote demo/bartleby.toml (saves name, tagline, summary, author, author_website, repository, site_url, initial, accent, docs_directory, registries, and version)",
+				"Wrote demo/bartleby.toml (saves name, tagline, author, author_website, repository, site_url, initial, accent, docs_directory, registries, and version)",
 				`Wrote demo/${STEPS}`,
 				"Wrote demo/.bartleby/.gitignore",
 				"",
@@ -87,7 +85,6 @@ describe("bartleby new", () => {
 		expect(parse(await read(demo, "bartleby.toml"))).toEqual({
 			name: "Demo",
 			tagline: "Does a thing.",
-			summary: "It does the thing for you.",
 			author: "Suzen Fylke",
 			author_website: "https://suzenfylke.com",
 			repository: "https://github.com/codesue/demo",
@@ -158,7 +155,7 @@ To learn more about locking actions:
 
 <https://codesue.github.io/bartleby/docs/locking-actions/>
 
-Before you publish the docs, write the first page in docs/index.md. Describe how to install Demo and try it, then list your other pages under Contents.
+Before you publish the docs, write the first page in docs/index.md. Describe what Demo does, how to install it, and how to try it. Then list your other pages under Contents.
 
 To learn more about writing docs:
 
@@ -256,7 +253,7 @@ gh api -X PUT repos/codesue/demo/private-vulnerability-reporting
 
 		const added = await tempDir();
 		const add = (args: string[]) => cli(["add", ...args], { cwd: added });
-		await add(["readme", ...flags.slice(0, 8)]);
+		await add(["readme", ...flags.slice(0, 6)]);
 		// add github saves the registries, which add changelog then reads.
 		await add([
 			"github",
@@ -432,7 +429,6 @@ gh api -X PUT repos/codesue/demo/private-vulnerability-reporting
 			path: "demo",
 			"--name": "Demo",
 			"--tagline": "Does a thing.",
-			"--summary": "It does the thing for you.",
 			"--author": "Suzen Fylke",
 			"--author-website": "https://suzenfylke.com",
 			"--repository": "https://github.com/codesue/demo",
@@ -448,7 +444,6 @@ gh api -X PUT repos/codesue/demo/private-vulnerability-reporting
 			"path",
 			"--name",
 			"--tagline",
-			"--summary",
 			"--author",
 			"--author-website",
 			"--repository",
@@ -569,7 +564,7 @@ gh api -X PUT repos/codesue/demo/private-vulnerability-reporting
 		const result = await cli(["new"], { cwd });
 		expect(result.code).toBe(2);
 		expect(result.stderr).toBe(
-			"Missing the path, and values for --name, --tagline, --summary, --author, --author-website, --repository, --site-url, --initial, and --accent: Bartleby only asks questions when it runs in a terminal.\nPass them all, as in bartleby new demo --name VALUE, or run the command in a terminal.\n",
+			"Missing the path, and values for --name, --tagline, --author, --author-website, --repository, --site-url, --initial, and --accent: Bartleby only asks questions when it runs in a terminal.\nPass them all, as in bartleby new demo --name VALUE, or run the command in a terminal.\n",
 		);
 	});
 

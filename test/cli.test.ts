@@ -135,7 +135,7 @@ describe("bartleby", () => {
 		expect(prompter.asked).toEqual([]);
 		expect(result.code).toBe(2);
 		expect(result.stderr).toBe(
-			"Missing values for --tagline, --summary, and --author: --no-input turns off questions.\n" +
+			"Missing values for --tagline and --author: --no-input turns off questions.\n" +
 				"Pass each one with a value, or leave out --no-input to be asked for them.\n",
 		);
 	});

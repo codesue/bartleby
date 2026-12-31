@@ -1,6 +1,6 @@
 # Get started with Bartleby
 
-Bartleby sets up new projects with the same README, styles, and favicon, so each one looks and sounds like yours from the first commit.
+<!-- Describe the project in a sentence or two, for people who come to the docs first. -->
 
 ## Install Bartleby
 

@@ -34,7 +34,7 @@ Every `draft` command takes `--out` too, but doesn't save it, because where a dr
 
 `check` takes none of them, because it writes nothing and asks nothing.
 
-`add docs` takes the flags that `add site` takes, because it adds the project page when there isn't one. In a project with a page, it leaves the page alone and uses only `--name` and `--summary`.
+`add docs` takes the flags that `add site` takes, because it adds the project page when there isn't one. In a project with a page, it leaves the page alone and uses only `--name`.
 
 A flag that doesn't apply to a command is an error. Bartleby never quietly ignores one.
 
@@ -59,7 +59,7 @@ Outside a terminal, or with `--no-input`, Bartleby never asks. A missing value i
 After that, the error lists the answers that the questions would have offered, each ready to paste, with where it came from:
 
 ```text
-Missing values for --name, --tagline, --summary, and --author: --no-input turns off questions.
+Missing values for --name, --tagline, and --author: --no-input turns off questions.
 Pass each one with a value, or leave out --no-input to be asked for them.
 
 Bartleby suggests:
@@ -255,7 +255,7 @@ Asking for help with a command Bartleby doesn't have, such as `bartleby add logo
 `check` sorts what it finds into three groups:
 
 - **Problems** need a fix, such as an old version range in `pages.yml`, a missing `site_url`, a broken link, a docs page with no title, versions that don't match, or no `package-lock.json` when `publish.yml` runs `npm ci`. `check` prints how to fix each one, and exits with 1 if it finds any.
-- **Sections still to write** are the ones in `README.md`, `site/index.md`, and the docs with nothing under their `##` heading but comments. A new project starts with a few. They never change the exit code.
+- **Still to write** covers `README.md`, `site/index.md`, and the docs. It lists the sections with nothing under their `##` heading but comments. It also lists a missing introduction, when the README, the project page, or the first page of the docs has only a comment where the introduction goes. A new project starts with a few of each. They never change the exit code.
 - **Differences** are allowed, such as an edited `RELEASING.md`, a `pages.yml` from an earlier Bartleby, a README with no Usage section, or a link to a docs page that isn't on the site. If `pages.yml` runs a script of yours, such as `npm run site`, instead of a version of Bartleby, `check` lists it as not compared. A different version of an action, such as one that Dependabot moved, isn't a difference. Differences never change the exit code.
 
 When a file isn't the same as Bartleby's version, `check` prints the command that compares them. It gives no advice for a file that the project ignores:
@@ -296,7 +296,7 @@ Until you fix the first three, `check` can't be sure which pages are on the site
 | License file | `license` | A difference |
 | Keywords, in the form GitHub accepts | `topics` | A difference |
 
-`check` skips a title that's only a logo, or that's written in HTML. The paragraph under the title counts only if it's 100 characters or fewer, the limit for a tagline. A longer one is an introduction of its own. `check` also skips a paragraph with an image or HTML in it, such as a row of badges. It doesn't look for the summary or author, because a README can reword the summary and doesn't have to name the author.
+`check` skips a title that's only a logo, or that's written in HTML. The paragraph under the title counts only if it's 100 characters or fewer, the limit for a tagline. A longer one is an introduction of its own. `check` also skips a paragraph with an image or HTML in it, such as a row of badges. It doesn't look for the author, because a README doesn't have to name one.
 
 For the rest of `README.md`, and for `site/index.md`, `check` compares only the `##` headings. It ignores extra sections, order, and capital letters. `src/headings.ts` lists the other names it recognizes for a section, such as Installation for Install.
 

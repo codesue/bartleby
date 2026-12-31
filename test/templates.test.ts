@@ -24,8 +24,6 @@ const [mit, apache] = LICENSES;
 const readme = {
 	name: "Bartleby",
 	tagline: "A copy clerk for your projects.",
-	summary:
-		"Bartleby sets up new projects with the same README, styles, and favicon, so each one looks and sounds like yours from the first commit.",
 	year: 2026,
 	author: "Suzen Fylke",
 };
@@ -117,7 +115,7 @@ const samples: Record<string, Sample> = {
 	},
 	"first page of the docs": {
 		template: "site/docs.md.njk",
-		values: { name: readme.name, summary: readme.summary },
+		values: { name: readme.name },
 		snapshot: "site/docs.md",
 	},
 	"README with a license": {
@@ -249,7 +247,7 @@ const samples: Record<string, Sample> = {
 	},
 	"project page": {
 		template: "site/index.md.njk",
-		values: { name: readme.name, summary: readme.summary },
+		values: { name: readme.name },
 		snapshot: "site/index.md",
 	},
 	"Pages workflow": {

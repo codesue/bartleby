@@ -35,7 +35,7 @@ export function describeChange(change: Change): string {
 	return parts.join(" and ") || "changes only whitespace at line ends";
 }
 
-/** "name", "name and tagline", "name, tagline, and summary", or with "or". */
+/** "name", "name and tagline", "name, tagline, and author", or with "or". */
 export function listWords(
 	words: string[],
 	joiner: "and" | "or" = "and",

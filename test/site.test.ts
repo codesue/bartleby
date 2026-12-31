@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { emptySections, parsePage } from "../src/site.js";
+import { emptySections, needsIntro, parsePage } from "../src/site.js";
 
 describe("parsePage", () => {
 	it("gives sections with the same label their own ids", () => {
@@ -175,5 +175,30 @@ describe("emptySections", () => {
 		const source = `# Demo\n\n## Install\n\nGet it.\n\n## Usage\n\n${text}\n`;
 		expect(emptySections(source)).toEqual(empty);
 		expect(emptySections(source.replaceAll("\n", "\r\n"))).toEqual(empty);
+	});
+});
+
+describe("needsIntro", () => {
+	const guide = "<!-- Describe it. -->";
+
+	it.each([
+		["only a comment", guide, true],
+		["the tagline, then a comment", `Does a thing.\n\n${guide}`, true],
+		["a comment, then text", `${guide}\n\nIt does a thing for you.`, false],
+		["the tagline, then text", "Does a thing.\n\nIt helps you.", false],
+		["only the tagline", "Does a thing.", false],
+		["nothing", "", false],
+		["a comment in a code block", `\`\`\`html\n${guide}\n\`\`\``, false],
+	])("with %s under the title", (_name, text, needs) => {
+		const source = `# Demo\n\n${text}\n\n## Install\n\nGet it.\n`;
+		expect(needsIntro(source, "Does a thing.")).toBe(needs);
+		const crlf = source.replaceAll("\n", "\r\n");
+		expect(needsIntro(crlf, "Does a thing.")).toBe(needs);
+	});
+
+	it("needs a title, and looks only as far as the first section", () => {
+		expect(needsIntro(guide)).toBe(false);
+		expect(needsIntro(`# Demo\n\n${guide}\n`)).toBe(true);
+		expect(needsIntro(`# Demo\n\n## Install\n\n${guide}\n`)).toBe(false);
 	});
 });

@@ -251,7 +251,7 @@ export const report = {
 	 * true when no other step comes before this one.
 	 */
 	docsNext: (file: string, name: string, isFirst: boolean): Step => ({
-		text: `${isFirst ? "Next" : "Before you publish the docs"}, write the first page in ${file}. Describe how to install ${name} and try it, then list your other pages under Contents.`,
+		text: `${isFirst ? "Next" : "Before you publish the docs"}, write the first page in ${file}. Describe what ${name} does, how to install it, and how to try it. Then list your other pages under Contents.`,
 		more: { text: "To learn more about writing docs:", link: DOCS_GUIDE },
 	}),
 	/** After add docs, init, or new. `address` leads from site/ to the first page. */

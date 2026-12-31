@@ -34,7 +34,6 @@ async function lantern(): Promise<string> {
 	const flags = {
 		name: "Lantern",
 		tagline: "A quiet reader for your RSS feeds.",
-		summary: "Lantern shows the feeds you follow as one calm list.",
 		author: "Suzen Fylke",
 		"author-website": "https://suzenfylke.com",
 		repository: "https://github.com/codesue/demo",
@@ -80,7 +79,9 @@ describe("the samples on Bartleby's page", () => {
 		const cwd = await lantern();
 		const example = "```sh\nlantern\n```";
 		const fill = (text: string) =>
-			text.replace(/(## (?:Install|Usage).*\n\n)<!--.*-->/g, `$1${example}`);
+			text
+				.replace(/^<!-- Describe .*$/m, "It shows your feeds as one calm list.")
+				.replace(/(## (?:Install|Usage).*\n\n)<!--.*-->/g, `$1${example}`);
 		await write(cwd, {
 			"README.md": fill(await read(cwd, "README.md")),
 			"docs/index.md": fill(await read(cwd, "docs/index.md")),

@@ -19,7 +19,6 @@ const LICENSE_QUESTION =
 const answers = {
 	"--name": "Demo",
 	"--tagline": "Does a thing.",
-	"--summary": "It does the thing for you.",
 	"--author": "Suzen Fylke",
 	"--author-website": "https://suzenfylke.com",
 	"--repository": "https://github.com/codesue/demo",
@@ -184,7 +183,6 @@ describe("bartleby init", () => {
 		expect(parse(await read(cwd, "bartleby.toml"))).toEqual({
 			name: "Demo",
 			tagline: "Does a thing.",
-			summary: "It does the thing for you.",
 			author: "Suzen Fylke",
 			author_website: "https://suzenfylke.com",
 			repository: "https://github.com/codesue/demo",
@@ -240,7 +238,7 @@ describe("bartleby init", () => {
 		const prompter = new FakePrompter({ "--add": "docs", ...answers });
 		const result = await cli(["init"], { cwd, prompter });
 		expect(result.code).toBe(0);
-		expect(prompter.asked).toEqual(["--add", "--name", "--summary"]);
+		expect(prompter.asked).toEqual(["--add", "--name"]);
 		// There's a site/ directory, but no docs/.
 		expect(prompter.offered["--add"]).toEqual([
 			"readme",
@@ -251,8 +249,7 @@ describe("bartleby init", () => {
 
 		const other = await tempDir();
 		await write(other, files);
-		const values = ["--name", "Demo", "--summary", answers["--summary"]];
-		await cli(["add", "docs", ...values], { cwd: other });
+		await cli(["add", "docs", "--name", "Demo"], { cwd: other });
 		expect(await withoutSteps(cwd)).toEqual(await snapshotTree(other));
 	});
 
@@ -327,9 +324,7 @@ describe("bartleby init", () => {
 		it("replace the ones from an earlier run", async () => {
 			const cwd = await tempDir();
 			await cli(["init", "--add", "site", ...SITE_FLAGS], { cwd });
-			const summary = answers["--summary"];
-			const docs = ["init", "--add", "docs", "--summary", summary];
-			const result = await cli(docs, { cwd });
+			const result = await cli(["init", "--add", "docs"], { cwd });
 			expect(result.stdout).toContain(
 				`Updated ${STEPS} (replaces the steps from an earlier run)\n`,
 			);
@@ -407,7 +402,6 @@ describe("bartleby init", () => {
 			const add = ["init", "--add", "readme,github,changelog"];
 			const values = [
 				...["--name", "Demo", "--tagline", "Does a thing."],
-				...["--summary", "It does the thing for you."],
 				...["--author", "Suzen Fylke"],
 				...REPOSITORY,
 			];

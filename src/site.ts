@@ -311,6 +311,21 @@ export function emptySections(source: string): string[] {
 	return empty;
 }
 
+/**
+ * True if a comment is all there is between the title and the first ##
+ * heading, such as the guidance in a new README. `tagline` can be there too.
+ */
+export function needsIntro(source: string, tagline = ""): boolean {
+	const [title] = headings(source, "h1");
+	if (!title) return false;
+	const section = headings(source, "h2").find(
+		({ start }) => start > title.start,
+	);
+	const lines = source.split(/\r?\n/);
+	const under = lines.slice(title.end, section?.start).join("\n");
+	return under.includes("<!--") && isOnlyComments(under.replace(tagline, ""));
+}
+
 /** A heading's words, without images, links, or other markup. */
 export function plainText(tokens: Token[]): string {
 	return tokens

@@ -86,7 +86,7 @@ jobs:
           git init --quiet -b main
           echo '{ "name": "demo", "version": "0.0.0", "private": true }' > package.json
 
-          b add readme --name Demo --tagline "Does a thing." --summary "It does the thing for you." --author "Suzen Fylke" --no-input
+          b add readme --name Demo --tagline "Does a thing." --author "Suzen Fylke" --no-input
           b add icon --initial D --accent moss --no-input
           b add styles --no-input
           b add changelog --no-input
@@ -130,11 +130,11 @@ jobs:
           # check counts a missing lockfile as a problem, because publish.yml runs npm ci.
           npm install --package-lock-only --no-audit --no-fund
           printf '# Demo\n' > README.md
-          b init --add readme,changelog,github,site,docs --name Demo --tagline "Does a thing." --summary "It does the thing for you." --author "Suzen Fylke" --author-website https://suzenfylke.com --repository https://github.com/codesue/bartleby-rc-test-placeholder --site-url https://codesue.github.io/bartleby-rc-test-placeholder/ --initial D --accent moss --license MIT --no-input
+          b init --add readme,changelog,github,site,docs --name Demo --tagline "Does a thing." --author "Suzen Fylke" --author-website https://suzenfylke.com --repository https://github.com/codesue/bartleby-rc-test-placeholder --site-url https://codesue.github.io/bartleby-rc-test-placeholder/ --initial D --accent moss --license MIT --no-input
           b check
           cd ..
 
-          b new demo --name Demo --tagline "Does a thing." --summary "It does the thing for you." --author "Suzen Fylke" --author-website https://suzenfylke.com --repository https://github.com/codesue/bartleby-rc-test-placeholder --site-url https://codesue.github.io/bartleby-rc-test-placeholder/ --initial D --accent moss --registries npm --license MIT --no-input
+          b new demo --name Demo --tagline "Does a thing." --author "Suzen Fylke" --author-website https://suzenfylke.com --repository https://github.com/codesue/bartleby-rc-test-placeholder --site-url https://codesue.github.io/bartleby-rc-test-placeholder/ --initial D --accent moss --registries npm --license MIT --no-input
       # Saved only for a release, to look through before it's published.
       - uses: actions/upload-artifact@v7.0.2
         if: startsWith(github.ref, 'refs/heads/release/')

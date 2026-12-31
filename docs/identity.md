@@ -82,7 +82,7 @@ A page made with `bartleby build site` already has its picture. If you build you
 
 A README runs in the order a newcomer needs it: what the project does, how to install it, and how to use it. It ends with a Copyright section, or a License section if the project has a license.
 
-- The tagline and summary come first, and describe the project in plain words.
+- The tagline and introduction come first, and describe the project in plain words.
 - Install and Usage show real commands in code blocks, starting with the smallest example.
 - There are no badges. If a status matters, say it in a sentence.
 

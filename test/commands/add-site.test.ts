@@ -9,8 +9,6 @@ const flags = [
 	"Demo",
 	"--tagline",
 	"Does a thing.",
-	"--summary",
-	"It does the thing for you.",
 	"--author",
 	"Suzen Fylke",
 	"--author-website",
@@ -38,7 +36,7 @@ describe("bartleby add site", () => {
 				"Wrote site/index.md",
 				"Wrote .github/workflows/pages.yml",
 				"Wrote .gitignore (adds _site/)",
-				"Wrote bartleby.toml (saves name, tagline, summary, author, author_website, repository, site_url, initial, and accent)",
+				"Wrote bartleby.toml (saves name, tagline, author, author_website, repository, site_url, initial, and accent)",
 				"",
 				"Next, start a git repository:",
 				"  git init -b main",
@@ -78,7 +76,7 @@ describe("bartleby add site", () => {
 			].join("\n"),
 		);
 		expect(await read(dir, "site/index.md")).toMatch(
-			/^# Demo\n\nIt does the thing for you\.\n/,
+			/^# Demo\n\n<!-- Describe the project /,
 		);
 		expect(await read(dir, ".github/workflows/pages.yml")).toMatch(
 			/npx --yes @codesue\/bartleby@\^\d+\.\d+\.0 build site\n/,
@@ -87,7 +85,6 @@ describe("bartleby add site", () => {
 		expect(parse(await read(dir, "bartleby.toml"))).toEqual({
 			name: "Demo",
 			tagline: "Does a thing.",
-			summary: "It does the thing for you.",
 			author: "Suzen Fylke",
 			author_website: "https://suzenfylke.com",
 			repository: "https://github.com/codesue/demo",
@@ -311,7 +308,7 @@ describe("bartleby add site", () => {
 		const dir = await tempDir();
 		await writeFile(
 			path.join(dir, "bartleby.toml"),
-			'name = "Demo"\ntagline = "Does a thing."\nsummary = "It does the thing for you."\nauthor = "Suzen Fylke"\n',
+			'name = "Demo"\ntagline = "Does a thing."\nauthor = "Suzen Fylke"\n',
 		);
 		const prompter = new FakePrompter({
 			"--author-website": "https://suzenfylke.com",

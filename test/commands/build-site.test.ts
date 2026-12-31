@@ -15,7 +15,6 @@ import { htmlProblems } from "../html.js";
 const settings = {
 	name: "Lantern",
 	tagline: "A quiet reader for your RSS feeds.",
-	summary: "Lantern shows the feeds you follow as one calm list.",
 	author: "Suzen Fylke",
 	author_website: "https://suzenfylke.com",
 	repository: "https://github.com/codesue/lantern",
@@ -412,7 +411,7 @@ describe("bartleby build site", () => {
 	});
 
 	it("needs only the settings the page uses", async () => {
-		const { name, summary, version, ...used } = settings;
+		const { name, version, ...used } = settings;
 		const dir = await project({}, used);
 		const result = await cli(["build", "site"], { cwd: dir });
 		expect(result.stderr).toBe("");

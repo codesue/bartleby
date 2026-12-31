@@ -28,9 +28,6 @@ const SAMPLE = {
 const ASKED = [
 	"--name",
 	SAMPLE.name,
-	"--summary",
-	// Shown as a placeholder for the summary you'd write.
-	"{{summary}}",
 	"--author",
 	"Suzen Fylke",
 	"--author-website",
@@ -54,8 +51,9 @@ const DARK = "#333333";
 /** A fixed date, so the data doesn't change with the year. */
 const NOW = new Date(2026, 11, 15);
 
-/** Short labels for the guidance comments in README.md, by the section they're in. */
+/** Short labels for the guidance comments in README.md, by the section they're in. The one under the title has no section. */
 const README_LABELS: Record<string, string> = {
+	"": "what it does, who it's for, and why you made it",
 	Install: "how to install it",
 	Usage: "the smallest real example",
 };

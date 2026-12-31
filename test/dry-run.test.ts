@@ -21,8 +21,6 @@ const readme = [
 	"Demo",
 	"--tagline",
 	"Does a thing.",
-	"--summary",
-	"It does the thing for you.",
 	"--author",
 	"Suzen Fylke",
 ];
@@ -142,7 +140,7 @@ const commands: Record<string, Case> = {
 	"add docs, with a project page": {
 		args: ["add", "docs"],
 		existing: {
-			"bartleby.toml": 'name = "Demo"\nsummary = "It does the thing."\n',
+			"bartleby.toml": 'name = "Demo"\n',
 			"site/index.md": "# Demo\n",
 		},
 	},
@@ -150,7 +148,7 @@ const commands: Record<string, Case> = {
 		args: ["build", "site"],
 		existing: {
 			"bartleby.toml":
-				'name = "Demo"\ntagline = "Does a thing."\nsummary = "It does the thing for you."\nauthor = "Suzen Fylke"\nauthor_website = "https://suzenfylke.com"\nrepository = "https://github.com/codesue/demo"\nsite_url = "https://suzenfylke.com/demo/"\ninitial = "D"\naccent = "teal"\n',
+				'name = "Demo"\ntagline = "Does a thing."\nauthor = "Suzen Fylke"\nauthor_website = "https://suzenfylke.com"\nrepository = "https://github.com/codesue/demo"\nsite_url = "https://suzenfylke.com/demo/"\ninitial = "D"\naccent = "teal"\n',
 			"site/index.md": "# Demo\n\n## Install\n\nnpm install demo\n",
 			"site/demo.js": "// A demo.\n",
 			"_site/index.html": "<p>Edited.</p>\n",

@@ -2,7 +2,7 @@
 
 A copy clerk for your projects.
 
-Bartleby sets up new projects with the same README, styles, and favicon, so each one looks and sounds like yours from the first commit.
+<!-- Describe the project in two or three sentences: what it does, who it's for, and why you made it. -->
 
 ## Install
 

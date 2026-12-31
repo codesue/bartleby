@@ -25,7 +25,6 @@ const HEADER = `# Bartleby's settings for this project. Commands read their defa
 export type TextSetting =
 	| "name"
 	| "tagline"
-	| "summary"
 	| "author"
 	| "author_website"
 	| "initial"

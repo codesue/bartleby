@@ -24,8 +24,6 @@ export const questions = {
 	name: "What's the project's name?",
 	tagline: "What's its tagline?",
 	taglineHint: `One line about what it does, up to ${TAGLINE_LENGTH} characters`,
-	summary: "How would you describe it in two or three sentences?",
-	summaryHint: "What it does, who it's for, and why you made it",
 	add: "What do you want to add?",
 	addChoices: {
 		readme: { label: "README", hint: "README.md" },

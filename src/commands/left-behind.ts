@@ -57,7 +57,6 @@ async function planEverything(
 	const readme = {
 		name: text("name"),
 		tagline: text("tagline"),
-		summary: text("summary"),
 		author: text("author"),
 	};
 	const registries = savedRegistries(config) ?? [];
