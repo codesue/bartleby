@@ -111,6 +111,9 @@ async function directoryEntries(
 /** The files in site/ that become part of index.html, so they aren't copied. */
 const PAGE_SOURCES = [PAGE_FILE, HEAD_FILE].map((file) => path.basename(file));
 
+/** A file that Finder adds to a directory you open on a Mac. */
+const FINDER_FILE = ".DS_Store";
+
 /**
  * Every other file in site/, as paths relative to site/. A link to a file
  * counts as that file. `leftOut` is any other link, such as one to a directory.
@@ -125,7 +128,7 @@ async function otherFiles(
 	for (const entry of entries) {
 		const full = path.join(entry.parentPath, entry.name);
 		const file = path.relative(directory, full);
-		if (PAGE_SOURCES.includes(file)) continue;
+		if (PAGE_SOURCES.includes(file) || entry.name === FINDER_FILE) continue;
 		if (entry.isFile()) files.push(file);
 		if (!entry.isSymbolicLink()) continue;
 		const target = await stat(full).catch(() => undefined);
@@ -168,7 +171,7 @@ async function notInBuild(plan: Plan, directory: string): Promise<string[]> {
 	const written = new Set(plan.files.map((file) => file.path.toLowerCase()));
 	const files: string[] = [];
 	for (const entry of await directoryEntries(directory, SITE_DIRECTORY)) {
-		if (entry.isDirectory() || entry.name === ".DS_Store") continue;
+		if (entry.isDirectory() || entry.name === FINDER_FILE) continue;
 		const file = path.join(entry.parentPath, entry.name);
 		if (!written.has(file.toLowerCase())) files.push(plan.display(file));
 	}

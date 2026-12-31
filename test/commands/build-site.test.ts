@@ -376,6 +376,7 @@ describe("bartleby build site", () => {
 		const dir = await project({
 			"mine/notes.txt": "",
 			"_site/.DS_Store": "",
+			"site/images/.DS_Store": "",
 		});
 		await symlink("../mine", path.join(dir, "_site/mine"));
 		const result = await cli(["build", "site"], { cwd: dir });
@@ -383,6 +384,8 @@ describe("bartleby build site", () => {
 		expect(result.stderr).toBe(
 			"Warning: this file isn't part of this build, so it might be left from an earlier one. Bartleby never deletes a file, so if you don't need it, delete it yourself:\n  _site/mine\n",
 		);
+		const built = await snapshotTree(path.join(dir, "_site"));
+		expect(built.has("images/.DS_Store")).toBe(false);
 	});
 
 	it("doesn't list a file whose name differs from one it wrote only in case", async () => {
