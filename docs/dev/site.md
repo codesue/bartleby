@@ -109,6 +109,8 @@ Docs with more than one page have search. With one page, it could only find what
 
 `src/search.ts` collects the text under each heading, and `build site` writes it to `_site/_bartleby/search.json`. The browser gets that file the first time someone opens search. The script shows its **Search** button itself, so there's no button without JavaScript.
 
+On a wide window, the **Search** button looks like a field, with the keyboard shortcut for the computer you're on. As gray text, it looked like the name of a group in the menu. On a narrow window, it's an icon and the word, to leave room for a long project name.
+
 The Astro version of the docs has a copy of `assets/docs-search.js`, and writes a `search.json` with the same entries. Only their addresses differ, because each one starts from the directory that `search.json` is in. If you change the script or the entries, change them there too.
 
 After you change the script, run the [browser tests](testing.md#run-the-browser-tests). They try a typo, a word that isn't in the docs, a result on the same page, and one on another page. They can't show an iPhone's keyboard, so try the swipe that puts it away on a phone.

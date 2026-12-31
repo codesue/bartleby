@@ -40,7 +40,10 @@ inEachBrowser("docs-search.js", (open) => {
 
 	it("closes when a result is on the page you're on", async () => {
 		const page = await open(await docs(), "docs/");
-		await page.getByRole("button", { name: "Search" }).click();
+		const search = page.getByRole("button", { name: "Search", exact: true });
+		// The shortcut depends on the computer. It isn't part of the button's name.
+		expect(await search.locator("kbd").textContent()).toMatch(/^(⌘|Ctrl\+)K$/);
+		await search.click();
 		await page.keyboard.type("wick");
 		await page
 			.getByRole("link", { name: "Getting started: Next steps" })

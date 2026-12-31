@@ -165,6 +165,8 @@
 		}
 	}
 
+	const onApple = /Mac|iPhone|iPad/.test(navigator.platform);
+	opener.querySelector("kbd").textContent = onApple ? "⌘K" : "Ctrl+K";
 	opener.hidden = false;
 	opener.addEventListener("click", open);
 	input.addEventListener("input", search);

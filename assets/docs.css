@@ -112,6 +112,36 @@
 	background: none;
 }
 
+.docs-search-button svg {
+	flex: none;
+	inline-size: 0.875rem;
+	block-size: 0.875rem;
+}
+
+/* With room, it looks like a field, so it doesn't look like the name of a group in the list. */
+@media (width >= 74rem) {
+	.docs-search-button {
+		justify-content: start;
+		justify-self: stretch;
+		margin-block-start: var(--space-2);
+		padding: 0.4rem 0.6rem;
+		background: color-mix(in srgb, var(--ink) 7%, var(--paper));
+		border-radius: var(--radius-md);
+	}
+
+	.docs-search-button:hover {
+		color: var(--ink);
+		text-decoration: none;
+		background: color-mix(in srgb, var(--ink) 11%, var(--paper));
+	}
+
+	.docs-search-button kbd {
+		margin-inline-start: auto;
+		font-family: inherit;
+		font-size: 0.75rem;
+	}
+}
+
 /* Only a narrow window needs it. */
 .docs-menu {
 	display: none;
@@ -495,6 +525,10 @@
 
 	.docs-menu {
 		display: inline-flex;
+	}
+
+	.docs-search-button kbd {
+		display: none;
 	}
 
 	/*
