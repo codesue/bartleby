@@ -67,6 +67,7 @@ The tests in `test/website/` check that Bartleby's page, docs, demo, and README 
 - **`docs-index.test.ts`** checks that every command named in `docs/index.md` exists. The page doesn't have to list every command.
 - **`guide-links.test.ts`** fails when a link to a guide, in what Bartleby prints or writes, leads to a guide or section that doesn't exist. It also fails when the link goes to GitHub and the guide is on the docs site.
 - **`readme.test.ts`** checks that the README's Usage block lists every command, with the arguments its help shows.
+- **`samples.test.ts`** runs `draft`, `release`, `check`, and `retire`, and fails when a sample under Start to finish on Bartleby's page doesn't match what they print or write.
 - **`settings.test.ts`** checks that the settings guide lists every setting, and every warning you can ignore.
 - **`styles.test.ts`** checks that the styles guide lists every class, custom property, and data attribute in `bartleby.css`.
 

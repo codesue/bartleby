@@ -1,6 +1,6 @@
 # The project page
 
-Every Bartleby project can have a one-page site, with docs next to it. You write them in Markdown, and `bartleby build site` turns them into HTML in Bartleby's look. This guide covers how that works, so a change to anything here reaches every project. [Bartleby's website](website.md) covers Bartleby's page, docs, and demo.
+Every Bartleby project can have a one-page site, with docs next to it. You write them in Markdown, and `bartleby build site` turns them into HTML in Bartleby's look. This guide covers how that works, so a change to anything here reaches every project. [Bartleby's website](website.md) covers Bartleby's page, docs, and demo. To write a page, see [Write your project page](../project-page.md).
 
 ## What a project commits, and what's built
 
@@ -139,18 +139,7 @@ The workflow can't change two repository settings itself, so `add site` prints t
 
 A site can also be on another host, with no Pages workflow. [Where the site is](cli.md#where-the-site-is) covers what Bartleby does then, and [Publish the site on another host](other-hosts.md) has the steps for people.
 
-### A demo with its own build step
-
-Replace the workflow's `npx` line with your own steps, such as `npm ci` and then `npm run site`. In that script:
-
-1. Build the demo into a directory in `site/` that git ignores, such as `site/demo/`.
-2. Run `bartleby build site`, which copies the demo into `_site/` with the rest of `site/`.
-
-Don't build the demo into `_site/` before you run `bartleby build site`. Bartleby can't tell a demo's file from one left over from an earlier build. It would warn about the demo's files every time, even in a fresh checkout.
-
-If a script has to add files to `_site/` itself, have it delete `_site/`, run `bartleby build site`, and then add them. `bartleby preview site` shows the result, because it doesn't build again.
-
-To give the script Bartleby, add `@codesue/bartleby` to the project's `devDependencies`. From then on, `bartleby update` doesn't set the version the workflow runs, and `bartleby check` lists the workflow as not compared.
+A demo can have its own build step. Then the workflow runs the project's script in place of its `npx` line, and `bartleby update` doesn't set the version it runs. [Write your project page](../project-page.md#optional-build-the-demo-with-the-page) has the steps for people.
 
 ## bartleby.css
 

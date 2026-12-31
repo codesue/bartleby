@@ -69,3 +69,14 @@ npm run demo:record
 `test/website/demo.browser.test.ts` runs the demo in a browser. After you change `site/demo.js`, run the [browser tests](testing.md#run-the-browser-tests).
 
 Keep the demo simple. Add no new controls or question forms. Where it needs to show more, record real output.
+
+## The Start to finish section
+
+This section follows Lantern, the first project in the demo, after its first day. It has one short stage for each of `draft`, `release`, `check` with `update`, and `retire`, and each stage has a sample of what the command prints or writes.
+
+The samples are typed into `site/index.md`. `test/website/samples.test.ts` runs the commands and fails when a sample doesn't match. When it does, copy the new text from the failure into the page.
+
+- **Release** shows only the start of what the command prints, so the sample fits on a phone.
+- **The notice** leaves out its links, so people stay on the page.
+
+Each sample is a `<pre class="sample">` with no `<code>` in it, so it has no **Copy** button. Its styles are in `site/demo.css`.

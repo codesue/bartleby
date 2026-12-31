@@ -1,6 +1,6 @@
 # Get started with Bartleby
 
-Bartleby makes your projects look and sound alike. It writes a README, a changelog, issue templates, and a project page for each one. When you release a new version, it helps with that too.
+Bartleby helps with the writing around your code: the README, the project page, the docs, the release notes, and the posts. It gives all your projects the same look and voice, from the first commit to the final release.
 
 ## Install Bartleby
 
@@ -26,7 +26,7 @@ Until 1.0, a new version can change how Bartleby works. Read the [changelog](../
 
 2. Put the project on GitHub. Bartleby prints the commands to run. They use git and the [gh CLI](https://cli.github.com/).
 
-3. Edit the project's files. Start with `README.md`, `site/index.md`, and `docs/index.md`. For what to add, follow the comments in these files.
+3. Edit the project's files. Start with `README.md`, [`site/index.md`](project-page.md), and [`docs/index.md`](docs-site.md). For what to add, follow the comments in these files.
 
 4. Preview the page:
 
@@ -53,18 +53,20 @@ When you're ready to publish the page, [set up GitHub Pages](github-pages.md).
 
 3. Edit the files that Bartleby added. For what to add, follow the comments in these files.
 
-## Look after your project
+## Find your next step
 
-Bartleby has a command for each stage of a project:
+After the first commit, come back to Bartleby whenever the project needs something written, checked, or released:
 
-- **`bartleby add`** adds one thing at a time, such as an icon or a docs site.
-- **`bartleby check`** finds problems to fix.
-- **`bartleby draft`** starts a blog post, a microblog post, or a newsletter.
-- **`bartleby release`** sets a new version, updates the changelog, and writes release notes.
-- **`bartleby update`** updates the project to the version of Bartleby you have.
-- **`bartleby retire`** adds a notice that you've stopped working on the project.
+| What to do | Command |
+| --- | --- |
+| [Write your project page](project-page.md) | `bartleby build site` |
+| [Write about your project](writing.md) | `bartleby draft` |
+| [Release a new version](releasing.md) | `bartleby release` |
+| [Find what's broken or unfinished](maintaining.md#check-a-project) | `bartleby check` |
+| [Update to a new version of Bartleby](maintaining.md#update-to-a-new-version-of-bartleby) | `bartleby update` |
+| [Retire the project](retiring.md) | `bartleby retire` |
 
-Bartleby never commits, pushes, or publishes anything. It prints the commands, and you run them.
+Bartleby writes files and prints commands. It never commits, pushes, publishes, or posts anything. You run the commands when you're ready.
 
 To see every command, run:
 
@@ -74,12 +76,23 @@ bartleby --help
 
 ## Contents
 
-### Guides
+### Build your site
 
+- [Write your project page](project-page.md)
 - [Set up GitHub Pages](github-pages.md)
+- [Add a docs site](docs-site.md)
+
+### Write and release
+
+- [Write about your project](writing.md)
+- [Release a new version](releasing.md)
 - [Set up publishing to npm and PyPI](publishing.md)
 - [Lock the actions in your workflows](locking-actions.md)
-- [Add a docs site](docs-site.md)
+
+### Maintain and retire
+
+- [Keep a project up to date](maintaining.md)
+- [Retire a project](retiring.md)
 
 ### Reference
 
@@ -87,7 +100,7 @@ bartleby --help
 - [Styles in bartleby.css](styles.md)
 - [Stability policy](stability.md)
 
-### Design and writing
+### Look and voice
 
 - [Identity](identity.md)
 - [Voice guide](voice.md)

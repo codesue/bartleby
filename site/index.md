@@ -4,6 +4,8 @@ All my projects need the same few files: a README, a changelog, issue templates,
 
 Bartleby does the copying now. One command gives each project the same files, type, and voice, plus its own accent color. The projects look related, but each one still looks like itself.
 
+It stays after the first commit, too. Bartleby starts the release notes, the posts, and, one day, the farewell. I still write the good parts.
+
 ## Try it
 
 Give a project a name and an accent, then run the command. The terminal shows what Bartleby would print. Below it, you can open the files Bartleby writes. Run `add icon` twice, with a different accent the second time, to see how it asks before replacing anything.
@@ -65,6 +67,71 @@ Give a project a name and an accent, then run the command. The terminal shows wh
   <figcaption>This demo is a simulation. The projects are made up, and nothing leaves this page.</figcaption>
 </figure>
 
+## Start to finish
+
+The demo shows a project's first day. A project in public needs more writing after that: posts, release notes, and, when it's over, a goodbye. Here's how Bartleby helps with each one, for an RSS reader called Lantern.
+
+### Write about it as you build
+
+`bartleby draft` starts a blog post, a newsletter, or a short post for Mastodon and Bluesky. Each draft has notes on what to write and how long to make it. The words are yours.
+
+<p class="sample-file">.bartleby/drafts/why-lantern-has-no-unread-count.md</p>
+
+<pre class="sample" tabindex="0">---
+title: "Why Lantern has no unread count"
+date: 2026-12-31
+description: "A reader that doesn't nag."
+tags: ["rss","design"]
+draft: true
+---
+
+<span class="muted">&lt;!--
+A note: one idea, 150 to 400 words, no headings.
+Show it with a small example: a command, a snippet, or a number.
+Then say why it matters, or how you ran into it. Stop there.
+--&gt;</span></pre>
+
+### Release it
+
+As you work, list each change in `CHANGELOG.md`. When you're ready, `bartleby release` sets the version, moves those changes into their own section, and writes the release notes from them. Then it prints the commands that are left, in order.
+
+<pre class="sample" tabindex="0"><span class="prompt">$ bartleby release 0.2.0</span>
+Updated bartleby.toml (sets version to 0.2.0)
+Updated CHANGELOG.md (moves Unreleased under 0.2.0)
+Wrote .bartleby/drafts/0.2.0/release-notes.md
+Wrote .bartleby/drafts/0.2.0/next-steps.md
+
+Next, check .bartleby/drafts/0.2.0/release-notes.md, then run:
+  git switch -c release/0.2
+  git add bartleby.toml CHANGELOG.md
+  git commit -m "chore: release 0.2.0"
+  git tag -a v0.2.0 -m "chore: release 0.2.0"
+  git push -u --follow-tags origin release/0.2</pre>
+
+### Come back to it
+
+Some projects wait months for their next change. When you're back, `bartleby check` finds what's broken and what you haven't written yet. `bartleby update` brings the project up to the Bartleby you have, and asks before it replaces a file.
+
+<pre class="sample" tabindex="0"><span class="prompt">$ bartleby check</span>
+Found 1 problem:
+  site/index.md links to ../docs/feeds.md on line 19, and there's no such file.
+    Fix the link or add the file.
+
+Still to write:
+  docs/index.md has nothing under Try it.</pre>
+
+### Say when you're done
+
+Some projects end. `bartleby retire` puts a notice in the README, the changelog, and the project page, so nobody has to guess from the date of your last commit. There's a farewell post to start from, too.
+
+<div class="sample-page">
+<p class="title">Lantern</p>
+<p class="muted">A quiet reader for your RSS feeds.</p>
+<p class="notice"><strong>Retired.</strong> I stopped working on Lantern on March 2, 2028. You can still use 0.2.0, the final release, but I won't fix bugs or publish updates. The repository is read-only.</p>
+</div>
+
+Bartleby writes the files and prints the commands. It never commits, publishes, or posts anything, so nothing goes out until you send it.
+
 ## The look
 
 Every project gets the same paper-and-ink base, the same three typefaces, and a byline at the bottom of the site. Only the accent and the icon's letter change.
@@ -124,7 +191,9 @@ npm install -g @codesue/bartleby
 
 ## Docs
 
-- [Getting started](../docs/index.md): Take a project from its first file to its first release.
+- [Getting started](../docs/index.md): Take a project from its first file to its final release.
+- [Project page](../docs/project-page.md): Write your page and add a demo.
+- [Releases](../docs/releasing.md): Release a new version and announce it.
 - [Settings](../docs/settings.md): Look up or change a setting in `bartleby.toml`.
 - [Styles](../docs/styles.md): Look up a color or a class in `bartleby.css`.
 - [Docs site](../docs/docs-site.md): Publish a project page and a docs site.

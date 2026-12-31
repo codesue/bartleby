@@ -4,6 +4,8 @@ A copy clerk for your projects.
 
 Bartleby gives each of my projects the same styles, README, favicon, and release routine, so it looks and sounds like mine from the first commit. I made it because I was copying the same files from project to project and fixing each one by hand.
 
+Bartleby also helps after the first commit. It starts the release notes and the posts, finds broken links and unfinished pages, and adds a notice when I retire a project.
+
 You can try a demo on the [project page](https://codesue.github.io/bartleby/).
 
 ## Install
@@ -48,12 +50,17 @@ A new project has no license unless you choose one with `--license MIT` or `--li
 
 To learn more, read these guides:
 
-- [Settings in bartleby.toml](docs/settings.md), to look up a setting or change one.
-- [Styles in bartleby.css](docs/styles.md), to look up a class or custom property.
-- [Add a docs site](docs/docs-site.md), to publish your docs next to your project page.
+- [Write your project page](docs/project-page.md), to show people what you made.
 - [Set up GitHub Pages with the gh CLI](docs/github-pages.md), to publish your project page.
+- [Add a docs site](docs/docs-site.md), to publish your docs next to your project page.
+- [Write about your project](docs/writing.md), to draft posts and newsletters as you build.
+- [Release a new version](docs/releasing.md), to go from a list of changes to a published release.
 - [Set up publishing to npm and PyPI](docs/publishing.md), to publish a release when you push its tag.
 - [Lock the actions in your workflows](docs/locking-actions.md), to run the same code every time.
+- [Keep a project up to date](docs/maintaining.md), to find problems and move to a new version of Bartleby.
+- [Retire a project](docs/retiring.md), to let people know when you stop working on it.
+- [Settings in bartleby.toml](docs/settings.md), to look up a setting or change one.
+- [Styles in bartleby.css](docs/styles.md), to look up a class or custom property.
 - [How Bartleby works](docs/dev/architecture.md), if you'd like to read the code.
 
 ## Contributing
