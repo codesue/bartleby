@@ -123,6 +123,20 @@ describe("bartleby draft <format> release", () => {
 		},
 	);
 
+	it("leaves all of the Markdown out of a microblog post", async () => {
+		const { cwd, read } = await project();
+		await writeFile(
+			path.join(cwd, "CHANGELOG.md"),
+			"## 0.2.0\n\nIt's *much* faster,\nas in [the test](https://example.com/a_(b)).\n",
+		);
+		await cli(["draft", "microblog", "release", "--release-version", "0.2.0"], {
+			cwd,
+		});
+		expect(await read(".bartleby/drafts/0.2.0/microblog.txt")).toContain(
+			"\n\nIt's much faster, as in the test.\n\n",
+		);
+	});
+
 	it("writes a microblog post without changes when the version has no summary", async () => {
 		const { cwd, read } = await project();
 		await cli(["draft", "microblog", "release", "--release-version", "0.1.0"], {

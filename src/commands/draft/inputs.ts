@@ -4,6 +4,7 @@ import { lineFlag } from "../../inputs.js";
 import { answerProblems, errors } from "../../messages.js";
 import { lineProblem } from "../../prompter.js";
 import { formatVersion, parseVersion } from "../../semver.js";
+import { markdown, plainText as wordsIn } from "../../site.js";
 import { slugify } from "../../slug.js";
 
 /** Tags separated by commas, trimmed, without empty or repeated ones. */
@@ -86,12 +87,13 @@ export function changelogSummary(markdown: string): string {
 	return (end === -1 ? lines : lines.slice(0, end)).join("\n").trim();
 }
 
-/** Markdown as plain text: no backticks, link targets, or emphasis. */
-export function plainText(markdown: string): string {
+/** Markdown as plain text: no backticks, link targets, or emphasis. Each paragraph is on one line. */
+export function plainText(source: string): string {
 	return markdown
-		.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
-		.replace(/`([^`]*)`/g, "$1")
-		.replace(/(\*\*|__)(.*?)\1/g, "$2");
+		.parse(source, {})
+		.filter(({ type }) => type === "inline")
+		.map(({ children }) => wordsIn(children ?? []))
+		.join("\n\n");
 }
 
 /** Characters as people count them, so an emoji or accented letter counts once. */
