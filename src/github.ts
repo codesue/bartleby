@@ -10,7 +10,7 @@ function githubPath(
 ): { owner: string; repo: string } | undefined {
 	if (!URL.canParse(repository)) return undefined;
 	const url = new URL(repository);
-	if (url.hostname !== "github.com") return undefined;
+	if (!/^(www\.)?github\.com$/.test(url.hostname)) return undefined;
 	const [owner, name] = url.pathname.split("/").filter(Boolean);
 	const repo = name?.replace(/\.git$/, "");
 	if (!owner || !repo) return undefined;

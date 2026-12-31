@@ -14,6 +14,10 @@ describe("pagesAddress", () => {
 			"https://codesue.github.io/bartleby/",
 		],
 		[
+			"https://www.github.com/codesue/bartleby",
+			"https://codesue.github.io/bartleby/",
+		],
+		[
 			"https://github.com/CodeSue/Bartleby.git",
 			"https://codesue.github.io/Bartleby/",
 		],
