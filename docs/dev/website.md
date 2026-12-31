@@ -38,7 +38,7 @@ The Docs section lists the guides people look up most, not all of them. The docs
 
 ## The Writing section
 
-The page lists every post about Bartleby on codesue.com, newest first. We update the list by hand:
+The page lists every post about Bartleby on codesue.com, newest first. Update the list by hand:
 
 1. Check that the post opens in a private browser window, so you never list a draft.
 

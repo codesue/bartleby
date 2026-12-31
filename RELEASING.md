@@ -19,7 +19,7 @@ In the repository's Settings:
    v*
    ```
 
-3. In the same environment, add a branch rule with this pattern, so we can republish the page from a release branch:
+3. In the same environment, add a branch rule with this pattern, so you can republish the page from a release branch:
 
    ```text
    release/*
@@ -86,7 +86,7 @@ git switch -c release/0.1 main
 
 3. Wait for CI to pass. The Packed install job packs Bartleby, installs the package, and runs every command in scratch projects. On a release branch, the Release candidate job then runs `npm publish --dry-run` and checks that npm would publish exactly the package that Packed install tested. To see what the commands wrote, download the `scratch` artifact from the run's page.
 
-4. Optional: Try the candidate yourself. We install it into a new directory, not globally, so the bartleby you use day to day stays as it is. Find the CI run for your push, then download its package into a new directory:
+4. Optional: Try the candidate yourself. Install it into a new directory, not globally, so the bartleby you use day to day stays as it is. Find the CI run for your push, then download its package into a new directory:
 
    ```sh
    gh run list --repo codesue/bartleby --workflow ci.yml --branch release/0.1 --limit 1
@@ -192,7 +192,7 @@ Follow [Bring a release into main](#bring-a-release-into-main).
 
 ## Bring a release into main
 
-Main needs the release's changelog section, at the next dev version. To keep the release version out of main, we take the release commit without committing it, then commit once.
+Main needs the release's changelog section, at the next dev version. To keep the release version out of main, take the release commit without committing it, then commit once.
 
 ### Switch to main
 
