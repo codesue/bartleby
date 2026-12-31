@@ -49,8 +49,15 @@ export const LICENSES: readonly KnownLicense[] = [
 /** The names a license file goes by, such as LICENSE, LICENSE.md, and COPYING. */
 const LICENSE_NAMES = /^(licen[cs]e|copying)(\.(md|txt|rst))?$/i;
 
+/** The names it goes by when it names the license too, such as LICENSE-MIT and MIT-LICENSE.txt. */
+const NAMED_LICENSES =
+	/^(licen[cs]e[-.](mit|apache|bsd|isc|mpl|[al]?gpl)[\w.-]*|mit-licen[cs]e(\.(md|txt|rst))?|unlicense(\.(md|txt|rst))?)$/i;
+
 /** What the README calls a license that Bartleby doesn't recognize. */
 const UNKNOWN_TITLE = "terms in its license file";
+
+/** What the README calls a choice of licenses, such as LICENSE-MIT and LICENSE-APACHE. */
+const SEVERAL_TITLE = "terms in its license files";
 
 const ids = () => LICENSES.map((license) => license.id);
 
@@ -97,21 +104,25 @@ export function licenseFromFlag(value: string): KnownLicense {
 	return license;
 }
 
-/** The name of the license file in `root`, or undefined if there is none. */
-async function licenseFile(root: string): Promise<string | undefined> {
+/** The names of the license files in `root`: only the main one, such as LICENSE, if it has one. */
+async function licenseFiles(root: string): Promise<string[]> {
 	const entries = await readdir(root, { withFileTypes: true });
 	const names = entries
-		.filter((entry) => entry.isFile() && LICENSE_NAMES.test(entry.name))
-		.map((entry) => entry.name);
-	return names.sort()[0];
+		.filter((entry) => entry.isFile())
+		.map((entry) => entry.name)
+		.sort();
+	const main = names.find((name) => LICENSE_NAMES.test(name));
+	if (main !== undefined) return [main];
+	return names.filter((name) => NAMED_LICENSES.test(name));
 }
 
 /** The license in the project's license file, or undefined if it has none. */
 export async function licenseInFile(
 	root: string,
 ): Promise<License | undefined> {
-	const file = await licenseFile(root);
+	const [file, another] = await licenseFiles(root);
 	if (file === undefined) return undefined;
+	if (another !== undefined) return { title: SEVERAL_TITLE, file };
 	const text = (await readIfExists(path.join(root, file), file)) ?? "";
 	// A longer license can name another one, so look only at the start.
 	const start = text.slice(0, 300);

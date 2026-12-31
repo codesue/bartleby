@@ -181,6 +181,26 @@ describe("bartleby add readme", () => {
 		},
 	);
 
+	it("links to a choice of licenses, such as MIT or Apache", async () => {
+		const dir = await tempDir();
+		await writeFile(path.join(dir, "LICENSE-APACHE"), "Apache License\n");
+		await writeFile(path.join(dir, "LICENSE-MIT"), "MIT License\n");
+		await cli(["add", "readme", ...flags], { cwd: dir });
+		expect(await read(dir, "README.md")).toContain(
+			"\n## License\n\nDemo is released under the [terms in its license files](LICENSE-APACHE).\n",
+		);
+	});
+
+	it.each([
+		["MIT-LICENSE.txt", "is released under"],
+		["license-header.js", "does not have a license"],
+	])("with only %s, writes that the project %s", async (file, text) => {
+		const dir = await tempDir();
+		await writeFile(path.join(dir, file), "MIT License\n");
+		await cli(["add", "readme", ...flags], { cwd: dir });
+		expect(await read(dir, "README.md")).toContain(text);
+	});
+
 	it("uses the license file when bartleby.toml names another license", async () => {
 		const dir = await tempDir();
 		await writeFile(path.join(dir, "bartleby.toml"), 'license = "MIT"\n');
