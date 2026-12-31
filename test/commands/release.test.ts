@@ -500,6 +500,18 @@ describe("bartleby release", () => {
 		expect(result.stderr).toContain("Unreleased");
 	});
 
+	it("copies the addresses of links such as [#12] into the release notes", async () => {
+		const { cwd, read } = await project({
+			"package.json": packageJson({}),
+			"CHANGELOG.md":
+				"# Changelog\n\n## [Unreleased]\n\n- A greeting. [#12]\n\n## [0.0.1]\n\n- A start. [#1]\n\n[unreleased]: https://example.com/compare\n[#12]: https://example.com/12\n[#1]: https://example.com/1\n",
+		});
+		await cli(["release", "0.1.0-rc.0"], { cwd });
+		expect(await read(".bartleby/drafts/0.1.0-rc.0/release-notes.md")).toMatch(
+			/\n- A greeting\. \[#12\]\n\n\[#12\]: https:\/\/example\.com\/12\n$/,
+		);
+	});
+
 	it("for a release candidate, starts the release branch, writes release notes marked as a candidate's, and leaves Unreleased in place", async () => {
 		const { cwd, read } = await project({ "package.json": packageJson({}) });
 		const result = await cli(["release", "0.1.0-rc.0"], { cwd });

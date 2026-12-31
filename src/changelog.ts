@@ -65,17 +65,31 @@ function findSection(
 	return sections(changelog).find(({ title }) => matches(title));
 }
 
-/** The section's text, without blank lines around it. Empty if it holds only comments and ### headings. */
-function sectionText(changelog: Changelog, section: Section): string {
-	const text = changelog.lines
+/** A line that gives a link's address, such as [#12]: https://example.com/12. The group is its name. */
+const LINK_ADDRESS = /^ {0,3}\[([^\]^][^\]]*)\]:\s*\S/;
+
+/**
+ * The section's text, without blank lines around it. Empty if it holds only
+ * comments and ### headings. The addresses of links such as [#12] are usually at
+ * the end of the changelog, so the ones that the text uses come after it.
+ */
+function sectionText({ lines }: Changelog, section: Section): string {
+	const text = lines
 		.slice(section.heading + 1, section.end)
+		.filter((line) => !LINK_ADDRESS.test(line))
 		.join("\n")
 		.trim();
 	const written = text
 		.replace(/<!--[\s\S]*?-->/g, "")
 		.replace(/^#{3,6}(\s.*)?$/gm, "")
 		.trim();
-	return written ? text : "";
+	if (!written) return "";
+	const addresses = lines.filter((line) => {
+		const name = LINK_ADDRESS.exec(line)?.[1]?.toLowerCase();
+		return name !== undefined && text.toLowerCase().includes(`[${name}]`);
+	});
+	if (addresses.length === 0) return text;
+	return [text, "", ...addresses].join("\n");
 }
 
 const isUnreleased = (title: string) => title.toLowerCase() === "unreleased";
