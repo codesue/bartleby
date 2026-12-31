@@ -8,7 +8,7 @@ Bartleby can now build a docs site, with search, next to your project page. `bar
 
 ### Added
 
-- `bartleby build site` can build a docs site next to your project page, with a menu and search. `bartleby new` sets one up in every new project. To add one to a project you already have, run `bartleby update`, then `bartleby add docs`. [Add a docs site](https://codesue.github.io/bartleby/docs/docs-site/) has the steps.
+- `bartleby build site` can build a docs site next to your project page, with a menu, search, and a list of the sections on each page. `bartleby new` sets one up in every new project. To add one to a project you already have, run `bartleby update`, then `bartleby add docs`. [Add a docs site](https://codesue.github.io/bartleby/docs/docs-site/) has the steps.
 - `bartleby preview site` serves the built site locally, at the same addresses as on GitHub Pages. To open it on another device on your network, such as a phone, pass `--host`.
 - `bartleby build site` adds a page for addresses that don't exist, `404.html`. To use your own, put it in `site/404.html`.
 - On project pages and docs pages, each block of code has a Copy button, and a wide table scrolls without moving the whole page. To get both on a page of your own, run `bartleby add styles`, then follow [the styles guide](https://codesue.github.io/bartleby/docs/styles/#wide-tables).

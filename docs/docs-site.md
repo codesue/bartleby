@@ -95,6 +95,8 @@ The name above the menu goes to the project page.
 
 Start each page with a `#` heading. Its first paragraph is its description in search results and shared links.
 
+On a wide window, a page with two or more `##` headings lists them next to the text, under **On this page**.
+
 Each block of code gets a **Copy** button.
 
 To leave yourself a note, write a comment on its own. It stays off the page. So does a `##` section with nothing in it but comments. `build site` warns you which ones, and `bartleby check` lists them under "Still to write."

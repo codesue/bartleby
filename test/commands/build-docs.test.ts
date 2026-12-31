@@ -306,6 +306,29 @@ lantern --quiet
 		});
 	});
 
+	it("lists a page's ## headings under On this page, if it has more than one", async () => {
+		const dir = await project({
+			"docs/index.md":
+				"# Lantern\n\n## Try `lantern` & *more*\n\nLight it.\n\n### On a Mac\n\nLight it.\n\n## Empty\n\n## Try `lantern` & *more*\n\nAgain.\n\n## Contents\n\n- [Install](install.md)\n",
+		});
+		const result = await cli(["build", "site"], { cwd: dir });
+		expect(result.code).toBe(0);
+		const read = (page: string) =>
+			readFile(path.join(dir, "_site/docs", page), "utf8");
+
+		const first = await read("index.html");
+		expect(await htmlProblems("index", first)).toEqual([]);
+		const [, list = ""] = first.split('<h2 id="docs-here">On this page</h2>');
+		const links = [
+			...(list.split("</nav>")[0] ?? "").matchAll(/<a href="(.*)">(.*)<\/a>/g),
+		];
+		expect(links.map(([, href, text]) => [href, text])).toEqual([
+			["#try-lantern--more", "Try lantern &amp; more"],
+			["#try-lantern--more-1", "Try lantern &amp; more"],
+		]);
+		expect(await read("install/index.html")).not.toContain("On this page");
+	});
+
 	it("leaves out comments and sections with nothing else in them, and reports the sections", async () => {
 		const guidance = "<!-- How to install it.\n\n- [Later](later.md)\n-->";
 		const dir = await project({

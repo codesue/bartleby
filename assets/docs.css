@@ -2,12 +2,14 @@
  * docs.css: the layout of a docs page. It loads after bartleby.css and takes
  * its colors, fonts, and sizes from there.
  *
- * The text is in the middle of the window, with the contents on its left. On a
- * narrow window, the contents are behind a button.
+ * The text is in the middle of the window, with the contents on its left and the
+ * page's own headings on its right. On a narrow window, the contents are behind a
+ * button, and there's no list of headings.
  *
  * Contents
  *   Frame
  *   Contents list
+ *   On this page
  *   Text
  *   Previous and next
  *   Search
@@ -179,7 +181,7 @@
 	margin-block-start: var(--space-5);
 }
 
-.docs-contents h2 {
+:is(.docs-contents, .docs-here) h2 {
 	margin-block: 0 var(--space-1);
 	font-family: var(--font-body);
 	font-size: inherit;
@@ -187,7 +189,7 @@
 	color: var(--ink-muted);
 }
 
-.docs-contents ul {
+:is(.docs-contents, .docs-here) ul {
 	margin: 0;
 	padding: 0;
 	list-style: none;
@@ -197,7 +199,7 @@
 	scroll-snap-align: start;
 }
 
-.docs-contents a {
+:is(.docs-contents, .docs-here) a {
 	display: block;
 	padding-block: 0.2rem;
 	color: var(--ink);
@@ -207,7 +209,7 @@
 }
 
 /* :where() keeps this as easy to override as a plain a:hover. */
-:where(.docs-contents) a:hover {
+:where(.docs-contents, .docs-here) a:hover {
 	color: var(--accent);
 	text-decoration: underline;
 }
@@ -235,6 +237,26 @@
 		position-anchor: --docs-header;
 		position-area: bottom span-right;
 	}
+}
+
+/* ---------- On this page ---------- */
+
+/* It starts level with the name and stays in view. A long list scrolls on its own. */
+.docs-here {
+	position: sticky;
+	inset-block-start: 0;
+	align-self: start;
+	max-block-size: 100dvh;
+	/* It starts at the top of the window, so it doesn't move when the page scrolls. */
+	margin-block: calc(-1 * var(--docs-top)) calc(-1 * var(--space-5));
+	/* The padding at the sides is room for focus rings, which overflow would cut off. */
+	margin-inline: calc(-1 * var(--space-2));
+	padding: calc(var(--docs-top) + 0.55rem) var(--space-2) var(--space-5);
+	overflow-y: auto;
+	scrollbar-width: thin;
+	scrollbar-color: var(--rule) transparent;
+	font-size: var(--text-small);
+	line-height: var(--leading-small);
 }
 
 /* ---------- Text ---------- */
@@ -411,6 +433,10 @@
 		flex: 1;
 	}
 
+	.docs-here {
+		display: none;
+	}
+
 	/*
 	 * Search and Contents stay in view. The space above them is part of the header,
 	 * so it doesn't move when the page scrolls. The background covers the page's
@@ -560,7 +586,7 @@
 		min-block-size: 0;
 	}
 
-	.docs :is(.docs-side, .docs-turn) {
+	.docs :is(.docs-side, .docs-here, .docs-turn) {
 		display: none;
 	}
 }

@@ -95,6 +95,8 @@ A link to `index.md` in that section sets the first page's name and place in the
 
 On a narrow window, the menu is a card over the page. It's a popover, which the browser opens and closes. The header stays at the top of the window, so people can always get to **Search** and **Contents**.
 
+On a wide window, **On this page** lists the page's `##` headings to the right of the text. A page with only one doesn't have the list. We leave out `###` headings to keep it short, and nothing marks the section you're in, so the list needs no script. On a narrow window, there's no room for it.
+
 The docs leave out a comment on its own, and a section with nothing in it but comments, as the project page does. `build site` and `bartleby check` name the same sections, because both get them from `parseDocsPage`.
 
 ### Search

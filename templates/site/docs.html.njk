@@ -87,6 +87,16 @@
 </nav>
 {% endif %}
 </main>
+{% if page.headings.length > 1 %}
+<nav class="docs-here" aria-labelledby="docs-here">
+<h2 id="docs-here">On this page</h2>
+<ul>
+{% for heading in page.headings %}
+<li><a href="#{{ heading.id }}">{{ heading.text }}</a></li>
+{% endfor %}
+</ul>
+</nav>
+{% endif %}
 </div>
 
 {{ footer | safe }}

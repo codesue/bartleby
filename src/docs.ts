@@ -34,12 +34,21 @@ export interface DocsContents {
 	otherLines: number[];
 }
 
+export interface DocsHeading {
+	/** The heading's id, for a link to it. */
+	id: string;
+	/** The heading's text, without markup. */
+	text: string;
+}
+
 export interface DocsPage {
 	/** The # heading's text, without markup. Empty for a page with no # heading. */
 	title: string;
 	/** The first paragraph's text, without markup. */
 	description: string;
 	html: string;
+	/** The ## headings on the page, in order, for its On this page list. */
+	headings: DocsHeading[];
 	/** The ## headings the page leaves out, because there's nothing under them but comments. */
 	empty: string[];
 	/** The text under each heading, for search. */
@@ -203,11 +212,14 @@ export async function parseDocsPage(
 	const tokens = isIndex ? withoutContents(written.tokens) : written.tokens;
 	const ids = new Set<string>();
 	const page = { title: "", description: "" };
+	const headings: DocsHeading[] = [];
 	for (const [i, token] of tokens.entries()) {
 		const text = plainText(tokens[i + 1]?.children ?? []);
 		if (token.type === "heading_open") {
-			token.attrSet("id", headingId(text, ids));
+			const id = headingId(text, ids);
+			token.attrSet("id", id);
 			if (isHeading(token, "h1")) page.title ||= text;
+			if (isHeading(token, "h2")) headings.push({ id, text });
 		}
 		if (token.type === "paragraph_open") page.description ||= text;
 	}
@@ -215,5 +227,5 @@ export async function parseDocsPage(
 	const html = markdown.renderer
 		.render(tokens, markdown.options, env)
 		.trimEnd();
-	return { ...page, html, empty, sections: searchSections(tokens) };
+	return { ...page, html, headings, empty, sections: searchSections(tokens) };
 }
