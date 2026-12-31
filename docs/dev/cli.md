@@ -44,6 +44,8 @@ In a terminal, Bartleby asks for any value you didn't pass as a flag and haven't
 
 `init`, `add readme`, and `add site` offer what they find in the project's files: the README's title as the name, and the description and author in `package.json` or `pyproject.toml`. So does `add docs`, when it adds the project page. With no title or package name, they offer the directory's name.
 
+The question about the accent shows each color next to its name, and the answer keeps its color. If the terminal can't show exact colors, or `NO_COLOR` is set, it shows only the names. A custom hex color has no preview.
+
 The question about the repository offers the one in `package.json`, or else the one that the `origin` remote leads to, if it's on GitHub. You can accept the offer or edit it. Bartleby never uses it without asking.
 
 Outside a terminal, or with `--no-input`, Bartleby never asks. A missing value is an error, unless it's one you can leave empty, such as `topics`. The error names everything that's missing, so you can pass it all on the next try.

@@ -220,7 +220,11 @@ async function askAccent(
 		message: questions.accent,
 		flag: "--accent",
 		options: [
-			...names.map((name) => ({ value: name, hint: tones.get(name) })),
+			...names.map((name) => ({
+				value: name,
+				hint: tones.get(name),
+				color: tones.get(name),
+			})),
 			{
 				value: CUSTOM,
 				label: questions.customAccent,

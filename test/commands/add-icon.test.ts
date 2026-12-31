@@ -4,6 +4,7 @@ import { parse } from "smol-toml";
 import { describe, expect, it } from "vitest";
 import { answerProblems, questions } from "../../src/messages.js";
 import type { SelectQuestion, TextQuestion } from "../../src/prompter.js";
+import { accentTones } from "../../src/tokens.js";
 import { cli, FakePrompter, tempDir } from "../helpers.js";
 
 const files = ["favicon.svg", "favicon.png", "apple-touch-icon.png"];
@@ -148,6 +149,10 @@ describe("bartleby add icon", () => {
 			"custom",
 		]);
 		expect(selects[0]?.initialValue).toBe("blue");
+		expect(selects[0]?.options.map((option) => option.color)).toEqual([
+			...(await accentTones()).values(),
+			undefined,
+		]);
 		expect(await settings(dir)).toMatchObject({ initial: "W", accent: "moss" });
 	});
 

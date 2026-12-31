@@ -1,4 +1,5 @@
 import * as clack from "@clack/prompts";
+import { colorTile, showsHexColors, withoutGreen } from "./color.js";
 import { CanceledError } from "./errors.js";
 import { errors } from "./messages.js";
 
@@ -12,10 +13,18 @@ export interface TextQuestion {
 	validate?: (value: string) => string | undefined;
 }
 
+export interface SelectOption<T extends string> {
+	value: T;
+	label?: string;
+	hint?: string;
+	/** A #rrggbb color to show before the label, in a terminal that can. */
+	color?: string;
+}
+
 export interface SelectQuestion<T extends string> {
 	message: string;
 	flag: string;
-	options: { value: T; label?: string; hint?: string }[];
+	options: SelectOption<T>[];
 	initialValue?: T;
 }
 
@@ -62,12 +71,24 @@ function unlessCanceled<T>(answer: T | symbol): T {
 	return answer as T;
 }
 
+/** An option as clack takes it, with a tile of its color if it has one. */
+export function clackOption<T extends string>(
+	{ color, ...option }: SelectOption<T>,
+	showColors: boolean,
+): clack.Option<T> {
+	if (!color || !showColors) return option as clack.Option<T>;
+	const label = `${colorTile(color)} ${option.label ?? option.value}`;
+	return { ...option, label } as clack.Option<T>;
+}
+
 export class ClackPrompter implements Prompter {
 	readonly interactive = true;
+	private readonly output = withoutGreen(process.stdout);
 
 	async text(question: TextQuestion): Promise<string> {
 		const { validate } = question;
 		const answer = await clack.text({
+			output: this.output,
 			message: question.message,
 			placeholder: question.placeholder,
 			initialValue: question.initialValue,
@@ -78,9 +99,13 @@ export class ClackPrompter implements Prompter {
 	}
 
 	async select<T extends string>(question: SelectQuestion<T>): Promise<T> {
+		const showColors = showsHexColors(process.stdout);
 		const answer = await clack.select<T>({
+			output: this.output,
 			message: question.message,
-			options: question.options as clack.Option<T>[],
+			options: question.options.map((option) =>
+				clackOption(option, showColors),
+			),
 			initialValue: question.initialValue,
 		});
 		return unlessCanceled<T>(answer);
@@ -90,6 +115,7 @@ export class ClackPrompter implements Prompter {
 		question: MultiselectQuestion<T>,
 	): Promise<T[]> {
 		const answer = await clack.multiselect<T>({
+			output: this.output,
 			message: question.message,
 			options: question.options as clack.Option<T>[],
 			initialValues: question.initialValues,
@@ -99,7 +125,9 @@ export class ClackPrompter implements Prompter {
 	}
 
 	async choose(question: ChooseQuestion): Promise<string> {
-		return unlessCanceled<string>(await clack.select(question));
+		return unlessCanceled<string>(
+			await clack.select({ ...question, output: this.output }),
+		);
 	}
 }
 

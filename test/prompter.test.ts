@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { colorTile } from "../src/color.js";
 import { BartlebyError, EXIT_USAGE } from "../src/errors.js";
 import {
 	ClackPrompter,
+	clackOption,
 	createPrompter,
 	NonInteractivePrompter,
 } from "../src/prompter.js";
@@ -42,5 +44,29 @@ describe("createPrompter", () => {
 		expect(createPrompter({}, { isTTY: true })).toBeInstanceOf(
 			NonInteractivePrompter,
 		);
+	});
+});
+
+describe("clackOption", () => {
+	const moss = { value: "moss", hint: "#8db872", color: "#8db872" };
+
+	it("puts a tile of the color before the name", () => {
+		expect(clackOption(moss, true)).toEqual({
+			value: "moss",
+			hint: "#8db872",
+			label: `${colorTile("#8db872")} moss`,
+		});
+	});
+
+	it("shows only the name when the terminal can't show the color", () => {
+		expect(clackOption(moss, false)).toEqual({
+			value: "moss",
+			hint: "#8db872",
+		});
+	});
+
+	it("leaves an option with no color as it is", () => {
+		const custom = { value: "custom", label: "A custom hex color" };
+		expect(clackOption(custom, true)).toEqual(custom);
 	});
 });

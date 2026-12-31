@@ -102,7 +102,7 @@ These are deliberate choices, not accidents of the code. Change one only on purp
 - **It remembers only what you can see.** Settings live in the project's `bartleby.toml`. Bartleby writes nothing to the home directory, so people who share a computer don't share settings.
 - **`bartleby.toml` records the configuration that was used.** When a command uses a project setting, it saves it, whether the value came from a flag, an answer, or the project's files. That way, nobody has to remember a flag. Choices for a single run, such as `--dry-run` or a post's title, aren't settings. When the project has its own record, such as the version in `package.json` or the license in `LICENSE`, that's the one that counts.
 - **Drafts stay out of git without your help.** They go in `.bartleby/drafts/`, and `.bartleby/.gitignore` ignores that directory. Bartleby adds no line to a project's `.gitignore` for drafts and never edits the global gitignore.
-- **Output is plain.** The name carries the Melville joke, so flags, directories, messages, and errors stay plain.
+- **Words are plain, and only questions have color.** The name carries the Melville joke, so flags, directories, messages, and errors stay plain. In a terminal, color marks the current question and any problem with an answer, and shows the accents. Nothing depends on color alone, and `NO_COLOR` turns it off.
 - **Projects have no license by default.** Bartleby itself has the MIT License. We still don't take pull requests, and its pull request template has a note about that.
 - **The byline goes in the site footer only,** not in READMEs, release notes, posts, or newsletters.
 - **The main branch is always `main`.** Bartleby doesn't look for other names.
