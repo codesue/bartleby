@@ -44,7 +44,7 @@ The Docs and Writing lists have no bullets, because `build site` gives them the 
 
 A code block takes keyboard focus, so people can scroll a long line without a mouse. A table goes in a box with the class `table-scroll`, which takes focus too, so a wide one scrolls without moving the page. Bartleby changes only code blocks and tables written in Markdown. In your own HTML, add `tabindex="0"` to a `<pre>` that can scroll, and put a wide table in [a box of its own](../styles.md#wide-tables). Biome warns against `tabindex` there, so `biome.json` turns the rule off for the HTML that needs it.
 
-`copy-buttons.js` puts each block of code in a box with a Copy button, on the page and in the docs. It leaves out code in a wide figure or in a custom element, such as a live demo's. The [styles guide](../styles.md#copy-buttons) has the rules.
+`copy-buttons.js` puts each block of code in a box with a **Copy** button, on the page and in the docs. It leaves out code in a wide figure or in a custom element, such as a live demo's. The [styles guide](../styles.md#copy-buttons) has the rules.
 
 You can use HTML anywhere, so a page can hold a live demo. `build site` leaves out an HTML comment on its own, such as the guidance in a new page. It also leaves out a section with nothing in it but comments, and warns which ones.
 
@@ -85,13 +85,13 @@ With `docs_directory = "docs"` in `bartleby.toml`, `build site` also turns `docs
 Four files make up the design:
 
 - `templates/site/docs.html.njk` lays out every page.
-- `assets/docs.css` holds only the layout. Its colors, fonts, sizes, and Copy buttons come from `bartleby.css`.
+- `assets/docs.css` holds only the layout. Its colors, fonts, sizes, and **Copy** buttons come from `bartleby.css`.
 - `assets/docs.js` starts a long list of contents at the page you're on, and closes the card of contents when the window gets wide enough to show the list beside the page. Without JavaScript, the list starts at the top, and everything else works.
 - `assets/docs-search.js` finds and shows the results of a search.
 
 The Contents section becomes the menu, so the first page leaves it out. `docsContents` in `src/docs.ts` reads the section, and notes the line of anything but `###` headings and links to pages. `build site` stops at the first one, and `bartleby check` lists them all.
 
-On a narrow window, the menu is a card over the page. It's a popover, which the browser opens and closes. The header stays at the top of the window, so people can always get to Search and Contents.
+On a narrow window, the menu is a card over the page. It's a popover, which the browser opens and closes. The header stays at the top of the window, so people can always get to **Search** and **Contents**.
 
 The docs leave out a comment on its own, and a section with nothing in it but comments, as the project page does. `build site` and `bartleby check` name the same sections, because both get them from `parseDocsPage`.
 
@@ -99,7 +99,7 @@ The docs leave out a comment on its own, and a section with nothing in it but co
 
 Docs with more than one page have search. With one page, it could only find what's already in view.
 
-`src/search.ts` collects the text under each heading, and `build site` writes it to `_site/_bartleby/search.json`. The browser gets that file the first time someone opens search. The script shows its Search button itself, so there's no button without JavaScript.
+`src/search.ts` collects the text under each heading, and `build site` writes it to `_site/_bartleby/search.json`. The browser gets that file the first time someone opens search. The script shows its **Search** button itself, so there's no button without JavaScript.
 
 The Astro version of the docs has a copy of `assets/docs-search.js`, and writes a `search.json` with the same entries. Only their addresses differ, because each one starts from the directory that `search.json` is in. If you change the script or the entries, change them there too.
 
@@ -133,7 +133,7 @@ All the text is in the bundled Charter, so the picture comes out the same on eve
 
 ## Publishing
 
-`bartleby add site` writes a Pages workflow, `pages.yml`, that runs when you push a version tag such as `v0.1.0`, or when you run it from the Actions tab. It installs the newest Bartleby release in the range the project was made with, builds the page, and publishes it with GitHub Pages. Before 1.0, that range doesn't include the next minor version. To move to it, run `bartleby update`. From 1.0, the range includes every later 1.x.
+`bartleby add site` writes a Pages workflow, `pages.yml`, that runs when you push a version tag such as `v0.1.0`, or when you run it from the **Actions** tab. It installs the newest Bartleby release in the range the project was made with, builds the page, and publishes it with GitHub Pages. Before 1.0, that range doesn't include the next minor version. To move to it, run `bartleby update`. From 1.0, the range includes every later 1.x.
 
 The workflow can't change two repository settings itself, so `add site` prints them as next steps: set the Pages source to GitHub Actions, and let version tags deploy to the github-pages environment. It also links to [Set up GitHub Pages with the gh CLI](../github-pages.md), which does the same from the command line. When you change the steps `add site` prints, update that guide too.
 

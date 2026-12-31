@@ -161,7 +161,7 @@ On a page made with `bartleby build site`, each table you write in Markdown has 
 
 ### Copy buttons
 
-On a page made with `bartleby build site`, each block of code has a Copy button. To add the buttons to a page of your own, load the script that `bartleby add styles` writes:
+On a page made with `bartleby build site`, each block of code has a **Copy** button. To add the buttons to a page of your own, load the script that `bartleby add styles` writes:
 
 ```html
 <script src="styles/copy-buttons.js" defer></script>
@@ -173,7 +173,7 @@ The script puts each block in a box, with its button:
 
 | Class | What it's for |
 | --- | --- |
-| `copyable` | The box around a block of code and its Copy button. The script adds it, so don't put it in your HTML. |
+| `copyable` | The box around a block of code and its **Copy** button. The script adds it, so don't put it in your HTML. |
 
 A block of code is a `<code>` in a `<pre>`, which is what Markdown makes. Some blocks don't get a button:
 

@@ -53,11 +53,11 @@ A private repository on the Free plan has no environments. To use them, make the
 
 Skip this step while the repository is private, unless your plan offers required reviewers for private repositories.
 
-1. In the repository's Settings, under Environments, open `pypi`.
-2. Select Required reviewers, and add yourself.
-3. Leave Prevent self-review cleared. Otherwise, you can't approve a release you tagged yourself.
-4. Clear Allow administrators to bypass configured protection rules, so the run waits even when an admin pushes the tag.
-5. Select Save protection rules.
+1. In the repository's **Settings**, under **Environments**, open `pypi`.
+2. Select **Required reviewers**, and add yourself.
+3. Leave **Prevent self-review** cleared. Otherwise, you can't approve a release you tagged yourself.
+4. Clear **Allow administrators to bypass configured protection rules**, so the run waits even when an admin pushes the tag.
+5. Select **Save protection rules**.
 
 You can do the same for `npm`, but npm already waits for your approval.
 
@@ -116,7 +116,7 @@ The workflow can now stage a version, but not publish one. Run this command shor
 
 ### Turn off tokens
 
-On npmjs.com, open the package's Settings. Under Publishing access, choose Require two-factor authentication and disallow tokens. The workflow still works, because it doesn't use a token.
+On npmjs.com, open the package's **Settings**. Under **Publishing access**, choose **Require two-factor authentication and disallow tokens**. The workflow still works, because it doesn't use a token.
 
 If the repository has an `NPM_TOKEN` secret from an older workflow, delete it, and revoke the token on npmjs.com.
 
@@ -126,10 +126,10 @@ If the repository has an `NPM_TOKEN` secret from an older workflow, delete it, a
 
 How you add the workflow depends on whether the project is on PyPI yet:
 
-- **The project is on PyPI:** on pypi.org, open Your projects, select Manage next to the project, then select Publishing.
+- **The project is on PyPI:** on pypi.org, open **Your projects**, select **Manage** next to the project, then select **Publishing**.
 - **The project isn't on PyPI yet:** open [Publishing](https://pypi.org/manage/account/publishing/) in your account settings. This adds a pending publisher, and the first release creates the project. A pending publisher doesn't reserve the name, so someone else can still take it first.
 
-Under GitHub, fill in:
+Under **GitHub**, fill in:
 
 | Field | Value |
 | --- | --- |
@@ -148,7 +148,7 @@ If the repository has a `PYPI_API_TOKEN` secret from an older workflow, delete i
 
 Push the version tag, as `RELEASING.md` describes. The workflow checks that the tag matches the version in `package.json` or `pyproject.toml`, then:
 
-1. For PyPI, on the run's page in the Actions tab, select Review deployments, check `pypi`, and approve it.
+1. For PyPI, on the run's page in the **Actions** tab, select **Review deployments**, check `pypi`, and approve it.
 2. For npm, find the staged version's ID, then approve it. npm asks for your two-factor code:
 
    ```sh

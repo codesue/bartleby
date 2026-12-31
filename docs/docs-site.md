@@ -63,7 +63,7 @@
    bartleby preview site --host
    ```
 
-   It also prints links for the other device. Anyone on your network can open them until you stop the server. On those links, a Copy button selects the code instead of copying it, because browsers only let a page copy over HTTPS or from `localhost`.
+   It also prints links for the other device. Anyone on your network can open them until you stop the server. On those links, a **Copy** button selects the code instead of copying it, because browsers only let a page copy over HTTPS or from `localhost`.
 
 The Pages workflow publishes the docs with the page.
 
@@ -84,20 +84,20 @@ The menu starts with `index.md`, which it calls **Getting started** in every pro
 
 Start each page with a `#` heading. Its first paragraph is its description in search results and shared links.
 
-Each block of code gets a Copy button.
+Each block of code gets a **Copy** button.
 
 To leave yourself a note, write a comment on its own. It stays off the page. So does a `##` section with nothing in it but comments. `build site` warns you which ones, and `bartleby check` lists them under "Still to write."
 
 ## Search
 
-After you add a second page to your docs, every page has a Search button. You can also press Ctrl+K, or Command+K on a Mac.
+After you add a second page to your docs, every page has a **Search** button. You can also press Ctrl+K, or Command+K on a Mac.
 
 `build site` writes the text of your pages to `_site/_bartleby/search.json`. The browser gets that file from your site when someone opens search, so nothing goes to another service.
 
 - **Every word has to match.** If a word isn't in your docs, search looks for a similar word.
 - **Titles come first,** then headings, then the rest of the text.
 
-Search needs JavaScript. Without it, there's no Search button, but the menu still lists every page.
+Search needs JavaScript. Without it, there's no **Search** button, but the menu still lists every page.
 
 Search works best in docs with up to about 300 pages. In larger docs, the first search can take several seconds on a slow phone. If your docs have more than 300 pages, you can build them with a tool made for large sites. The Markdown can stay as it is.
 

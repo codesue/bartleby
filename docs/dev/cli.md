@@ -105,7 +105,7 @@ A broken link isn't a warning. `build site` lists every broken link in the proje
 | Differs, outside a terminal | Skips it, and suggests `--force` |
 | Differs, with `--force` | Replaces it |
 
-To see the changes outside a terminal, use `--dry-run` with `--force`. Under each file it would replace, Bartleby lists the lines that would change, as "Show the changes" does in a terminal. The `--dry-run` flag is what keeps the files safe: without it, `--force` replaces them. A binary file, such as a font, has no lines to show, and neither does a very large one. `build site` never lists the lines, because nobody edits the pages it builds.
+To see the changes outside a terminal, use `--dry-run` with `--force`. Under each file it would replace, Bartleby lists the lines that would change, as **Show the changes** does in a terminal. The `--dry-run` flag is what keeps the files safe: without it, `--force` replaces them. A binary file, such as a font, has no lines to show, and neither does a very large one. `build site` never lists the lines, because nobody edits the pages it builds.
 
 This is different for a file that uses a setting the command changes. [When a setting changes](#when-a-setting-changes) has the rule.
 

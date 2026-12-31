@@ -53,7 +53,7 @@ A few tests cover every command, template, or shipped file at once, so a new one
 - **`errors.test.ts`** checks that every error covers what happened, why, and what to do next.
 - **`templates.test.ts`** renders every template with sample values. Each one must match its snapshot, and its Markdown must pass the Markdown rules.
 - **`voice.test.ts`** checks the templates and every file in `src/messages/` for the words the voice guide bans, and for emoji.
-- **`copy-buttons.browser.test.ts`** clicks the Copy button in a browser, and checks what it copies and that a long line scrolls clear of it.
+- **`copy-buttons.browser.test.ts`** clicks the **Copy** button in a browser, and checks what it copies and that a long line scrolls clear of it.
 - **`docs.browser.test.ts`** searches the docs in a browser, and checks that the contents open at the page you're on and close when the window gets wider.
 - **`packed-install.test.ts`** compares the package with an exact list of files, so a missing template or a stray file fails it.
 

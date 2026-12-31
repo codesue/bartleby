@@ -1,6 +1,6 @@
 # Set up GitHub Pages with the gh CLI
 
-A project made with Bartleby has a workflow that publishes its page with GitHub Pages. Before the page is first published, the repository needs two settings. `bartleby add site` prints how to change them in the repository's Settings. So does `bartleby add docs`, when it adds the project page. This guide does the same from the command line.
+A project made with Bartleby has a workflow that publishes its page with GitHub Pages. Before the page is first published, the repository needs two settings. `bartleby add site` prints how to change them in the repository's **Settings**. So does `bartleby add docs`, when it adds the project page. This guide does the same from the command line.
 
 You need:
 
@@ -53,7 +53,7 @@ If you cut releases from release branches, such as `release/0.1`, add a rule for
 gh api -X POST repos/OWNER/REPO/environments/github-pages/deployment-branch-policies -f name='release/*' -f type=branch
 ```
 
-With this rule, you can fix the page between releases: run the Pages workflow from the Actions tab and choose the release branch.
+With this rule, you can fix the page between releases: run the Pages workflow from the **Actions** tab and choose the release branch.
 
 ## Check the rules
 
@@ -97,7 +97,7 @@ To give the project a domain of its own:
    bartleby add site --site-url ADDRESS
    ```
 
-   Replace `ADDRESS` with the full address, such as `https://lantern.example.com`. If Bartleby asks about `site/index.md`, pick No to keep yours. Commit the change. The page uses the new address the next time you publish it.
+   Replace `ADDRESS` with the full address, such as `https://lantern.example.com`. If Bartleby asks about `site/index.md`, pick **No** to keep yours. Commit the change. The page uses the new address the next time you publish it.
 
 ## Optional: Lock the workflow's actions
 

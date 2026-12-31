@@ -13,7 +13,7 @@ A project's site can be somewhere other than GitHub Pages. Cloudflare, Netlify, 
    bartleby add site --site-url ADDRESS
    ```
 
-   Replace `ADDRESS` with the full address, such as `https://lantern.example.com`. If Bartleby asks about `site/index.md`, pick No to keep yours.
+   Replace `ADDRESS` with the full address, such as `https://lantern.example.com`. If Bartleby asks about `site/index.md`, pick **No** to keep yours.
 
 2. Delete `.github/workflows/pages.yml`, or it runs each time you push a version tag. If you'll release from a release branch again, delete it there too. From then on, `bartleby add site` leaves it out.
 
@@ -25,7 +25,7 @@ A project's site can be somewhere other than GitHub Pages. Cloudflare, Netlify, 
 
 4. Commit the changes.
 
-5. If the site was on GitHub Pages, open Pages in the repository's Settings. Remove the custom domain if there is one, then unpublish the site.
+5. If the site was on GitHub Pages, open **Pages** in the repository's **Settings**. Remove the custom domain if there is one, then unpublish the site.
 
 ## Pick the version that people see
 
