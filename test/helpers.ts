@@ -67,8 +67,10 @@ export class FakePrompter implements Prompter {
 	endSteps() {}
 
 	async text(question: TextQuestion) {
-		this.offered[question.flag] = question.initialValue;
-		const answer = this.answer(question.flag, question.flag);
+		const { defaultValue, flag, initialValue } = question;
+		this.offered[flag] = initialValue ?? defaultValue;
+		const answer = this.answer(flag, flag);
+		if (answer === "" && defaultValue !== undefined) return defaultValue;
 		// A terminal wouldn't accept an answer that fails validation.
 		const problem = question.validate?.(answer);
 		if (problem !== undefined)

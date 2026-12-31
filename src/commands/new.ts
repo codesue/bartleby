@@ -69,8 +69,9 @@ export interface NewOptions extends Omit<AddSiteOptions, "force"> {
 }
 
 /**
- * The directory from the argument, or from a question in a terminal. Outside
- * one, the error for a missing path also names what's missing from `needs`.
+ * The directory from the argument, or from a question in a terminal, which
+ * offers the current directory if it's empty. Outside a terminal, the error for
+ * a missing path also names what's missing from `needs`.
  */
 async function chooseDirectory(
 	argument: string | undefined,
@@ -85,12 +86,14 @@ async function chooseDirectory(
 		if (!argument.trim()) throw errors.invalidPath(argument);
 		return argument;
 	}
+	const offersCurrent = await isEmpty(ctx.cwd);
 	if (!ctx.prompter.interactive) {
 		const missing = missingFlags(needs);
-		const offers = projectOffers(options, config, undefined, details);
+		const root = offersCurrent ? ctx.cwd : undefined;
+		const offers = projectOffers(options, config, root, details);
 		throw errors.missingArgument(
 			"path",
-			"bartleby new demo",
+			offersCurrent ? "bartleby new ." : "bartleby new demo",
 			ctx.prompter.noInput,
 			missing,
 			suggestions.flags(await suggestedFlags(missing, offers)),
@@ -99,7 +102,10 @@ async function chooseDirectory(
 	return ctx.prompter.text({
 		message: questions.path,
 		flag: "path",
-		placeholder: questions.pathHint,
+		placeholder: offersCurrent
+			? questions.currentPathHint(path.basename(ctx.cwd))
+			: questions.pathHint,
+		defaultValue: offersCurrent ? "." : undefined,
 		validate: (value) => (value.trim() ? undefined : answerProblems.notPath),
 	});
 }
@@ -110,14 +116,18 @@ async function chooseDirectory(
  */
 const NOT_FILES = [".git", ".DS_Store"];
 
+/** Whether the directory `root` has none of your files in it. */
+async function isEmpty(root: string): Promise<boolean> {
+	const names = await readdir(root);
+	return names.every((name) => NOT_FILES.includes(name));
+}
+
 /** Fails unless `root` is missing or an empty directory. */
 async function checkEmpty(root: string, shown: string): Promise<void> {
 	const info = await stat(root).catch(() => undefined);
 	if (!info) return;
 	if (!info.isDirectory()) throw errors.directoryIsFile(shown);
-	const names = await readdir(root);
-	if (names.some((name) => !NOT_FILES.includes(name)))
-		throw errors.directoryNotEmpty(shown);
+	if (!(await isEmpty(root))) throw errors.directoryNotEmpty(shown);
 }
 
 /**

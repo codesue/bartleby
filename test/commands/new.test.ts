@@ -516,16 +516,56 @@ gh api -X PUT repos/codesue/demo/private-vulnerability-reporting
 		expect((await snapshotTree(dir)).size).toBe(0);
 	});
 
-	it("needs the path outside a terminal", async () => {
+	it("offers the current directory when it's empty", async () => {
+		const dir = path.join(await tempDir(), "lantern");
+		await mkdir(path.join(dir, ".git"), { recursive: true });
+		// Enter alone picks the current directory, and offers its name.
+		const prompter = new FakePrompter({
+			path: "",
+			"--name": "Lantern",
+			"--topics": "",
+			"--registries": "",
+		});
+		const result = await cli(["new", ...flags.slice(2)], {
+			cwd: dir,
+			prompter,
+		});
+		expect(result.code).toBe(0);
+		expect(prompter.offered).toMatchObject({ path: ".", "--name": "lantern" });
+		expect(result.stdout).toContain("Wrote README.md\n");
+	});
+
+	it("doesn't offer a current directory with files in it", async () => {
 		const dir = await tempDir();
-		const result = await cli(["new", ...flags], { cwd: dir });
-		expect(result.code).toBe(2);
-		expect(result.stderr).toMatch(/^Missing the path:/);
-		expect(result.stderr).toContain("bartleby new demo");
+		await writeFile(path.join(dir, "notes.txt"), "mine\n");
+		const prompter = new FakePrompter({
+			path: "demo",
+			"--topics": "",
+			"--registries": "",
+		});
+		const result = await cli(["new", ...flags], { cwd: dir, prompter });
+		expect(result.code).toBe(0);
+		expect(prompter.offered.path).toBeUndefined();
+		expect(result.stdout).toContain("Wrote demo/README.md\n");
+	});
+
+	it("needs the path outside a terminal, and suggests the current directory if it's empty", async () => {
+		const dir = await tempDir();
+		const empty = await cli(["new", ...flags], { cwd: dir });
+		expect(empty.code).toBe(2);
+		expect(empty.stderr).toMatch(/^Missing the path:/);
+		expect(empty.stderr).toContain("as in bartleby new ., or");
+		expect(await readdir(dir)).toEqual([]);
+
+		await writeFile(path.join(dir, "notes.txt"), "mine\n");
+		const full = await cli(["new", ...flags], { cwd: dir });
+		expect(full.code).toBe(2);
+		expect(full.stderr).toContain("as in bartleby new demo, or");
 	});
 
 	it("names the missing flags along with a missing path", async () => {
 		const cwd = await tempDir();
+		await writeFile(path.join(cwd, "notes.txt"), "mine\n");
 		const result = await cli(["new"], { cwd });
 		expect(result.code).toBe(2);
 		expect(result.stderr).toBe(

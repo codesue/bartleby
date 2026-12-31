@@ -12,6 +12,8 @@ export interface TextQuestion {
 	flag: string;
 	placeholder?: string;
 	initialValue?: string;
+	/** The answer when someone presses Enter without typing. Show it in the placeholder. */
+	defaultValue?: string;
 	/** Returns a problem to show, or undefined if the value is fine. */
 	validate?: (value: string) => string | undefined;
 }
@@ -139,13 +141,18 @@ export class ClackPrompter implements Prompter {
 
 	async text(question: TextQuestion): Promise<string> {
 		this.showStep(question.flag);
-		const { validate } = question;
+		const { defaultValue, validate } = question;
+		const check = (value = "") => {
+			if (value === "" && defaultValue !== undefined) return undefined;
+			return validate?.(value);
+		};
 		const answer = await clack.text({
 			...this.streams,
 			message: question.message,
 			placeholder: question.placeholder,
 			initialValue: question.initialValue,
-			validate: validate && ((value) => validate(value ?? "")),
+			defaultValue,
+			validate: check,
 		});
 		// clack gives undefined for an empty answer.
 		return unlessCanceled<string | undefined>(answer) ?? "";

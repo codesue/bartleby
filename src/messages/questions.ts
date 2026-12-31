@@ -80,6 +80,8 @@ export const questions = {
 	hexHint: "#8db872",
 	path: "Where should the project go?",
 	pathHint: "A new or empty directory, such as lantern",
+	/** `directory` is the name of the current directory, which is empty. */
+	currentPathHint: (directory: string) => `. (this directory, ${directory})`,
 	registries: "Which registries will you publish it to, if any?",
 	topics: "Which topics describe it on GitHub?",
 	topicsHint: "Separated by commas, or leave it empty for none",

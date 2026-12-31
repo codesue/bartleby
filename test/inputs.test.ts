@@ -317,7 +317,8 @@ describe("what an error suggests when Bartleby can't ask", () => {
 	});
 
 	it("suggests what it can when new has no path", async () => {
-		const result = await cli(["new", "--name", "Io"], { cwd: await moth({}) });
+		const cwd = await moth({ "notes.txt": "mine\n" });
+		const result = await cli(["new", "--name", "Io"], { cwd });
 		expect(result.stderr).toMatch(/^Missing the path, and values for /);
 		expect(suggested(result.stderr)).toEqual([
 			"--initial I (from the first letter of the name)",
