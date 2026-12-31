@@ -33,6 +33,9 @@ export async function previewSite(
 		network: options.host,
 	});
 	const shared = options.host ? networkUrls : undefined;
-	ctx.stdout.write(`${report.preview(SITE_DIRECTORY, url, hasDocs, shared)}\n`);
+	// The blank line at the end sets off what the terminal shows after Ctrl+C.
+	ctx.stdout.write(
+		`${report.preview(SITE_DIRECTORY, url, hasDocs, shared)}\n\n`,
+	);
 	return server;
 }

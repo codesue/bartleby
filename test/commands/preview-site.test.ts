@@ -85,6 +85,7 @@ describe("bartleby preview site", () => {
   Docs:         http://HOST/lantern/docs/
 
 Press Ctrl+C to stop the server.
+
 `);
 		const response = await fetch(`http://localhost:${port}/lantern/`);
 		expect(await response.text()).toBe("<p>Changed by a script.</p>");
@@ -99,6 +100,7 @@ Press Ctrl+C to stop the server.
   http://HOST/
 
 Press Ctrl+C to stop the server.
+
 `);
 		const response = await fetch(`http://localhost:${port}/`);
 		expect(await response.text()).toBe("<p>Page</p>");
@@ -126,6 +128,7 @@ From another device on your network, open:
   Docs:         http://10.0.0.5:PORT/lantern/docs/
 
 Press Ctrl+C to stop the server.
+
 `);
 		const response = await fetch(`http://localhost:${port}/lantern/`);
 		expect(await response.text()).toBe("<p>Page</p>");
@@ -142,6 +145,7 @@ Press Ctrl+C to stop the server.
 This computer isn't on a network, so other devices can't open the site.
 
 Press Ctrl+C to stop the server.
+
 `);
 	});
 
