@@ -165,4 +165,4 @@ To see the page, run `bartleby preview site`, then open an address that doesn't 
 ## What it leaves out
 
 - **Colored code.** If your docs need it, build the docs with a tool made for that. The Markdown can stay as it is.
-- **Some of GitHub's Markdown.** Footnotes, task lists, and alerts such as `[!NOTE]` show as plain text.
+- **Some of GitHub's Markdown.** Alerts such as `[!NOTE]`, task lists, and footnotes show as plain text. A footnote that's only a word or a link can also stop the build, with an error about a broken link. To make a warning stand out, use a block quote without the `[!NOTE]` line.
