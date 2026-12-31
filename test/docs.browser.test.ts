@@ -1,4 +1,5 @@
-// The scripts on docs pages: docs-search.js, and docs.js for the contents.
+// Docs pages in a browser: docs-search.js, docs.js for the contents, and the
+// parts of docs.css that depend on scrolling.
 import { expect, it } from "vitest";
 import { inEachBrowser } from "./browser.js";
 import { cli } from "./helpers.js";
@@ -10,7 +11,7 @@ async function docs(more = 1): Promise<string> {
 	const names = Array.from({ length: more }, (_, i) => `page-${i + 1}`);
 	const list = names.map((name) => `- [The ${name}](${name}.md)\n`).join("");
 	await write(dir, {
-		"docs/index.md": `# Get started\n\nLight the lantern.\n\n## Next steps\n\n${"Trim the wick.\n\n".repeat(40)}## Contents\n\n- [Install](install.md)\n${list}`,
+		"docs/index.md": `# Get started\n\n## Light it\n\nLight the lantern.\n\n## Next steps\n\n${"Trim the wick.\n\n".repeat(40)}## Contents\n\n- [Install](install.md)\n${list}`,
 		"docs/install.md": "# Install\n\n## On a Mac\n\nDownload the oil.\n",
 		...Object.fromEntries(
 			names.map((name) => [`docs/${name}.md`, `# The ${name}\n\nText.\n`]),
@@ -141,5 +142,30 @@ inEachBrowser("docs.js", (open) => {
 		await expect.poll(() => card.count()).toBe(1);
 		await page.setViewportSize(DESKTOP);
 		await expect.poll(() => card.count()).toBe(0);
+	});
+});
+
+inEachBrowser("docs.css", (open) => {
+	it("keeps the lists in place at the bottom of a page, beside the footer", async () => {
+		const page = await open(await docs(60), "docs/", { viewport: DESKTOP });
+		const lists = page.locator(".docs-name, .docs-contents, .docs-here");
+		const tops = () =>
+			lists.evaluateAll((all) =>
+				all.map((list) => list.getBoundingClientRect().top),
+			);
+		const before = await tops();
+		expect(before).toHaveLength(3);
+		await page.evaluate("scrollTo(0, document.body.scrollHeight)");
+		await expect.poll(() => page.evaluate("scrollY")).toBeGreaterThan(0);
+		// The browser rounds how far it scrolls, so they can be off by part of a pixel.
+		for (const [i, top] of (await tops()).entries())
+			expect(top).toBeCloseTo(before[i] ?? 0, 0);
+
+		const text = await page.locator(".docs-text").boundingBox();
+		const footer = await page.locator(".site-footer").boundingBox();
+		if (!text || !footer) throw new Error("The page has no text or footer");
+		expect(footer.x).toBe(text.x);
+		expect(footer.width).toBe(text.width);
+		expect(footer.y + footer.height).toBeLessThanOrEqual(DESKTOP.height);
 	});
 });

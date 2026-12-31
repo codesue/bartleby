@@ -45,23 +45,34 @@
 	grid-template-columns: var(--contents-width) minmax(0, 1fr) var(
 			--contents-width
 		);
+	grid-template-rows: 1fr auto;
 	column-gap: var(--space-7);
 }
 
+/* It's under the text, so it doesn't push the lists beside it up. */
 .docs .site-footer {
+	grid-column: 2;
 	margin-block-start: var(--space-8);
+}
+
+/* The lists go down to the bottom of the page, past the space under the footer. */
+.docs-side,
+.docs-here {
+	grid-row: 1 / span 2;
+	margin-block-end: calc(-1 * var(--space-8));
 }
 
 /* The name and the contents stay in view. A long list scrolls on its own, under the name. */
 .docs-side {
 	position: sticky;
+	grid-column: 1;
 	inset-block-start: 0;
 	display: flex;
 	flex-direction: column;
 	align-self: start;
 	max-block-size: 100dvh;
 	/* It starts at the top of the window, so it doesn't move when the page scrolls. */
-	margin-block: calc(-1 * var(--docs-top)) calc(-1 * var(--space-5));
+	margin-block-start: calc(-1 * var(--docs-top));
 	padding-block-start: calc(var(--docs-top) + 0.55rem);
 }
 
@@ -244,11 +255,12 @@
 /* It starts level with the name and stays in view. A long list scrolls on its own. */
 .docs-here {
 	position: sticky;
+	grid-column: 3;
 	inset-block-start: 0;
 	align-self: start;
 	max-block-size: 100dvh;
 	/* It starts at the top of the window, so it doesn't move when the page scrolls. */
-	margin-block: calc(-1 * var(--docs-top)) calc(-1 * var(--space-5));
+	margin-block-start: calc(-1 * var(--docs-top));
 	/* The padding at the sides is room for focus rings, which overflow would cut off. */
 	margin-inline: calc(-1 * var(--space-2));
 	padding: calc(var(--docs-top) + 0.55rem) var(--space-2) var(--space-5);
@@ -263,6 +275,7 @@
 
 .docs-text {
 	display: flex;
+	grid-column: 2;
 	flex-direction: column;
 	min-inline-size: 0;
 	overflow-wrap: break-word;
