@@ -8,6 +8,16 @@ import { slugify } from "./slug.js";
 // HTML is allowed, so a page can hold a live demo.
 export const markdown = new MarkdownIt({ html: true });
 
+/** Settings between --- lines at the top of a file, which other tools for docs use. */
+const FRONT_MATTER = /^---[ \t]*\n[\w-]+[ \t]*:[\s\S]*?\n---[ \t]*(?=\n|$)/;
+
+// Leaves out front matter. Its lines stay, empty, so line numbers don't change.
+markdown.core.ruler.after("normalize", "front_matter", (state) => {
+	state.src = state.src.replace(FRONT_MATTER, (text) =>
+		text.replace(/[^\n]/g, ""),
+	);
+});
+
 // A long line in a code block scrolls. In Safari, the keyboard can scroll only
 // what it can focus, so each code block takes focus.
 for (const name of ["fence", "code_block"] as const) {

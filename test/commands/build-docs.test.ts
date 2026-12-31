@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { packageVersion } from "../../src/paths.js";
 import { cli, snapshotTree, tempDir } from "../helpers.js";
 import { htmlProblems } from "../html.js";
-import { write } from "../project.js";
+import { read, write } from "../project.js";
 
 const settings = `name = "Lantern"
 tagline = "A quiet reader for your RSS feeds."
@@ -542,6 +542,20 @@ Fix each link or add its file, then run bartleby build site again.
 		expect(result.stderr).toContain(
 			"line 3 links to ../docs/Setup.md, and there's no such file",
 		);
+	});
+
+	it("leaves out front matter, and still names the right line", async () => {
+		const page = "---\ntitle: Setup\nsidebar_position: 2\n---\n\n# Set up\n";
+		const dir = await project({
+			"docs/index.md": "# Lantern\n\n## Contents\n\n- [Setup](setup.md)\n",
+			"docs/setup.md": page,
+		});
+		await cli(["build", "site"], { cwd: dir });
+		const html = await read(dir, "_site/docs/setup/index.html");
+		expect(html).not.toContain("sidebar_position");
+		await write(dir, { "docs/setup.md": `${page}\n[Gone](gone.md)\n` });
+		const result = await cli(["build", "site"], { cwd: dir });
+		expect(result.stderr).toContain("line 8 links to gone.md");
 	});
 
 	it("names the line a link is on, wherever it is", async () => {

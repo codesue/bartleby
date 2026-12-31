@@ -99,6 +99,8 @@ On a wide window, a page with two or more `##` headings lists them next to the t
 
 Each block of code gets a **Copy** button.
 
+If a page starts with settings for another tool, between `---` lines, the site leaves them out.
+
 To leave yourself a note, write a comment on its own. It stays off the page. So does a `##` section with nothing in it but comments. `build site` warns you which ones, and `bartleby check` lists them under "Still to write."
 
 ## Search
