@@ -44,6 +44,8 @@ In a terminal, Bartleby asks for any value you didn't pass as a flag and haven't
 
 `init`, `add readme`, and `add site` offer what they find in the project's files: the README's title as the name, and the description and author in `package.json` or `pyproject.toml`. So does `add docs`, when it adds the project page. With no title or package name, they offer the directory's name.
 
+When no file names the author, these commands offer the name in your git settings. So does `new`, which has no files to read.
+
 `new` and `init` group their questions into steps, each with a heading such as "Step 2 of 4: The author". Only steps with a question left count, so flags and saved settings make the count smaller. If just one step is left, there's no heading. `src/question-steps.ts` lists the steps. When you add a question to `new` or `init`, add its flag there, and ask it in the same order.
 
 The question about the accent shows each color next to its name, and the answer keeps its color. If the terminal can't show exact colors, or `NO_COLOR` is set, it shows only the names. A custom hex color has no preview.

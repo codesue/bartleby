@@ -7,6 +7,7 @@ import {
 	updateConfig,
 } from "../config.js";
 import type { Context } from "../context.js";
+import { likelyAuthor, type ProjectDetails } from "../details.js";
 import { exists } from "../files.js";
 import { readGit } from "../git.js";
 import {
@@ -76,6 +77,7 @@ async function chooseDirectory(
 	needs: Needs,
 	options: NewOptions,
 	config: ProjectConfig,
+	details: ProjectDetails,
 	ctx: Context,
 ): Promise<string> {
 	if (argument !== undefined) {
@@ -85,7 +87,7 @@ async function chooseDirectory(
 	}
 	if (!ctx.prompter.interactive) {
 		const missing = missingFlags(needs);
-		const offers = projectOffers(options, config, undefined);
+		const offers = projectOffers(options, config, undefined, details);
 		throw errors.missingArgument(
 			"path",
 			"bartleby new demo",
@@ -169,6 +171,8 @@ export async function newProject(
 
 	const config: ProjectConfig = { raw: {} };
 	const needs = siteNeeds(options, config);
+	// Read in the current directory, because the new one might not exist yet.
+	const details = { author: await likelyAuthor(ctx.cwd) };
 	ctx.prompter.startSteps(
 		missingFlags({
 			path: directoryArgument,
@@ -182,6 +186,7 @@ export async function newProject(
 		needs,
 		options,
 		config,
+		details,
 		ctx,
 	);
 	const root = path.resolve(ctx.cwd, directory);
@@ -189,8 +194,8 @@ export async function newProject(
 	const shown = plan.display(root);
 	await checkEmpty(root, shown);
 
-	await checkMissing(needs, ctx, projectOffers(options, config, root));
-	const main = await mainSiteValues(options, config, root, ctx);
+	await checkMissing(needs, ctx, projectOffers(options, config, root, details));
+	const main = await mainSiteValues(options, config, root, ctx, details);
 	const topics = await topicsValue(options.topics, config, ctx);
 	const registries = await registriesValue(
 		options.registries,

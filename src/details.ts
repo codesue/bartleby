@@ -7,7 +7,7 @@
 import path from "node:path";
 import { BartlebyError } from "./errors.js";
 import { exists, README_FILE, readIfExists } from "./files.js";
-import { readGit } from "./git.js";
+import { gitName, readGit } from "./git.js";
 import {
 	nameFromAddress,
 	packageRepositoryName,
@@ -148,7 +148,8 @@ function suggestion(
 /**
  * Reads the project's details from its files. package.json comes before
  * pyproject.toml, and the README's title comes before a package's name, which
- * is often different from the name people see.
+ * is often different from the name people see. If no file names the author,
+ * it's the name in your git settings.
  */
 export async function projectDetails(root: string): Promise<ProjectDetails> {
 	const readme = await readIfExists(path.join(root, README_FILE), README_FILE);
@@ -162,6 +163,7 @@ export async function projectDetails(root: string): Promise<ProjectDetails> {
 		if (license) details.license ??= { file, name: license };
 		details.keywords ??= found.keywords;
 	}
+	details.author ??= await likelyAuthor(root);
 	return details;
 }
 
@@ -210,6 +212,13 @@ export function likelyName(
 ): Suggestion | undefined {
 	if (details.name) return details.name;
 	return suggestion(line(path.basename(root)), "the directory's name");
+}
+
+/** The name in your git settings, as git reads them in `directory`, which must exist. */
+export async function likelyAuthor(
+	directory: string,
+): Promise<Suggestion | undefined> {
+	return suggestion(line(await gitName(directory)), "your git settings");
 }
 
 /** The site's address on GitHub Pages, if `repository` is on GitHub. */

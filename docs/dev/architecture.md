@@ -84,6 +84,7 @@ The workflow that `add github` writes links to the [publishing guide](../publish
 - **`add`, `init`, and `update`** check whether git could restore a file.
 - **`retire`** reads the branch, and whether the final release has a tag and a release branch.
 - **Commands that print how to put a project on GitHub** check for an `origin` remote. The question about the repository offers the address of that remote.
+- **`new`, `init`, `add readme`, `add site`, and `add docs`** read the name in your git settings, to offer it as the author if the project's files don't have one.
 
 `src/github.ts` works out a project's addresses on GitHub from its repository: the page for a release, the GitHub Pages address, and the `you/project` name that gh takes. For a repository that isn't on GitHub, it returns nothing, and the command uses another link or leaves it out.
 

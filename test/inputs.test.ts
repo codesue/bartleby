@@ -1,6 +1,6 @@
-import { mkdir } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { siteUrl } from "../src/inputs.js";
 import { cli, FakePrompter, snapshotTree, tempDir } from "./helpers.js";
 import { write } from "./project.js";
@@ -71,6 +71,8 @@ describe("outside a terminal", () => {
 });
 
 describe("what an error suggests when Bartleby can't ask", () => {
+	afterEach(() => vi.unstubAllEnvs());
+
 	/** A project in a directory called moth, so the directory's name is known. */
 	async function moth(files: Record<string, string>): Promise<string> {
 		const cwd = path.join(await tempDir(), "moth");
@@ -280,6 +282,38 @@ describe("what an error suggests when Bartleby can't ask", () => {
 			"0.3.0-dev.0 (the next dev version, for the work that comes next)",
 			"0.2.1 (patch: fixes only)",
 		]);
+	});
+
+	it("offers the name in your git settings when no file names the author", async () => {
+		const settings = path.join(await tempDir(), "gitconfig");
+		await writeFile(settings, "[user]\n\tname = Grace Hopper\n");
+		vi.stubEnv("GIT_CONFIG_GLOBAL", settings);
+		for (const args of [
+			["new"],
+			["new", "lantern"],
+			["init", "--add", "readme"],
+			["add", "readme"],
+		]) {
+			const { stderr } = await cli(args, { cwd: await moth({}) });
+			expect(suggested(stderr)).toContain(
+				"--author 'Grace Hopper' (from your git settings)",
+			);
+			const prompter = new FakePrompter({
+				...ANSWERS,
+				path: "lantern",
+				"--name": "Moth",
+				"--initial": "M",
+			});
+			const result = await cli(args, { cwd: await moth({}), prompter });
+			expect(result.code).toBe(0);
+			expect(prompter.offered["--author"]).toBe("Grace Hopper");
+		}
+
+		const cwd = await moth({ "package.json": PACKAGE });
+		const { stderr } = await cli(["add", "readme"], { cwd });
+		expect(suggested(stderr)).toContain(
+			"--author 'Ada Lovelace' (from package.json)",
+		);
 	});
 
 	it("suggests what it can when new has no path", async () => {

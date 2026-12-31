@@ -95,7 +95,7 @@ Keep tests few and specific:
 - **Test what's specific to the command.** Don't repeat what the dry-run table and `plan.test.ts` already cover, such as asking before replacing a file. In a table of cases, use one case per rule.
 - **Define only the tests that apply.** Write `if (...) it(...)` rather than `it.runIf()`, and never let a test return early as a pass. Skip a test only for a real platform limit, such as `sh` not existing on Windows.
 - **A test must be able to fail where it runs.** CI runs in UTC, so a test about the local date sets `TZ` itself.
-- **A test must not fail only because the version changed.**
+- **A test must not fail only because the version changed,** or because of your own git settings. The unit tests leave those out. If a test needs some, write them to a file, and set `GIT_CONFIG_GLOBAL` to its path.
 - **Start with something simple.** Before you add a helper or a test tag, check whether a plain test works.
 
 ### Write a browser test

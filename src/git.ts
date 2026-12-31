@@ -2,7 +2,8 @@
 // whether that branch has an upstream, whether a branch exists, whether a
 // file is staged, and which tags there are. For new, init, add github, and
 // add site: whether there's an origin remote. For the question about the
-// repository: the address of that remote. For bartleby retire: the branch,
+// repository: the address of that remote. For the question about the author:
+// the name in your git settings. For bartleby retire: the branch,
 // whether a release branch exists, and whether the final release has a tag.
 // For bartleby add, init, and update: whether git could bring back a file
 // that Bartleby is about to replace. Bartleby only reads git. It never runs a
@@ -80,6 +81,12 @@ export async function readGit(root: string): Promise<GitState | undefined> {
 			return listed.stdout.split("\n");
 		},
 	};
+}
+
+/** The name git puts on your commits in `directory`, or undefined if it isn't set or git isn't installed. */
+export async function gitName(directory: string): Promise<string | undefined> {
+	const name = await git(directory, ["config", "user.name"]);
+	return name.stdout || undefined;
 }
 
 /**
