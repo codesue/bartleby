@@ -78,7 +78,18 @@ Each bullet holds only a link to a page in `docs/`. If there's anything else und
 
 Only the pages under Contents are on the site. `build site` names each page it leaves out, and lists any links to it. If you leave pages out on purpose, you can [ignore the warning](settings.md#ignore-a-warning) for those pages or their directory.
 
-The menu starts with `index.md`, which it calls **Getting started** in every project. The name above the menu goes to the project page.
+The menu starts with `index.md`, which it calls **Getting started**. To choose another name, add a link to `index.md` under Contents:
+
+```md
+### Start
+
+- [Install Lantern](index.md)
+- [Add a feed](guides/feeds.md)
+```
+
+The link also sets the page's place in the menu. To keep the page at the top, above the groups, put its link before the first `###` heading.
+
+The name above the menu goes to the project page.
 
 ## Write a page
 

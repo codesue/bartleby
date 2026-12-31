@@ -1,6 +1,7 @@
 // Turns a project's docs into the parts of their HTML pages. index.md is the
 // first page, and its Contents section lists the others. That section sets which
-// pages are on the site, their order, and their groups.
+// pages are on the site, their names, their order, and their groups. It can list
+// index.md too, to choose its name and place.
 
 import type { Token } from "markdown-it";
 import { linkToPath } from "./link-paths.js";
@@ -84,7 +85,7 @@ function bulletPage(text: Token): DocsLink | undefined {
 function contentsGroups(tokens: Token[]): DocsGroup[] {
 	let group: DocsGroup = { label: "", pages: [] };
 	const groups = [group];
-	const seen = new Set(["index.md"]);
+	const seen = new Set<string>();
 	for (const [i, token] of tokens.entries()) {
 		if (isHeading(token, "h3")) {
 			group = { label: plainText(tokens[i + 1]?.children ?? []), pages: [] };

@@ -49,10 +49,21 @@ export interface Docs {
 	index: string;
 	/** index.md as the reader sees it, such as docs/index.md. */
 	indexShown: string;
-	/** The menu: index.md, then the groups in its Contents section. */
+	/** The menu: the groups in index.md's Contents section, with index.md above them unless it's in one. */
 	groups: DocsGroup[];
 	/** Every page in the contents, in order. */
 	pages: DocsLink[];
+}
+
+/** Puts index.md at the top of the menu, above the groups, unless its Contents section lists it. */
+function addFirstPage(groups: DocsGroup[]): void {
+	const isListed = groups.some(({ pages }) =>
+		pages.some(({ file }) => file === "index.md"),
+	);
+	if (isListed) return;
+	const first: DocsLink = { file: "index.md", title: "Getting started" };
+	if (groups[0]?.label === "") groups[0].pages.unshift(first);
+	else groups.unshift({ label: "", pages: [first] });
 }
 
 /** An error for each page with the same address as an earlier one, such as guides/index.md after guides.md. */
@@ -96,10 +107,7 @@ export async function readDocs(
 	if (index === undefined)
 		return { docs: undefined, problems: [errors.noDocsIndex(shown)] };
 	const { groups, otherLines } = docsContents(index);
-	const start: DocsLink = { file: "index.md", title: "Getting started" };
-	// The first page starts the contents, above the groups.
-	if (groups[0]?.label === "") groups[0].pages.unshift(start);
-	else groups.unshift({ label: "", pages: [start] });
+	addFirstPage(groups);
 	const pages = groups.flatMap((group) => group.pages);
 	const problems = [
 		...otherLines.map((line) => errors.notOnlyLink(shown, line)),

@@ -237,7 +237,7 @@ lantern --quiet
 	it("lists index.md, then the pages under Contents, in its menu", async () => {
 		const dir = await project({
 			"docs/index.md":
-				"# Get started with Lantern\n\n## Steps\n\n- [Feeds](guides/feeds.md)\n\n## Contents\n\n- [Install](install.md)\n\n<!-- More soon. -->\n\n### Reference\n\n- [Start](index.md)\n- [`Commands`](commands.md)\n\n## More\n\nThat's all.\n",
+				"# Get started with Lantern\n\n## Steps\n\n- [Feeds](guides/feeds.md)\n\n## Contents\n\n- [Install](install.md)\n\n<!-- More soon. -->\n\n### Reference\n\n- [`Commands`](commands.md)\n\n## More\n\nThat's all.\n",
 		});
 		const result = await cli(["build", "site"], { cwd: dir });
 		expect(result.code).toBe(0);
@@ -269,6 +269,41 @@ lantern --quiet
 		expect(await read("install/index.html")).toContain(
 			"<span>Previous</span> Getting started</a>",
 		);
+	});
+
+	it("gives index.md the name and place of its link under Contents", async () => {
+		const dir = await project({
+			"docs/index.md":
+				"# Get started with Lantern\n\nLight it.\n\n## Contents\n\n### Start\n\n- [Add a feed](guides/feeds.md)\n- [Install *Lantern*](index.md)\n- [Again](index.md)\n\n### Reference\n\n- [Commands](commands.md)\n",
+		});
+		const result = await cli(["build", "site"], { cwd: dir });
+		expect(result.code).toBe(0);
+		const read = (page: string) =>
+			readFile(path.join(dir, "_site", page), "utf8");
+
+		const first = await read("docs/index.html");
+		const [, nav = ""] = first.split(/<\/?nav\b/);
+		const menu = [...nav.matchAll(/<h2>([^<]*)|<li><a [^>]*>([^<]*)/g)];
+		expect(menu.map(([, heading, title]) => heading ?? title)).toEqual([
+			"Start",
+			"Add a feed",
+			"Install Lantern",
+			"Reference",
+			"Commands",
+		]);
+		expect(nav).toContain('<a href="./" aria-current="page">Install Lantern<');
+		expect(first).toContain("<title>Get started with Lantern</title>");
+		expect(first).toContain("<span>Previous</span> Add a feed</a>");
+		expect(first).toContain("<span>Next</span> Commands</a>");
+		expect(await read("docs/commands/index.html")).toContain(
+			"<span>Previous</span> Install Lantern</a>",
+		);
+		expect(JSON.parse(await read("_bartleby/search.json"))).toContainEqual({
+			page: "Install Lantern",
+			heading: "",
+			url: "../docs/",
+			text: "Light it.",
+		});
 	});
 
 	it("leaves out comments and sections with nothing else in them, and reports the sections", async () => {

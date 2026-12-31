@@ -175,8 +175,12 @@
 	display: none;
 }
 
+.docs-group + .docs-group {
+	margin-block-start: var(--space-5);
+}
+
 .docs-contents h2 {
-	margin-block: var(--space-5) var(--space-1);
+	margin-block: 0 var(--space-1);
 	font-family: var(--font-body);
 	font-size: inherit;
 	line-height: inherit;
