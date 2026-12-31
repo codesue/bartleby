@@ -65,14 +65,17 @@ function findSection(
 	return sections(changelog).find(({ title }) => matches(title));
 }
 
-/** The section's text, without blank lines around it. Empty if it holds only comments. */
+/** The section's text, without blank lines around it. Empty if it holds only comments and ### headings. */
 function sectionText(changelog: Changelog, section: Section): string {
 	const text = changelog.lines
 		.slice(section.heading + 1, section.end)
 		.join("\n")
 		.trim();
-	const withoutComments = text.replace(/<!--[\s\S]*?-->/g, "").trim();
-	return withoutComments ? text : "";
+	const written = text
+		.replace(/<!--[\s\S]*?-->/g, "")
+		.replace(/^#{3,6}(\s.*)?$/gm, "")
+		.trim();
+	return written ? text : "";
 }
 
 const isUnreleased = (title: string) => title.toLowerCase() === "unreleased";

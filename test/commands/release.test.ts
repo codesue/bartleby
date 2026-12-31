@@ -489,6 +489,17 @@ describe("bartleby release", () => {
 		},
 	);
 
+	it("stops when Unreleased has only empty ### headings", async () => {
+		const { cwd } = await project({
+			"package.json": packageJson({}),
+			"CHANGELOG.md":
+				"# Changelog\n\n## Unreleased\n\n### Added\n\n### Fixed\n",
+		});
+		const result = await cli(["release", "0.1.0"], { cwd });
+		expect(result.code).toBe(1);
+		expect(result.stderr).toContain("Unreleased");
+	});
+
 	it("for a release candidate, starts the release branch, writes release notes marked as a candidate's, and leaves Unreleased in place", async () => {
 		const { cwd, read } = await project({ "package.json": packageJson({}) });
 		const result = await cli(["release", "0.1.0-rc.0"], { cwd });
