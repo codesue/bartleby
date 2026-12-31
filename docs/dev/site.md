@@ -97,6 +97,8 @@ On a narrow window, the menu is a card over the page. It's a popover, which the 
 
 On a wide window, **On this page** lists the page's `##` headings to the right of the text. A page with only one doesn't have the list. We leave out `###` headings to keep it short, and nothing marks the section you're in, so the list needs no script. On a narrow window, there's no room for it.
 
+On a wide window, a link to a heading stops with the heading where the title was, in line with the lists on both sides. On a narrow window, it stops just below the header.
+
 The docs leave out a comment on its own, and a section with nothing in it but comments, as the project page does. `build site` and `bartleby check` name the same sections, because both get them from `parseDocsPage`.
 
 ### Search

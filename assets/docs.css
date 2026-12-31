@@ -272,8 +272,9 @@
 	flex: 1;
 }
 
+/* A link to a heading stops with it where the title was, in line with the lists beside it. */
 .docs-article :is(h1, h2, h3, h4) {
-	scroll-margin-block-start: var(--space-5);
+	scroll-margin-block-start: var(--docs-top);
 }
 
 /* A docs page has more headings than a project page, so they're a size smaller. */
@@ -435,6 +436,11 @@
 
 	.docs-here {
 		display: none;
+	}
+
+	/* There's no list beside the text, so a heading stops just below the header. */
+	.docs-article :is(h1, h2, h3, h4) {
+		scroll-margin-block-start: var(--space-5);
 	}
 
 	/*
