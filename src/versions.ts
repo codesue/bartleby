@@ -116,8 +116,8 @@ export interface VersionFiles {
 	files: VersionFile[];
 	/** The version they share. */
 	current: Version;
-	/** True when pyproject.toml gets its version from a git tag. */
-	versionFromTag: boolean;
+	/** Where pyproject.toml gets its version, if it doesn't have one itself. */
+	dynamicVersion?: DynamicVersion;
 	/** package.json's contents, if the project has one, for its name and publish settings. */
 	packageJson?: Record<string, unknown>;
 	/** pyproject.toml's [project] table, if it has one, for the package's name. */
@@ -224,19 +224,49 @@ function pyprojectVersion(text: string): string | undefined {
 	}
 }
 
-/** pyproject.toml, if its [project] table has a version rather than getting it from a tag. */
+/** Where a pyproject.toml with dynamic = ["version"] gets its version. */
+export interface DynamicVersion {
+	/** The file or Python name with the version, such as src/demo/about.py or demo.__version__. Undefined for a git tag. */
+	source?: string;
+}
+
+/** A value inside nested tables, such as tool.hatch.version.path. Undefined if it isn't there. */
+function valueAt(data: unknown, keys: string[]): unknown {
+	let value = data;
+	for (const key of keys) {
+		if (typeof value !== "object" || value === null) return undefined;
+		value = (value as Record<string, unknown>)[key];
+	}
+	return value;
+}
+
+/** Where Hatch, PDM, and setuptools keep the setting for a version in a file. */
+const VERSION_SOURCES = [
+	["tool", "hatch", "version", "path"],
+	["tool", "pdm", "version", "path"],
+	["tool", "setuptools", "dynamic", "version", "attr"],
+	["tool", "setuptools", "dynamic", "version", "file"],
+];
+
+/** Where pyproject.toml gets its version, or undefined if it isn't dynamic. */
+function dynamicVersion({ data, text }: Source): DynamicVersion | undefined {
+	const dynamic = projectTable({ data, text })?.dynamic;
+	if (!Array.isArray(dynamic) || !dynamic.includes("version")) return undefined;
+	const sources = VERSION_SOURCES.flatMap((keys) => valueAt(data, keys));
+	return { source: sources.map(versionText).find(Boolean) };
+}
+
+/** pyproject.toml, if its [project] table has a version rather than getting it from somewhere else. */
 function pypiFiles(pyproject: Source | undefined): {
 	files: VersionFile[];
-	versionFromTag: boolean;
+	dynamicVersion?: DynamicVersion;
 } {
-	const project = projectTable(pyproject);
-	const versionFromTag =
-		Array.isArray(project?.dynamic) && project.dynamic.includes("version");
-	const written = versionText(project?.version);
-	if (!pyproject || written === undefined) return { files: [], versionFromTag };
+	if (!pyproject) return { files: [] };
+	const written = versionText(projectTable(pyproject)?.version);
+	if (written === undefined)
+		return { files: [], dynamicVersion: dynamicVersion(pyproject) };
 	const { text } = pyproject;
 	return {
-		versionFromTag: false,
 		files: [
 			{
 				file: "pyproject.toml",
@@ -308,7 +338,7 @@ export async function readVersionFiles(
 	return {
 		files,
 		current: first.version,
-		versionFromTag: pypi.versionFromTag,
+		dynamicVersion: pypi.dynamicVersion,
 		packageJson: manifest?.data,
 		pyproject: projectTable(pyproject),
 	};

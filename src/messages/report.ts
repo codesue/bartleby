@@ -82,6 +82,9 @@ export const report = {
 		/** pyproject.toml declares dynamic = ["version"]. */
 		versionFromTag: (tag: string) =>
 			`Would leave pyproject.toml as it is (its version comes from the git tag ${tag})`,
+		/** `source` is a file or a Python name, such as src/demo/about.py or demo.__version__. */
+		versionFromFile: (source: string, version: string) =>
+			`Would leave pyproject.toml as it is. Its version comes from ${source}, so you'd set ${version} there by hand.`,
 		/** Neither --install-globally nor install_globally is set, for the npm package `name`. */
 		assumesNotGlobal: (name: string) =>
 			`The release notes would use npm install for ${name}. If people should install it globally, pass --install-globally.`,
@@ -112,6 +115,8 @@ export const report = {
 			`Left ${file} as it is (it runs Bartleby ${runs}, not a range such as ${range})`,
 		versionFromTag: (tag: string) =>
 			`Left pyproject.toml as it is (its version comes from the git tag ${tag})`,
+		versionFromFile: (source: string, version: string) =>
+			`Left pyproject.toml as it is. Its version comes from ${source}, so set ${version} there by hand, and add that file to the commit.`,
 		/** The release can't run again, so this shows what to change by hand. */
 		assumesNotGlobal: (name: string) =>
 			`The release notes use npm install for ${name}. If people should install it globally, set install_globally = true in bartleby.toml, and add -g to the command in the release notes.`,

@@ -463,6 +463,32 @@ describe("bartleby release", () => {
 		expect(await read("bartleby.toml")).toContain('version = "0.1.0"');
 	});
 
+	it.each([
+		["[tool.hatch.version]\npath = 'src/about.py'\n", "src/about.py"],
+		["[tool.pdm.version]\nsource = 'file'\npath = 'demo.py'\n", "demo.py"],
+		[
+			"[tool.setuptools.dynamic]\nversion = {attr = 'demo.__version__'}\n",
+			"demo.__version__",
+		],
+		["[tool.setuptools.dynamic]\nversion = {file = ['VERSION']}\n", "VERSION"],
+	])(
+		"reports where to set a version that pyproject.toml gets from a file, as in %j",
+		async (table, source) => {
+			const { cwd } = await project({
+				"pyproject.toml": `[project]\nname = "demo"\ndynamic = ["version"]\n\n${table}`,
+				"bartleby.toml": 'version = "0.1.0-dev.0"\n',
+			});
+			const dryRun = await cli(["release", "0.1.0-rc.0", "--dry-run"], { cwd });
+			expect(dryRun.stdout).toContain(
+				`Would leave pyproject.toml as it is. Its version comes from ${source}, so you'd set 0.1.0rc0 there by hand.\n`,
+			);
+			const result = await cli(["release", "0.1.0-rc.0"], { cwd });
+			expect(result.stdout).toContain(
+				`Left pyproject.toml as it is. Its version comes from ${source}, so set 0.1.0rc0 there by hand, and add that file to the commit.\n`,
+			);
+		},
+	);
+
 	it("for a release candidate, starts the release branch, writes release notes marked as a candidate's, and leaves Unreleased in place", async () => {
 		const { cwd, read } = await project({ "package.json": packageJson({}) });
 		const result = await cli(["release", "0.1.0-rc.0"], { cwd });

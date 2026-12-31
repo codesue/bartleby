@@ -51,7 +51,12 @@ import {
 import { shellQuote } from "../shell.js";
 import { planSteps, printSteps, type Step } from "../steps.js";
 import { render } from "../templates.js";
-import { readVersionFiles, type VersionFiles, writtenIn } from "../versions.js";
+import {
+	type DynamicVersion,
+	readVersionFiles,
+	type VersionFiles,
+	writtenIn,
+} from "../versions.js";
 import { type Publisher, publishers } from "../workflows.js";
 
 const OTHER = "other";
@@ -655,16 +660,21 @@ function planVersion(
 	}
 }
 
-/** Reports when a tag sets the version in pyproject.toml, and when the release notes assume npm install. */
+/** Reports when pyproject.toml gets its version from somewhere else, and when the release notes assume npm install. */
 function reportAssumptions(
 	version: Version,
-	versionFromTag: boolean,
+	dynamicVersion: DynamicVersion | undefined,
 	assumedFor: string | undefined,
 	dryRun: boolean,
 	ctx: Context,
 ): void {
 	const messages = dryRun ? report.dryRun : report.done;
-	if (versionFromTag) {
+	if (dynamicVersion?.source !== undefined) {
+		const written = formatPypiVersion(version);
+		ctx.stdout.write(
+			`${messages.versionFromFile(dynamicVersion.source, written)}\n`,
+		);
+	} else if (dynamicVersion) {
 		const tag = `v${formatVersion(version)}`;
 		ctx.stdout.write(`${messages.versionFromTag(tag)}\n`);
 	}
@@ -692,7 +702,7 @@ export async function release(
 	const retired = textSetting(config, "retired_on");
 	if (retired !== undefined) throw errors.releaseRetired(CONFIG_FILE, retired);
 	const versionFiles = await readVersionFiles(root, config);
-	const { current, versionFromTag } = versionFiles;
+	const { current, dynamicVersion } = versionFiles;
 	const registries = await projectRegistries(config, root);
 	const packageName = packageWithCommand(versionFiles, registries);
 	if (options.installGlobally && packageName === undefined)
@@ -761,6 +771,6 @@ export async function release(
 	const dryRun = options.dryRun ?? false;
 	if (notes)
 		warnLinks(notes.links, plan.display(notes.file), "release", dryRun, ctx);
-	reportAssumptions(version, versionFromTag, install.assumedFor, dryRun, ctx);
+	reportAssumptions(version, dynamicVersion, install.assumedFor, dryRun, ctx);
 	if (!dryRun) printSteps(next, ctx);
 }
