@@ -185,6 +185,25 @@ describe("serve", () => {
 		if (body !== undefined) expect(text).toBe(body);
 	});
 
+	it.each([
+		["bytes=0-1", 206, "bytes 0-1/5", "by"],
+		["bytes=3-", 206, "bytes 3-4/5", "es"],
+		["bytes=2-99", 206, "bytes 2-4/5", "tes"],
+		["bytes=-2", 206, "bytes 3-4/5", "es"],
+		["bytes=9-", 200, null, "bytes"],
+		["lines=1-2", 200, null, "bytes"],
+	])(
+		"answers a request for %s, so Safari can play a video",
+		async (range, status, part, body) => {
+			const response = await fetch(`${await site(files)}data.bin`, {
+				headers: { Range: range },
+			});
+			expect(response.status).toBe(status);
+			expect(response.headers.get("content-range")).toBe(part);
+			expect(await response.text()).toBe(body);
+		},
+	);
+
 	it.each(["gone", "docs/instal/", "docs/guides/gone/page.html?a=b", "%"])(
 		"answers /lantern/%s with 404.html, as GitHub Pages does",
 		async (address) => {
