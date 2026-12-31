@@ -1,5 +1,5 @@
-// Directories git should ignore. Bartleby keeps drafts in .bartleby/drafts/,
-// and .bartleby/ holds a .gitignore that ignores everything in it, so a
+// Directories git should ignore. Bartleby keeps drafts and saved steps in
+// .bartleby/, which holds a .gitignore that ignores everything in it, so a
 // project's own .gitignore needs no line for it. `build site` writes the page
 // to _site/, which each project's .gitignore covers.
 import path from "node:path";
@@ -12,7 +12,10 @@ export const BARTLEBY_DIRECTORY = ".bartleby/";
 /** Where Bartleby writes drafts, such as posts and release notes. */
 export const DRAFTS_DIRECTORY = ".bartleby/drafts/";
 
-/** Where the files about retiring a project go. */
+/** Where Bartleby saves the steps that are left after a command. */
+export const NEXT_STEPS_DIRECTORY = ".bartleby/next-steps/";
+
+/** Where the drafts about retiring a project go. */
 export const FAREWELL_DIRECTORY = `${DRAFTS_DIRECTORY}farewell/`;
 
 /** Where `bartleby build site` writes the page. It's build output, so git ignores it. */
@@ -69,7 +72,7 @@ export async function planSiteIgnore(plan: Plan, root: string): Promise<void> {
 }
 
 /**
- * Plans writing .bartleby/.gitignore in `root`, so git ignores the drafts.
+ * Plans writing .bartleby/.gitignore in `root`, so git ignores what's in there.
  * A .gitignore already there is left as it is.
  */
 export async function planBartlebyIgnore(

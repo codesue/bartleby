@@ -135,7 +135,7 @@ bartleby release 0.1.0
 
 `bartleby release` sets the version, moves what's under Unreleased under 0.1.0, and writes the notes to `.bartleby/drafts/0.1.0/release-notes.md`. Check the notes.
 
-`bartleby release` also prints the commands to commit, tag, push, and publish, and the ones that bring the release into main. It saves them next to the notes, in `next-steps.md`, and doesn't run them for you.
+`bartleby release` also prints the commands to commit, tag, push, and publish, and the ones that bring the release into main. It saves them in `.bartleby/next-steps/0.1.0.md`, and doesn't run them for you.
 
 Pushing the tag starts the Publish workflow, which stages the release on npm. If the workflow can't run, stage the release by hand with `npm stage publish`, then approve it as in [Publish](#publish).
 

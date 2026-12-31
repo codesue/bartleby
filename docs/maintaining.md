@@ -77,13 +77,19 @@ When you haven't touched a project in months, find out where you left off:
 
 3. Read what's under Unreleased in `CHANGELOG.md`. Those changes aren't in a release yet.
 
-4. If you might have stopped in the middle of a release, look for the steps that Bartleby saved:
+4. If you might have stopped in the middle of something, look for the steps that Bartleby saved:
 
    ```sh
-   ls .bartleby/drafts/*/next-steps.md
+   ls .bartleby/next-steps/
    ```
 
-   Open the one for the latest version, and check that you ran every command in it. Git ignores these files, so they're only on the computer where you ran `bartleby release`.
+   The steps for a release are in a file for its version, such as `0.2.0.md`. The ones for setting up the project are in `setup.md`. Git ignores these files, so they're only on the computer where you ran Bartleby. To read one, run:
+
+   ```sh
+   cat .bartleby/next-steps/FILE
+   ```
+
+   Replace `FILE` with the file's name, then check that you did every step.
 
 5. [Update to the newest version of Bartleby](#update-to-a-new-version-of-bartleby).
 

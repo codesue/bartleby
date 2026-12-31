@@ -85,8 +85,7 @@ describe("bartleby retire", () => {
 				"Updated site/index.md (adds the retirement notice)",
 				"Updated CHANGELOG.md (adds a Retired section)",
 				"Updated bartleby.toml (saves retired_on and final_release)",
-				"Wrote .bartleby/drafts/farewell/next-steps.md",
-				"Wrote .bartleby/.gitignore",
+				"Wrote .bartleby/next-steps/retire.md",
 				"",
 				"Next, commit the notice on main and push it:",
 				"  git add README.md site/index.md CHANGELOG.md bartleby.toml",
@@ -107,14 +106,14 @@ describe("bartleby retire", () => {
 				"  bartleby draft microblog farewell",
 				"  bartleby draft newsletter farewell",
 				"",
-				"These steps are also in .bartleby/drafts/farewell/next-steps.md, in case you want to finish later.",
+				"These steps are also in .bartleby/next-steps/retire.md, in case you want to finish later.",
 				"",
 			].join("\n"),
 			stderr: "",
 		});
-		expect(
-			await read(cwd, ".bartleby/drafts/farewell/next-steps.md"),
-		).toContain("\n```sh\ngh workflow run pages.yml --ref main\n```\n");
+		expect(await read(cwd, ".bartleby/next-steps/retire.md")).toContain(
+			"\n```sh\ngh workflow run pages.yml --ref main\n```\n",
+		);
 
 		expect(await read(cwd, "README.md")).toMatch(
 			/^# Demo\n\nDoes a thing\.\n\n> \[!IMPORTANT\]\n> \*\*Retired\.\*\* (.+)\n\nIt does the thing for you\.\n/,

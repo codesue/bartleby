@@ -21,7 +21,7 @@ const CHANGELOG = [
 ].join("\n");
 
 const NOTES = ".bartleby/drafts/0.1.0/release-notes.md";
-const STEPS = ".bartleby/drafts/0.1.0/next-steps.md";
+const STEPS = ".bartleby/next-steps/0.1.0.md";
 
 /** A project with these files, a changelog with something under Unreleased, and .bartleby/.gitignore. */
 async function project(files: Record<string, string>) {
@@ -164,7 +164,7 @@ describe("bartleby release", () => {
 		);
 	});
 
-	it("saves the steps it prints in next-steps.md, replacing those from an earlier run", async () => {
+	it("saves the steps it prints, replacing those from an earlier run", async () => {
 		const { cwd, read } = await project({
 			"package.json": packageJson({}),
 			".github/workflows/publish.yml": "      - run: npm stage publish\n",
@@ -176,7 +176,7 @@ describe("bartleby release", () => {
 		);
 		const steps = await read(STEPS);
 		expect(steps).toMatch(
-			/^# Next steps for 0\.1\.0\n\n`bartleby release` printed these steps\./,
+			/^# Next steps for 0\.1\.0\n\nThese steps are from `bartleby release`\./,
 		);
 		// Every command and paragraph that was printed, apart from where they're saved.
 		const printed = result.stdout
@@ -516,7 +516,7 @@ describe("bartleby release", () => {
 		const { cwd, read } = await project({ "package.json": packageJson({}) });
 		const result = await cli(["release", "0.1.0-rc.0"], { cwd });
 		const notes = ".bartleby/drafts/0.1.0-rc.0/release-notes.md";
-		const steps = ".bartleby/drafts/0.1.0-rc.0/next-steps.md";
+		const steps = ".bartleby/next-steps/0.1.0-rc.0.md";
 		expect(result.stdout).toBe(
 			[
 				"Updated package.json (sets version to 0.1.0-rc.0)",

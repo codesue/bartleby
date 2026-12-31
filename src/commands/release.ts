@@ -686,8 +686,8 @@ function reportAssumptions(
  * Sets the version in the version files. For a release candidate it also
  * drafts release notes from what's under Unreleased, and for a release it
  * moves that under the new version in CHANGELOG.md. Then it prints the
- * steps that commit, push, and publish the version, and saves them beside the
- * release notes. A dev version has no notes, and its steps are only printed.
+ * steps that commit, push, and publish the version, and saves them in
+ * .bartleby/next-steps/. A dev version's steps are only printed.
  *
  * When neither --install-globally nor bartleby.toml sets how to install an npm
  * package with a command, the notes use npm install, and Bartleby reports that.
@@ -759,7 +759,7 @@ export async function release(
 	};
 	const next = nextSteps(released, workflows);
 	if (notes) {
-		const saved = await planSteps(plan, path.dirname(notes.file), {
+		const saved = await planSteps(plan, root, formatVersion(version), {
 			title: `Next steps for ${formatVersion(version)}`,
 			command: "bartleby release",
 			steps: next,

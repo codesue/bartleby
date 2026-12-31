@@ -98,29 +98,37 @@ async function movedSteps(
 }
 
 /**
- * After a command writes the page: how to publish the site at `address`, and
- * how to lock the actions in the workflows if the project is on GitHub.
- * Deleting the workflow comes before locking it. `config` has the settings from
- * before the command.
+ * After a command writes the page: how to delete the Pages workflow if the site
+ * at `address` might be on another host, then how to lock the actions in the
+ * workflows if the project is on GitHub.
  */
-export async function publishSteps(
-	config: ProjectConfig,
+export async function workflowSteps(
 	address: string,
 	isOnGithub: boolean,
 	outcomes: Outcome[],
 	root: string,
 ): Promise<(Step | undefined)[]> {
 	const steps: (Step | undefined)[] = [];
-	const isNew = wroteNewWorkflow(outcomes, root);
-	const onPages = isPagesAddress(address);
-	if (isNew && !onPages) steps.push(report.otherHost(PAGES_WORKFLOW));
+	if (wroteNewWorkflow(outcomes, root) && !isPagesAddress(address))
+		steps.push(report.otherHost(PAGES_WORKFLOW));
 	if (isOnGithub) steps.push(await lockStep(outcomes, root));
-	if (isNew) {
-		steps.push(report.pagesNext(onPages, customDomain(address)));
-		return steps;
-	}
-	if (onPages || !addressChanged(config, address)) return steps;
-	if (await exists(path.join(root, PAGES_WORKFLOW)))
-		steps.push(...(await movedSteps(address, root)));
 	return steps;
+}
+
+/**
+ * After workflowSteps: how to publish the site at `address`. `config` has the
+ * settings from before the command.
+ */
+export async function publishSteps(
+	config: ProjectConfig,
+	address: string,
+	outcomes: Outcome[],
+	root: string,
+): Promise<(Step | undefined)[]> {
+	const onPages = isPagesAddress(address);
+	if (wroteNewWorkflow(outcomes, root))
+		return [report.pagesNext(onPages, customDomain(address))];
+	if (onPages || !addressChanged(config, address)) return [];
+	if (!(await exists(path.join(root, PAGES_WORKFLOW)))) return [];
+	return movedSteps(address, root);
 }

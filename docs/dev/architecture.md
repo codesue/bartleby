@@ -18,7 +18,7 @@ A plan knows four kinds of file:
 - `write`: an ordinary file. Bartleby asks before replacing one that differs. If part of the file can change without anyone editing it, such as an action's version, pass a function that keeps that part.
 - `update`: `bartleby.toml`. It records the answers you gave, so it changes without asking.
 - `addLine`: a file that gains one line, such as `_site/` in `.gitignore`.
-- `edit`: a targeted change that `bartleby release` or `bartleby retire` makes, such as the version in `package.json` or the notice in `README.md`. It's also for `next-steps.md`, which only Bartleby writes.
+- `edit`: a targeted change that `bartleby release` or `bartleby retire` makes, such as the version in `package.json` or the notice in `README.md`. It's also for the steps in `.bartleby/next-steps/`, which only Bartleby writes.
 
 The last three change without asking, and the report lists what changed.
 
@@ -46,7 +46,9 @@ An error Bartleby expects is a `BartlebyError` with three parts: what happened, 
 
 ## Next steps
 
-A command ends with a list of steps, such as the commands that create a repository. Each one is a `Step` from `src/steps.ts`: a sentence, then the commands to run or a page to open. `printSteps` prints them. `release` and `retire` also call `planSteps`, which adds `next-steps.md` to the plan, so they work out their steps before Bartleby writes anything.
+A command ends with a list of steps, such as the commands that create a repository. Each one is a `Step` from `src/steps.ts`: a sentence, then what goes below it, such as the commands to run or a page to open. `printSteps` prints them.
+
+Some commands [save their steps too](cli.md#next-steps). `release` and `retire` call `planSteps`, which adds the file to the plan, so they work out their steps before Bartleby writes anything. `new` and `init` call `finishSetup`, which prints the steps and saves them, after they write the project's files.
 
 ## Templates
 

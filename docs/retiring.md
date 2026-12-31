@@ -45,7 +45,7 @@ Run the commands that Bartleby printed, in order:
 3. If the project is on npm, deprecate the package, so npm shows a message to anyone who installs it. If it's on PyPI, archive the project there.
 4. When the page shows the notice, archive the repository. It becomes read-only, and people can still read and download the code.
 
-If you want to finish later, the steps are also in `.bartleby/drafts/farewell/next-steps.md`.
+If you want to finish later, the steps are also in `.bartleby/next-steps/retire.md`.
 
 ## Write a farewell
 

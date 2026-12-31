@@ -218,7 +218,7 @@ const commands: Record<string, Case> = {
 		args: ["release", "0.1.0"],
 		existing: {
 			...releasable,
-			".bartleby/drafts/0.1.0/next-steps.md": "Old.\n",
+			".bartleby/next-steps/0.1.0.md": "Old.\n",
 		},
 	},
 	"release of a dev version": {

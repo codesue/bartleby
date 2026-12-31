@@ -519,7 +519,9 @@ void (async () => {
 			written = (value) => JSON.stringify(value).slice(1, -1);
 		return {
 			name: written(project.name),
+			path: shellQuote(project.name),
 			tagline: written(project.tagline),
+			description: shellQuote(project.tagline),
 			initial: written(project.initial),
 			accent: written(project.accent.setting),
 			year: new Date().getFullYear(),

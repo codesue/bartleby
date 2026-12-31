@@ -99,7 +99,7 @@ As you work, list each change in `CHANGELOG.md`. When you're ready, `bartleby re
 Updated bartleby.toml (sets version to 0.2.0)
 Updated CHANGELOG.md (moves Unreleased under 0.2.0)
 Wrote .bartleby/drafts/0.2.0/release-notes.md
-Wrote .bartleby/drafts/0.2.0/next-steps.md
+Wrote .bartleby/next-steps/0.2.0.md
 
 Next, check .bartleby/drafts/0.2.0/release-notes.md, then run:
   git switch -c release/0.2

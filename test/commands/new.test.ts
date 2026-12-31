@@ -10,6 +10,7 @@ import {
 	stepOrder,
 	tempDir,
 } from "../helpers.js";
+import { markdownProblems } from "../markdown.js";
 
 const flags = [
 	"--name",
@@ -49,75 +50,39 @@ const FILES = [
 	".github/SECURITY.md",
 ];
 
+const STEPS = ".bartleby/next-steps/setup.md";
+
 describe("bartleby new", () => {
 	it("makes a directory with every file, .gitignore, and bartleby.toml", async () => {
 		const dir = await tempDir();
 		const result = await cli(["new", "demo", ...flags], { cwd: dir });
 		expect(result.code).toBe(0);
 		expect(result.stderr).toBe("");
-		expect(result.stdout).toBe(
+		expect(result.stdout.split("\n\nThen create the repository")[0]).toBe(
 			[
 				...FILES.map((file) => `Wrote demo/${file}`),
 				"Wrote demo/.gitignore",
 				"Wrote demo/bartleby.toml (saves name, tagline, summary, author, author_website, repository, site_url, initial, accent, docs_directory, registries, and version)",
+				`Wrote demo/${STEPS}`,
+				"Wrote demo/.bartleby/.gitignore",
 				"",
 				"Next, start a git repository and commit the new files:",
 				"  cd demo",
 				"  git init -b main",
 				"  git add .",
 				'  git commit -m "chore: start the project"',
-				"",
-				"Then create the repository on GitHub with the gh CLI, and push to it. To make it public, use --public instead of --private:",
-				"  gh repo create codesue/demo --private --source . --push",
-				"  gh repo edit codesue/demo --description 'Does a thing.' --homepage https://suzenfylke.com/demo/",
-				"",
-				"If the repository is on GitHub already, run these instead of gh repo create:",
-				"  git remote add origin https://github.com/codesue/demo.git",
-				"  git push -u origin main",
-				"",
-				"If the site won't be on GitHub Pages, delete .github/workflows/pages.yml. To publish the site on another host:",
-				"  https://github.com/codesue/bartleby/blob/main/docs/dev/other-hosts.md",
-				"",
-				"After you commit the workflows, lock each action in them to an exact version:",
-				"  gh extension install github/gh-actions-lock",
-				"  gh actions-lock",
-				"  git add .github/workflows",
-				'  git commit -m "chore: lock the actions"',
-				"",
-				"To learn more about locking actions:",
-				"  https://codesue.github.io/bartleby/docs/locking-actions/",
-				"",
-				"If the site will be on GitHub Pages, change these in the repository's Settings before you publish it:",
-				"  Under Pages, set Source to GitHub Actions.",
-				"  Under Environments, open github-pages and add a deployment tag rule for v*, so a version tag can publish the page.",
-				"  In github-pages, also add a branch rule for release/*, so you can republish the page from a release branch.",
-				"",
-				"To change them with the gh CLI instead:",
-				"  https://codesue.github.io/bartleby/docs/github-pages/",
-				"",
-				"After the repository is public, turn on private vulnerability reporting, so people can use the form that .github/SECURITY.md links to:",
-				"  gh api -X PUT repos/codesue/demo/private-vulnerability-reporting",
-				"",
-				"Before you publish the docs, write the first page in docs/index.md. Describe how to install Demo and try it, then list your other pages under Contents.",
-				"",
-				"To learn more about writing docs:",
-				"  https://codesue.github.io/bartleby/docs/docs-site/",
-				"",
-				"To link to the docs from the project page, add a Docs section to site/index.md, or remove the comment marks around the one that's there:",
-				"  ## Docs",
-				"",
-				"  - [Getting started](../docs/index.md): Install it and try it.",
-				"",
-				"To preview the page and docs locally, run:",
-				"  bartleby build site",
-				"  bartleby preview site",
-				"",
 			].join("\n"),
 		);
 
 		const demo = path.join(dir, "demo");
 		expect([...(await snapshotTree(demo)).keys()].sort()).toEqual(
-			[...FILES, ".gitignore", "bartleby.toml"].sort(),
+			[
+				...FILES,
+				".gitignore",
+				"bartleby.toml",
+				STEPS,
+				".bartleby/.gitignore",
+			].sort(),
 		);
 		expect(parse(await read(demo, "bartleby.toml"))).toEqual({
 			name: "Demo",
@@ -143,7 +108,122 @@ describe("bartleby new", () => {
 		);
 	});
 
-	it("with registries, writes the publish workflow and prints how to set it up", async () => {
+	it("prints every step and saves it in setup.md, in the order to do them", async () => {
+		const dir = await tempDir();
+		const args = ["new", "demo", ...flags, "--registries", "npm"];
+		const { stdout } = await cli(args, { cwd: dir });
+		const steps = await read(path.join(dir, "demo"), STEPS);
+		expect(steps).toBe(
+			`# Next steps for this project
+
+These steps are from \`bartleby new\`. Bartleby doesn't run them, or keep track of the ones you've done.
+
+Next, start a git repository and commit the new files:
+
+\`\`\`sh
+cd demo
+git init -b main
+git add .
+git commit -m "chore: start the project"
+\`\`\`
+
+Then create the repository on GitHub with the gh CLI, and push to it. To make it public, use --public instead of --private:
+
+\`\`\`sh
+gh repo create codesue/demo --private --source . --push
+gh repo edit codesue/demo --description 'Does a thing.' --homepage https://suzenfylke.com/demo/
+\`\`\`
+
+If the repository is on GitHub already, run these instead of gh repo create:
+
+\`\`\`sh
+git remote add origin https://github.com/codesue/demo.git
+git push -u origin main
+\`\`\`
+
+If the site won't be on GitHub Pages, delete .github/workflows/pages.yml. To publish the site on another host:
+
+<https://github.com/codesue/bartleby/blob/main/docs/dev/other-hosts.md>
+
+After you commit the workflows, lock each action in them to an exact version:
+
+\`\`\`sh
+gh extension install github/gh-actions-lock
+gh actions-lock
+git add .github/workflows
+git commit -m "chore: lock the actions"
+\`\`\`
+
+To learn more about locking actions:
+
+<https://codesue.github.io/bartleby/docs/locking-actions/>
+
+Before you publish the docs, write the first page in docs/index.md. Describe how to install Demo and try it, then list your other pages under Contents.
+
+To learn more about writing docs:
+
+<https://codesue.github.io/bartleby/docs/docs-site/>
+
+To link to the docs from the project page, add a Docs section to site/index.md, or remove the comment marks around the one that's there:
+
+\`\`\`md
+## Docs
+
+- [Getting started](../docs/index.md): Install it and try it.
+\`\`\`
+
+To preview the page and docs locally, run:
+
+\`\`\`sh
+bartleby build site
+bartleby preview site
+\`\`\`
+
+If the site will be on GitHub Pages, change these in the repository's Settings before you publish it:
+
+- Under Pages, set Source to GitHub Actions.
+- Under Environments, open github-pages and add a deployment tag rule for v*, so a version tag can publish the page.
+- In github-pages, also add a branch rule for release/*, so you can republish the page from a release branch.
+
+To change them with the gh CLI instead:
+
+<https://codesue.github.io/bartleby/docs/github-pages/>
+
+Before the first release, make a package.json with the same version as bartleby.toml, and commit it with package-lock.json. The publish workflow needs both:
+
+\`\`\`sh
+npm init --init-version 0.1.0-dev.0
+npm install --package-lock-only
+git add package.json package-lock.json
+git commit -m "chore: add package.json"
+\`\`\`
+
+npm can't trust a workflow until the package exists, so publish the first version by hand. Then set up trusted publishing and approval:
+
+<https://codesue.github.io/bartleby/docs/publishing/>
+
+After the repository is public, turn on private vulnerability reporting, so people can use the form that .github/SECURITY.md links to:
+
+\`\`\`sh
+gh api -X PUT repos/codesue/demo/private-vulnerability-reporting
+\`\`\`
+`,
+		);
+		expect(await markdownProblems(STEPS, steps)).toEqual([]);
+		// The same lines, apart from the Markdown and where they're saved.
+		const [, ...printed] = stdout.split(/\n(?=Next, )/);
+		const plain = (text: string) =>
+			text
+				.split("\n")
+				.map((line) => line.trim().replace(/^- (?!\[)|^<|>$/g, ""))
+				.filter((line) => line && !line.startsWith("```"));
+		expect(plain(printed.join("\n"))).toEqual([
+			...plain(steps.slice(steps.indexOf("Next, "))),
+			`These steps are also in demo/${STEPS}, in case you want to finish later.`,
+		]);
+	});
+
+	it("with registries, writes the publish workflow and saves how to set it up", async () => {
 		const dir = await tempDir();
 		const result = await cli(
 			["new", "demo", ...flags, "--registries", "npm,pypi"],
@@ -152,8 +232,8 @@ describe("bartleby new", () => {
 		expect(result.stdout).toContain(
 			"Wrote demo/.github/workflows/publish.yml\n",
 		);
-		expect(result.stdout).toContain(
-			"\n\nBefore the first release, set up trusted publishing and approval for PyPI. For npm, publish the first version by hand, then do the same:\n  https://codesue.github.io/bartleby/docs/publishing/\n\n",
+		expect(await read(path.join(dir, "demo"), STEPS)).toContain(
+			"\n\nBefore the first release, set up trusted publishing and approval for PyPI. For npm, publish the first version by hand, then do the same:\n\n<https://codesue.github.io/bartleby/docs/publishing/>\n\n",
 		);
 		const workflow = await read(
 			path.join(dir, "demo"),
@@ -163,25 +243,11 @@ describe("bartleby new", () => {
 		expect(workflow).toContain("pypa/gh-action-pypi-publish");
 	});
 
-	it("prints a step to make a package.json for npm, which publish.yml needs", async () => {
+	it("leaves out the step to make a package.json for a project that's only on PyPI", async () => {
 		const dir = await tempDir();
-		const stepsFor = async (registries: string) => {
-			const args = ["new", registries, ...flags, "--registries", registries];
-			return (await cli(args, { cwd: dir })).stdout;
-		};
-		expect(await stepsFor("npm")).toContain(
-			[
-				"",
-				"Before the first release, make a package.json with the same version as bartleby.toml, and commit it with package-lock.json. The publish workflow needs both:",
-				"  npm init --init-version 0.1.0-dev.0",
-				"  npm install --package-lock-only",
-				"  git add package.json package-lock.json",
-				'  git commit -m "chore: add package.json"',
-				"",
-				"npm can't trust a workflow until the package exists, so publish the first version by hand.",
-			].join("\n"),
-		);
-		expect(await stepsFor("pypi")).not.toContain("package.json");
+		const args = ["new", ".", ...flags, "--registries", "pypi"];
+		await cli(args, { cwd: dir });
+		expect(await read(dir, STEPS)).not.toContain("package.json");
 	});
 
 	it("writes the same files as the add commands", async () => {
@@ -296,7 +362,7 @@ describe("bartleby new", () => {
 		expect(result.stdout).toContain(
 			"Next, commit the new files:\n  git add .\n",
 		);
-		expect(result.stdout).toContain("\n  gh repo create codesue/demo ");
+		expect(await read(dir, STEPS)).toContain("\ngh repo create codesue/demo ");
 	});
 
 	it("pushes to origin in a clone, and sets the repository's details", async () => {
@@ -313,12 +379,13 @@ describe("bartleby new", () => {
 				'  git commit -m "chore: start the project"',
 				"  git push -u origin main",
 				"",
-				"Then set the repository's description, website, and topics on GitHub with the gh CLI:",
-				"  gh repo edit codesue/demo --description 'Does a thing.' --homepage https://suzenfylke.com/demo/ --add-topic css,fonts",
-				"",
 			].join("\n"),
 		);
-		expect(result.stdout).not.toContain("gh repo create");
+		const steps = await read(dir, STEPS);
+		expect(steps).toContain(
+			"\nThen set the repository's description, website, and topics on GitHub with the gh CLI:\n\n```sh\ngh repo edit codesue/demo --description 'Does a thing.' --homepage https://suzenfylke.com/demo/ --add-topic css,fonts\n```\n",
+		);
+		expect(steps).not.toContain("gh repo create");
 	});
 
 	it("offers the origin of its own repository, and not of one around it", async () => {
@@ -343,12 +410,13 @@ describe("bartleby new", () => {
 		}
 	});
 
-	it("prints only the git steps for a project that isn't on GitHub", async () => {
+	it("leaves out the gh commands for a project that isn't on GitHub", async () => {
 		const dir = await tempDir();
 		const args = ["--repository", "https://codeberg.org/me/demo"];
 		const result = await cli(["new", "demo", ...flags, ...args], { cwd: dir });
 		expect(result.stdout).toContain("\n  git init -b main\n");
-		expect(result.stdout).not.toMatch(/^ {2}gh /m);
+		const steps = await read(path.join(dir, "demo"), STEPS);
+		expect(steps).not.toMatch(/^gh /m);
 	});
 
 	it("quotes the directory in the cd step so a shell reads it literally", async () => {
@@ -411,18 +479,13 @@ describe("bartleby new", () => {
 
 	it("adds the docs as add docs does, and they build", async () => {
 		const made = await tempDir();
-		const result = await cli(["new", "demo", ...flags], { cwd: made });
+		await cli(["new", "demo", ...flags], { cwd: made });
 		const added = await tempDir();
 		await cli(["add", "site", ...flags], { cwd: added });
-		const docs = await cli(["add", "docs"], { cwd: added });
+		await cli(["add", "docs"], { cwd: added });
 		const demo = path.join(made, "demo");
 		for (const file of ["docs/index.md", "site/index.md"])
 			expect(await read(demo, file)).toBe(await read(added, file));
-		// The steps are the same, but here they come after others.
-		const steps = docs.stdout.slice(docs.stdout.indexOf("\nNext, write"));
-		expect(result.stdout).toContain(
-			steps.replace("Next,", "Before you publish the docs,"),
-		);
 
 		const build = await cli(["build", "site"], { cwd: demo });
 		expect(build.code).toBe(0);

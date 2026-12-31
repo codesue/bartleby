@@ -229,19 +229,23 @@ function markSample(text: string): string {
 }
 
 /**
- * A line after the files, with %path% for the directory in `cd` and
+ * A line of the next steps, with %path% for the directory in `cd` and
  * %description% for the tagline in `gh repo edit`, because new quotes them
  * for the shell there.
  */
 function markNote(line: string): string {
 	return markSample(line)
-		.replace(/^ {2}cd %name%$/, "  cd %path%")
+		.replace(/^( {2})?cd %name%$/, "$1cd %path%")
 		.replace("'%tagline%'", "%description%");
 }
+
+/** Where new saves its steps, with the same commands it prints. */
+const SETUP_FILE = ".bartleby/next-steps/setup.md";
 
 /** A file's contents with markers for the sample values, the year, and the version. */
 function markFile(file: string, text: string, version: string): string {
 	let marked = markSample(text);
+	if (file === SETUP_FILE) marked = text.split("\n").map(markNote).join("\n");
 	if (file === "bartleby.toml") {
 		marked = swap(marked, /^initial = "L"$/m, 'initial = "%initial%"');
 		marked = swap(marked, /^accent = "teal"$/m, 'accent = "%accent%"');

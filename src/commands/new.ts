@@ -27,7 +27,7 @@ import {
 import { Plan, runPlan } from "../plan.js";
 import { parseRegistries } from "../registries.js";
 import { shellQuote } from "../shell.js";
-import { printSteps, type Step } from "../steps.js";
+import { finishSetup, type Step } from "../steps.js";
 import { render } from "../templates.js";
 import { parseTopics, topicsValue } from "../topics.js";
 import { FIRST_VERSION } from "../versions.js";
@@ -43,7 +43,7 @@ import {
 	siteSettings,
 	warnSiteValues,
 } from "./add/site.js";
-import { publishSteps } from "./pages.js";
+import { publishSteps, workflowSteps } from "./pages.js";
 import {
 	docsDirectory,
 	planChangelog,
@@ -236,27 +236,24 @@ export async function newProject(
 		settings.changed,
 	);
 
-	const outcomes = await runPlan(
-		plan,
-		{ dryRun: options.dryRun, startAgain: "delete" },
-		ctx,
-	);
-	if (options.dryRun) return;
+	const runOptions = { dryRun: options.dryRun, startAgain: "delete" } as const;
+	const outcomes = await runPlan(plan, runOptions, ctx);
 	const github = repositoryDetails(config, values);
-	const steps = await newProjectSteps(root, shown, github, ctx);
-	steps.push(
-		...(await publishSteps(
-			config,
-			site.siteUrl,
-			github !== undefined,
-			outcomes,
-			root,
-		)),
-	);
-	if (github) steps.push(reportingStep(github, outcomes, root));
+	const isOnGithub = github !== undefined;
+	const steps = [
+		...(await newProjectSteps(root, shown, github, ctx)),
+		...(await workflowSteps(site.siteUrl, isOnGithub, outcomes, root)),
+		...docsSteps(root, docs, settings.changed, outcomes, false),
+		...(await publishSteps(config, site.siteUrl, outcomes, root)),
+	];
 	// The directory was empty, so there's no package.json yet.
 	if (registries.includes("npm")) steps.push(report.packageNext(FIRST_VERSION));
 	if (registries.length > 0) steps.push(report.publishNext(registries));
-	steps.push(...docsSteps(root, docs, settings.changed, outcomes, false));
-	printSteps(steps, ctx);
+	if (github) steps.push(reportingStep(github, outcomes, root));
+	await finishSetup(
+		steps.filter((step) => step !== undefined),
+		{ root, command: "bartleby new" },
+		runOptions,
+		ctx,
+	);
 }

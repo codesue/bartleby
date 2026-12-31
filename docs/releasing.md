@@ -58,7 +58,7 @@ Leave out changes that people won't notice, such as a cleaned-up test.
 
 4. Run the commands that Bartleby printed, in order. They commit the release, tag it, push the tag, and create the release on GitHub. The last ones bring the new changelog section into main. If you publish a package, the steps for that are there too.
 
-If you stop partway, the steps are also in `next-steps.md`, next to the release notes.
+If you stop partway, the steps are also in `.bartleby/next-steps/VERSION.md`.
 
 ### What the tag starts
 

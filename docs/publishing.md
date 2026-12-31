@@ -158,4 +158,4 @@ Push the version tag, as `RELEASING.md` describes. The workflow checks that the 
 
    Replace `PACKAGE` with the package's name, and `STAGE_ID` with the ID from the list. You can also approve it on npmjs.com.
 
-`bartleby release` prints these steps too, and saves them next to the release notes, in `next-steps.md`.
+`bartleby release` prints these steps too, and saves them in `.bartleby/next-steps/`.

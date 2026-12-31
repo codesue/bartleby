@@ -191,14 +191,14 @@ export const report = {
 	 * host. `domain` is the one to set for this repository, if it needs one.
 	 */
 	pagesNext: (onPages: boolean, domain?: string): Step => ({
-		text: [
-			onPages
-				? "Before you publish the page, change these in the repository's Settings:"
-				: "If the site will be on GitHub Pages, change these in the repository's Settings before you publish it:",
-			`  Under Pages, set Source to GitHub Actions.${domain ? ` Then set Custom domain to ${domain}, before you change the domain's DNS records.` : ""}`,
-			"  Under Environments, open github-pages and add a deployment tag rule for v*, so a version tag can publish the page.",
-			"  In github-pages, also add a branch rule for release/*, so you can republish the page from a release branch.",
-		].join("\n"),
+		text: onPages
+			? "Before you publish the page, change these in the repository's Settings:"
+			: "If the site will be on GitHub Pages, change these in the repository's Settings before you publish it:",
+		list: [
+			`Under Pages, set Source to GitHub Actions.${domain ? ` Then set Custom domain to ${domain}, before you change the domain's DNS records.` : ""}`,
+			"Under Environments, open github-pages and add a deployment tag rule for v*, so a version tag can publish the page.",
+			"In github-pages, also add a branch rule for release/*, so you can republish the page from a release branch.",
+		],
 		more: {
 			text: "To change them with the gh CLI instead:",
 			link: PAGES_GUIDE,
@@ -256,7 +256,12 @@ export const report = {
 	}),
 	/** After add docs, init, or new. `address` leads from site/ to the first page. */
 	linkDocs: (address: string): Step => ({
-		text: `To link to the docs from the project page, add a Docs section to site/index.md, or remove the comment marks around the one that's there:\n  ## Docs\n\n  - [Getting started](${address}): Install it and try it.`,
+		text: "To link to the docs from the project page, add a Docs section to site/index.md, or remove the comment marks around the one that's there:",
+		markdown: [
+			"## Docs",
+			"",
+			`- [Getting started](${address}): Install it and try it.`,
+		],
 	}),
 	previewDocs: {
 		text: "To preview the page and docs locally, run:",
@@ -396,11 +401,11 @@ export const report = {
 		text: "After it's published, create the GitHub release:",
 		commands: [command],
 	}),
-	/** After release or retire saves its steps in `file`. */
+	/** After new, init, release, or retire saves its steps in `file`. */
 	stepsSaved: (file: string): Step => ({
 		text: `These steps are also in ${file}, in case you want to finish later.`,
 	}),
-	/** What release and retire do to the steps left from an earlier run. */
+	/** What a command does to the steps left from an earlier run. */
 	replacesSteps: "replaces the steps from an earlier run",
 	/** What release does to a version file. In bartleby.toml, it can also save settings. */
 	setsVersion: (version: string, saves: string[] = []) => {
@@ -504,6 +509,8 @@ export const report = {
 		if (pushes) text = "Next, commit the new files and push them:";
 		return { text, commands };
 	},
+	/** After init, in a git repository, before any other step. */
+	commitChanges: { text: "Next, look over the changes, then commit them." },
 	/**
 	 * For a project that isn't in a git repository, before createRepository. You
 	 * commit your own work, because git add . could add files that git should ignore.
@@ -514,8 +521,8 @@ export const report = {
 	},
 	/**
 	 * For a project with no origin remote. `before` is what's left to do in
-	 * git first: nothing after new, which prints its own git commands, or
-	 * "init and commit" when startRepository comes before this.
+	 * git first: nothing after a step that commits, or "init and commit" when
+	 * startRepository comes before this.
 	 * `connect` replaces the first of `commands` for a repository that exists.
 	 */
 	createRepository: (

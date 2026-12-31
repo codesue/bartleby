@@ -261,20 +261,40 @@ const samples: Record<string, Sample> = {
 		template: "steps/next-steps.md.njk",
 		values: {
 			title: "Next steps for 0.1.0",
-			printedBy: "bartleby release",
+			command: "bartleby release",
 			steps: [
 				{
 					text: "Next, run:",
+					list: null,
+					markdown: null,
 					commands: ["git add package.json", "git push"],
 					link: null,
 				},
 				{
+					text: "Change these in the repository's Settings:",
+					list: ["Under Pages, set Source to GitHub Actions."],
+					markdown: null,
+					commands: null,
+					link: null,
+				},
+				{
+					text: "Add a Docs section to site/index.md:",
+					list: null,
+					markdown: ["## Docs", "", "- [Getting started](../docs/index.md)"],
+					commands: null,
+					link: null,
+				},
+				{
 					text: "Archive the project on PyPI, in its settings:",
+					list: null,
+					markdown: null,
 					commands: null,
 					link: "https://pypi.org/manage/project/bartleby/settings/",
 				},
 				{
 					text: "To see what's left, run bartleby check.",
+					list: null,
+					markdown: null,
 					commands: null,
 					link: null,
 				},

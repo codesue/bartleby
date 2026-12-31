@@ -12,6 +12,7 @@ import {
 	projectDetails,
 } from "../details.js";
 import { exists, PAGE_DIRECTORY, PAGE_FILE, README_FILE } from "../files.js";
+import { readGit } from "../git.js";
 import { pageIgnoredBy, planSiteIgnore } from "../gitignore.js";
 import {
 	checkMissing,
@@ -36,7 +37,7 @@ import {
 	type Registry,
 	savedRegistries,
 } from "../registries.js";
-import { printSteps, type Step } from "../steps.js";
+import { finishSetup, MOST_UNSAVED, type Step } from "../steps.js";
 import { parseTopics, savedTopics, topicsValue } from "../topics.js";
 import { PAGES_WORKFLOW } from "../workflows.js";
 import { type DocsValues, docsSteps } from "./add/docs.js";
@@ -71,6 +72,7 @@ import {
 	publishSteps,
 	reportLeftOut,
 	restoreStep,
+	workflowSteps,
 	wroteNewWorkflow,
 } from "./pages.js";
 import {
@@ -586,48 +588,79 @@ interface InitResult {
 }
 
 /**
- * What to do after init: describe the project on GitHub, publish the page,
- * write the docs, and check the files the project kept. `github` is undefined
- * unless the project is on GitHub and init is adding something that uses it.
+ * The steps before the others: commit, or start a git repository, then set up
+ * the project on GitHub. `count` is how many others there are. If there are too
+ * few steps to save, this adds none for git.
  */
-async function initSteps(
-	{ root, config, chosen }: Adding,
-	{ readme, site, docs, registries }: InitValues,
+async function firstSteps(
+	{ root, config }: Adding,
+	readme: ReadmeValues | undefined,
 	github: RepositoryDetails | undefined,
-	{ changed, leavesOut, outcomes }: InitResult,
-): Promise<(Step | undefined)[]> {
-	const steps: (Step | undefined)[] = [];
+	changed: string[],
+	count: number,
+): Promise<Step[]> {
+	const afterCommit = count >= MOST_UNSAVED;
+	let onGithub: (Step | undefined)[] = [];
 	if (github)
-		steps.push(...(await existingProjectSteps(github, changed, root)));
+		onGithub = await existingProjectSteps(github, changed, root, afterCommit);
 	else if (readme)
-		steps.push(
+		onGithub = [
 			await detailsStep(
 				config,
 				{ tagline: readme.tagline },
 				changed,
-				"Next",
+				afterCommit ? "Then" : "Next",
 				root,
 			),
-		);
+		];
+	const steps = onGithub.filter((step) => step !== undefined);
+	if (steps.length + count <= MOST_UNSAVED) return steps;
+	if (await readGit(root)) return [report.commitChanges, ...steps];
+	// With no git repository, the steps for GitHub already start with one.
+	return github ? steps : [report.startRepository];
+}
+
+/**
+ * What to do after init: commit, set up the project on GitHub, write the docs,
+ * publish the page, and check the files the project kept. `github` is undefined
+ * unless the project is on GitHub and init is adding something that uses it.
+ */
+async function initSteps(
+	adding: Adding,
+	{ readme, site, docs, registries }: InitValues,
+	github: RepositoryDetails | undefined,
+	{ changed, leavesOut, outcomes }: InitResult,
+): Promise<Step[]> {
+	const { root, config, chosen } = adding;
+	const steps: (Step | undefined)[] = [];
 	const isOnGithub = github !== undefined;
 	if (site)
 		steps.push(
-			...(await publishSteps(config, site.siteUrl, isOnGithub, outcomes, root)),
+			...(await workflowSteps(site.siteUrl, isOnGithub, outcomes, root)),
 		);
 	else if (isOnGithub) steps.push(await lockStep(outcomes, root));
-	if (site && leavesOut) steps.push(restoreStep(site.repository));
-	if (github) steps.push(reportingStep(github, outcomes, root));
-	if (chosen.includes("github") && wroteNewPublishWorkflow(outcomes, root))
-		steps.push(report.publishNext(registries));
-	const isFirst = !steps.some(Boolean);
-	const forDocs = docs ? docsSteps(root, docs, changed, outcomes, isFirst) : [];
+	const forDocs = docs ? docsSteps(root, docs, changed, outcomes, false) : [];
 	steps.push(...forDocs);
 	// The steps for the docs end with how to preview both.
 	const newPage = site !== undefined && wroteNewWorkflow(outcomes, root);
 	if (newPage && forDocs.length === 0) steps.push(report.previewPage);
+	if (site)
+		steps.push(...(await publishSteps(config, site.siteUrl, outcomes, root)));
+	if (site && leavesOut) steps.push(restoreStep(site.repository));
+	if (chosen.includes("github") && wroteNewPublishWorkflow(outcomes, root))
+		steps.push(report.publishNext(registries));
+	if (github) steps.push(reportingStep(github, outcomes, root));
 	const skipped = outcomes.some(({ status }) => status.startsWith("skip"));
 	if (await keepsOwnFiles(root, chosen, skipped)) steps.push(report.checkNext);
-	return steps;
+	const others = steps.filter((step) => step !== undefined);
+	const first = await firstSteps(
+		adding,
+		readme,
+		github,
+		changed,
+		others.length,
+	);
+	return [...first, ...others];
 }
 
 /**
@@ -696,7 +729,8 @@ export async function initProject(options: InitOptions, ctx: Context) {
 	if (leavesOut) reportLeftOut(dryRun, ctx);
 	if (licenses.named && !ctx.prompter.interactive)
 		warnNoLicenseFile(licenses.named, outcomes, dryRun, ctx);
-	if (dryRun) return;
 	const result = { changed, leavesOut, outcomes };
-	printSteps(await initSteps(adding, values, github, result), ctx);
+	const steps = await initSteps(adding, values, github, result);
+	const setup = { root, command: "bartleby init" };
+	await finishSetup(steps, setup, { dryRun }, ctx);
 }

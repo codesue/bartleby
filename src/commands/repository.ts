@@ -134,19 +134,21 @@ export function describeStep(
  * work you commit yourself. With no origin remote, that's creating the
  * repository, after starting one in git if there's none. With one, it's setting
  * the details, if any of the settings that hold them are in `changed`, the ones
- * the command saved.
+ * the command saved. `afterCommit` is true when a step that commits comes first.
  */
 export async function existingProjectSteps(
 	details: RepositoryDetails,
 	changed: string[],
 	root: string,
+	afterCommit = false,
 ): Promise<(Step | undefined)[]> {
 	const git = await readGit(root);
 	if (!git)
 		return [report.startRepository, createStep(details, "init and commit")];
-	if (!git.origin) return [createStep(details, "commit")];
+	if (!git.origin)
+		return [createStep(details, afterCommit ? "nothing" : "commit")];
 	if (!DETAILS.some((key) => changed.includes(key))) return [];
-	return [describeStep(details, "Next")];
+	return [describeStep(details, afterCommit ? "Then" : "Next")];
 }
 
 /**

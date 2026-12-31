@@ -180,7 +180,7 @@ export class Plan {
 	/**
 	 * Plans a targeted edit to an existing file, such as a new version in
 	 * package.json, or a file that's only Bartleby's to write, such as
-	 * next-steps.md. Like update(), the file is changed without asking.
+	 * the saved next steps. Like update(), the file is changed without asking.
 	 */
 	edit(filePath: string, contents: string, description: string): this {
 		return this.add({

@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { parse } from "smol-toml";
 import { describe, expect, it } from "vitest";
 import { report } from "../../src/messages.js";
@@ -32,6 +33,26 @@ const flags = Object.entries(answers).flat();
 /** The flags for the project page, which leave out the registries and topics. */
 const SITE_FLAGS = flags.slice(0, flags.indexOf("--registries"));
 const REPOSITORY = ["--repository", "https://github.com/codesue/demo"];
+
+const STEPS = ".bartleby/next-steps/setup.md";
+const SAVED = `These steps are also in ${STEPS}, in case you want to finish later.`;
+
+/** The first line of each saved step. */
+async function stepTexts(cwd: string): Promise<string[]> {
+	const [, ...paragraphs] = (await read(cwd, STEPS))
+		.replaceAll(/```\w+\n[\s\S]*?\n```/g, "")
+		.split(/\n{2,}/);
+	// The first paragraph is about the file.
+	return paragraphs.slice(1).filter((text) => /^[A-Zn]/.test(text));
+}
+
+/** The project's files, without the steps that init saves and add doesn't. */
+async function withoutSteps(cwd: string) {
+	const tree = await snapshotTree(cwd);
+	tree.delete(STEPS);
+	tree.delete(".bartleby/.gitignore");
+	return tree;
+}
 
 describe("bartleby init", () => {
 	it("asks what to add, then only for what that needs", async () => {
@@ -78,6 +99,8 @@ describe("bartleby init", () => {
 				"Wrote .github/dependabot.yml",
 				"Wrote .github/SECURITY.md",
 				"Wrote bartleby.toml (saves name, repository, registries, and topics)",
+				`Wrote ${STEPS}`,
+				"Wrote .bartleby/.gitignore",
 				"",
 				"Next, start a git repository:",
 				"  git init -b main",
@@ -95,8 +118,17 @@ describe("bartleby init", () => {
 				"To see how this project differs from Bartleby, run:",
 				"  bartleby check",
 				"",
+				SAVED,
+				"",
 			].join("\n"),
 		);
+		expect(await stepTexts(cwd)).toEqual([
+			"Next, start a git repository:",
+			"Commit your work. Then create the repository on GitHub with the gh CLI, and push to it. To make it public, use --public instead of --private:",
+			"If the repository is on GitHub already, run these instead of gh repo create:",
+			"After the repository is public, turn on private vulnerability reporting, so people can use the form that .github/SECURITY.md links to:",
+			"To see how this project differs from Bartleby, run:",
+		]);
 		expect(await read(cwd, "README.md")).toBe("# Mine\n");
 		expect(await read(cwd, ".github/PULL_REQUEST_TEMPLATE.md")).not.toContain(
 			"not accepting",
@@ -140,14 +172,14 @@ describe("bartleby init", () => {
 		});
 		expect(result.stdout).toContain("Wrote LICENSE\n");
 		expect(result.stdout).toContain("Wrote .gitignore (adds _site/)\n");
-		expect(result.stdout).toContain(
-			"\n  gh repo edit codesue/demo --description 'Does a thing.' --homepage https://suzenfylke.com/demo/ --add-topic css\n",
+		expect(result.stdout.endsWith(`\n\n${SAVED}\n`)).toBe(true);
+		const steps = await read(cwd, STEPS);
+		expect(steps).toContain(
+			"\ngh repo edit codesue/demo --description 'Does a thing.' --homepage https://suzenfylke.com/demo/ --add-topic css\n",
 		);
-		expect(result.stdout).toContain(
-			"change these in the repository's Settings",
-		);
-		expect(result.stdout).toContain(report.publishNext(["npm"]).text);
-		expect(result.stdout).not.toContain(report.checkNext.text);
+		expect(steps).toContain("change these in the repository's Settings");
+		expect(steps).toContain(report.publishNext(["npm"]).text);
+		expect(steps).not.toContain(report.checkNext.text);
 		expect(await read(cwd, "README.md")).toContain("[MIT License](LICENSE)");
 		expect(parse(await read(cwd, "bartleby.toml"))).toEqual({
 			name: "Demo",
@@ -194,9 +226,10 @@ describe("bartleby init", () => {
 		const fromNew = await snapshotTree(made);
 		const fromInit = await snapshotTree(added);
 		expect([...fromInit.keys()].sort()).toEqual([...fromNew.keys()].sort());
-		// new also saves a version and has more in .gitignore.
+		// new also saves a version, has more in .gitignore, and starts with other steps.
+		const differs = ["bartleby.toml", ".gitignore", STEPS];
 		for (const file of fromNew.keys())
-			if (file !== "bartleby.toml" && file !== ".gitignore")
+			if (!differs.includes(file))
 				expect(fromInit.get(file), file).toBe(fromNew.get(file));
 	});
 
@@ -219,9 +252,8 @@ describe("bartleby init", () => {
 		const other = await tempDir();
 		await write(other, files);
 		const values = ["--name", "Demo", "--summary", answers["--summary"]];
-		const docs = await cli(["add", "docs", ...values], { cwd: other });
-		expect(result.stdout.startsWith(docs.stdout)).toBe(true);
-		expect(await snapshotTree(cwd)).toEqual(await snapshotTree(other));
+		await cli(["add", "docs", ...values], { cwd: other });
+		expect(await withoutSteps(cwd)).toEqual(await snapshotTree(other));
 	});
 
 	it("adds the page that the docs need, and reports it", async () => {
@@ -230,9 +262,78 @@ describe("bartleby init", () => {
 		expect(result.code).toBe(0);
 
 		const other = await tempDir();
-		const docs = await cli(["add", "docs", ...SITE_FLAGS], { cwd: other });
-		expect(result.stdout).toBe(`${report.docsAddPage}\n${docs.stdout}`);
-		expect(await snapshotTree(cwd)).toEqual(await snapshotTree(other));
+		await cli(["add", "docs", ...SITE_FLAGS], { cwd: other });
+		expect(result.stdout.startsWith(`${report.docsAddPage}\n`)).toBe(true);
+		expect(await withoutSteps(cwd)).toEqual(await snapshotTree(other));
+	});
+
+	describe("the next steps", () => {
+		const git = (cwd: string, ...args: string[]) =>
+			execFileSync("git", args, { cwd });
+
+		it("start with committing the changes, in a git repository", async () => {
+			const cwd = await tempDir();
+			git(cwd, "init", "--quiet");
+			const args = ["init", "--add", "github", "--registries", "npm"];
+			const result = await cli([...args, ...REPOSITORY], { cwd });
+			expect(result.stdout).toContain(
+				"\n\nNext, look over the changes, then commit them.\n\nThen create the repository",
+			);
+			expect(result.stdout.endsWith(`\n\n${SAVED}\n`)).toBe(true);
+			expect((await stepTexts(cwd)).slice(0, 2)).toEqual([
+				"Next, look over the changes, then commit them.",
+				"Then create the repository on GitHub with the gh CLI, and push to it. To make it public, use --public instead of --private:",
+			]);
+		});
+
+		it("set the details of a repository with an origin after the commit", async () => {
+			const cwd = await tempDir();
+			git(cwd, "init", "--quiet");
+			git(cwd, "remote", "add", "origin", "https://github.com/codesue/demo");
+			await cli(["init", "--add", "site", ...SITE_FLAGS], { cwd });
+			expect((await stepTexts(cwd)).slice(0, 2)).toEqual([
+				"Next, look over the changes, then commit them.",
+				"Then set the repository's description and website on GitHub with the gh CLI:",
+			]);
+		});
+
+		it("aren't saved when there are only two", async () => {
+			const cwd = await tempDir();
+			git(cwd, "init", "--quiet");
+			const args = ["init", "--add", "github", "--registries", "none"];
+			const result = await cli([...args, ...REPOSITORY], { cwd });
+			expect(result.stdout).toContain(
+				"\n\nNext, commit your work. Then create the repository on GitHub",
+			);
+			expect(result.stdout).toContain(
+				"\n\nAfter the repository is public, turn on private vulnerability reporting",
+			);
+			await expect(read(cwd, STEPS)).rejects.toThrow();
+		});
+
+		it("aren't saved when there's only one", async () => {
+			const cwd = await tempDir();
+			git(cwd, "init", "--quiet");
+			await write(cwd, { "README.md": "# Mine\n" });
+			const args = ["--name", "Mine", "--registries", "none"];
+			const init = ["init", "--add", "changelog", ...args];
+			const result = await cli(init, { cwd });
+			expect(result.stdout).toMatch(
+				/\nWrote bartleby\.toml .*\n\nTo see how this project differs from Bartleby, run:\n {2}bartleby check\n$/,
+			);
+			await expect(read(cwd, STEPS)).rejects.toThrow();
+		});
+
+		it("replace the ones from an earlier run", async () => {
+			const cwd = await tempDir();
+			await cli(["init", "--add", "site", ...SITE_FLAGS], { cwd });
+			const summary = answers["--summary"];
+			const docs = ["init", "--add", "docs", "--summary", summary];
+			const result = await cli(docs, { cwd });
+			expect(result.stdout).toContain(
+				`Updated ${STEPS} (replaces the steps from an earlier run)\n`,
+			);
+		});
 	});
 
 	it.each<[string, Record<string, string>, string | undefined]>([

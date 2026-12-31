@@ -38,6 +38,7 @@ import {
 	publishSteps,
 	reportLeftOut,
 	restoreStep,
+	workflowSteps,
 	wroteNewWorkflow,
 } from "../pages.js";
 import { planPage } from "../project-files.js";
@@ -282,14 +283,10 @@ export async function siteSteps(
 	const github = repositoryDetails(config, page);
 	if (github)
 		steps.push(...(await existingProjectSteps(github, changed, ctx.cwd)));
+	const isOnGithub = github !== undefined;
 	steps.push(
-		...(await publishSteps(
-			config,
-			address,
-			github !== undefined,
-			outcomes,
-			ctx.cwd,
-		)),
+		...(await workflowSteps(address, isOnGithub, outcomes, ctx.cwd)),
+		...(await publishSteps(config, address, outcomes, ctx.cwd)),
 	);
 	return steps;
 }

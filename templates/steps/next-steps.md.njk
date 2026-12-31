@@ -1,9 +1,23 @@
 # {{ title }}
 
-`{{ printedBy }}` printed these steps. Bartleby doesn't run them, or keep track of the ones you've done.
+These steps are from `{{ command }}`. Bartleby doesn't run them, or keep track of the ones you've done.
 {% for step in steps %}
 
 {{ step.text }}
+{% if step.list %}
+
+{% for item in step.list %}
+- {{ item }}
+{% endfor %}
+{% endif %}
+{% if step.markdown %}
+
+```md
+{% for line in step.markdown %}
+{{ line }}
+{% endfor %}
+```
+{% endif %}
 {% if step.commands %}
 
 ```sh

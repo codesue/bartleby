@@ -206,6 +206,10 @@ describe("the packed package", () => {
 		expect(demo).toEqual(
 			[
 				"bartleby.toml",
+				".bartleby",
+				".bartleby/.gitignore",
+				".bartleby/next-steps",
+				".bartleby/next-steps/setup.md",
 				".github",
 				".github/ISSUE_TEMPLATE",
 				".github/ISSUE_TEMPLATE/bug.md",

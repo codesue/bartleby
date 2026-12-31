@@ -24,7 +24,6 @@ import { likelyName } from "../details.js";
 import { exists, PAGE_FILE, README_FILE, readIfExists } from "../files.js";
 import { type GitState, readGit } from "../git.js";
 import { releaseLink } from "../github.js";
-import { FAREWELL_DIRECTORY } from "../gitignore.js";
 import {
 	addressFlag,
 	checkMissing,
@@ -468,7 +467,7 @@ async function stepsToRetire(
  * section to CHANGELOG.md, and saves the date, the final release, and the
  * alternative in bartleby.toml. Then prints the steps that publish the page,
  * on GitHub Pages or another host, and archive the repository, and saves them
- * beside the farewell drafts.
+ * in .bartleby/next-steps/.
  */
 export async function retire(options: RetireOptions, ctx: Context) {
 	const root = ctx.cwd;
@@ -522,7 +521,7 @@ export async function retire(options: RetireOptions, ctx: Context) {
 		answers,
 		published,
 	);
-	const saved = await planSteps(plan, FAREWELL_DIRECTORY, {
+	const saved = await planSteps(plan, root, "retire", {
 		title: `Next steps to retire ${name}`,
 		command: "bartleby retire",
 		steps,

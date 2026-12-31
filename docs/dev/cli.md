@@ -115,7 +115,7 @@ This is different for a file that uses a setting the command changes. [When a se
 
 `add`, `init`, and `update` warn you when git couldn't restore a file they're about to replace, because it has uncommitted changes or isn't in a git repository. With `--force`, they warn you and replace it anyway. That warning doesn't suggest committing first, because by then it's too late.
 
-Bartleby asks every question before it writes anything, so canceling leaves the project as it was. `bartleby.toml`, a line added to `.gitignore`, and the version files that `release` sets change without asking, because changing them is what you asked for. So does `next-steps.md`, because the steps from an earlier run would be wrong.
+Bartleby asks every question before it writes anything, so canceling leaves the project as it was. `bartleby.toml`, a line added to `.gitignore`, and the version files that `release` sets change without asking, because changing them is what you asked for. So do the steps in `.bartleby/next-steps/`, because the ones from an earlier run would be wrong.
 
 `update` follows the same table, with a few limits:
 
@@ -228,7 +228,15 @@ After a command writes files, it prints what to do next, with a blank line befor
 
 A step's commands or link go right below its text. If the step has a second part, such as another way to do it, a blank line comes before that part.
 
-`release` and `retire` also save their steps in `next-steps.md`, next to the release notes or the farewell drafts. Those steps are for one release, and neither command can run again to print them. The steps after `new`, `init`, and `add` aren't saved, because the guides for [GitHub Pages](../github-pages.md), [publishing](../publishing.md), and [locking actions](../locking-actions.md) have them.
+`new`, `init`, `release`, and `retire` also save their steps in `.bartleby/next-steps/`, because they can't run again to print the same ones, and some steps wait for weeks:
+
+- **`new` and `init`** use `setup.md`. If `init` has only one or two steps, it saves nothing. Running `init` again replaces the file.
+- **`release`** uses a file for the version, such as `0.2.0.md`. A dev version's steps aren't saved.
+- **`retire`** uses `retire.md`.
+
+The `add` commands have only a few steps, so they save nothing.
+
+The steps go in the order to do them. After `new`, that's the first commit, GitHub, the docs, the page, and the first release. What has to wait until the repository is public comes last.
 
 ### Help
 
