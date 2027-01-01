@@ -51,11 +51,11 @@
 		"prepack": "npm run build"
 	},
 	"dependencies": {
-		"@clack/prompts": "^1.9.0",
+		"@clack/prompts": "^1.9.1",
 		"@resvg/resvg-js": "^2.6.2",
 		"commander": "^15.1.0",
-		"markdown-it": "^15.2.1",
-		"nunjucks": "^3.2.4",
+		"markdown-it": "^15.3.0",
+		"nunjucks": "^3.2.5",
 		"opentype.js": "^2.0.2",
 		"smol-toml": "^1.9.1"
 	},
@@ -64,7 +64,7 @@
 		"@types/node": "^24.19.5",
 		"@types/nunjucks": "^3.2.7",
 		"html-validate": "^11.30.0",
-		"js-yaml": "^5.6.1",
+		"js-yaml": "^5.6.2",
 		"markdownlint": "0.42.2",
 		"markdownlint-cli2": "0.25.0",
 		"playwright": "^1.66.1",
