@@ -204,6 +204,10 @@ After the repository is public, turn on private vulnerability reporting, so peop
 \`\`\`sh
 gh api -X PUT repos/codesue/demo/private-vulnerability-reporting
 \`\`\`
+
+To learn what to check before you make the repository public, and what else to do after:
+
+<https://codesue.github.io/bartleby/docs/going-public/>
 `,
 		);
 		expect(await markdownProblems(STEPS, steps)).toEqual([]);

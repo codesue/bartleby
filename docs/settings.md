@@ -147,7 +147,7 @@ footer_links = ["docs", "code", "changelog", "issues"]
 
 Then build the site again.
 
-Without this setting, the footer links only to the docs. People can't open the links to a private repository, so add `"code"`, `"changelog"`, and `"issues"` when the repository is public. If you don't take issues, leave out `"issues"`.
+Without this setting, the footer links only to the docs. People can't open the links to a private repository, so add `"code"`, `"changelog"`, and `"issues"` when [the repository is public](going-public.md#add-links-to-the-footer). If you don't take issues, leave out `"issues"`.
 
 The footer leaves out a link with nowhere to go, such as `"docs"` in a project without a docs site, or `"changelog"` without a `CHANGELOG.md`. If the repository isn't on GitHub, the footer can link to the code, but not to the changelog or issues.
 

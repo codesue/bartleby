@@ -114,6 +114,9 @@ describe("bartleby init", () => {
 				"After the repository is public, turn on private vulnerability reporting, so people can use the form that .github/SECURITY.md links to:",
 				"  gh api -X PUT repos/codesue/demo/private-vulnerability-reporting",
 				"",
+				"To learn what to check before you make the repository public, and what else to do after:",
+				"  https://codesue.github.io/bartleby/docs/going-public/",
+				"",
 				"To see how this project differs from Bartleby, run:",
 				"  bartleby check",
 				"",
@@ -126,6 +129,7 @@ describe("bartleby init", () => {
 			"Commit your work. Then create the repository on GitHub with the gh CLI, and push to it. To make it public, use --public instead of --private:",
 			"If the repository is on GitHub already, run these instead of gh repo create:",
 			"After the repository is public, turn on private vulnerability reporting, so people can use the form that .github/SECURITY.md links to:",
+			"To learn what to check before you make the repository public, and what else to do after:",
 			"To see how this project differs from Bartleby, run:",
 		]);
 		expect(await read(cwd, "README.md")).toBe("# Mine\n");

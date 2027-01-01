@@ -39,7 +39,7 @@ Until 1.0, a new version can change how Bartleby works. Read the [changelog](../
 
    Open the link that Bartleby prints. To stop the preview, press Ctrl+C.
 
-When you're ready to publish the page, [set up GitHub Pages](github-pages.md).
+When you're ready to publish the page, [set up GitHub Pages](github-pages.md). Before you share the code, read [Make your project public](going-public.md).
 
 ## Add Bartleby to an existing project
 
@@ -88,6 +88,7 @@ bartleby --help
 
 ### Write and release
 
+- [Make your project public](going-public.md)
 - [Write about your project](writing.md)
 - [Release a new version](releasing.md)
 - [Set up publishing to npm and PyPI](publishing.md)

@@ -51,7 +51,7 @@ A private repository on the Free plan has no environments. To use them, make the
 
 ## Add yourself as a reviewer
 
-Skip this step while the repository is private, unless your plan offers required reviewers for private repositories.
+Skip this step while the repository is private, unless your plan offers required reviewers for private repositories. When you [make the repository public](going-public.md), come back to it before you push another version tag.
 
 1. In the repository's **Settings**, under **Environments**, open `pypi`.
 2. Select **Required reviewers**, and add yourself.

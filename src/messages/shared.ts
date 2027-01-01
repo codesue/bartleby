@@ -11,6 +11,7 @@ const DOCS_SITE = "https://codesue.github.io/bartleby/docs";
 export const PAGES_GUIDE = `${DOCS_SITE}/github-pages/`;
 export const DOCS_GUIDE = `${DOCS_SITE}/docs-site/`;
 export const PUBLISHING_GUIDE = `${DOCS_SITE}/publishing/`;
+export const PUBLIC_GUIDE = `${DOCS_SITE}/going-public/`;
 export const LOCKING_GUIDE = `${DOCS_SITE}/locking-actions/`;
 export const SETTINGS_GUIDE = `${DOCS_SITE}/settings/`;
 export const SOCIAL_PREVIEW_GUIDE = `${DOCS_SITE}/identity/#the-social-preview`;

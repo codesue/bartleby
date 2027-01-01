@@ -12,6 +12,7 @@ import {
 	listWords,
 	OTHER_HOSTS_GUIDE,
 	PAGES_GUIDE,
+	PUBLIC_GUIDE,
 	PUBLISHING_GUIDE,
 	REPOSITORY,
 	SOCIAL_PREVIEW_GUIDE,
@@ -235,6 +236,10 @@ export const report = {
 		commands: [
 			`gh api -X PUT repos/${repository}/private-vulnerability-reporting`,
 		],
+		more: {
+			text: "To learn what to check before you make the repository public, and what else to do after:",
+			link: PUBLIC_GUIDE,
+		},
 	}),
 	/** After a command writes the page, or update changes a project that has one. */
 	previewPage: {
