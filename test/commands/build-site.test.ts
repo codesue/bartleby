@@ -219,7 +219,7 @@ describe("bartleby build site", () => {
 			const html = await read(dir, "_site/404.html");
 			expect(html).toContain('<html lang="en" data-accent="teal">');
 			expect(html).toContain(
-				`<a href="${base}">Lantern's home page</a>, or look for the page in <a href="${base}docs/">the docs</a>.</p>`,
+				`the <a href="${base}">Lantern home page</a>, or look for the page in <a href="${base}docs/">the docs</a>.</p>`,
 			);
 			const links = [...html.matchAll(/ href="([^"]*)"/g)].map(([, to]) => to);
 			expect(links).toEqual([
