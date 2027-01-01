@@ -192,6 +192,7 @@ Bartleby depends on these packages:
 | nunjucks | Renders the templates. Its syntax is Jinja's, so a Python tool could use the same templates |
 | smol-toml | Reads and writes `bartleby.toml` |
 | markdown-it | Turns the Markdown in the project page and the docs into HTML |
+| diff | Finds the lines that differ between two files |
 | opentype.js | Reads glyph outlines from the bundled Charter font |
 | @resvg/resvg-js | Renders the favicon and social preview PNGs from SVG, with no system libraries |
 

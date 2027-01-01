@@ -54,6 +54,7 @@
 		"@clack/prompts": "^1.9.1",
 		"@resvg/resvg-js": "^2.6.2",
 		"commander": "^15.1.0",
+		"diff": "^10.0.1",
 		"markdown-it": "^15.3.0",
 		"nunjucks": "^3.2.5",
 		"opentype.js": "^2.0.2",
