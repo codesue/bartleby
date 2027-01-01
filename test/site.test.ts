@@ -80,6 +80,35 @@ describe("parsePage", () => {
 		]);
 	});
 
+	it.each(["https://example.com/a_b_c", "http://localhost:8000"])(
+		"turns %s into a link",
+		(url) => {
+			const page = parsePage(`# Demo\n\nSee ${url}.\n`);
+			expect(page?.intro).toEqual([
+				{ html: `<p>See <a href="${url}">${url}</a>.</p>`, wide: false },
+			]);
+		},
+	);
+
+	it.each([
+		"readme.md",
+		"example.com",
+		"ada@example.com",
+		"mailto:ada@example.com",
+		"ftp://example.com",
+		"//example.com",
+	])("leaves %s as text", (text) => {
+		const page = parsePage(`# Demo\n\nSee ${text}\n`);
+		expect(page?.intro).toEqual([{ html: `<p>See ${text}</p>`, wide: false }]);
+	});
+
+	it("leaves an address in code as text", () => {
+		const page = parsePage("# Demo\n\n`https://example.com`\n");
+		expect(page?.intro).toEqual([
+			{ html: "<p><code>https://example.com</code></p>", wide: false },
+		]);
+	});
+
 	it("leaves out a section inside a comment", () => {
 		const page = parsePage(
 			"# Demo\n\n## Usage\n\nRun it.\n\n<!--\n## Writing\n\nPosts.\n\n<ul>\n<li>One</li>\n</ul>\n-->\n",

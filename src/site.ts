@@ -5,7 +5,14 @@ import type { Token } from "markdown-it";
 import MarkdownIt from "markdown-it";
 
 // HTML is allowed, so a page can hold a live demo.
-export const markdown = new MarkdownIt({ html: true });
+export const markdown = new MarkdownIt({ html: true, linkify: true });
+
+// Turns an address that starts with https:// or http:// into a link, as GitHub
+// does. Without a scheme, a file name such as readme.md could become one too.
+markdown.linkify.set({ fuzzyLink: false, fuzzyEmail: false });
+for (const scheme of ["ftp:", "mailto:", "//"]) {
+	markdown.linkify.add(scheme, null);
+}
 
 /** Settings between --- lines at the top of a file, which other tools for docs use. */
 const FRONT_MATTER = /^---[ \t]*\n[\w-]+[ \t]*:[\s\S]*?\n---[ \t]*(?=\n|$)/;
