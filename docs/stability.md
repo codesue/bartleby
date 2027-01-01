@@ -35,7 +35,7 @@ Before 1.0, any minor version can change how Bartleby works. Check the [changelo
 
 ## What this means for you
 
-- **In a script,** rely on [exit codes](#exit-codes), not on the text Bartleby prints.
+- **In a script,** rely on [exit codes](#exit-codes), not on the text Bartleby prints. If you've edited a file, a command that writes it skips it and still exits with 0. To replace the file, add `--force`. A command that [changes a setting](settings.md#if-you-use-a-flag) stops instead, and exits with 1.
 - **In CI,** `bartleby check` can start to fail after Bartleby updates. A new problem is always something that would stop a release or stop you from publishing your page.
 - **On your page,** the look can shift a little when you publish. The Pages workflow installs the newest 1.x each time it runs.
 

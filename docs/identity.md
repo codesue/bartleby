@@ -1,6 +1,6 @@
 # Identity
 
-Bartleby makes every project look and sound like mine: minimal and clean, but cozy and personal. Projects should look related without looking identical. This page describes that identity. The [voice guide](voice.md) covers how the projects sound, and `assets/bartleby.css` holds the exact values.
+Bartleby makes every project look and sound like mine: minimal and clean, but cozy and personal. Projects should look related without looking identical. This page describes that identity. The [voice guide](voice.md) covers how the projects sound, and the [styles guide](styles.md) lists the colors, type, and sizes to use on a page.
 
 ## The name
 
@@ -85,5 +85,3 @@ A README runs in the order a newcomer needs it: what the project does, how to in
 - The tagline and introduction come first, and describe the project in plain words.
 - Install and Usage show real commands in code blocks, starting with the smallest example.
 - There are no badges. If a status matters, say it in a sentence.
-
-`templates/readme/README.md.njk` is the template `bartleby add readme` fills in.

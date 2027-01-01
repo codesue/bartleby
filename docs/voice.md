@@ -1,6 +1,6 @@
 # Voice guide
 
-Bartleby projects sound like a knowledgeable colleague: plain, specific, and warm, with one wry line where it doesn't get in the way. Every template and every message Bartleby prints follows this guide. `test/voice.test.ts` checks the templates and the messages in `src/messages/` for the words to avoid and for emoji.
+Bartleby projects sound like a knowledgeable colleague: plain, specific, and warm, with one wry line where it doesn't get in the way. Every template and every message Bartleby prints follows this guide.
 
 For anything this guide doesn't cover, follow the [Google developer documentation style guide](https://developers.google.com/style).
 
