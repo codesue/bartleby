@@ -669,14 +669,14 @@ function reportAssumptions(
 	ctx: Context,
 ): void {
 	const messages = dryRun ? report.dryRun : report.done;
-	if (dynamicVersion?.source !== undefined) {
+	if (dynamicVersion) {
+		const { source } = dynamicVersion;
 		const written = formatPypiVersion(version);
-		ctx.stdout.write(
-			`${messages.versionFromFile(dynamicVersion.source, written)}\n`,
-		);
-	} else if (dynamicVersion) {
-		const tag = `v${formatVersion(version)}`;
-		ctx.stdout.write(`${messages.versionFromTag(tag)}\n`);
+		const message =
+			source === undefined
+				? messages.versionElsewhere(written)
+				: messages.versionFromFile(source, written);
+		ctx.stdout.write(`${message}\n`);
 	}
 	if (assumedFor !== undefined)
 		ctx.stdout.write(`\n${messages.assumesNotGlobal(assumedFor)}\n`);

@@ -226,7 +226,7 @@ function pyprojectVersion(text: string): string | undefined {
 
 /** Where a pyproject.toml with dynamic = ["version"] gets its version. */
 export interface DynamicVersion {
-	/** The file or Python name with the version, such as src/demo/about.py or demo.__version__. Undefined for a git tag. */
+	/** The file or Python name with the version, such as src/demo/about.py or demo.__version__. Undefined if Bartleby can't tell, such as for a git tag. */
 	source?: string;
 }
 

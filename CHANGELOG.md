@@ -70,7 +70,7 @@ Bartleby can now build a docs site, with search, next to your project page. `bar
 - Bartleby stops if the repository's address on GitHub has a character that GitHub doesn't allow in a name. Before, an address such as `https://github.com/you/project;ls` would have run `ls` when you pasted the commands that Bartleby prints.
 - When Bartleby can't write a file, such as on a full disk, it no longer leaves half of one. If it has to stop partway, the error names the files it changed and how to start again.
 - If your project lets people choose a license, with files such as `LICENSE-MIT` and `LICENSE-APACHE`, the README links to them. Before, it reported that the project had no license.
-- If `pyproject.toml` gets its version from a file, `bartleby release` names the file to change. Before, it always reported that the version came from a git tag.
+- If `pyproject.toml` gets its version from a file, `bartleby release` names the file to change, or reminds you to change it. Before, it always reported that the version came from a git tag.
 - `bartleby release` stops if Unreleased has only empty headings, such as `### Added`. Links such as `[#12]` work in release notes, because Bartleby copies their addresses too.
 - A repository address that starts with `https://www.github.com` counts as one on GitHub.
 - `bartleby build site` leaves out a directory that a link in `site/` leads to. Before, on newer versions of Node 26, it copied the directory's files into `_site/`. If your `site/` has a link like that, look for those files in `_site/` and delete them.

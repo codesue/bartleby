@@ -354,6 +354,6 @@ New projects start at `0.1.0-dev.0`. `bartleby.toml` has the project's registrie
 
 Commands that write save what they find. In a terminal, `add changelog`, `add github`, `init`, and `update` ask you about it first.
 
-Bartleby doesn't change a `pyproject.toml` that takes its version from somewhere else, with `dynamic = ["version"]`. If the settings for Hatch, PDM, or setuptools name a file, `release` prints which one to change. Otherwise, the version comes from the git tag.
+Bartleby doesn't change a `pyproject.toml` that takes its version from somewhere else, with `dynamic = ["version"]`. If the settings for Hatch, PDM, or setuptools name a file, `release` prints which one to change. Otherwise, the version could come from a file or the git tag, so `release` prints what to do for each.
 
 We announce only releases, so the draft templates for a release don't take a candidate or a dev version.

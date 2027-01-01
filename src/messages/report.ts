@@ -79,9 +79,9 @@ export const report = {
 		/** A workflow that runs a version such as 0.2.0, or a tag such as latest. */
 		noRange: (file: string, runs: string, range: string) =>
 			`Would leave ${file} as it is (it runs Bartleby ${runs}, not a range such as ${range})`,
-		/** pyproject.toml declares dynamic = ["version"]. */
-		versionFromTag: (tag: string) =>
-			`Would leave pyproject.toml as it is (its version comes from the git tag ${tag})`,
+		/** pyproject.toml declares dynamic = ["version"], and Bartleby doesn't know where the version comes from. */
+		versionElsewhere: (version: string) =>
+			`Would leave pyproject.toml as it is. Its version comes from somewhere else. If that's a file, you'd set ${version} there by hand. If it's the git tag, there's nothing to change.`,
 		/** `source` is a file or a Python name, such as src/demo/about.py or demo.__version__. */
 		versionFromFile: (source: string, version: string) =>
 			`Would leave pyproject.toml as it is. Its version comes from ${source}, so you'd set ${version} there by hand.`,
@@ -113,8 +113,8 @@ export const report = {
 		skipDeclined: (file: string) => `Skipped ${file} (you chose to keep it)`,
 		noRange: (file: string, runs: string, range: string) =>
 			`Left ${file} as it is (it runs Bartleby ${runs}, not a range such as ${range})`,
-		versionFromTag: (tag: string) =>
-			`Left pyproject.toml as it is (its version comes from the git tag ${tag})`,
+		versionElsewhere: (version: string) =>
+			`Left pyproject.toml as it is. Its version comes from somewhere else. If that's a file, set ${version} there by hand, and add that file to the commit. If it's the git tag, there's nothing to change.`,
 		versionFromFile: (source: string, version: string) =>
 			`Left pyproject.toml as it is. Its version comes from ${source}, so set ${version} there by hand, and add that file to the commit.`,
 		/** The release can't run again, so this shows what to change by hand. */

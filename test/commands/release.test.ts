@@ -447,20 +447,20 @@ describe("bartleby release", () => {
 		expect(await read("pyproject.toml")).toContain('version = "0.1.0"\n');
 	});
 
-	it("reports that the version comes from the tag when pyproject.toml has none", async () => {
+	it("reports that the version comes from a file or the git tag when pyproject.toml doesn't name its source", async () => {
 		const { cwd, read } = await project({
 			"pyproject.toml": '[project]\nname = "demo"\ndynamic = ["version"]\n',
 			"bartleby.toml": 'version = "0.1.0-dev.0"\n',
 		});
-		const dryRun = await cli(["release", "0.1.0", "--dry-run"], { cwd });
+		const dryRun = await cli(["release", "0.1.0-rc.0", "--dry-run"], { cwd });
 		expect(dryRun.stdout).toContain(
-			"Would leave pyproject.toml as it is (its version comes from the git tag v0.1.0)\n",
+			"Would leave pyproject.toml as it is. Its version comes from somewhere else. If that's a file, you'd set 0.1.0rc0 there by hand. If it's the git tag, there's nothing to change.\n",
 		);
-		const result = await cli(["release", "0.1.0"], { cwd });
+		const result = await cli(["release", "0.1.0-rc.0"], { cwd });
 		expect(result.stdout).toContain(
-			"Left pyproject.toml as it is (its version comes from the git tag v0.1.0)\n",
+			"Left pyproject.toml as it is. Its version comes from somewhere else. If that's a file, set 0.1.0rc0 there by hand, and add that file to the commit. If it's the git tag, there's nothing to change.\n",
 		);
-		expect(await read("bartleby.toml")).toContain('version = "0.1.0"');
+		expect(await read("bartleby.toml")).toContain('version = "0.1.0-rc.0"');
 	});
 
 	it.each([
