@@ -40,7 +40,7 @@ The browser tests open built pages in Chromium and WebKit, and run the scripts o
    npm run test:browser
    ```
 
-   On a Mac, keep the screen unlocked while the tests run. When it's locked, clicks in WebKit land in the wrong place, so each test that clicks times out.
+   On a Mac, keep the display on while the tests run. While it's asleep, clicks in WebKit can land in the wrong place, and then the WebKit tests stop with an error. This is a bug in Playwright 1.65 and 1.66, and it's [fixed for a later release](https://github.com/microsoft/playwright/issues/44960).
 
 ## What the suite checks for you
 

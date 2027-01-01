@@ -19,6 +19,26 @@ export type Open = (
 ) => Promise<Page>;
 
 /**
+ * Stops WebKit's tests if its clicks miss, as they can while a Mac's display
+ * is asleep. Remove this once Playwright has the fix:
+ * https://github.com/microsoft/playwright/issues/44960
+ */
+async function checkClicks(browser: Browser) {
+	const page = await browser.newPage();
+	await page.evaluate(
+		`addEventListener("mousedown", (event) => { document.title = event.clientX + "," + event.clientY; })`,
+	);
+	await page.mouse.click(50, 50);
+	const clicked = await page.title();
+	await page.close();
+	if (clicked !== "50,50") {
+		throw new Error(
+			"Could not run the WebKit tests: clicks miss their target. On a Mac, this can happen while the display is asleep. Wake the display, then run the tests again.",
+		);
+	}
+}
+
+/**
  * Runs `tests` in each browser. A page closes when its test ends, and the test
  * fails if a script on the page threw an error.
  */
@@ -28,6 +48,7 @@ export function inEachBrowser(title: string, tests: (open: Open) => void) {
 			let browser: Browser;
 			beforeAll(async () => {
 				browser = await type.launch();
+				if (type === webkit) await checkClicks(browser);
 			});
 			afterAll(() => browser?.close());
 
