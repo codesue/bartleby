@@ -76,7 +76,7 @@ A page made with `bartleby build site` already has its picture. If you build you
    Replace the following:
 
    - `PICTURE_URL`: the picture's full address, such as `https://you.github.io/lantern/social-preview.png`
-   - `ALT_TEXT`: the text in the picture, such as `Lantern: Find your way around a new codebase.`
+   - `ALT_TEXT`: the text in the picture, such as `Lantern: A quiet reader for your RSS feeds.`
 
 ## READMEs
 

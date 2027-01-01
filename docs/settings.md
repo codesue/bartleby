@@ -8,7 +8,7 @@ Here's the file for a small npm package:
 
 ```toml
 name = "Lantern"
-tagline = "Find your way around a new codebase."
+tagline = "A quiet reader for your RSS feeds."
 author = "Ada Lovelace"
 author_website = "https://example.com"
 repository = "https://github.com/you/lantern"
@@ -16,7 +16,7 @@ site_url = "https://you.github.io/lantern/"
 initial = "L"
 accent = "teal"
 registries = ["npm"]
-topics = ["cli", "documentation"]
+topics = ["cli", "rss"]
 ```
 
 ## Change a setting
@@ -27,13 +27,19 @@ Edit its line in `bartleby.toml`, or pass its flag to a command that uses it. Mo
 bartleby add icon --accent plum
 ```
 
+For a hex color, leave out the `#`, because your shell might read it as the start of a comment:
+
+```sh
+bartleby add icon --accent e0b84c
+```
+
 To have Bartleby ask you again, delete the setting's line.
 
 Bartleby keeps your comments, and any setting it doesn't know. The one exception is a comment inside a list, which Bartleby removes when it changes that list.
 
 ### If you use a flag
 
-The command changes `bartleby.toml` and its files together. In the example, that's the icons. If you've edited one of the files, what happens depends on where you run the command:
+The command changes `bartleby.toml` and its files together. For `--accent`, that's the icons. If you've edited one of the files, what happens depends on where you run the command:
 
 - **In a terminal,** Bartleby asks before it replaces a file. If you keep one that uses the setting, nothing changes.
 - **In a script, or with `--no-input`,** Bartleby stops with an error, and nothing changes. The error names the files to change yourself. To replace them and lose your edits, add `--force`.

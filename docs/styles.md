@@ -76,7 +76,7 @@ A page is one centered column. Each section has a small label beside its content
     <section class="section" aria-labelledby="usage">
       <h2 class="section-label" id="usage">Usage</h2>
       <div class="section-body">
-        <p>Paste some text, then press Play.</p>
+        <p>Add a feed, then open Lantern to read it.</p>
       </div>
     </section>
   </main>
@@ -101,15 +101,15 @@ A wide figure looks like this:
 
 ```html
 <figure class="wide-figure">
-  <img src="map.png" alt="A map of a codebase" width="1800" height="1200">
-  <figcaption>Each island is a directory.</figcaption>
+  <img src="feeds.png" alt="Posts from three feeds in one list" width="1800" height="1200">
+  <figcaption>The newest posts come first.</figcaption>
 </figure>
 ```
 
 ### Text
 
 ```html
-<p class="lead">Lantern draws a map of a codebase.</p>
+<p class="lead">Lantern shows the feeds you follow as one calm list.</p>
 <p class="small muted">Updated on Tuesday</p>
 ```
 
@@ -124,10 +124,10 @@ A wide figure looks like this:
 
 ```html
 <a class="button" href="guide.html">Read the guide</a>
-<button type="button" class="button-primary">Draw the map</button>
+<button type="button" class="button-primary">Add a feed</button>
 <span class="tag">Beta</span>
 <div class="card">
-  <p>Lantern skips files that git ignores.</p>
+  <p>Lantern checks your feeds once an hour.</p>
 </div>
 ```
 
@@ -188,8 +188,8 @@ Without JavaScript, there are no buttons, and everything else works.
 To show one image in the light theme and another in the dark theme, add both:
 
 ```html
-<img class="light-only" src="app.png" alt="Lantern's map" width="1800" height="1200" loading="lazy">
-<img class="dark-only" src="app-dark.png" alt="Lantern's map" width="1800" height="1200" loading="lazy">
+<img class="light-only" src="app.png" alt="Lantern's list of posts" width="1800" height="1200" loading="lazy">
+<img class="dark-only" src="app-dark.png" alt="Lantern's list of posts" width="1800" height="1200" loading="lazy">
 ```
 
 | Class | What it's for |

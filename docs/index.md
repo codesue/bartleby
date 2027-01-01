@@ -4,7 +4,7 @@ Bartleby helps with the writing around your code: the README, the project page, 
 
 ## Install Bartleby
 
-You need Node 24 or later. Install Bartleby from npm:
+You need Node 24 or later. Bartleby also assumes that your project's code is on GitHub, or will be. Install Bartleby from npm:
 
 ```sh
 npm install -g @codesue/bartleby
