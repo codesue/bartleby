@@ -6,7 +6,41 @@ describe("parsePage", () => {
 		const page = parsePage("# Demo\n\n## Notes\n\nOne.\n\n## Notes\n\nTwo.\n");
 		expect(page?.sections.map((section) => section.id)).toEqual([
 			"notes",
-			"notes-2",
+			"notes-1",
+		]);
+	});
+
+	it.each([
+		["What's new in 0.7?", "whats-new-in-07"],
+		["Install & run", "install--run"],
+		["Crème brûlée", "crème-brûlée"],
+		["`snake_case` names", "snake_case-names"],
+		["!!!", "section"],
+	])("gives the section %j the id %j", (heading, id) => {
+		const page = parsePage(`# Demo\n\n## ${heading}\n\nText.\n`);
+		expect(page?.sections.map((section) => section.id)).toEqual([id]);
+	});
+
+	it("gives a ### heading an id, and counts every heading with the same text", () => {
+		const page = parsePage(
+			"# Demo\n\n## Usage\n\n### Options\n\nOne.\n\n## Options\n\nTwo.\n",
+		);
+		expect(page?.sections).toEqual([
+			{
+				id: "usage",
+				label: "Usage",
+				parts: [
+					{
+						html: '<h3 id="options">Options</h3>\n<p>One.</p>',
+						wide: false,
+					},
+				],
+			},
+			{
+				id: "options-1",
+				label: "Options",
+				parts: [{ html: "<p>Two.</p>", wide: false }],
+			},
 		]);
 	});
 

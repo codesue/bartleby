@@ -3,7 +3,6 @@
 
 import type { Token } from "markdown-it";
 import MarkdownIt from "markdown-it";
-import { slugify } from "./slug.js";
 
 // HTML is allowed, so a page can hold a live demo.
 export const markdown = new MarkdownIt({ html: true });
@@ -261,13 +260,24 @@ function toParts(
 	return parts;
 }
 
-/** A unique id for each label, such as "install", then "install-2". */
-function sectionId(label: string, taken: Set<string>): string {
-	const base = slugify(label) || "section";
-	let id = base;
-	for (let n = 2; taken.has(id); n++) id = `${base}-${n}`;
-	taken.add(id);
-	return id;
+/**
+ * Gives each heading an id, worked out as GitHub does, so a link to it works in
+ * both places. A heading with no letters or digits gets the id "section".
+ */
+export function addHeadingIds(tokens: Token[]): void {
+	const taken = new Set<string>();
+	for (const [i, token] of tokens.entries()) {
+		if (token.type !== "heading_open") continue;
+		const base =
+			plainText(tokens[i + 1]?.children ?? [])
+				.toLowerCase()
+				.replace(/[^\p{L}\p{M}\p{N}\p{Pc} -]/gu, "")
+				.replaceAll(" ", "-") || "section";
+		let id = base;
+		for (let n = 1; taken.has(id); n++) id = `${base}-${n}`;
+		taken.add(id);
+		token.attrSet("id", id);
+	}
 }
 
 export interface Heading {
@@ -448,6 +458,7 @@ export async function changeLinks(
 
 /** The same as parsePage, for a page that's already in tokens. */
 export function toPage(tokens: Token[]): Page | undefined {
+	addHeadingIds(tokens);
 	const env: Record<string, unknown> = {};
 	const inline = (token: Token | undefined) => {
 		const children = token?.children ?? [];
@@ -459,8 +470,11 @@ export function toPage(tokens: Token[]): Page | undefined {
 
 	let title: { text: string; html: string } | undefined;
 	const intro: Token[] = [];
-	const sections: { label: { text: string; html: string }; tokens: Token[] }[] =
-		[];
+	const sections: {
+		id: string;
+		label: { text: string; html: string };
+		tokens: Token[];
+	}[] = [];
 	for (let i = 0; i < tokens.length; i++) {
 		const token = tokens[i];
 		if (!token) continue;
@@ -470,7 +484,11 @@ export function toPage(tokens: Token[]): Page | undefined {
 			continue;
 		}
 		if (isHeading(token, "h2")) {
-			sections.push({ label: inline(tokens[i + 1]), tokens: [] });
+			sections.push({
+				id: String(token.attrGet("id")),
+				label: inline(tokens[i + 1]),
+				tokens: [],
+			});
 			i += 2;
 			continue;
 		}
@@ -478,14 +496,13 @@ export function toPage(tokens: Token[]): Page | undefined {
 	}
 	if (!title) return undefined;
 
-	const taken = new Set<string>();
 	return {
 		title: title.text,
 		titleHtml: title.html,
 		intro: toParts(intro, env),
 		sections: sections
-			.map(({ label, tokens }) => ({
-				id: sectionId(label.text, taken),
+			.map(({ id, label, tokens }) => ({
+				id,
 				label: label.html,
 				parts: toParts(
 					tokens,

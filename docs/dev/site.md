@@ -121,7 +121,7 @@ After you change the script, run the [browser tests](testing.md#run-the-browser-
 
 `install.md` becomes `docs/install/index.html`, so its address is `docs/install/`. That doesn't change if the project moves its docs to Astro. If two pages would have the same address, `build site` stops and names them both.
 
-Every link in the docs is relative, so they work at any address. A heading's id follows GitHub's rules rather than `src/slug.ts`, so a link such as `settings.md#look-up-a-setting` works on GitHub and on the site. The ids in the template start with `docs-`, so they don't match a heading's.
+Every link in the docs is relative, so they work at any address. A heading's id follows GitHub's rules, on the project page too, so a link such as `settings.md#look-up-a-setting` works on GitHub and on the site. `addHeadingIds` in `src/site.ts` has the rules. The rules in `src/slug.ts` are for drafts' file names and for topics. The ids in the template start with `docs-`, so they don't match a heading's.
 
 ### Preview
 

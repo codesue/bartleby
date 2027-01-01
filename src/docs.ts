@@ -7,6 +7,7 @@ import type { Token } from "markdown-it";
 import { linkToPath } from "./link-paths.js";
 import { type SearchSection, searchSections } from "./search.js";
 import {
+	addHeadingIds,
 	changeLinks,
 	isComment,
 	isHeading,
@@ -183,18 +184,6 @@ function withoutEmpty(all: Token[]): { tokens: Token[]; empty: string[] } {
 	return { tokens, empty };
 }
 
-/** A heading's id, worked out as GitHub does, so a link to it works in both places. */
-function headingId(text: string, taken: Set<string>): string {
-	const base = text
-		.toLowerCase()
-		.replace(/[^\p{L}\p{M}\p{N}\p{Pc} -]/gu, "")
-		.replaceAll(" ", "-");
-	let id = base;
-	for (let n = 1; taken.has(id); n++) id = `${base}-${n}`;
-	taken.add(id);
-	return id;
-}
-
 /**
  * A page's Markdown as HTML. `address` takes each link and image, and returns
  * the address it should have. `isIndex` is true for index.md. Its page leaves
@@ -210,17 +199,14 @@ export async function parseDocsPage(
 	const { empty } = written;
 	await changeLinks(written.tokens, address);
 	const tokens = isIndex ? withoutContents(written.tokens) : written.tokens;
-	const ids = new Set<string>();
+	addHeadingIds(tokens);
 	const page = { title: "", description: "" };
 	const headings: DocsHeading[] = [];
 	for (const [i, token] of tokens.entries()) {
 		const text = plainText(tokens[i + 1]?.children ?? []);
-		if (token.type === "heading_open") {
-			const id = headingId(text, ids);
-			token.attrSet("id", id);
-			if (isHeading(token, "h1")) page.title ||= text;
-			if (isHeading(token, "h2")) headings.push({ id, text });
-		}
+		if (isHeading(token, "h1")) page.title ||= text;
+		if (isHeading(token, "h2"))
+			headings.push({ id: String(token.attrGet("id")), text });
 		if (token.type === "paragraph_open") page.description ||= text;
 	}
 
