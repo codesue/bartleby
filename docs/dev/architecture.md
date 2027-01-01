@@ -30,7 +30,7 @@ Before any command except `new` and `init` runs, `src/cli.ts` changes the workin
 
 ## Messages and errors
 
-Every string people see lives in `src/messages/`. Keeping them together lets you review the voice in one place, and lets `test/voice.test.ts` check them all.
+Every string people see lives in `src/messages/`. Keeping them together lets you review the voice in one place.
 
 Add a new message to the file for its kind:
 
