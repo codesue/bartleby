@@ -167,7 +167,6 @@ async function chooseVersion(
 		"version",
 		"bartleby release 0.1.0",
 		ctx.prompter.noInput,
-		[],
 		suggestions.versions(nextVersions(current)),
 	);
 }

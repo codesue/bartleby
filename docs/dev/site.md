@@ -131,7 +131,7 @@ It serves `_site/` at the path in `site_url`, such as `/project/`, so a link tha
 
 ## Shared links
 
-The site's address comes from `site_url` in `bartleby.toml`, such as `https://you.github.io/project/`. `bartleby new`, `add site`, and `init` ask for the project's repository first. When it's on GitHub, they offer its GitHub Pages address. Like every setting `build site` reads, a missing `site_url` is an error.
+The site's address comes from `site_url` in `bartleby.toml`, such as `https://you.github.io/project/`. `bartleby init` and `add site` ask for the project's repository first. When it's on GitHub, they offer its GitHub Pages address. Like every setting `build site` reads, a missing `site_url` is an error.
 
 The address goes in the page's canonical link and its Open Graph tags, which point to `social-preview.png`. Social sites and chat apps need a full address for that picture, so the setting is required.
 

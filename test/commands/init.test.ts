@@ -53,7 +53,14 @@ async function withoutSteps(cwd: string) {
 	return tree;
 }
 
-describe("bartleby init", () => {
+/** A directory with a file in it that has nothing to do with Bartleby. */
+async function withNotes(): Promise<string> {
+	const cwd = await tempDir();
+	await write(cwd, { "notes.txt": "Mine.\n" });
+	return cwd;
+}
+
+describe("bartleby init, in a project with files", () => {
 	it("asks what to add, then only for what that needs", async () => {
 		const cwd = await tempDir();
 		await write(cwd, {
@@ -165,7 +172,7 @@ describe("bartleby init", () => {
 		]);
 		expect(prompter.asked).toHaveLength(2 + Object.keys(answers).length);
 		expect(prompter.offered).toMatchObject({
-			"--add": ["readme", "changelog", "github", "site", "docs"],
+			"--add": ["readme", "changelog", "github", "site"],
 			[LICENSE_QUESTION]: "no",
 			"--name": "lantern",
 			"--tagline": "A reading light for your terminal",
@@ -217,18 +224,19 @@ describe("bartleby init", () => {
 		expect(result.stdout).toContain("Wrote .github/workflows/publish.yml\n");
 	});
 
-	it("writes the same files as new", async () => {
+	it("writes the same files as for a new project", async () => {
+		const args = ["init", "--add", "readme,changelog,github,site,docs"];
+		args.push("--license", "MIT", ...flags);
 		const made = await tempDir();
-		await cli(["new", ".", ...flags, "--license", "MIT"], { cwd: made });
-		const added = await tempDir();
-		const args = ["--add", "readme,changelog,github,site,docs"];
-		args.push("--license", "MIT");
-		const result = await cli(["init", ...args, ...flags], { cwd: added });
+		await cli(args, { cwd: made });
+		const added = await withNotes();
+		const result = await cli(args, { cwd: added });
 		expect(result.code).toBe(0);
 		const fromNew = await snapshotTree(made);
 		const fromInit = await snapshotTree(added);
+		fromInit.delete("notes.txt");
 		expect([...fromInit.keys()].sort()).toEqual([...fromNew.keys()].sort());
-		// new also saves a version, has more in .gitignore, and starts with other steps.
+		// A new project also has a version, more in .gitignore, and other first steps.
 		const differs = ["bartleby.toml", ".gitignore", STEPS];
 		for (const file of fromNew.keys())
 			if (!differs.includes(file))
@@ -243,12 +251,11 @@ describe("bartleby init", () => {
 		const result = await cli(["init"], { cwd, prompter });
 		expect(result.code).toBe(0);
 		expect(prompter.asked).toEqual(["--add", "--name"]);
-		// There's a site/ directory, but no docs/.
+		// There's a site/ directory, and the docs never start ticked.
 		expect(prompter.offered["--add"]).toEqual([
 			"readme",
 			"changelog",
 			"github",
-			"docs",
 		]);
 
 		const other = await tempDir();
@@ -258,11 +265,11 @@ describe("bartleby init", () => {
 	});
 
 	it("adds the page that the docs need, and reports it", async () => {
-		const cwd = await tempDir();
+		const cwd = await withNotes();
 		const result = await cli(["init", "--add", "docs", ...SITE_FLAGS], { cwd });
 		expect(result.code).toBe(0);
 
-		const other = await tempDir();
+		const other = await withNotes();
 		await cli(["add", "docs", ...SITE_FLAGS], { cwd: other });
 		expect(result.stdout.startsWith(`${report.docsAddPage}\n`)).toBe(true);
 		expect(await withoutSteps(cwd)).toEqual(await snapshotTree(other));
@@ -273,7 +280,7 @@ describe("bartleby init", () => {
 			execFileSync("git", args, { cwd });
 
 		it("start with committing the changes, in a git repository", async () => {
-			const cwd = await tempDir();
+			const cwd = await withNotes();
 			git(cwd, "init", "--quiet");
 			const args = ["init", "--add", "github", "--registries", "npm"];
 			const result = await cli([...args, ...REPOSITORY], { cwd });
@@ -288,7 +295,7 @@ describe("bartleby init", () => {
 		});
 
 		it("set the details of a repository with an origin after the commit", async () => {
-			const cwd = await tempDir();
+			const cwd = await withNotes();
 			git(cwd, "init", "--quiet");
 			git(cwd, "remote", "add", "origin", "https://github.com/codesue/demo");
 			await cli(["init", "--add", "site", ...SITE_FLAGS], { cwd });
@@ -299,7 +306,7 @@ describe("bartleby init", () => {
 		});
 
 		it("aren't saved when there are only two", async () => {
-			const cwd = await tempDir();
+			const cwd = await withNotes();
 			git(cwd, "init", "--quiet");
 			const args = ["init", "--add", "github", "--registries", "none"];
 			const result = await cli([...args, ...REPOSITORY], { cwd });
@@ -313,7 +320,7 @@ describe("bartleby init", () => {
 		});
 
 		it("aren't saved when there's only one", async () => {
-			const cwd = await tempDir();
+			const cwd = await withNotes();
 			git(cwd, "init", "--quiet");
 			await write(cwd, { "README.md": "# Mine\n" });
 			const args = ["--name", "Mine", "--registries", "none"];
@@ -326,7 +333,7 @@ describe("bartleby init", () => {
 		});
 
 		it("replace the ones from an earlier run", async () => {
-			const cwd = await tempDir();
+			const cwd = await withNotes();
 			await cli(["init", "--add", "site", ...SITE_FLAGS], { cwd });
 			const result = await cli(["init", "--add", "docs"], { cwd });
 			expect(result.stdout).toContain(
@@ -359,20 +366,23 @@ describe("bartleby init", () => {
 			{ "site/index.html": "<p>Mine.</p>\n" },
 			"needs a project page, and there's already a site/ directory",
 		],
-	])("starts with the docs unticked when %s", async (_name, files, reason) => {
-		const cwd = await tempDir();
-		await write(cwd, files);
-		const prompter = new FakePrompter({ "--add": "" });
-		const labels: (string | undefined)[] = [];
-		const multiselect = prompter.multiselect.bind(prompter);
-		prompter.multiselect = async (question) => {
-			labels.push(...question.options.map(({ label }) => label));
-			return multiselect(question);
-		};
-		await cli(["init"], { cwd, prompter });
-		expect(prompter.offered["--add"]).not.toContain("docs");
-		expect(labels).toContain(`Docs site (${reason})`);
-	});
+	])(
+		"shows why the docs might not fit when %s",
+		async (_name, files, reason) => {
+			const cwd = await tempDir();
+			await write(cwd, files);
+			const prompter = new FakePrompter({ "--add": "" });
+			const labels: (string | undefined)[] = [];
+			const multiselect = prompter.multiselect.bind(prompter);
+			prompter.multiselect = async (question) => {
+				labels.push(...question.options.map(({ label }) => label));
+				return multiselect(question);
+			};
+			await cli(["init"], { cwd, prompter });
+			expect(prompter.offered["--add"]).not.toContain("docs");
+			expect(labels).toContain(`Docs site (${reason})`);
+		},
+	);
 
 	it("asks for the author when only the license needs it", async () => {
 		const cwd = await tempDir();
@@ -477,15 +487,17 @@ describe("bartleby init", () => {
 	});
 
 	it("writes nothing when nothing is ticked", async () => {
-		const cwd = await tempDir();
-		const prompter = new FakePrompter({ "--add": "" });
-		const result = await cli(["init"], { cwd, prompter });
-		expect(result).toEqual({
-			code: 0,
-			stdout: "You didn't choose anything to add, so no files changed.\n",
-			stderr: "",
-		});
-		expect((await snapshotTree(cwd)).size).toBe(0);
+		for (const cwd of [await tempDir(), await withNotes()]) {
+			const before = await snapshotTree(cwd);
+			const prompter = new FakePrompter({ "--add": "" });
+			const result = await cli(["init"], { cwd, prompter });
+			expect(result).toEqual({
+				code: 0,
+				stdout: "You didn't choose anything to add, so no files changed.\n",
+				stderr: "",
+			});
+			expect(await snapshotTree(cwd)).toEqual(before);
+		}
 	});
 
 	it.each([
@@ -504,10 +516,10 @@ describe("bartleby init", () => {
 		],
 		[["init", "--add", "docs", "--topics", "css"], /^Could not use --topics: /],
 	])("stops on %j outside a terminal", async (args, message) => {
-		const cwd = await tempDir();
+		const cwd = await withNotes();
 		const result = await cli(args, { cwd });
 		expect(result.code).toBe(2);
 		expect(result.stderr).toMatch(message);
-		expect((await snapshotTree(cwd)).size).toBe(0);
+		expect([...(await snapshotTree(cwd)).keys()]).toEqual(["notes.txt"]);
 	});
 });

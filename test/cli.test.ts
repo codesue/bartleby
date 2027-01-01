@@ -24,7 +24,6 @@ describe("bartleby", () => {
 			.split("\n")
 			.map((line) => /^ {2}(\w+).* {2}\S.*\.$/.exec(line)?.[1]);
 		expect(commands).toEqual([
-			"new",
 			"init",
 			"add",
 			"build",
@@ -41,7 +40,7 @@ describe("bartleby", () => {
 		["help", ["--help"]],
 		["help add", ["add", "--help"]],
 		["help draft post note", ["draft", "post", "note", "--help"]],
-		["help new demo", ["new", "--help"]],
+		["help init demo", ["init", "--help"]],
 	])("shows the same help for bartleby %s as for %j", async (words, flag) => {
 		const cwd = await tempDir();
 		const result = await cli(words.split(" "), { cwd });
@@ -63,22 +62,22 @@ describe("bartleby", () => {
 		},
 	);
 
-	it("shows in new's help which version a project starts at", async () => {
-		const result = await cli(["new", "--help"], { cwd: await tempDir() });
+	it("shows in init's help which version a new project starts at", async () => {
+		const result = await cli(["init", "--help"], { cwd: await tempDir() });
 		const help = result.stdout.replace(/\s+/g, " ");
-		expect(help).toContain(`The project starts at version ${FIRST_VERSION}.`);
+		expect(help).toContain(`it starts at version ${FIRST_VERSION}.`);
 	});
 
 	it.each([
 		[
 			"a flag with a similar name",
-			["new", "--dryrun"],
-			"Could not use --dryrun: bartleby new doesn't take it.\nDid you mean --dry-run?\n",
+			["init", "--dryrun"],
+			"Could not use --dryrun: bartleby init doesn't take it.\nDid you mean --dry-run?\n",
 		],
 		[
-			"--force on new, which never replaces a file",
-			["new", "demo", "--force"],
-			"Could not use --force: bartleby new doesn't take it.\nLeave out --force.\n",
+			"--force on retire, which never replaces a file",
+			["retire", "--force"],
+			"Could not use --force: bartleby retire doesn't take it.\nLeave out --force.\n",
 		],
 		[
 			"the commands it has",
@@ -119,9 +118,9 @@ describe("bartleby", () => {
 	});
 
 	it("points to the command's own help after a usage error", async () => {
-		const result = await cli(["new", "--nope"], { cwd: await tempDir() });
+		const result = await cli(["init", "--nope"], { cwd: await tempDir() });
 		expect(result.stderr).toContain(
-			"(Run bartleby new --help to see how to use it.)",
+			"(Run bartleby init --help to see how to use it.)",
 		);
 	});
 

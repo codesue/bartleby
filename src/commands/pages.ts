@@ -1,4 +1,4 @@
-// The next steps for a project's Pages workflow, which new, init, add site,
+// The next steps for a project's Pages workflow, which init, add site,
 // and add docs print. Only an address that ends in github.io is sure to be on
 // GitHub Pages, because a site there can have a domain of its own. For any
 // other address, the steps cover another host too.
@@ -117,17 +117,22 @@ export async function workflowSteps(
 
 /**
  * After workflowSteps: how to publish the site at `address`. `config` has the
- * settings from before the command.
+ * settings from before the command. `isReleased` is false for a new project
+ * with no changelog.
  */
 export async function publishSteps(
 	config: ProjectConfig,
 	address: string,
 	outcomes: Outcome[],
 	root: string,
+	isReleased = true,
 ): Promise<(Step | undefined)[]> {
 	const onPages = isPagesAddress(address);
-	if (wroteNewWorkflow(outcomes, root))
-		return [report.pagesNext(onPages, customDomain(address))];
+	if (wroteNewWorkflow(outcomes, root)) {
+		const domain = customDomain(address);
+		if (isReleased) return [report.pagesNext(onPages, domain)];
+		return [report.publishFromMain(onPages, domain)];
+	}
 	if (onPages || !addressChanged(config, address)) return [];
 	if (!(await exists(path.join(root, PAGES_WORKFLOW)))) return [];
 	return movedSteps(address, root);

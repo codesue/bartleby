@@ -30,7 +30,7 @@ describe("outside a terminal", () => {
 	];
 
 	it.each<[string, string[]]>([
-		["new demo", SITE],
+		["init demo", SITE],
 		["add site", SITE],
 		["add docs", SITE],
 		["add readme", README],
@@ -97,6 +97,8 @@ describe("what an error suggests when Bartleby can't ask", () => {
 	});
 	/** For the questions that offer nothing. */
 	const ANSWERS = {
+		"--add": "readme,changelog,github,site",
+		"--license": "none",
 		"--tagline": "Tracks moths.",
 		"--author": "Ada",
 		"--author-website": "https://example.com",
@@ -135,7 +137,7 @@ describe("what an error suggests when Bartleby can't ask", () => {
 			],
 		},
 		{
-			args: ["new", "lantern", "--repository", "https://github.com/ada/lamp"],
+			args: ["init", "lantern", "--repository", "https://github.com/ada/lamp"],
 			offers: {
 				"--name": "lantern",
 				"--site-url": "https://ada.github.io/lamp/",
@@ -288,8 +290,7 @@ describe("what an error suggests when Bartleby can't ask", () => {
 		await writeFile(settings, "[user]\n\tname = Grace Hopper\n");
 		vi.stubEnv("GIT_CONFIG_GLOBAL", settings);
 		for (const args of [
-			["new"],
-			["new", "lantern"],
+			["init", "lantern"],
 			["init", "--add", "readme"],
 			["add", "readme"],
 		]) {
@@ -299,7 +300,6 @@ describe("what an error suggests when Bartleby can't ask", () => {
 			);
 			const prompter = new FakePrompter({
 				...ANSWERS,
-				path: "lantern",
 				"--name": "Moth",
 				"--initial": "M",
 			});
@@ -313,15 +313,6 @@ describe("what an error suggests when Bartleby can't ask", () => {
 		expect(suggested(stderr)).toContain(
 			"--author 'Ada Lovelace' (from package.json)",
 		);
-	});
-
-	it("suggests what it can when new has no path", async () => {
-		const cwd = await moth({ "notes.txt": "mine\n" });
-		const result = await cli(["new", "--name", "Io"], { cwd });
-		expect(result.stderr).toMatch(/^Missing the path, and values for /);
-		expect(suggested(result.stderr)).toEqual([
-			"--initial I (from the first letter of the name)",
-		]);
 	});
 
 	it("leaves out a suggestion from a file with a problem, and still names what's missing", async () => {

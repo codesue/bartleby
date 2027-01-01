@@ -21,8 +21,7 @@ Until 1.0, a new version can change how commands, settings, and files work. Befo
 ## Usage
 
 ```sh
-bartleby new [path]                   # start a project with a README, changelog, GitHub files, page, and docs
-bartleby init                         # add Bartleby to a project you already have
+bartleby init [path]                  # start a project, or add Bartleby to one you already have
 bartleby add styles                   # add bartleby.css, fonts.css, fonts/, and copy-buttons.js
 bartleby add readme                   # add README.md
 bartleby add icon                     # add favicon.svg, favicon.png, and apple-touch-icon.png
@@ -46,7 +45,7 @@ Each command asks for what you leave out and remembers your answers in `bartleby
 
 When you run `bartleby check`, fix the problems it finds. Keep any difference you meant, such as a section you added to `RELEASING.md`. If you don't want to see a difference again, [ignore it](docs/settings.md#ignore-a-warning). Only a problem makes `check` exit with 1.
 
-A new project has no license unless you choose one with `--license MIT` or `--license Apache-2.0`. Without a license, its README has a note that the code is only there to read, and that you don't accept pull requests.
+A new project has no license unless you choose MIT or Apache-2.0. Without a license, its README has a note that the code is only there to read, and that you don't accept pull requests.
 
 To learn more, read these guides:
 

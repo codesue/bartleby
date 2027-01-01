@@ -45,6 +45,13 @@ const filesAsTheyAre = (count: number) =>
 	count === 1 ? "1 file as it is" : `${count} files as they are`;
 
 /** One line per planned file. `file` is the path as shown to the reader. */
+/** The setting that lets a workflow publish the page, and the site's own domain if it has one. */
+function pagesSource(domain: string | undefined): string {
+	const source = "set Source to GitHub Actions.";
+	if (!domain) return source;
+	return `${source} Then set Custom domain to ${domain}, before you change the domain's DNS records.`;
+}
+
 export const report = {
 	dryRun: {
 		new: (file: string, saves?: string[]) =>
@@ -187,7 +194,22 @@ export const report = {
 		commands: [`bartleby add site --site-url ${address}`],
 	}),
 	/**
-	 * After add docs, add site, init, or new writes the Pages workflow.
+	 * After init starts a project with a page and no changelog. It has no version
+	 * tags to publish the page, so you run the workflow yourself. `onPages` and
+	 * `domain` are the same as for pagesNext.
+	 */
+	publishFromMain: (onPages: boolean, domain?: string): Step => ({
+		text: onPages
+			? "To publish the page, go to the repository on GitHub:"
+			: "If the site will be on GitHub Pages, go to the repository on GitHub to publish it:",
+		list: [
+			`In Settings, under Pages, ${pagesSource(domain)}`,
+			"In the Actions tab, pick Pages, and run the workflow from main. Run it again each time you want to update the page.",
+		],
+		more: { text: "To use the gh CLI instead:", link: PAGES_GUIDE },
+	}),
+	/**
+	 * After add docs, add site, or init writes the Pages workflow.
 	 * `onPages` is true for a github.io address. Any other might be on another
 	 * host. `domain` is the one to set for this repository, if it needs one.
 	 */
@@ -196,7 +218,7 @@ export const report = {
 			? "Before you publish the page, change these in the repository's Settings:"
 			: "If the site will be on GitHub Pages, change these in the repository's Settings before you publish it:",
 		list: [
-			`Under Pages, set Source to GitHub Actions.${domain ? ` Then set Custom domain to ${domain}, before you change the domain's DNS records.` : ""}`,
+			`Under Pages, ${pagesSource(domain)}`,
 			"Under Environments, open github-pages and add a deployment tag rule for v*, so a version tag can publish the page.",
 			"In github-pages, also add a branch rule for release/*, so you can republish the page from a release branch.",
 		],
@@ -205,7 +227,7 @@ export const report = {
 			link: PAGES_GUIDE,
 		},
 	}),
-	/** After new, for a project on npm. Bartleby writes no package.json, and `version` is the one it saved in bartleby.toml. */
+	/** After init starts a project that's on npm. Bartleby writes no package.json, and `version` is the one it saved in bartleby.toml. */
 	packageNext: (version: string): Step => ({
 		text: "Before the first release, make a package.json with the same version as bartleby.toml, and commit it with package-lock.json. The publish workflow needs both:",
 		commands: [
@@ -216,7 +238,7 @@ export const report = {
 		],
 	}),
 	/**
-	 * After add github, init, or new writes the publish workflow. PyPI can trust
+	 * After add github or init writes the publish workflow. PyPI can trust
 	 * a workflow before the project is there, and npm can't.
 	 */
 	publishNext: (registries: Registry[]): Step => {
@@ -230,7 +252,7 @@ export const report = {
 				"Before the first release, set up trusted publishing and approval for PyPI. For npm, publish the first version by hand, then do the same:";
 		return { text, link: PUBLISHING_GUIDE };
 	},
-	/** After add github, init, or new writes the security policy, `file`. A new repository is private, and GitHub has the form only for public ones. */
+	/** After add github or init writes the security policy, `file`. A new repository is private, and GitHub has the form only for public ones. */
 	reportPrivately: (file: string, repository: string): Step => ({
 		text: `After the repository is public, turn on private vulnerability reporting, so people can use the form that ${file} links to:`,
 		commands: [
@@ -252,14 +274,14 @@ export const report = {
 		link: SOCIAL_PREVIEW_GUIDE,
 	},
 	/**
-	 * After add docs, init, or new writes `file`, the first page. `isFirst` is
+	 * After add docs or init writes `file`, the first page. `isFirst` is
 	 * true when no other step comes before this one.
 	 */
 	docsNext: (file: string, name: string, isFirst: boolean): Step => ({
 		text: `${isFirst ? "Next" : "Before you publish the docs"}, write the first page in ${file}. Describe what ${name} does, how to install it, and how to try it. Then list your other pages under Contents.`,
 		more: { text: "To learn more about writing docs:", link: DOCS_GUIDE },
 	}),
-	/** After add docs, init, or new. `address` leads from site/ to the first page. */
+	/** After add docs or init. `address` leads from site/ to the first page. */
 	linkDocs: (address: string): Step => ({
 		text: "To link to the docs from the project page, add a Docs section to site/index.md, or remove the comment marks around the one that's there:",
 		markdown: [
@@ -320,7 +342,9 @@ export const report = {
 	},
 	/** When you pick the docs in init, and not the project page they need. */
 	docsAddPage:
-		"The docs need a project page, and this project has none, so Bartleby adds that too.",
+		"Bartleby will also add a project page, as the home page for your docs site.",
+	/** When you choose not to add to the project at the path. */
+	nothingChanged: "No files changed.",
 	/** When nothing is ticked in init. */
 	nothingChosen: "You didn't choose anything to add, so no files changed.",
 	/** When you choose to add a license file before running init. */
@@ -409,12 +433,12 @@ export const report = {
 	/** Before the first thing a command prints, when the project is above the directory it runs in. */
 	usingProject: (directory: string) =>
 		`Using the project in ${directory}, where bartleby.toml is.`,
-	/** Before the other steps, when the project is above the directory the command runs in. */
+	/** Before the other steps, when the command runs outside the project's directory. */
 	goToProject: (command: string): Step => ({
 		text: "First, go to the project's directory:",
 		commands: [command],
 	}),
-	/** After new, init, release, or retire saves its steps in `file`. */
+	/** After init, release, or retire saves its steps in `file`. */
 	stepsSaved: (file: string): Step => ({
 		text: `These steps are also in ${file}, in case you want to finish later.`,
 	}),
@@ -510,7 +534,7 @@ export const report = {
 	microblogNext: "Next, finish the post, then post it yourself.",
 	newsletterNext: "Next, finish the newsletter, then send it yourself.",
 	/**
-	 * After new. `starts` is true unless the directory is a git repository
+	 * After init starts a project. `starts` is true unless the directory is a git repository
 	 * already, and `pushes` is true when that repository has a remote.
 	 */
 	firstCommit: (

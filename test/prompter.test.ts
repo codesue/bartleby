@@ -116,23 +116,6 @@ describe("ClackPrompter", () => {
 		expect(shown()).toBe("");
 	});
 
-	it("takes the default on Enter alone, and what someone types in its place", async () => {
-		for (const [typed, expected] of [
-			["", "."],
-			["demo", "demo"],
-		]) {
-			const { prompter, stdin } = terminal();
-			const answer = prompter.text({
-				message: "Where?",
-				flag: "path",
-				defaultValue: ".",
-				validate: (value) => (value ? undefined : "Type a value."),
-			});
-			stdin.write(`${typed}\r`);
-			expect(await answer).toBe(expected);
-		}
-	});
-
 	it("shows no heading when there's only one step", async () => {
 		const { prompter, stdin, shown } = terminal();
 		prompter.startSteps(["--initial", "--accent"]);

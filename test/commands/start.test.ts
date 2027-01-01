@@ -38,7 +38,6 @@ const FILES = [
 	"README.md",
 	"CHANGELOG.md",
 	"RELEASING.md",
-	"docs/index.md",
 	"site/index.md",
 	".github/workflows/pages.yml",
 	".github/ISSUE_TEMPLATE/bug.md",
@@ -50,17 +49,23 @@ const FILES = [
 
 const STEPS = ".bartleby/next-steps/setup.md";
 
-describe("bartleby new", () => {
-	it("makes a directory with every file, .gitignore, and bartleby.toml", async () => {
+/** Adds everything, with the docs, which a new project leaves out by default. */
+const EVERYTHING = ["--add", "readme,changelog,github,site,docs"];
+
+/** What starts ticked. */
+const TICKED = ["readme", "changelog", "github", "site"];
+
+describe("bartleby init, for a new project", () => {
+	it("makes a directory with everything but the docs when it can't ask", async () => {
 		const dir = await tempDir();
-		const result = await cli(["new", "demo", ...flags], { cwd: dir });
+		const result = await cli(["init", "demo", ...flags], { cwd: dir });
 		expect(result.code).toBe(0);
 		expect(result.stderr).toBe("");
 		expect(result.stdout.split("\n\nThen create the repository")[0]).toBe(
 			[
 				...FILES.map((file) => `Wrote demo/${file}`),
 				"Wrote demo/.gitignore",
-				"Wrote demo/bartleby.toml (saves name, tagline, author, author_website, repository, site_url, initial, accent, docs_directory, registries, and version)",
+				"Wrote demo/bartleby.toml (saves name, tagline, author, author_website, repository, site_url, initial, accent, registries, and version)",
 				`Wrote demo/${STEPS}`,
 				"Wrote demo/.bartleby/.gitignore",
 				"",
@@ -91,7 +96,6 @@ describe("bartleby new", () => {
 			site_url: "https://suzenfylke.com/demo/",
 			initial: "D",
 			accent: "moss",
-			docs_directory: "docs",
 			registries: [],
 			version: "0.1.0-dev.0",
 		});
@@ -107,13 +111,14 @@ describe("bartleby new", () => {
 
 	it("prints every step and saves it in setup.md, in the order to do them", async () => {
 		const dir = await tempDir();
-		const args = ["new", "demo", ...flags, "--registries", "npm"];
+		const values = [...flags, "--registries", "npm"];
+		const args = ["init", "demo", ...EVERYTHING, ...values];
 		const { stdout } = await cli(args, { cwd: dir });
 		const steps = await read(path.join(dir, "demo"), STEPS);
 		expect(steps).toBe(
 			`# Next steps for this project
 
-These steps are from \`bartleby new\`. Bartleby doesn't run them, or keep track of the ones you've done.
+These steps are from \`bartleby init\`. Bartleby doesn't run them, or keep track of the ones you've done.
 
 Next, start a git repository and commit the new files:
 
@@ -227,7 +232,7 @@ To learn what to check before you make the repository public, and what else to d
 	it("with registries, writes the publish workflow and saves how to set it up", async () => {
 		const dir = await tempDir();
 		const result = await cli(
-			["new", "demo", ...flags, "--registries", "npm,pypi"],
+			["init", "demo", ...flags, "--registries", "npm,pypi"],
 			{ cwd: dir },
 		);
 		expect(result.stdout).toContain(
@@ -246,14 +251,15 @@ To learn what to check before you make the repository public, and what else to d
 
 	it("leaves out the step to make a package.json for a project that's only on PyPI", async () => {
 		const dir = await tempDir();
-		const args = ["new", ".", ...flags, "--registries", "pypi"];
+		const args = ["init", ".", ...flags, "--registries", "pypi"];
 		await cli(args, { cwd: dir });
 		expect(await read(dir, STEPS)).not.toContain("package.json");
 	});
 
 	it("writes the same files as the add commands", async () => {
 		const made = await tempDir();
-		await cli(["new", "demo", ...flags, "--registries", "npm"], { cwd: made });
+		const values = [...EVERYTHING, ...flags, "--registries", "npm"];
+		await cli(["init", "demo", ...values], { cwd: made });
 
 		const added = await tempDir();
 		const add = (args: string[]) => cli(["add", ...args], { cwd: added });
@@ -272,7 +278,8 @@ To learn what to check before you make the repository public, and what else to d
 
 		const fromNew = await snapshotTree(path.join(made, "demo"));
 		const fromAdd = await snapshotTree(added);
-		for (const file of FILES) expect(fromNew.get(file)).toBe(fromAdd.get(file));
+		for (const file of [...FILES, "docs/index.md"])
+			expect(fromNew.get(file)).toBe(fromAdd.get(file));
 	});
 
 	it.each([
@@ -286,7 +293,7 @@ To learn what to check before you make the repository public, and what else to d
 		"adds LICENSE and a License section with --license %s",
 		async (id, title, text) => {
 			const dir = await tempDir();
-			const result = await cli(["new", "demo", ...flags, "--license", id], {
+			const result = await cli(["init", "demo", ...flags, "--license", id], {
 				cwd: dir,
 			});
 			expect(result.code).toBe(0);
@@ -310,7 +317,7 @@ To learn what to check before you make the repository public, and what else to d
 	it("rejects a license it has no text for, before asking anything", async () => {
 		const dir = await tempDir();
 		const prompter = new FakePrompter();
-		const result = await cli(["new", "--license", "GPL-3.0"], {
+		const result = await cli(["init", "demo", "--license", "GPL-3.0"], {
 			cwd: dir,
 			prompter,
 		});
@@ -321,14 +328,14 @@ To learn what to check before you make the repository public, and what else to d
 		);
 	});
 
-	it("refuses a directory with files in it, and suggests bartleby init", async () => {
+	it("refuses a path to a directory with files in it when it can't ask", async () => {
 		const dir = await tempDir();
 		await mkdir(path.join(dir, "demo"));
 		await writeFile(path.join(dir, "demo", "notes.txt"), "mine\n");
-		const result = await cli(["new", "demo", ...flags], { cwd: dir });
+		const result = await cli(["init", "demo", ...flags], { cwd: dir });
 		expect(result.code).toBe(1);
 		expect(result.stderr).toMatch(
-			/^Could not make a new project in demo: that directory already has files in it\.\n.*bartleby init in demo/,
+			/^Could not start a project in demo: that directory already has files in it\.\n.*bartleby init in demo/,
 		);
 		expect([...(await snapshotTree(path.join(dir, "demo"))).keys()]).toEqual([
 			"notes.txt",
@@ -338,14 +345,14 @@ To learn what to check before you make the repository public, and what else to d
 	it("refuses a path that is a file", async () => {
 		const dir = await tempDir();
 		await writeFile(path.join(dir, "demo"), "mine\n");
-		const result = await cli(["new", "demo", ...flags], { cwd: dir });
+		const result = await cli(["init", "demo", ...flags], { cwd: dir });
 		expect(result.code).toBe(1);
 		expect(result.stderr).toMatch(/a file with that name is already there/);
 	});
 
 	it("writes into an empty directory, and the current one without cd", async () => {
 		const dir = await tempDir();
-		const result = await cli(["new", ".", ...flags], { cwd: dir });
+		const result = await cli(["init", ".", ...flags], { cwd: dir });
 		expect(result.code).toBe(0);
 		expect(result.stdout).toContain("Wrote README.md\n");
 		expect(result.stdout).toMatch(
@@ -357,7 +364,7 @@ To learn what to check before you make the repository public, and what else to d
 		const dir = await tempDir();
 		await mkdir(path.join(dir, ".git"));
 		await writeFile(path.join(dir, ".DS_Store"), "");
-		const result = await cli(["new", ".", ...flags], { cwd: dir });
+		const result = await cli(["init", ".", ...flags], { cwd: dir });
 		expect(result.code).toBe(0);
 		expect(result.stdout).not.toContain("git init");
 		expect(result.stdout).toContain(
@@ -371,7 +378,7 @@ To learn what to check before you make the repository public, and what else to d
 		const git = (...args: string[]) => execFileSync("git", args, { cwd: dir });
 		git("init", "--quiet");
 		git("remote", "add", "origin", "https://github.com/codesue/demo");
-		const args = ["new", ".", ...flags, "--topics", "css,fonts"];
+		const args = ["init", ".", ...flags, "--topics", "css,fonts"];
 		const result = await cli(args, { cwd: dir });
 		expect(result.stdout).toContain(
 			[
@@ -403,8 +410,10 @@ To learn what to check before you make the repository public, and what else to d
 				"--repository": "https://github.com/codesue/demo",
 				"--registries": "",
 				"--topics": "",
+				"--license": "none",
 			});
-			const args = ["new", directory ?? "", ...others, "--dry-run"];
+			const values = ["--add", TICKED.join(), ...others, "--dry-run"];
+			const args = ["init", directory ?? "", ...values];
 			const result = await cli(args, { cwd: dir, prompter });
 			expect(result.code).toBe(0);
 			expect(prompter.offered["--repository"]).toBe(offered);
@@ -414,7 +423,7 @@ To learn what to check before you make the repository public, and what else to d
 	it("leaves out the gh commands for a project that isn't on GitHub", async () => {
 		const dir = await tempDir();
 		const args = ["--repository", "https://codeberg.org/me/demo"];
-		const result = await cli(["new", "demo", ...flags, ...args], { cwd: dir });
+		const result = await cli(["init", "demo", ...flags, ...args], { cwd: dir });
 		expect(result.stdout).toContain("\n  git init -b main\n");
 		const steps = await read(path.join(dir, "demo"), STEPS);
 		expect(steps).not.toMatch(/^gh /m);
@@ -422,7 +431,7 @@ To learn what to check before you make the repository public, and what else to d
 
 	it("quotes the directory in the cd step so a shell reads it literally", async () => {
 		const dir = await tempDir();
-		const result = await cli(["new", "cost$HOME", ...flags], { cwd: dir });
+		const result = await cli(["init", "cost$HOME", ...flags], { cwd: dir });
 		expect(result.code).toBe(0);
 		expect(result.stdout).toContain("\n  cd 'cost$HOME'\n");
 	});
@@ -430,7 +439,8 @@ To learn what to check before you make the repository public, and what else to d
 	it("asks for everything in a terminal", async () => {
 		const dir = await tempDir();
 		const prompter = new FakePrompter({
-			path: "demo",
+			"--add": "readme,changelog,github,site",
+			"--license": "MIT",
 			"--name": "Demo",
 			"--tagline": "Does a thing.",
 			"--author": "Suzen Fylke",
@@ -442,10 +452,13 @@ To learn what to check before you make the repository public, and what else to d
 			"--registries": "npm",
 			"--topics": "css, fonts",
 		});
-		const result = await cli(["new"], { cwd: dir, prompter });
+		const result = await cli(["init", "demo"], { cwd: dir, prompter });
 		expect(result.code).toBe(0);
+		expect(prompter.offered["--add"]).toEqual(TICKED);
+		expect(prompter.offered["--license"]).toBe("none");
 		expect(prompter.asked).toEqual([
-			"path",
+			"--add",
+			"--license",
 			"--name",
 			"--tagline",
 			"--author",
@@ -457,28 +470,34 @@ To learn what to check before you make the repository public, and what else to d
 			"--initial",
 			"--accent",
 		]);
-		expect(prompter.asked).toEqual(stepOrder(prompter));
+		expect(prompter.asked.slice(2)).toEqual(stepOrder(prompter));
 		const settings = parse(await read(path.join(dir, "demo"), "bartleby.toml"));
 		expect(settings).toMatchObject({
 			accent: "teal",
 			registries: ["npm"],
 			topics: ["css", "fonts"],
+			license: "MIT",
+			version: "0.1.0-dev.0",
 		});
 	});
 
 	it("groups only the questions that flags didn't answer", async () => {
 		const prompter = new FakePrompter({ "--accent": "teal", "--topics": "" });
 		// Leaves out --accent.
-		const answered = [...flags.slice(0, -2), "--registries", "none"];
+		const answered = [
+			...["--add", TICKED.join(), "--license", "MIT"],
+			...flags.slice(0, -2),
+			...["--registries", "none"],
+		];
 		const cwd = await tempDir();
-		await cli(["new", "demo", ...answered], { cwd, prompter });
+		await cli(["init", "demo", ...answered], { cwd, prompter });
 		expect(prompter.asked).toEqual(["--topics", "--accent"]);
 		expect(prompter.asked).toEqual(stepOrder(prompter));
 	});
 
 	it("adds the docs as add docs does, and they build", async () => {
 		const made = await tempDir();
-		await cli(["new", "demo", ...flags], { cwd: made });
+		await cli(["init", "demo", ...EVERYTHING, ...flags], { cwd: made });
 		const added = await tempDir();
 		await cli(["add", "site", ...flags], { cwd: added });
 		await cli(["add", "docs"], { cwd: added });
@@ -501,8 +520,8 @@ To learn what to check before you make the repository public, and what else to d
 	])("rejects %s %j before it asks anything", async (flag, value) => {
 		const dir = await tempDir();
 		for (const command of [
-			["new"],
-			["init", "--add", "site"],
+			["init", "demo"],
+			["init", "demo", "--add", "site"],
 			["add", "site"],
 		]) {
 			const prompter = new FakePrompter();
@@ -515,66 +534,121 @@ To learn what to check before you make the repository public, and what else to d
 		expect((await snapshotTree(dir)).size).toBe(0);
 	});
 
-	it("offers the current directory when it's empty", async () => {
+	it("starts in the current directory when it's empty, and offers its name", async () => {
 		const dir = path.join(await tempDir(), "lantern");
 		await mkdir(path.join(dir, ".git"), { recursive: true });
-		// Enter alone picks the current directory, and offers its name.
 		const prompter = new FakePrompter({
-			path: "",
+			"--add": "readme",
+			"--license": "none",
 			"--name": "Lantern",
-			"--topics": "",
-			"--registries": "",
 		});
-		const result = await cli(["new", ...flags.slice(2)], {
-			cwd: dir,
-			prompter,
-		});
+		const args = ["init", "--tagline", "Reads.", "--author", "Ada"];
+		const result = await cli(args, { cwd: dir, prompter });
 		expect(result.code).toBe(0);
-		expect(prompter.offered).toMatchObject({ path: ".", "--name": "lantern" });
+		expect(prompter.offered["--name"]).toBe("lantern");
 		expect(result.stdout).toContain("Wrote README.md\n");
 	});
 
-	it("doesn't offer a current directory with files in it", async () => {
+	it("writes only what you choose, with no version and no release steps without a changelog", async () => {
 		const dir = await tempDir();
-		await writeFile(path.join(dir, "notes.txt"), "mine\n");
-		const prompter = new FakePrompter({
-			path: "demo",
-			"--topics": "",
-			"--registries": "",
-		});
-		const result = await cli(["new", ...flags], { cwd: dir, prompter });
+		const args = ["init", "demo", "--add", "readme,site", ...flags];
+		const result = await cli(args, { cwd: dir });
 		expect(result.code).toBe(0);
-		expect(prompter.offered.path).toBeUndefined();
-		expect(result.stdout).toContain("Wrote demo/README.md\n");
-	});
-
-	it("needs the path outside a terminal, and suggests the current directory if it's empty", async () => {
-		const dir = await tempDir();
-		const empty = await cli(["new", ...flags], { cwd: dir });
-		expect(empty.code).toBe(2);
-		expect(empty.stderr).toMatch(/^Missing the path:/);
-		expect(empty.stderr).toContain("as in bartleby new ., or");
-		expect(await readdir(dir)).toEqual([]);
-
-		await writeFile(path.join(dir, "notes.txt"), "mine\n");
-		const full = await cli(["new", ...flags], { cwd: dir });
-		expect(full.code).toBe(2);
-		expect(full.stderr).toContain("as in bartleby new demo, or");
-	});
-
-	it("names the missing flags along with a missing path", async () => {
-		const cwd = await tempDir();
-		await writeFile(path.join(cwd, "notes.txt"), "mine\n");
-		const result = await cli(["new"], { cwd });
-		expect(result.code).toBe(2);
-		expect(result.stderr).toBe(
-			"Missing the path, and values for --name, --tagline, --author, --author-website, --repository, --site-url, --initial, and --accent: Bartleby only asks questions when it runs in a terminal.\nPass them all, as in bartleby new demo --name VALUE, or run the command in a terminal.\n",
+		const demo = path.join(dir, "demo");
+		expect([...(await snapshotTree(demo)).keys()].sort()).toEqual(
+			[
+				"README.md",
+				"site/index.md",
+				".github/workflows/pages.yml",
+				".gitignore",
+				"bartleby.toml",
+				STEPS,
+				".bartleby/.gitignore",
+			].sort(),
 		);
+		expect(parse(await read(demo, "bartleby.toml"))).not.toHaveProperty(
+			"version",
+		);
+		const steps = await read(demo, STEPS);
+		expect(steps).toContain("run the workflow from main");
+		expect(steps).not.toContain("version tag");
+		expect(await markdownProblems(STEPS, steps)).toEqual([]);
+
+		const check = await cli(["check"], { cwd: demo });
+		expect(check.stdout).toContain("No problems found.");
+	});
+
+	it("adds the page that the docs need, and reports it before the other questions", async () => {
+		const dir = await tempDir();
+		const prompter = new FakePrompter({ "--add": "docs", "--license": "none" });
+		const args = ["init", "demo", ...flags];
+		const result = await cli(args, { cwd: dir, prompter });
+		expect(result.code).toBe(0);
+		expect(result.stdout).toMatch(
+			/^Bartleby will also add a project page, as the home page for your docs site\.\n\nWrote /,
+		);
+		expect(result.stdout).toContain("Wrote demo/docs/index.md\n");
+		expect(result.stdout).toContain("Wrote demo/site/index.md\n");
+	});
+
+	it("names every missing value at once when it can't ask", async () => {
+		const cwd = await tempDir();
+		const result = await cli(["init", "demo"], { cwd });
+		expect(result.code).toBe(2);
+		expect(result.stderr).toMatch(
+			/^Missing values for --name, --tagline, --author, --author-website, --repository, --site-url, --initial, and --accent: /,
+		);
+		expect(await readdir(cwd)).toEqual([]);
+	});
+
+	describe("with a path to a directory with files in it", () => {
+		const QUESTION =
+			"demo already has files in it. Add Bartleby to the project there?";
+
+		async function withFiles() {
+			const dir = await tempDir();
+			await mkdir(path.join(dir, "demo"));
+			await writeFile(path.join(dir, "demo", "README.md"), "# Mine\n");
+			return dir;
+		}
+
+		it("asks first, and changes nothing on No", async () => {
+			const dir = await withFiles();
+			const prompter = new FakePrompter({ [QUESTION]: "no" });
+			const result = await cli(["init", "demo"], { cwd: dir, prompter });
+			expect(result).toEqual({
+				code: 0,
+				stdout: "No files changed.\n",
+				stderr: "",
+			});
+			expect(prompter.offered[QUESTION]).toBe("no");
+			expect((await snapshotTree(dir)).size).toBe(1);
+		});
+
+		it("adds to the project there on Yes, with a step that goes to it", async () => {
+			const dir = await withFiles();
+			const prompter = new FakePrompter({
+				[QUESTION]: "yes",
+				"--add": "changelog",
+				"--name": "Mine",
+				"--registries": "",
+			});
+			const result = await cli(["init", "demo"], { cwd: dir, prompter });
+			expect(result.code).toBe(0);
+			expect(prompter.asked[1]).toBe("--add");
+			expect(prompter.offered["--name"]).toBe("Mine");
+			expect(result.stdout).toContain(
+				"\nFirst, go to the project's directory:\n  cd demo\n",
+			);
+			const demo = path.join(dir, "demo");
+			expect(await read(demo, "README.md")).toBe("# Mine\n");
+			expect(await read(demo, "CHANGELOG.md")).toContain("changes to Mine");
+		});
 	});
 
 	it("refuses an empty path, instead of writing into the current directory", async () => {
 		const dir = await tempDir();
-		const result = await cli(["new", "", ...flags], { cwd: dir });
+		const result = await cli(["init", "", ...flags], { cwd: dir });
 		expect(result.code).toBe(2);
 		expect(result.stderr).toMatch(/^Could not use "" as the path/);
 		expect(await readdir(dir)).toEqual([]);

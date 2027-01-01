@@ -6,7 +6,7 @@ These rules keep the commands consistent, so Bartleby feels like one tool. The R
 
 - **A command is one plain verb.** The word after it names what you get: `add styles`, `draft post`, `build site`.
 - **A name matches what the command does.** Bartleby writes files, drafts text, and prints commands. No command has a name that suggests it publishes, sends, or archives anything. `retire` marks a project as retired in its files, and prints `gh repo archive` for you to run.
-- **Values go in flags,** such as `--initial L`, not in positional arguments. The exceptions are the path for `new`, the version for `release`, and the template for `draft`.
+- **Values go in flags,** such as `--initial L`, not in positional arguments. The exceptions are the path for `init`, the version for `release`, and the template for `draft`.
 - **`--version` is Bartleby's own version.** That's why the release template takes `--release-version`.
 - **We write "directory",** not "folder", in setting names, messages, and docs.
 - **An empty flag means none if people make up the values,** as in `--tags ""` and `--topics ""`. The word `none` is an ordinary tag or topic, because a post could be about null values. If the values come from a fixed set or format, the word `none` means none, as in `--registries none` and `--final-release none`.
@@ -24,7 +24,7 @@ Most commands that write take these three:
 
 `preview site` takes only `--host`, which lets other devices on the network open the site. Bartleby doesn't save it, so sharing the site is a choice you make each time. The command writes nothing, and serves whatever is in `_site/`, even if Bartleby didn't build it.
 
-`new` and `retire` take `--dry-run` and `--no-input`, but not `--force`, because they never replace a file of yours. `new` writes only into an empty directory, and `retire` only adds its notice to files.
+`retire` takes `--dry-run` and `--no-input`, but not `--force`, because it only adds its notice to files, and never replaces one.
 
 `add styles`, `add icon`, and `add social-preview` also take `--out`, which names the directory to write to. They save it as `styles_directory`, `icons_directory`, and `social_preview_directory`, and use it the next time. With no saved directory, they write to `public/` if the project has one. If it doesn't, styles go in `styles/`, icons go in `icons/`, and the social preview goes in `images/`.
 
@@ -44,10 +44,10 @@ In a subdirectory of a project, a command works as it does in the project's dire
 
 - **Bartleby stops at the top of the git repository.** Outside a repository, it looks only in the current directory. Otherwise, a stray `bartleby.toml` in your home directory would affect everything below it.
 - **With no `bartleby.toml`, the current directory is the project.** Bartleby doesn't guess the top of the repository, because a repository can hold several projects.
-- **`new` and `init` always use the current directory,** because that's where you want the project to start. It can be inside another one.
+- **`init` always uses the current directory, or the path you pass,** because that's where you want the project to start. It can be inside another one.
 - **`--out` is relative to where you are.** In `site/`, `--out images` writes to `site/images`, and the `add` commands save that path. Any other path that Bartleby prints or saves is relative to the project's directory.
 
-When the project is above the current directory, the first line of output names it. If any next steps have commands, the first step is to go there:
+When the project is above the current directory, the first line of output names it. If any next steps have commands, the first step is to go there. The same step comes first when `init` adds to a project by its path:
 
 ```text
 Using the project in /Users/ada/lantern, where bartleby.toml is.
@@ -66,11 +66,9 @@ In a terminal, Bartleby asks for any value you didn't pass as a flag and haven't
 
 `init`, `add readme`, and `add site` offer what they find in the project's files: the README's title as the name, and the description and author in `package.json` or `pyproject.toml`. So does `add docs`, when it adds the project page. With no title or package name, they offer the directory's name.
 
-When no file names the author, these commands offer the name in your git settings. So does `new`, which has no files to read.
+When no file names the author, these commands offer the name in your git settings.
 
-Without a path, `new` asks where the project should go. If the current directory [counts as empty](#when-a-file-already-exists), pressing Enter picks it, and typing a name picks another. Otherwise, the question offers nothing, because `new` couldn't write there. Outside a terminal, a missing path is still an error. In an empty directory, the error's example is `bartleby new .`.
-
-`new` and `init` group their questions into steps, each with a heading such as "Step 2 of 4: The author". Only steps with a question left count, so flags and saved settings make the count smaller. If just one step is left, there's no heading. `src/question-steps.ts` lists the steps. When you add a question to `new` or `init`, add its flag there, and ask it in the same order.
+`init` groups its questions into steps, each with a heading such as "Step 2 of 4: The author". Only steps with a question left count, so flags and saved settings make the count smaller. If just one step is left, there's no heading. `src/question-steps.ts` lists the steps. When you add a question to `init`, add its flag there, and ask it in the same order.
 
 The question about the accent shows each color next to its name, and the answer keeps its color. If the terminal can't show exact colors, or `NO_COLOR` is set, it shows only the names. A custom hex color has no preview.
 
@@ -157,7 +155,7 @@ When `update` or `add styles` replaces a `fonts.css`, and fonts from an earlier 
 
 `add github` and `init` write `.github/SECURITY.md` only if the project has no security policy there, at the top level, or in `docs/`. GitHub shows the one in `.github/` first, so a new one could hide yours. Bartleby never replaces a policy, even with `--force`, and `check` doesn't compare it, because you write part of it.
 
-`new` writes only into a directory that doesn't exist yet or is empty. A directory still counts as empty if it holds only `.git`, as in a clone of an empty repository, or `.DS_Store`. In any other directory, `new` stops and suggests `bartleby init`. And Bartleby never deletes a file.
+Bartleby never deletes a file.
 
 ## When a setting changes
 
@@ -208,18 +206,33 @@ A failed write never leaves a project in a state that's hard to understand:
 
 - **Bartleby checks first.** If it doesn't have permission to write one of the files, it writes none of them.
 - **A file is never half written.** Bartleby writes a copy next to the file, then puts the copy in the file's place. If that fails, it removes its copy.
-- **The error shows how to start again.** If the disk fills up partway, the error names the files that changed. For most commands, running the same command again does the rest. `release` and `retire` can't run on a project they've already changed, so their error has you undo the changes first. `new` needs an empty directory, so its error has you delete the files.
+- **The error shows how to start again.** If the disk fills up partway, the error names the files that changed. For most commands, running the same command again does the rest. `release` and `retire` can't run on a project they've already changed, so their error has you undo the changes first. A new project needs an empty directory, so the error from `init` has you delete the files.
 
-`init` and the `add` commands write `bartleby.toml` last. Until then, it has the old settings, so running the command again can tell what's left to do.
+In a project you already have, `init` and the `add` commands write `bartleby.toml` last. Until then, it has the old settings, so running the command again can tell what's left to do.
 
-## Adding Bartleby to a project
+## Setting up a project
 
-`init` asks what to add, then asks only for what those choices need. It takes the same names in `--add`, as in `--add readme,changelog`. A flag that none of them uses is an error.
+`init` starts a project, or adds Bartleby to one you already have. It decides by the directory, which is the path you pass, or the current directory:
 
-- **What starts ticked:** anything with a missing file. The project page starts unticked if there's a `site/` directory or `.gitignore` ignores `site/`, because a tool such as MkDocs might build there. The docs start unticked if their directory exists, because another tool might use it. They also start unticked if they'd add a project page that starts unticked.
-- **Docs need a project page:** if you pick the docs in a project with no page, `init` prints that it adds the page too, and asks what the page needs.
+- **An empty directory, or one that doesn't exist yet:** `init` starts a project there. A directory still counts as empty if it holds only `.git`, as in a clone of an empty repository, or `.DS_Store`.
+- **The current directory, with files in it:** `init` adds to the project there.
+- **A path to a directory with files in it:** `init` asks first, because you might have expected a new directory. Outside a terminal, it's an error.
+
+Either way, `init` asks what to add, then asks only for what those choices need. It takes the same names in `--add`, as in `--add readme,changelog`. A flag that none of them uses is an error.
+
+The docs never start ticked, because most projects don't need them on the first day. They do need a project page. If you pick the docs in a project with no page, `init` prints that it adds the page too, and asks what the page needs.
+
+### A new project
+
+- **What starts ticked:** everything but the docs. Outside a terminal, without `--add`, that's what the project gets.
+- **The license:** `init` asks which one, and the question starts at none. Outside a terminal, without `--license`, the project has none.
+- **The version:** a project with a changelog starts at 0.1.0-dev.0. A project without one has no releases, so `bartleby.toml` has no version, and the steps for the page are to publish it from main.
+
+### A project you already have
+
+- **What starts ticked:** anything but the docs with a missing file. The project page starts unticked if there's a `site/` directory or `.gitignore` ignores `site/`, because a tool such as MkDocs might build there. Something that's already there has the reason after its name. So do the docs, if their directory exists or the page they need starts unticked. Outside a terminal, a missing `--add` is an error.
 - **What it offers as answers:** [what it finds in the project's files](#questions), and the keywords in `package.json` or `pyproject.toml`. It asks for the repository, then offers that repository's GitHub Pages address. It never changes the files it reads.
-- **Licenses:** `init` never replaces a license file with a different license, even with `--force`. If there's no license file, but `package.json` or `pyproject.toml` names MIT or Apache-2.0, it offers to add one. For any other license, it asks whether to go on without a license file.
+- **The license:** `init` never replaces a license file with a different license, even with `--force`. If there's no license file, but `package.json` or `pyproject.toml` names MIT or Apache-2.0, it offers to add one. For any other license, it asks whether to go on without a license file.
 - **Versions:** it doesn't save a version for a project that has none, because that project might already have releases.
 
 ## Output
@@ -254,15 +267,15 @@ After a command writes files, it prints what to do next, with a blank line befor
 
 A step's commands or link go right below its text. If the step has a second part, such as another way to do it, a blank line comes before that part.
 
-`new`, `init`, `release`, and `retire` also save their steps in `.bartleby/next-steps/`, because they can't run again to print the same ones, and some steps wait for weeks:
+`init`, `release`, and `retire` also save their steps in `.bartleby/next-steps/`, because they can't run again to print the same ones, and some steps wait for weeks:
 
-- **`new` and `init`** use `setup.md`. If `init` has only one or two steps, it saves nothing. Running `init` again replaces the file.
+- **`init`** uses `setup.md`. If there are only one or two steps, it saves nothing. Running `init` again replaces the file.
 - **`release`** uses a file for the version, such as `0.2.0.md`. A dev version's steps aren't saved.
 - **`retire`** uses `retire.md`.
 
 The `add` commands have only a few steps, so they save nothing.
 
-The steps go in the order to do them. After `new`, that's the first commit, GitHub, the docs, the page, and the first release. What has to wait until the repository is public comes last.
+The steps go in the order to do them. For a new project, that's the first commit, GitHub, the docs, the page, and the first release. What has to wait until the repository is public comes last.
 
 ### Help
 
@@ -324,12 +337,12 @@ For the rest of `README.md`, and for `site/index.md`, `check` compares only the 
 
 ## The GitHub repository
 
-`new`, `init`, `add github`, and `add site` print the commands that put a project on GitHub. So does `add docs`, when it adds the project page. Bartleby never runs them.
+`init`, `add github`, and `add site` print the commands that put a project on GitHub. So does `add docs`, when it adds the project page. Bartleby never runs them.
 
 - **No `origin` remote:** it prints `gh repo create` on every run until there's one, with `--private` because you can make a repository public later. It asks git, so it works offline. It doesn't ask GitHub, because GitHub gives the same answer for a missing repository as for a private one you can't see. In case the repository exists, it also prints how to connect the directory to it.
-- **An `origin` remote:** `new` prints `gh repo edit`, and the other commands print it only when they change one of the settings it uses. It's safe to run again. To change the topics, run `add github` with `--topics`, which also removes the ones you leave out. It finds those by comparing the new topics with the ones saved in `bartleby.toml`, not with GitHub. So if you delete a topic from the file by hand, or don't run the printed command, remove that topic on GitHub yourself.
+- **An `origin` remote:** in a new project, `init` prints `gh repo edit`. In any other project, a command prints it only when it changes one of the settings it uses. It's safe to run again. To change the topics, run `add github` with `--topics`, which also removes the ones you leave out. It finds those by comparing the new topics with the ones saved in `bartleby.toml`, not with GitHub. So if you delete a topic from the file by hand, or don't run the printed command, remove that topic on GitHub yourself.
 - **What the commands set:** the description from `tagline`, the website from `site_url`, and the topics from `topics`. They leave out a setting that isn't saved. When `add readme` changes the tagline of a project with an `origin`, it prints how to set the description.
-- **Topics:** `new`, `init`, and `add github` ask for them once, and save an empty answer as `[]`. The question offers the keywords in `package.json` or `pyproject.toml`, in the form GitHub accepts: `Node.js` becomes `node-js`.
+- **Topics:** `init` and `add github` ask for them once, and save an empty answer as `[]`. The question offers the keywords in `package.json` or `pyproject.toml`, in the form GitHub accepts: `Node.js` becomes `node-js`.
 - **Private vulnerability reporting:** a command that writes `SECURITY.md` prints how to turn this on, because the file links to the repository's private report form. GitHub has the form only for public repositories. The step also links to [Make your project public](../going-public.md), because it's the only step that waits until then. `check` can't tell whether it's on, because Bartleby never asks GitHub.
 
 An address on GitHub is an error if a name in it has a character that GitHub doesn't allow, such as a semicolon. The names go in commands that people paste, and a shell would read the rest as another command.
@@ -353,7 +366,7 @@ An address with no path, such as `https://lantern.example.com`, needs its domain
 
 ## The lockfile for actions
 
-GitHub's lockfile, `.github/workflows/actions.lock`, records the exact commit of each action that a workflow uses. Bartleby prints the commands that write it, and never runs them. `new`, `init`, `add github`, `add site`, `add docs`, and `update` read the lockfile to choose the step:
+GitHub's lockfile, `.github/workflows/actions.lock`, records the exact commit of each action that a workflow uses. Bartleby prints the commands that write it, and never runs them. `init`, `add github`, `add site`, `add docs`, and `update` read the lockfile to choose the step:
 
 - **No lockfile:** a command that writes a new workflow prints how to lock the actions. Locking is optional, so a command that finds the workflow already there doesn't print the step again.
 - **A lockfile that's missing an action the command wrote:** the command prints a step to update the lockfile, which must list every action in a locked workflow. For example, `add github --force` puts Bartleby's versions of the actions back in `publish.yml`.

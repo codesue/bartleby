@@ -1,4 +1,4 @@
-// The steps that new and init group their questions into.
+// The steps that init groups its questions into.
 import { questions } from "./messages.js";
 
 export interface QuestionStep {
@@ -7,11 +7,11 @@ export interface QuestionStep {
 	flags: string[];
 }
 
-/** Every step, in the order that new and init ask their questions. */
+/** Every step, in the order that init asks its questions. */
 const STEPS: readonly QuestionStep[] = [
 	{
 		title: questions.steps.project,
-		flags: ["path", "--name", "--tagline"],
+		flags: ["--name", "--tagline"],
 	},
 	{
 		title: questions.steps.author,

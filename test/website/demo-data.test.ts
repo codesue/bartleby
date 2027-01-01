@@ -1,5 +1,5 @@
 // Checks that the Try it demo on Bartleby's page matches the real commands.
-// scripts/demo-data.ts records what bartleby new and bartleby add icon print
+// scripts/demo-data.ts records what bartleby init and bartleby add icon print
 // and write into site/demo-data.js, which the demo reads. This fails when a
 // template or message has changed since then.
 import { readFile } from "node:fs/promises";

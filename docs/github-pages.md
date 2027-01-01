@@ -17,7 +17,7 @@ If the project is on GitHub already, skip this step. If it isn't, commit your wo
 gh repo create OWNER/REPO --private --source . --push
 ```
 
-To make the repository public, use `--public` instead of `--private`. `bartleby new`, `bartleby init`, and `bartleby add site` print this command for your project, and one that sets the repository's description, website, and topics. So does `bartleby add docs`, when it adds the project page.
+To make the repository public, use `--public` instead of `--private`. `bartleby init` and `bartleby add site` print this command for your project, and one that sets the repository's description, website, and topics. So does `bartleby add docs`, when it adds the project page.
 
 Before you make a repository public, check its code and history. [Make your project public](going-public.md) covers what to look for, and what to turn on afterward.
 
@@ -36,6 +36,14 @@ If the command prints that GitHub Pages is already enabled, change the source in
 ```sh
 gh api -X PUT repos/OWNER/REPO/pages -f build_type=workflow
 ```
+
+## Publish the page from main
+
+```sh
+gh workflow run pages.yml --ref main
+```
+
+If your project has no releases, run this command each time you want to update the page, and skip to [Use your own domain](#optional-use-your-own-domain). Otherwise, let your releases publish it.
 
 ## Let version tags publish the page
 

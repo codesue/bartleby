@@ -181,11 +181,14 @@ const commands: Record<string, Case> = {
 	},
 	"init, adding only a changelog": {
 		args: ["init", "--add", "changelog", "--name", "Demo"],
+		existing: { "README.md": "# Mine\n" },
 	},
-	new: {
+	"init of a new project": {
 		args: [
-			"new",
+			"init",
 			"demo",
+			"--add",
+			"readme,changelog,github,site,docs",
 			...readme.slice(2),
 			"--author-website",
 			"https://suzenfylke.com",
@@ -295,10 +298,9 @@ const commands: Record<string, Case> = {
 		],
 		existing: released,
 	},
-	"new in the current, empty directory": {
+	"init in the current, empty directory": {
 		args: [
-			"new",
-			".",
+			"init",
 			...readme.slice(2),
 			"--author-website",
 			"https://suzenfylke.com",

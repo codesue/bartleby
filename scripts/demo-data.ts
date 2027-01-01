@@ -1,4 +1,4 @@
-// Records what bartleby new and bartleby add icon print and write, for the
+// Records what bartleby init and bartleby add icon print and write, for the
 // Try it demo on Bartleby's page, and writes it to site/demo-data.js.
 // Run it with: npm run demo:record (it builds Bartleby first).
 // test/website/demo-data.test.ts fails when site/demo-data.js is out of date.
@@ -12,7 +12,7 @@ import path from "node:path";
 import MarkdownIt from "markdown-it";
 import type { run as runCli } from "../src/cli.js";
 import type { Context } from "../src/context.js";
-import type { Prompter } from "../src/prompter.js";
+import type { Prompter, SelectQuestion } from "../src/prompter.js";
 
 type Run = typeof runCli;
 
@@ -24,8 +24,10 @@ const SAMPLE = {
 	accent: "teal",
 };
 
-/** What new asks for in a terminal and the demo doesn't. */
+/** What init asks for in a terminal and the demo doesn't. */
 const ASKED = [
+	"--add",
+	"readme,changelog,github,site",
 	"--name",
 	SAMPLE.name,
 	"--author",
@@ -60,7 +62,8 @@ const README_LABELS: Record<string, string> = {
 
 /**
  * Answers every yes-or-no question with `answer`, except a question about the
- * file `keeps`, which is always No. Records the questions.
+ * file `keeps`, which is always No. Records those questions. A new project gets
+ * no license, which is where that question starts.
  */
 class Answers implements Prompter {
 	readonly interactive = true;
@@ -89,7 +92,9 @@ class Answers implements Prompter {
 		);
 	}
 
-	select(question: { flag: string }): Promise<never> {
+	async select<T extends string>(question: SelectQuestion<T>): Promise<T> {
+		if (question.flag === "--license" && question.initialValue)
+			return question.initialValue;
 		throw new Error(
 			`The demo script didn't expect a question for ${question.flag}.`,
 		);
@@ -119,19 +124,21 @@ interface Report {
 }
 
 export interface DemoData {
-	new: Record<
+	init: Record<
 		"plain" | "licensed",
 		{
-			/** One line per file, in the order new writes them. */
+			/** One line per file, in the order init writes them. */
 			files: Report;
 			/** The lines after the files: tips and next steps. */
 			notes: Report;
-			/** Each file's path and contents, in the order new writes them. */
+			/** Each file's path and contents, in the order init writes them. */
 			contents: { path: string; text: string }[];
 			/** README.md as HTML, with a tag for each part to fill in. */
 			readme: string;
 		}
 	>;
+	/** init with the name of a project that's already there, and No as the answer. */
+	taken: { question: string; report: string[] };
 	icon: {
 		/** The icon files, in the order add icon writes them. */
 		paths: string[];
@@ -165,12 +172,7 @@ export interface DemoData {
 	};
 	/** Each error's lines, with %value% for the value that was wrong. */
 	errors: Record<
-		| "accent"
-		| "initial"
-		| "notInFont"
-		| "directoryNotEmpty"
-		| "path"
-		| "tagline",
+		"accent" | "initial" | "notInFont" | "path" | "tagline",
 		string[]
 	>;
 }
@@ -228,7 +230,7 @@ function markSample(text: string): string {
 
 /**
  * A line of the next steps, with %path% for the directory in `cd` and
- * %description% for the tagline in `gh repo edit`, because new quotes them
+ * %description% for the tagline in `gh repo edit`, because init quotes them
  * for the shell there.
  */
 function markNote(line: string): string {
@@ -237,7 +239,7 @@ function markNote(line: string): string {
 		.replace("'%tagline%'", "%description%");
 }
 
-/** Where new saves its steps, with the same commands it prints. */
+/** Where init saves its steps, with the same commands it prints. */
 const SETUP_FILE = ".bartleby/next-steps/setup.md";
 
 /** A file's contents with markers for the sample values, the year, and the version. */
@@ -310,7 +312,7 @@ async function newProject(
 	version: string,
 ) {
 	const argv = [
-		"new",
+		"init",
 		SAMPLE.name,
 		"--tagline",
 		SAMPLE.tagline,
@@ -334,7 +336,7 @@ async function newProject(
 		contents.push({ path: file, text: markFile(file, text, version) });
 	}
 	const readme = contents.find((file) => file.path === "README.md");
-	if (!readme) throw new Error("new wrote no README.md.");
+	if (!readme) throw new Error("init wrote no README.md.");
 	return {
 		cwd,
 		project: path.join(cwd, SAMPLE.name),
@@ -370,7 +372,7 @@ const VARIANTS = {
 	both: icon(OTHER.initial, OTHER.accent),
 };
 
-/** Runs bartleby new and add icon, and returns what the demo shows. */
+/** Runs bartleby init and add icon, and returns what the demo shows. */
 export async function demoData(run: Run): Promise<DemoData> {
 	const pkg = JSON.parse(
 		await readFile(new URL("../package.json", import.meta.url), "utf8"),
@@ -382,9 +384,11 @@ export async function demoData(run: Run): Promise<DemoData> {
 		const fresh = async () =>
 			(await newProject(run, made, false, pkg.version)).project;
 
-		const notEmpty = await bartleby(run, plain.argv, plain.cwd, { code: 1 });
+		const taken = await bartleby(run, plain.argv, plain.cwd);
+		const [takenQuestion] = taken.asked;
+		if (!takenQuestion) throw new Error("init didn't ask about the files.");
 
-		// The first add icon after new, for each setting it changes.
+		// The first add icon after init, for each setting it changes.
 		const config = {} as DemoData["icon"]["config"];
 		const laterConfig = {} as DemoData["icon"]["laterConfig"];
 		let first: Report | undefined;
@@ -490,7 +494,7 @@ export async function demoData(run: Run): Promise<DemoData> {
 		const aloneDone = await bartleby(run, alone, aloneDir);
 		const toml = await readFile(path.join(aloneDir, "bartleby.toml"), "utf8");
 
-		// new with an empty path or tagline, as the demo passes an empty field.
+		// init with an empty path or tagline, as the demo passes an empty field.
 		const empty = async (argv: string[]) =>
 			(await bartleby(run, argv, await directory(made), { code: 2 })).stderr;
 		const withTagline = (tagline: string) => {
@@ -498,11 +502,12 @@ export async function demoData(run: Run): Promise<DemoData> {
 			argv[argv.indexOf("--tagline") + 1] = tagline;
 			return argv;
 		};
-		const emptyPath = await empty(["new", "", ...plain.argv.slice(2)]);
+		const emptyPath = await empty(["init", "", ...plain.argv.slice(2)]);
 		const emptyTagline = await empty(withTagline(""));
 
 		return {
-			new: { plain: plain.data, licensed: licensed.data },
+			init: { plain: plain.data, licensed: licensed.data },
+			taken: { question: markSample(takenQuestion), report: taken.stdout },
 			icon: {
 				paths,
 				first,
@@ -526,7 +531,6 @@ export async function demoData(run: Run): Promise<DemoData> {
 				accent: await error("nope", icon(SAMPLE.initial, "nope")),
 				initial: await error("LL", icon("LL", SAMPLE.accent)),
 				notInFont,
-				directoryNotEmpty: notEmpty.stderr.map(markSample),
 				path: emptyPath,
 				tagline: emptyTagline,
 			},

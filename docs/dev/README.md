@@ -51,7 +51,7 @@ A few kinds of change need one more check:
 
   The first time, [download the browsers](testing.md#run-the-browser-tests).
 
-- **What `new` or `add icon` prints or writes.** Rerecord the demo on Bartleby's page:
+- **What `init` or `add icon` prints or writes.** Rerecord the demo on Bartleby's page:
 
   ```sh
   npm run demo:record
@@ -71,7 +71,7 @@ Build Bartleby, then run it in a scratch directory:
 
 ```sh
 npm run build
-node REPO/dist/bin.js new demo --dry-run
+node REPO/dist/bin.js init demo --dry-run
 ```
 
 Replace `REPO` with the path to your Bartleby checkout. Don't install a development build globally over the Bartleby you use every day.

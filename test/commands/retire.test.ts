@@ -35,7 +35,7 @@ const UNRELEASED = CHANGELOG.replace(
 const NOTICE =
 	"I stopped working on Demo on December 23, 2026. You can still use [0.4.1](https://www.npmjs.com/package/@me/demo/v/0.4.1), the final release, but I won't fix bugs or publish updates. The [repository](https://github.com/me/demo) is read-only.";
 
-/** A project made with new, published to npm as @me/demo, whose final release is 0.4.1. */
+/** A project made with init, published to npm as @me/demo, whose final release is 0.4.1. */
 async function released() {
 	const cwd = await project();
 	for (const file of ["bartleby.toml", "site/index.md"]) {

@@ -58,7 +58,7 @@ If you rename or move a post, change its line. If you remove a post, delete its 
 
 The demo on the page is a simulation in `site/demo.js`. It doesn't run Bartleby. Instead, it replays what the real commands print and write, recorded in `site/demo-data.js`.
 
-`scripts/demo-data.ts` makes that recording. It runs `bartleby new` and `bartleby add icon` with sample values, then swaps the values for markers that the demo fills in with what someone types. Rerecord it after you change anything those commands print or write:
+`scripts/demo-data.ts` makes that recording. It runs `bartleby init` and `bartleby add icon` with sample values, then swaps the values for markers that the demo fills in with what someone types. Rerecord it after you change anything those commands print or write:
 
 ```sh
 npm run demo:record

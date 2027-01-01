@@ -21,7 +21,7 @@ export const help = {
 	force: "Replace files that already exist without asking.",
 	noInput:
 		"Never ask questions, even in a terminal. A missing value is an error that names its flag.",
-	/** After an error in a command, such as bartleby new. */
+	/** After an error in a command, such as bartleby init. */
 	afterCommandError: (command: string) =>
 		`(Run ${command} --help to see how to use it.)`,
 	/** At the end of the help for init, update, add, and each command under add. */
@@ -35,8 +35,7 @@ export const help = {
 	templatesHeading: "Templates:",
 	/** Each command's line in bartleby --help. The command's own help has more. */
 	summaries: {
-		new: "Start a new project in its own directory.",
-		init: "Add Bartleby to a project you already have.",
+		init: "Start a project, or add Bartleby to one you have.",
 		add: "Add one thing, such as a README or favicons.",
 		build: "Build the project page and docs into _site/.",
 		preview: "Serve the site in _site/ locally.",
@@ -55,7 +54,7 @@ export const help = {
 	/** Example commands, each with a comment on what it does. */
 	examples: {
 		program: examples([
-			["bartleby new lantern", "a new project in lantern/"],
+			["bartleby init lantern", "a new project in lantern/"],
 			["bartleby init", "add Bartleby to the project you're in"],
 			[
 				"bartleby add icon --initial L --accent moss",
@@ -63,15 +62,11 @@ export const help = {
 			],
 			["bartleby draft post note", "a blog post in .bartleby/drafts/"],
 			["bartleby release 0.1.0", "set the version and write release notes"],
-			["bartleby new lantern --dry-run", "show what it would write"],
-		]),
-		new: examples([
-			["bartleby new lantern", "asks for anything you leave out"],
-			["bartleby new lantern --license MIT", "with an MIT LICENSE file"],
-			["bartleby new lantern --dry-run", "show what it would write"],
+			["bartleby init lantern --dry-run", "show what it would write"],
 		]),
 		init: examples([
-			["bartleby init", "asks what to add"],
+			["bartleby init lantern", "a new project in lantern/"],
+			["bartleby init", "the project in this directory, or a new one"],
 			["bartleby init --add changelog,github", "add only these"],
 			["bartleby init --add site,docs", "a project page and docs"],
 			["bartleby init --dry-run", "show what it would write"],
@@ -184,8 +179,6 @@ export const help = {
 			topics:
 				'The GitHub repository\'s topics, separated by commas, such as css,fonts. Pass "" for no topics.',
 			registries:
-				"Where the project is published: npm, pypi, both separated by a comma, or none.",
-			registriesDetected:
 				"Where the project is published: npm, pypi, both separated by a comma, or none. Without it, Bartleby uses the saved registries, or detects them from package.json and pyproject.toml.",
 		},
 	},
@@ -295,16 +288,10 @@ export const help = {
 	},
 	init: {
 		description:
-			"Add Bartleby to a project you already have. Asks what to add, and offers answers from files such as package.json. Asks before replacing a file.",
-		add: "What to add: readme, changelog, github, site, docs, or several separated by commas. If you add docs and the project has no project page, Bartleby adds that too.",
+			"Start a project in an empty directory or a new one, or add Bartleby to a project you already have. Asks what to add, and offers answers from files such as package.json. Asks before replacing a file. If a new project has a changelog, it starts at version 0.1.0-dev.0.",
+		path: "The project's directory, such as lantern. Without it, Bartleby uses the current directory.",
+		add: "What to add: readme, changelog, github, site, docs, or several separated by commas. If you add docs and the project has no project page, Bartleby adds that too. When Bartleby can't ask, a new project gets everything but the docs.",
 		license:
-			"Add a LICENSE file: MIT or Apache-2.0. Without it, Bartleby uses the license file the project has.",
-	},
-	new: {
-		description:
-			"Make a new project directory with a README, changelog, project page, docs, Pages workflow, and .github/. The project starts at version 0.1.0-dev.0.",
-		path: "The directory to make, such as demo. It must be empty or not exist yet.",
-		license:
-			"Add a LICENSE file: MIT or Apache-2.0. Without it, the project has no license, and its README has a note that you don't accept pull requests.",
+			"Add a LICENSE file: MIT or Apache-2.0. Without it, Bartleby uses the license file the project has. A new project has no license, and its README has a note that you don't accept pull requests.",
 	},
 } as const;

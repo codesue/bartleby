@@ -12,7 +12,7 @@ import {
 } from "./shared.js";
 
 export const questions = {
-	/** The heading before each group of questions, in new and init. */
+	/** The heading before each group of questions, in init. */
 	step: (number: number, count: number, title: string) =>
 		`Step ${number} of ${count}: ${title}`,
 	steps: {
@@ -41,7 +41,7 @@ export const questions = {
 			hint: "docs/index.md, and a project page if there isn't one",
 		},
 	},
-	/** Why init doesn't tick something to begin with. */
+	/** Why init doesn't tick something in a project you already have. */
 	notTicked: {
 		readme: "README.md already exists",
 		changelog: "CHANGELOG.md and RELEASING.md already exist",
@@ -52,6 +52,15 @@ export const questions = {
 		siteIgnored: ".gitignore ignores site/",
 		/** `reason` is why the project page isn't ticked. */
 		docsNeedPage: (reason: string) => `needs a project page, and ${reason}`,
+	},
+	/** After a path to a directory with files in it. */
+	addToProject: (directory: string) =>
+		`${directory} already has files in it. Add Bartleby to the project there?`,
+	addToProjectChoices: { no: "No, I'll pick another directory", yes: "Yes" },
+	newLicense: "Which license does it have?",
+	newLicenseChoices: {
+		none: "No license",
+		noneHint: "People can read the code, but not copy or change it",
 	},
 	/** `file` is package.json or pyproject.toml, and `name` is the license it names. */
 	license: (file: string, name: string) =>
@@ -76,10 +85,6 @@ export const questions = {
 	lowContrastChoices: { no: "No, pick another accent", yes: "Yes" },
 	hex: "What's the hex color?",
 	hexHint: "#8db872",
-	path: "Where should the project go?",
-	pathHint: "A new or empty directory, such as lantern",
-	/** `directory` is the name of the current directory, which is empty. */
-	currentPathHint: (directory: string) => `. (this directory, ${directory})`,
 	registries: "Which registries will you publish it to, if any?",
 	topics: "Which topics describe it on GitHub?",
 	topicsHint: "Separated by commas, or leave it empty for none",
@@ -140,7 +145,6 @@ export const answerProblems = {
 	notInCharter:
 		"The bundled Charter font doesn't have that letter. Try one from the Latin alphabet.",
 	notHex: "Type a hex color, such as #8db872.",
-	notPath: "Type a directory name, such as demo.",
 	noSlug: "Use at least one letter or digit, so the post gets a file name.",
 	notWebsite:
 		"Type a full address that starts with https:// or http://, such as https://example.com.",

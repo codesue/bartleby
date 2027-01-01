@@ -1,4 +1,4 @@
-// The next step for the actions in a project's workflows, which new, init,
+// The next step for the actions in a project's workflows, which init,
 // add github, add site, and update print: lock them with GitHub's extension
 // for the gh CLI, or update a lockfile that no longer matches. Bartleby reads
 // the lockfile, and never writes it or runs gh.

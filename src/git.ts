@@ -1,6 +1,6 @@
 // Reads the project's git state. For bartleby release: which branch it's on,
 // whether that branch has an upstream, whether a branch exists, whether a
-// file is staged, and which tags there are. For new, init, add github, and
+// file is staged, and which tags there are. For init, add github, and
 // add site: whether there's an origin remote. For the question about the
 // repository: the address of that remote. For the question about the author:
 // the name in your git settings. For bartleby retire: the branch,

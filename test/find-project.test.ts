@@ -100,11 +100,11 @@ describe("in a subdirectory of a project", () => {
 		expect(await settings(top)).toBe(SETTINGS);
 	});
 
-	it("starts a project in the current directory with new", async () => {
+	it("starts a project in a directory below the project's", async () => {
 		const { top, deep } = await project();
 		const { code, stdout } = await cli(
 			[
-				...["new", "demo", "--name", "Demo", "--tagline", "Does a thing."],
+				...["init", "demo", "--name", "Demo", "--tagline", "Does a thing."],
 				...["--author", "Ada", "--author-website", "https://ada.example"],
 				...["--repository", "https://github.com/ada/demo"],
 				...["--site-url", "https://ada.github.io/demo/", "--initial", "D"],

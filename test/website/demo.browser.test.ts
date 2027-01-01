@@ -13,7 +13,7 @@ interface Lines {
 
 /** The parts of window.BARTLEBY_DEMO that these tests use. */
 interface Recording {
-	new: { plain: { files: Lines; notes: Lines } };
+	init: { plain: { files: Lines; notes: Lines } };
 	icon: {
 		first: Lines;
 		config: Record<string, Lines>;
@@ -22,6 +22,7 @@ interface Recording {
 			accent: { questions: string[]; replaced: string[]; kept: string[] };
 		};
 	};
+	taken: { question: string; report: string[] };
 	errors: { path: string[] };
 }
 
@@ -57,7 +58,7 @@ async function runCommand(
 inEachBrowser("Bartleby's page", (open) => {
 	it("makes a project as it loads, and shows its files", async () => {
 		const { page, recording } = await openDemo(open);
-		const { files, notes } = recording.new.plain;
+		const { files, notes } = recording.init.plain;
 		const printed = [...files.done, ...notes.done.filter(Boolean)].map((line) =>
 			line
 				.replaceAll("%name%", "lantern")
@@ -65,7 +66,7 @@ inEachBrowser("Bartleby's page", (open) => {
 				.replaceAll("%description%", "'A quiet reader for your RSS feeds.'"),
 		);
 		expect(await page.locator("#out .l").allTextContents()).toEqual([
-			'$ bartleby new lantern --tagline "A quiet reader for your RSS feeds." --accent teal --initial L',
+			'$ bartleby init lantern --tagline "A quiet reader for your RSS feeds." --accent teal --initial L',
 			...printed,
 		]);
 
@@ -116,19 +117,26 @@ inEachBrowser("Bartleby's page", (open) => {
 		]);
 	});
 
-	it("writes nothing in a dry run, or after an error", async () => {
+	it("writes nothing in a dry run, for a name that's taken, or after an error", async () => {
 		const { page, recording } = await openDemo(open);
 		const files = page.locator("#files");
 		const before = await files.innerHTML();
 
 		await page.getByLabel("Dry run").check();
-		const { dryRun } = recording.new.plain.files;
+		const { dryRun } = recording.init.plain.files;
 		expect((await runCommand(page)).slice(1)).toEqual(
 			dryRun.map((line) => line.replaceAll("%name%", "kettle")),
 		);
 
-		await page.getByLabel("Name").fill("");
 		await page.getByLabel("Dry run").uncheck();
+		await page.getByLabel("Name").fill("lantern");
+		const { question, report } = recording.taken;
+		expect((await runCommand(page)).slice(1)).toEqual([
+			`${question.replace("%name%", "lantern")} No`,
+			...report,
+		]);
+
+		await page.getByLabel("Name").fill("");
 		expect((await runCommand(page)).slice(1)).toEqual(recording.errors.path);
 		expect(await files.innerHTML()).toBe(before);
 	});

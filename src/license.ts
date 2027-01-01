@@ -1,4 +1,4 @@
-// A project's license. `bartleby new --license` can write MIT and Apache-2.0,
+// A project's license. `bartleby init --license` can write MIT and Apache-2.0,
 // and a project you already have can have any license file. A project has none
 // by default: its README carries a copyright notice instead.
 import { readdir } from "node:fs/promises";

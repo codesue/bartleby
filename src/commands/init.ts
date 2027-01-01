@@ -1,10 +1,7 @@
+import { stat } from "node:fs/promises";
 import path from "node:path";
 import { CHANGELOG_FILE } from "../changelog.js";
-import {
-	type ProjectConfig,
-	readProjectConfig,
-	type Settings,
-} from "../config.js";
+import { type ProjectConfig, readProjectConfig } from "../config.js";
 import type { Context } from "../context.js";
 import {
 	type NamedLicense,
@@ -14,57 +11,38 @@ import {
 import { exists, PAGE_DIRECTORY, PAGE_FILE, README_FILE } from "../files.js";
 import { readGit } from "../git.js";
 import { pageIgnoredBy, planSiteIgnore } from "../gitignore.js";
-import {
-	checkMissing,
-	flagFor,
-	missingFlags,
-	type Needs,
-	projectOffers,
-	repositoryValue,
-} from "../inputs.js";
+import { checkMissing, projectOffers } from "../inputs.js";
 import {
 	type KnownLicense,
 	licenseByName,
-	licenseFromFlag,
 	licenseInFile,
-	planLicense,
 	projectLicense,
 } from "../license.js";
-import { errors, listWords, questions, report, warnings } from "../messages.js";
-import { type Outcome, Plan, type WriteOptions } from "../plan.js";
-import {
-	parseRegistries,
-	type Registry,
-	savedRegistries,
-} from "../registries.js";
+import { errors, questions, report, warnings } from "../messages.js";
+import { type Outcome, Plan } from "../plan.js";
 import { finishSetup, MOST_UNSAVED, type Step } from "../steps.js";
-import { parseTopics, savedTopics, topicsValue } from "../topics.js";
 import { PAGES_WORKFLOW } from "../workflows.js";
-import { type DocsValues, docsSteps } from "./add/docs.js";
-import {
-	registriesValue,
-	warnOtherPublishers,
-	wroteNewPublishWorkflow,
-} from "./add/github.js";
-import {
-	authorValue,
-	nameValue,
-	type ReadmeValues,
-	readmeValues,
-} from "./add/readme.js";
-import {
-	type AddSiteOptions,
-	checkSiteFlags,
-	type MainSiteValues,
-	mainSiteValues,
-	pageValues,
-	planSite,
-	type SiteValues,
-	siteNeeds,
-	siteSettings,
-	warnSiteValues,
-} from "./add/site.js";
+import { docsSteps } from "./add/docs.js";
+import { warnOtherPublishers, wroteNewPublishWorkflow } from "./add/github.js";
+import type { ReadmeValues } from "./add/readme.js";
+import { warnSiteValues } from "./add/site.js";
 import { changeSettings } from "./change-settings.js";
+import {
+	type Adding,
+	CHOICES,
+	type Choice,
+	checkValues,
+	gapBeforeQuestion,
+	type InitOptions,
+	type InitValues,
+	initNeeds,
+	initValues,
+	type Licenses,
+	parseChoices,
+	planChosen,
+	questionFlags,
+	withPage,
+} from "./choices.js";
 import { lockStep } from "./lock.js";
 import {
 	deletedWorkflow,
@@ -77,11 +55,6 @@ import {
 import {
 	docsDirectory,
 	GITHUB_FILES,
-	planChangelog,
-	planDocs,
-	planGithub,
-	planNewSecurity,
-	planReadme,
 	RELEASING_FILE,
 } from "./project-files.js";
 import {
@@ -91,10 +64,7 @@ import {
 	reportingStep,
 	repositoryDetails,
 } from "./repository.js";
-
-/** What init can add, by the names --add takes. They match the add commands. */
-const CHOICES = ["readme", "changelog", "github", "site", "docs"] as const;
-type Choice = (typeof CHOICES)[number];
+import { isEmpty, startProject } from "./start.js";
 
 /**
  * The files each choice writes. The docs have none here, because docs_directory
@@ -113,43 +83,6 @@ const MENTIONS_LICENSE = {
 	readme: README_FILE,
 	github: ".github/PULL_REQUEST_TEMPLATE.md",
 } satisfies Partial<Record<Choice, string>>;
-
-export interface InitOptions extends AddSiteOptions, WriteOptions {
-	add?: string;
-	registries?: string;
-	topics?: string;
-	license?: string;
-}
-
-/** The choices that use each flag's value. */
-const USED_BY = {
-	name: ["readme", "changelog", "site", "docs"],
-	tagline: ["readme", "site"],
-	author: ["readme", "site"],
-	authorWebsite: ["site"],
-	repository: ["github", "site"],
-	siteUrl: ["site"],
-	initial: ["site"],
-	accent: ["site"],
-	registries: ["changelog", "github"],
-	topics: ["github"],
-} satisfies Partial<Record<keyof InitOptions, Choice[]>>;
-
-/** The choices from --add, such as readme,changelog, in a fixed order. */
-function parseChoices(value: string): Choice[] {
-	const names = value
-		.split(",")
-		.map((name) => name.trim().toLowerCase())
-		.filter(Boolean);
-	const known = CHOICES.filter((choice) => names.includes(choice));
-	if (known.length === 0 || names.some((name) => !isChoice(name)))
-		throw errors.unknownChoice(value, listWords([...CHOICES]));
-	return known;
-}
-
-function isChoice(name: string): name is Choice {
-	return (CHOICES as readonly string[]).includes(name);
-}
 
 /** How many of a choice's files the project already has. */
 async function countExisting(root: string, choice: Choice): Promise<number> {
@@ -215,7 +148,8 @@ async function chooseWhat(
 		const { label, hint } = questions.addChoices[value];
 		const reason = await reasonNotTicked(root, config, value);
 		if (reason === undefined) {
-			ticked.push(value);
+			// Few projects start with docs, so you tick them yourself.
+			if (value !== "docs") ticked.push(value);
 			options.push({ value, label, hint });
 		} else {
 			// A terminal shows a hint only once an option is ticked or in focus.
@@ -236,42 +170,6 @@ async function chooseWhat(
 	});
 	ctx.prompter.endSteps();
 	return CHOICES.filter((choice) => answer.includes(choice));
-}
-
-/** True when the docs are being added to a project that has no page to put them next to. */
-async function docsNeedPage(root: string, chosen: Choice[]): Promise<boolean> {
-	if (!chosen.includes("docs") || chosen.includes("site")) return false;
-	return !(await exists(path.join(root, PAGE_FILE)));
-}
-
-/** Fails on a flag that nothing being added uses, rather than ignoring it. */
-function checkFlags(options: InitOptions, chosen: Choice[]): void {
-	for (const [key, choices] of Object.entries(USED_BY)) {
-		if (options[key as keyof typeof USED_BY] === undefined) continue;
-		if (choices.some((choice) => chosen.includes(choice))) continue;
-		// A new LICENSE names the author.
-		if (key === "author" && options.license !== undefined) continue;
-		throw errors.unusedFlag(flagFor(key), listWords(choices, "or"));
-	}
-}
-
-/** The values that what's being added needs. A new LICENSE needs the author. */
-function initNeeds(
-	options: InitOptions,
-	config: ProjectConfig,
-	chosen: Choice[],
-	addsLicense: boolean,
-): Needs {
-	const all = siteNeeds(options, config);
-	const needs: Needs = {};
-	for (const [key, choices] of Object.entries(USED_BY)) {
-		const flag = flagFor(key);
-		// Bartleby can go on without the others, such as --topics.
-		if (!(flag in all)) continue;
-		const isUsed = choices.some((choice) => chosen.includes(choice));
-		if (isUsed || (key === "author" && addsLicense)) needs[flag] = all[flag];
-	}
-	return needs;
 }
 
 /** Fails if --license names another license than the project's license file has. */
@@ -359,44 +257,6 @@ async function keepsOwnFiles(
 	return false;
 }
 
-/** Checks the flags' values before anything is asked. Returns the license from --license. */
-async function checkValues(
-	options: InitOptions,
-	root: string,
-): Promise<KnownLicense | undefined> {
-	let license: KnownLicense | undefined;
-	if (options.license !== undefined) {
-		license = licenseFromFlag(options.license);
-		await checkLicenseFlag(root, license);
-	}
-	if (options.registries !== undefined) parseRegistries(options.registries);
-	if (options.topics !== undefined) parseTopics(options.topics);
-	await checkSiteFlags(options);
-	return license;
-}
-
-/** A blank line between a message and the question after it, or nothing when Bartleby can't ask. */
-function gapBeforeQuestion(ctx: Context): string {
-	return ctx.prompter.interactive ? "\n" : "";
-}
-
-/** What to add, with the project page if the docs need one. Empty if nothing was chosen. */
-async function chooseWithPage(
-	options: InitOptions,
-	root: string,
-	config: ProjectConfig,
-	ctx: Context,
-): Promise<Choice[]> {
-	const chosen = await chooseWhat(options.add, root, config, ctx);
-	if (chosen.length === 0) return [];
-	const addsPage = await docsNeedPage(root, chosen);
-	if (addsPage) chosen.push("site");
-	checkFlags(options, chosen);
-	if (addsPage)
-		ctx.stdout.write(`${report.docsAddPage}\n${gapBeforeQuestion(ctx)}`);
-	return chosen;
-}
-
 /** Warns if .gitignore leaves the project page out of git. */
 async function warnPageIgnored(root: string, ctx: Context): Promise<void> {
 	const ignoredBy = await pageIgnoredBy(root);
@@ -404,15 +264,6 @@ async function warnPageIgnored(root: string, ctx: Context): Promise<void> {
 		ctx.stderr.write(
 			`${warnings.pageIgnored(ignoredBy)}\n${gapBeforeQuestion(ctx)}`,
 		);
-}
-
-interface Licenses {
-	/** The one from --license or the question, which bartleby.toml saves. */
-	added: KnownLicense | undefined;
-	/** The one to write LICENSE for, when the project has no license file. */
-	toWrite: KnownLicense | undefined;
-	/** The one that package.json or pyproject.toml names, with no file for it. */
-	named: NamedLicense | undefined;
 }
 
 /**
@@ -444,132 +295,21 @@ async function chooseLicenses(
 	return { added, toWrite, named };
 }
 
-/** What init is adding, and the project it's adding it to. */
-interface Adding {
-	root: string;
-	config: ProjectConfig;
-	options: InitOptions;
-	chosen: Choice[];
-	details: ProjectDetails;
-	licenses: Licenses;
-}
-
-/** The values for the new files, and the settings to save. */
-interface InitValues {
-	settings: Settings;
-	/** The README's values, which the project page uses too. */
-	readme?: ReadmeValues;
-	site?: SiteValues;
-	docs?: DocsValues;
-	registries: Registry[];
-}
-
 /**
- * Gathers every value that what's being added needs, asking for any that are
- * missing. The questions are in the order of their steps in question-steps.ts.
- */
-async function initValues(adding: Adding, ctx: Context): Promise<InitValues> {
-	const { root, config, options, chosen, details, licenses } = adding;
-	const addsSite = chosen.includes("site");
-	const addsDocs = chosen.includes("docs");
-	const addsGithub = chosen.includes("github");
-	const addsChangelog = chosen.includes("changelog");
-
-	const settings: Settings = {};
-	let main: MainSiteValues | undefined;
-	let readme: ReadmeValues | undefined;
-	if (addsSite) {
-		main = await mainSiteValues(options, config, root, ctx, details);
-		readme = main.readme;
-	} else if (chosen.includes("readme")) {
-		readme = await readmeValues(options, config, root, ctx, details);
-	} else {
-		if (addsChangelog || addsDocs)
-			settings.name = await nameValue(options.name, config, root, ctx, details);
-		if (licenses.toWrite)
-			settings.author = await authorValue(options.author, config, ctx, details);
-	}
-	if (addsGithub && !main)
-		settings.repository = await repositoryValue(
-			options.repository,
-			config,
-			root,
-			ctx,
-		);
-	const topics = addsGithub
-		? await topicsValue(options.topics, config, ctx, details.keywords)
-		: undefined;
-	const registries =
-		addsGithub || addsChangelog
-			? await registriesValue(options.registries, config, root, ctx)
-			: undefined;
-	const site = main && (await pageValues(main, options, config, ctx));
-
-	if (site) Object.assign(settings, siteSettings(site));
-	else if (readme) Object.assign(settings, readme);
-	let docs: DocsValues | undefined;
-	if (addsDocs) {
-		docs = {
-			directory: docsDirectory(config),
-			name: settings.name ?? "",
-		};
-		settings.docs_directory = docs.directory;
-	}
-	if (registries) settings.registries = registries;
-	if (addsGithub) settings.topics = topics;
-	settings.license = licenses.added?.id;
-	return { settings, readme, site, docs, registries: registries ?? [] };
-}
-
-/** The flags for the questions that initValues will ask. */
-function questionFlags({
-	options,
-	config,
-	chosen,
-	licenses,
-}: Adding): string[] {
-	const needs = initNeeds(
-		options,
-		config,
-		chosen,
-		licenses.toWrite !== undefined,
-	);
-	const isUsed = (choices: Choice[]) =>
-		choices.some((choice) => chosen.includes(choice));
-	if (isUsed(USED_BY.topics))
-		needs["--topics"] = options.topics ?? savedTopics(config);
-	if (isUsed(USED_BY.registries))
-		needs["--registries"] = options.registries ?? savedRegistries(config);
-	return missingFlags(needs);
-}
-
-/**
- * Plans everything init writes except bartleby.toml. `leavesOutWorkflow` is
- * true if someone deleted the Pages workflow.
+ * Plans everything to write except bartleby.toml. `leavesOutWorkflow` is true
+ * if someone deleted the Pages workflow.
  */
 async function planInit(
 	adding: Adding,
 	leavesOutWorkflow: boolean,
 	ctx: Context,
 ): Promise<Plan> {
-	const { root, config, chosen, licenses } = adding;
+	const { root, config } = adding;
 	const values = await initValues(adding, ctx);
-	const { settings, readme, site, docs, registries } = values;
 	const license = await projectLicense(config, root);
 	const plan = new Plan(root);
-	if (chosen.includes("readme") && readme)
-		await planReadme(plan, root, readme, license, ctx);
-	if (chosen.includes("changelog"))
-		await planChangelog(plan, root, settings.name ?? "", registries);
-	if (licenses.toWrite)
-		await planLicense(plan, root, licenses.toWrite, settings.author ?? "", ctx);
-	if (site) await planSite(plan, root, site, leavesOutWorkflow);
-	if (docs) await planDocs(plan, root, docs);
-	if (chosen.includes("github")) {
-		await planGithub(plan, root, registries, license);
-		await planNewSecurity(plan, root, settings.repository ?? "");
-	}
-	if (site) await planSiteIgnore(plan, root);
+	await planChosen(plan, adding, values, license, leavesOutWorkflow, ctx);
+	if (values.site) await planSiteIgnore(plan, root);
 	return plan;
 }
 
@@ -663,15 +403,17 @@ async function initSteps(
  * files, project page, and docs, with bartleby.toml. Its questions offer what it
  * finds in the project's files, and it asks them all before it writes anything.
  */
-export async function initProject(options: InitOptions, ctx: Context) {
+async function addToProject(options: InitOptions, ctx: Context): Promise<void> {
 	const root = ctx.cwd;
 	const config: ProjectConfig = await readProjectConfig(root);
-	const fromFlag = await checkValues(options, root);
-	const chosen = await chooseWithPage(options, root, config, ctx);
-	if (chosen.length === 0) {
+	const fromFlag = await checkValues(options);
+	if (fromFlag) await checkLicenseFlag(root, fromFlag);
+	const picked = await chooseWhat(options.add, root, config, ctx);
+	if (picked.length === 0) {
 		ctx.stdout.write(`${report.nothingChosen}\n`);
 		return;
 	}
+	const chosen = await withPage(picked, options, root, ctx);
 	const addsSite = chosen.includes("site");
 	const addsGithub = chosen.includes("github");
 	if (addsSite) await warnPageIgnored(root, ctx);
@@ -728,4 +470,62 @@ export async function initProject(options: InitOptions, ctx: Context) {
 	const steps = await initSteps(adding, values, github, result);
 	const setup = { root, command: "bartleby init" };
 	await finishSetup(steps, setup, { dryRun }, ctx);
+}
+
+/** The project's directory, from the path, or else the current directory. */
+async function projectRoot(
+	argument: string | undefined,
+	ctx: Context,
+): Promise<string> {
+	if (argument === undefined) return ctx.cwd;
+	// An empty path would be the current directory, which you'd name with ".".
+	if (!argument.trim()) throw errors.invalidPath(argument);
+	const root = path.resolve(ctx.cwd, argument);
+	const info = await stat(root).catch(() => undefined);
+	if (info && !info.isDirectory()) throw errors.directoryIsFile(argument);
+	return root;
+}
+
+/** Asks whether to add Bartleby to the project in `shown`. Outside a terminal, it's an error. */
+async function confirmDirectory(shown: string, ctx: Context): Promise<boolean> {
+	if (!ctx.prompter.interactive) throw errors.directoryNotEmpty(shown);
+	const { no, yes } = questions.addToProjectChoices;
+	const answer = await ctx.prompter.choose({
+		message: questions.addToProject(shown),
+		options: [
+			{ value: "no", label: no },
+			{ value: "yes", label: yes },
+		],
+		initialValue: "no",
+	});
+	ctx.prompter.endSteps();
+	return answer === "yes";
+}
+
+/**
+ * Sets up Bartleby in the directory at the path, or in the current one. In an
+ * empty directory, or one that doesn't exist yet, it starts a project. In any
+ * other, it adds to the project there. It asks first if you passed the path to
+ * a directory with files in it, because you might have expected a new one.
+ */
+export async function init(
+	directory: string | undefined,
+	options: InitOptions,
+	ctx: Context,
+): Promise<void> {
+	const root = await projectRoot(directory, ctx);
+	if (await isEmpty(root)) {
+		await startProject(root, options, ctx);
+		return;
+	}
+	if (root === ctx.cwd) {
+		await addToProject(options, ctx);
+		return;
+	}
+	const shown = new Plan(ctx.cwd).display(root);
+	if (!(await confirmDirectory(shown, ctx))) {
+		ctx.stdout.write(`${report.nothingChanged}\n`);
+		return;
+	}
+	await addToProject(options, { ...ctx, cwd: root, projectPath: shown });
 }

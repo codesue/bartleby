@@ -1,4 +1,4 @@
-// The next steps for a project's GitHub repository, which new, init,
+// The next steps for a project's GitHub repository, which init,
 // add github, and add site print: create the repository if the project has no
 // origin remote, or else set its description, website, and topics. add readme
 // and add social-preview print how to set only what they change. Bartleby asks

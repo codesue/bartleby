@@ -97,6 +97,6 @@ If you're done with the project, [retire it](retiring.md), so people know.
 
 ## Keep your dependencies up to date
 
-`bartleby new` and `bartleby add github` write `.github/dependabot.yml`. With it, GitHub's Dependabot opens pull requests each week for new versions of the actions in your workflows. If you publish to npm or PyPI, it covers those dependencies too.
+`bartleby init` and `bartleby add github` write `.github/dependabot.yml`. With it, GitHub's Dependabot opens pull requests each week for new versions of the actions in your workflows. If you publish to npm or PyPI, it covers those dependencies too.
 
 To keep the actions from changing between updates, [lock them](locking-actions.md).

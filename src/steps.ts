@@ -1,7 +1,6 @@
 // The next steps a command ends with: what to do, and the commands that do
-// it, which Bartleby never runs. new, init, release, and retire also save
-// theirs in .bartleby/next-steps/, because they can't run again to print the
-// same ones.
+// it, which Bartleby never runs. init, release, and retire also save theirs in
+// .bartleby/next-steps/, because they can't run again to print the same ones.
 import path from "node:path";
 import type { Context } from "./context.js";
 import { NEXT_STEPS_DIRECTORY, planBartlebyIgnore } from "./gitignore.js";
@@ -40,16 +39,16 @@ function shown(step: Step): string {
 
 /**
  * Prints each step after a blank line, leaving out the ones that don't apply.
- * If the project is above the directory that the command runs in, and a step
- * has commands, going to the project comes first.
+ * If the command runs outside the project's directory, and a step has commands,
+ * going there comes first.
  */
 export function printSteps(steps: (Step | undefined)[], ctx: Context): void {
 	const applies = steps.filter((step) => step !== undefined);
 	const hasCommands = applies.some(
 		({ commands, more }) => commands?.length || more?.commands?.length,
 	);
-	if (ctx.projectIsAbove && hasCommands)
-		applies.unshift(report.goToProject(`cd ${shellQuote(ctx.cwd)}`));
+	if (ctx.projectPath && hasCommands)
+		applies.unshift(report.goToProject(`cd ${shellQuote(ctx.projectPath)}`));
 	for (const step of applies) ctx.stdout.write(`\n${shown(step)}\n`);
 }
 
@@ -87,14 +86,14 @@ export async function planSteps(
 	return plan.display(file);
 }
 
-/** The most steps that init prints without saving them. new always has more. */
+/** The most steps that init prints without saving them. A new project always has more. */
 export const MOST_UNSAVED = 2;
 
 /**
- * Ends new and init: prints the steps, and saves them in
+ * Ends init: prints the steps, and saves them in
  * .bartleby/next-steps/setup.md. If there are only one or two, saves nothing.
  * A dry run prints no steps. `command` is the one the steps are from, such as
- * bartleby new.
+ * bartleby init.
  */
 export async function finishSetup(
 	steps: Step[],

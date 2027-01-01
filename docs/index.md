@@ -17,18 +17,18 @@ Until 1.0, a new version can change how Bartleby works. Read the [changelog](../
 1. Make the project:
 
    ```sh
-   bartleby new PATH
+   bartleby init PATH
    ```
 
    Replace `PATH` with a name for the project's directory, such as `lantern`.
 
-   Bartleby asks about the project, then writes the files. It saves your answers in `bartleby.toml`, so you don't have to type them again.
+   Choose what to add, such as a README, a changelog, or a project page. Then Bartleby asks about the project and writes the files. It saves your answers in `bartleby.toml`, so you don't have to type them again.
 
 2. Put the project on GitHub. Bartleby prints the commands to run. They use git and the [gh CLI](https://cli.github.com/).
 
    Bartleby also saves all the steps in `.bartleby/next-steps/setup.md`, so you can finish them later.
 
-3. Edit the project's files. Start with `README.md`, [`site/index.md`](project-page.md), and [`docs/index.md`](docs-site.md). For what to add, follow the comments in these files.
+3. Edit the project's files. Start with `README.md` and [`site/index.md`](project-page.md). For what to add, follow the comments in these files.
 
 4. Preview the page:
 
@@ -39,7 +39,7 @@ Until 1.0, a new version can change how Bartleby works. Read the [changelog](../
 
    Open the link that Bartleby prints. To stop the preview, press Ctrl+C.
 
-When you're ready to publish the page, [set up GitHub Pages](github-pages.md). Before you share the code, read [Make your project public](going-public.md).
+To add something you left out, such as a [docs site](docs-site.md), run `bartleby add`. When you're ready to publish the page, [set up GitHub Pages](github-pages.md). Before you share the code, read [Make your project public](going-public.md).
 
 ## Add Bartleby to an existing project
 

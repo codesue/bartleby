@@ -2,7 +2,7 @@
 
 A project page shows people what you made and how to try it. You write the page in Markdown, in `site/index.md`. Bartleby turns it into a web page with your project's colors, an icon, and a picture for shared links.
 
-`bartleby new` starts the page for you. To add one to a project you already have, run:
+`bartleby init` can start the page for you. To add one later, run:
 
 ```sh
 bartleby add site

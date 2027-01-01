@@ -4,7 +4,7 @@
 
 ## Set it up
 
-1. Add the docs, unless you made the project with `bartleby new` or added them with `bartleby init`:
+1. Add the docs, unless you chose them in `bartleby init`:
 
    ```sh
    bartleby add docs

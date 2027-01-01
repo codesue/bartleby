@@ -1,13 +1,12 @@
 // Written by scripts/demo-data.ts. Don't edit it: run npm run demo:record instead.
 window.BARTLEBY_DEMO = {
-	"new": {
+	"init": {
 		"plain": {
 			"files": {
 				"done": [
 					"Wrote %name%/README.md",
 					"Wrote %name%/CHANGELOG.md",
 					"Wrote %name%/RELEASING.md",
-					"Wrote %name%/docs/index.md",
 					"Wrote %name%/site/index.md",
 					"Wrote %name%/.github/workflows/pages.yml",
 					"Wrote %name%/.github/ISSUE_TEMPLATE/bug.md",
@@ -16,7 +15,7 @@ window.BARTLEBY_DEMO = {
 					"Wrote %name%/.github/dependabot.yml",
 					"Wrote %name%/.github/SECURITY.md",
 					"Wrote %name%/.gitignore",
-					"Wrote %name%/bartleby.toml (saves name, tagline, author, author_website, repository, site_url, initial, accent, docs_directory, registries, topics, and version)",
+					"Wrote %name%/bartleby.toml (saves name, tagline, author, author_website, repository, site_url, initial, accent, registries, topics, and version)",
 					"Wrote %name%/.bartleby/next-steps/setup.md",
 					"Wrote %name%/.bartleby/.gitignore"
 				],
@@ -24,7 +23,6 @@ window.BARTLEBY_DEMO = {
 					"Would write %name%/README.md (new)",
 					"Would write %name%/CHANGELOG.md (new)",
 					"Would write %name%/RELEASING.md (new)",
-					"Would write %name%/docs/index.md (new)",
 					"Would write %name%/site/index.md (new)",
 					"Would write %name%/.github/workflows/pages.yml (new)",
 					"Would write %name%/.github/ISSUE_TEMPLATE/bug.md (new)",
@@ -33,7 +31,7 @@ window.BARTLEBY_DEMO = {
 					"Would write %name%/.github/dependabot.yml (new)",
 					"Would write %name%/.github/SECURITY.md (new)",
 					"Would write %name%/.gitignore (new)",
-					"Would write %name%/bartleby.toml (new; saves name, tagline, author, author_website, repository, site_url, initial, accent, docs_directory, registries, topics, and version)",
+					"Would write %name%/bartleby.toml (new; saves name, tagline, author, author_website, repository, site_url, initial, accent, registries, topics, and version)",
 					"Would write %name%/.bartleby/next-steps/setup.md (new)",
 					"Would write %name%/.bartleby/.gitignore (new)"
 				]
@@ -64,17 +62,7 @@ window.BARTLEBY_DEMO = {
 					"To learn more about locking actions:",
 					"  https://codesue.github.io/bartleby/docs/locking-actions/",
 					"",
-					"Before you publish the docs, write the first page in docs/index.md. Describe what %name% does, how to install it, and how to try it. Then list your other pages under Contents.",
-					"",
-					"To learn more about writing docs:",
-					"  https://codesue.github.io/bartleby/docs/docs-site/",
-					"",
-					"To link to the docs from the project page, add a Docs section to site/index.md, or remove the comment marks around the one that's there:",
-					"  ## Docs",
-					"",
-					"  - [Getting started](../docs/index.md): Install it and try it.",
-					"",
-					"To preview the page and docs locally, run:",
+					"To preview the page locally, run:",
 					"  bartleby build site",
 					"  bartleby preview site",
 					"",
@@ -110,10 +98,6 @@ window.BARTLEBY_DEMO = {
 					"text": "# Releasing\n\nHow to release a new version of %name%.\n\nWe cut releases from a release branch, one for each minor version, such as `release/0.1`. The release candidates, the release commit, and the tag live there, so main never holds a release version. We land changes on main first and cherry-pick them onto the release branch.\n\n`bartleby release` prints the git commands for each step, including the ones for the release branch. Bartleby doesn't run them for you.\n\n## List what changed\n\nOn main, list what changed since the last version under Unreleased in `CHANGELOG.md`.\n\nWrite one line for each change people will notice, and fold small fixes into the change they belong to. You can start with a sentence or two that sum up the release. The release notes keep the whole section, and drafts about the release start with that summary.\n\n## Optional: Test a release candidate\n\nOn main, set the first candidate's version and write its release notes:\n\n```sh\nbartleby release 0.1.0-rc.0\n```\n\nReplace `0.1.0-rc.0` with the candidate's version. `bartleby release` leaves what's under Unreleased where it is, and adds a line to the release notes that this is a candidate. Run the commands it prints: they start the release branch, commit, and push it.\n\nTo fix what you find, fix it on main, then cherry-pick the fix onto the release branch and set the next candidate's version:\n\n```sh\ngit switch release/0.1\ngit cherry-pick COMMIT\nbartleby release 0.1.0-rc.1\n```\n\nReplace `COMMIT` with the fix's commit on main. Then run the commands `bartleby release` prints.\n\n## Set the version\n\n```sh\nbartleby release\n```\n\nRun `bartleby release` on the release branch, or on main if you didn't test a candidate. It asks which version to release and sets it in the project's files. In `CHANGELOG.md`, it moves what's under Unreleased into a section for the release. It writes the release notes to `.bartleby/drafts/`, and saves the steps it prints in `.bartleby/next-steps/`.\n\n## Commit, tag, and publish\n\nCheck the release notes, then run the commands `bartleby release` printed: commit, tag, push, publish, and create the GitHub release. The GitHub release comes last, so people can install the version when they read its notes. If you started on main, the commands start the release branch first. If a workflow in `.github/workflows/` publishes the release, `bartleby release` prints which one. It also prints the commands to publish by hand, for when the workflow can't.\n\n## Bring the release into main\n\nMain needs the release's changelog section, but not its version. Run the last commands `bartleby release` printed. They switch to main, take the release commit without committing it, and keep main's version files. The last one sets the next dev version, such as 0.2.0-dev.0. Then run the commands `bartleby release` prints for the dev version, which commit the changelog section with it.\n\nIf git reports a conflict in a version file, such as `package.json`, keep going: the `git restore` command resolves it.\n\nBefore you commit, check `CHANGELOG.md`, even if it doesn't conflict. If main gained entries meanwhile, git can put them under the release. Keep main's new entries under Unreleased and the release's section below them, holding only what the release shipped.\n\n## Optional: Announce the release\n\nDraft a microblog post and a newsletter:\n\n```sh\nbartleby draft microblog release --release-version VERSION\nbartleby draft newsletter release --release-version VERSION\n```\n\nFor a blog post, such as a launch post:\n\n```sh\nbartleby draft post release --release-version VERSION\n```\n\nReplace `VERSION` with the version you released, such as `0.1.0`. Finish the drafts, then post and send them yourself.\n\n## Release a patch\n\nFor a fix to 0.1, such as 0.1.1, fix the bug on main, with its changelog entry under Unreleased. Then pick the fix onto the release branch:\n\n```sh\ngit switch release/0.1\ngit cherry-pick COMMIT\n```\n\nReplace `COMMIT` with the fix's commit on main. If `CHANGELOG.md` conflicts, keep only the fix's entry under Unreleased.\n\nThen release 0.1.1 from [Set the version](#set-the-version), and bring it into main. For a patch, main keeps its dev version, so `bartleby release` prints the commit instead of setting the next dev version.\n\n## Republish the page\n\nIf the Pages workflow publishes the project's page, pushing a version tag publishes it. To publish a page fix between releases, cherry-pick it onto the release branch. Then run the Pages workflow from the **Actions** tab, and choose the release branch. Don't run it from main: main's page would show the next dev version.\n\nBefore the first time, in the repository's **Settings**, under **Environments**, open **github-pages** and add a branch rule for `release/*`. To add it from the command line instead, see [Set up GitHub Pages with the gh CLI](https://codesue.github.io/bartleby/docs/github-pages/).\n\nIf the site is on another host, pushing a tag doesn't publish it. [Publish the site on another host](https://github.com/codesue/bartleby/blob/main/docs/dev/other-hosts.md) has the steps.\n"
 				},
 				{
-					"path": "docs/index.md",
-					"text": "# Get started with %name%\n\n<!-- Describe the project in a sentence or two, for people who come to the docs first. -->\n\n## Install %name%\n\n<!-- How to install it, with the command in a sh code block. Add a sentence on requirements, if there are any. -->\n\n## Try it\n\n<!-- Start with the smallest real example in a sh code block, then say what it did. -->\n\n<!-- When you add another page, remove the comment marks around this section and list the page here. The site has only the pages listed here, and shows them as a menu. To group them, use ### headings. -->\n\n<!--\n## Contents\n\n### Guides\n\n- [PAGE_TITLE](PAGE_FILE.md)\n-->\n"
-				},
-				{
 					"path": "site/index.md",
 					"text": "# %name%\n\n<!-- Describe the project in two or three sentences: what it does, who it's for, and why you made it. -->\n\n<!-- bartleby build site turns this file into _site/index.html. The tagline from bartleby.toml goes under the title, and each ## heading starts a section with the heading as its label. -->\n\n<!-- Add a demo where it helps most, in its own section or under Usage. It can be a command and its output in a sh code block, a screenshot, or HTML for a live demo. To make a demo span the whole page, give its HTML element the class wide-figure, as in <figure class=\"wide-figure\">. -->\n\n<!-- Keep a demo's files, such as demo.js or images, in site/ next to this page. To load a script or stylesheet in the page's <head>, put its HTML in site/head.html. -->\n\n## Install\n\n<!-- How to install it, with the command in a sh code block. Add a sentence on requirements, if there are any. -->\n\n## Usage\n\n<!-- Start with the smallest real example in a sh code block, then say what it did. -->\n\n<!-- When the project has a docs site, remove the comment marks around this section. List the guides people look up most, each with a link, a colon, and a short description. -->\n\n<!--\n## Docs\n\n- [Getting started](../docs/index.md): Install it and try it.\n- [GUIDE_TITLE](../docs/GUIDE.md): GUIDE_DESCRIPTION\n-->\n\n<!-- When the first post about %name% is live, remove the comment marks around this section. List every post, newest first. -->\n\n<!--\n## Writing\n\nI write about %name% as I build it.\n\n- [POST_TITLE](POST_URL)\n-->\n"
 				},
@@ -147,11 +131,11 @@ window.BARTLEBY_DEMO = {
 				},
 				{
 					"path": "bartleby.toml",
-					"text": "# Bartleby's settings for this project. Commands read their defaults from here.\n# Other files repeat some of these values, such as the README, icons, and social preview.\n# To change a setting everywhere, follow the steps in\n# https://codesue.github.io/bartleby/docs/settings/#change-a-setting\n# Then check the project:\n#   npx @codesue/bartleby check\n\nname = \"%name%\"\ntagline = \"%tagline%\"\nauthor = \"Suzen Fylke\"\nauthor_website = \"https://suzenfylke.com\"\nrepository = \"https://github.com/codesue/demo\"\nsite_url = \"https://codesue.github.io/demo/\"\ninitial = \"%initial%\"\naccent = \"%accent%\"\ndocs_directory = \"docs\"\nregistries = []\ntopics = []\nversion = \"0.1.0-dev.0\"\n"
+					"text": "# Bartleby's settings for this project. Commands read their defaults from here.\n# Other files repeat some of these values, such as the README, icons, and social preview.\n# To change a setting everywhere, follow the steps in\n# https://codesue.github.io/bartleby/docs/settings/#change-a-setting\n# Then check the project:\n#   npx @codesue/bartleby check\n\nname = \"%name%\"\ntagline = \"%tagline%\"\nauthor = \"Suzen Fylke\"\nauthor_website = \"https://suzenfylke.com\"\nrepository = \"https://github.com/codesue/demo\"\nsite_url = \"https://codesue.github.io/demo/\"\ninitial = \"%initial%\"\naccent = \"%accent%\"\nregistries = []\ntopics = []\nversion = \"0.1.0-dev.0\"\n"
 				},
 				{
 					"path": ".bartleby/next-steps/setup.md",
-					"text": "# Next steps for this project\n\nThese steps are from `bartleby new`. Bartleby doesn't run them, or keep track of the ones you've done.\n\nNext, start a git repository and commit the new files:\n\n```sh\ncd %path%\ngit init -b main\ngit add .\ngit commit -m \"chore: start the project\"\n```\n\nThen create the repository on GitHub with the gh CLI, and push to it. To make it public, use --public instead of --private:\n\n```sh\ngh repo create codesue/demo --private --source . --push\ngh repo edit codesue/demo --description %description% --homepage https://codesue.github.io/demo/\n```\n\nIf the repository is on GitHub already, run these instead of gh repo create:\n\n```sh\ngit remote add origin https://github.com/codesue/demo.git\ngit push -u origin main\n```\n\nAfter you commit the workflows, lock each action in them to an exact version:\n\n```sh\ngh extension install github/gh-actions-lock\ngh actions-lock\ngit add .github/workflows\ngit commit -m \"chore: lock the actions\"\n```\n\nTo learn more about locking actions:\n\n<https://codesue.github.io/bartleby/docs/locking-actions/>\n\nBefore you publish the docs, write the first page in docs/index.md. Describe what %name% does, how to install it, and how to try it. Then list your other pages under Contents.\n\nTo learn more about writing docs:\n\n<https://codesue.github.io/bartleby/docs/docs-site/>\n\nTo link to the docs from the project page, add a Docs section to site/index.md, or remove the comment marks around the one that's there:\n\n```md\n## Docs\n\n- [Getting started](../docs/index.md): Install it and try it.\n```\n\nTo preview the page and docs locally, run:\n\n```sh\nbartleby build site\nbartleby preview site\n```\n\nBefore you publish the page, change these in the repository's Settings:\n\n- Under Pages, set Source to GitHub Actions.\n- Under Environments, open github-pages and add a deployment tag rule for v*, so a version tag can publish the page.\n- In github-pages, also add a branch rule for release/*, so you can republish the page from a release branch.\n\nTo change them with the gh CLI instead:\n\n<https://codesue.github.io/bartleby/docs/github-pages/>\n\nAfter the repository is public, turn on private vulnerability reporting, so people can use the form that .github/SECURITY.md links to:\n\n```sh\ngh api -X PUT repos/codesue/demo/private-vulnerability-reporting\n```\n\nTo learn what to check before you make the repository public, and what else to do after:\n\n<https://codesue.github.io/bartleby/docs/going-public/>\n"
+					"text": "# Next steps for this project\n\nThese steps are from `bartleby init`. Bartleby doesn't run them, or keep track of the ones you've done.\n\nNext, start a git repository and commit the new files:\n\n```sh\ncd %path%\ngit init -b main\ngit add .\ngit commit -m \"chore: start the project\"\n```\n\nThen create the repository on GitHub with the gh CLI, and push to it. To make it public, use --public instead of --private:\n\n```sh\ngh repo create codesue/demo --private --source . --push\ngh repo edit codesue/demo --description %description% --homepage https://codesue.github.io/demo/\n```\n\nIf the repository is on GitHub already, run these instead of gh repo create:\n\n```sh\ngit remote add origin https://github.com/codesue/demo.git\ngit push -u origin main\n```\n\nAfter you commit the workflows, lock each action in them to an exact version:\n\n```sh\ngh extension install github/gh-actions-lock\ngh actions-lock\ngit add .github/workflows\ngit commit -m \"chore: lock the actions\"\n```\n\nTo learn more about locking actions:\n\n<https://codesue.github.io/bartleby/docs/locking-actions/>\n\nTo preview the page locally, run:\n\n```sh\nbartleby build site\nbartleby preview site\n```\n\nBefore you publish the page, change these in the repository's Settings:\n\n- Under Pages, set Source to GitHub Actions.\n- Under Environments, open github-pages and add a deployment tag rule for v*, so a version tag can publish the page.\n- In github-pages, also add a branch rule for release/*, so you can republish the page from a release branch.\n\nTo change them with the gh CLI instead:\n\n<https://codesue.github.io/bartleby/docs/github-pages/>\n\nAfter the repository is public, turn on private vulnerability reporting, so people can use the form that .github/SECURITY.md links to:\n\n```sh\ngh api -X PUT repos/codesue/demo/private-vulnerability-reporting\n```\n\nTo learn what to check before you make the repository public, and what else to do after:\n\n<https://codesue.github.io/bartleby/docs/going-public/>\n"
 				},
 				{
 					"path": ".bartleby/.gitignore",
@@ -167,7 +151,6 @@ window.BARTLEBY_DEMO = {
 					"Wrote %name%/CHANGELOG.md",
 					"Wrote %name%/RELEASING.md",
 					"Wrote %name%/LICENSE",
-					"Wrote %name%/docs/index.md",
 					"Wrote %name%/site/index.md",
 					"Wrote %name%/.github/workflows/pages.yml",
 					"Wrote %name%/.github/ISSUE_TEMPLATE/bug.md",
@@ -176,7 +159,7 @@ window.BARTLEBY_DEMO = {
 					"Wrote %name%/.github/dependabot.yml",
 					"Wrote %name%/.github/SECURITY.md",
 					"Wrote %name%/.gitignore",
-					"Wrote %name%/bartleby.toml (saves name, tagline, author, author_website, repository, site_url, initial, accent, docs_directory, registries, topics, license, and version)",
+					"Wrote %name%/bartleby.toml (saves name, tagline, author, author_website, repository, site_url, initial, accent, registries, topics, license, and version)",
 					"Wrote %name%/.bartleby/next-steps/setup.md",
 					"Wrote %name%/.bartleby/.gitignore"
 				],
@@ -185,7 +168,6 @@ window.BARTLEBY_DEMO = {
 					"Would write %name%/CHANGELOG.md (new)",
 					"Would write %name%/RELEASING.md (new)",
 					"Would write %name%/LICENSE (new)",
-					"Would write %name%/docs/index.md (new)",
 					"Would write %name%/site/index.md (new)",
 					"Would write %name%/.github/workflows/pages.yml (new)",
 					"Would write %name%/.github/ISSUE_TEMPLATE/bug.md (new)",
@@ -194,7 +176,7 @@ window.BARTLEBY_DEMO = {
 					"Would write %name%/.github/dependabot.yml (new)",
 					"Would write %name%/.github/SECURITY.md (new)",
 					"Would write %name%/.gitignore (new)",
-					"Would write %name%/bartleby.toml (new; saves name, tagline, author, author_website, repository, site_url, initial, accent, docs_directory, registries, topics, license, and version)",
+					"Would write %name%/bartleby.toml (new; saves name, tagline, author, author_website, repository, site_url, initial, accent, registries, topics, license, and version)",
 					"Would write %name%/.bartleby/next-steps/setup.md (new)",
 					"Would write %name%/.bartleby/.gitignore (new)"
 				]
@@ -225,17 +207,7 @@ window.BARTLEBY_DEMO = {
 					"To learn more about locking actions:",
 					"  https://codesue.github.io/bartleby/docs/locking-actions/",
 					"",
-					"Before you publish the docs, write the first page in docs/index.md. Describe what %name% does, how to install it, and how to try it. Then list your other pages under Contents.",
-					"",
-					"To learn more about writing docs:",
-					"  https://codesue.github.io/bartleby/docs/docs-site/",
-					"",
-					"To link to the docs from the project page, add a Docs section to site/index.md, or remove the comment marks around the one that's there:",
-					"  ## Docs",
-					"",
-					"  - [Getting started](../docs/index.md): Install it and try it.",
-					"",
-					"To preview the page and docs locally, run:",
+					"To preview the page locally, run:",
 					"  bartleby build site",
 					"  bartleby preview site",
 					"",
@@ -275,10 +247,6 @@ window.BARTLEBY_DEMO = {
 					"text": "MIT License\n\nCopyright (c) %year% Suzen Fylke\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
 				},
 				{
-					"path": "docs/index.md",
-					"text": "# Get started with %name%\n\n<!-- Describe the project in a sentence or two, for people who come to the docs first. -->\n\n## Install %name%\n\n<!-- How to install it, with the command in a sh code block. Add a sentence on requirements, if there are any. -->\n\n## Try it\n\n<!-- Start with the smallest real example in a sh code block, then say what it did. -->\n\n<!-- When you add another page, remove the comment marks around this section and list the page here. The site has only the pages listed here, and shows them as a menu. To group them, use ### headings. -->\n\n<!--\n## Contents\n\n### Guides\n\n- [PAGE_TITLE](PAGE_FILE.md)\n-->\n"
-				},
-				{
 					"path": "site/index.md",
 					"text": "# %name%\n\n<!-- Describe the project in two or three sentences: what it does, who it's for, and why you made it. -->\n\n<!-- bartleby build site turns this file into _site/index.html. The tagline from bartleby.toml goes under the title, and each ## heading starts a section with the heading as its label. -->\n\n<!-- Add a demo where it helps most, in its own section or under Usage. It can be a command and its output in a sh code block, a screenshot, or HTML for a live demo. To make a demo span the whole page, give its HTML element the class wide-figure, as in <figure class=\"wide-figure\">. -->\n\n<!-- Keep a demo's files, such as demo.js or images, in site/ next to this page. To load a script or stylesheet in the page's <head>, put its HTML in site/head.html. -->\n\n## Install\n\n<!-- How to install it, with the command in a sh code block. Add a sentence on requirements, if there are any. -->\n\n## Usage\n\n<!-- Start with the smallest real example in a sh code block, then say what it did. -->\n\n<!-- When the project has a docs site, remove the comment marks around this section. List the guides people look up most, each with a link, a colon, and a short description. -->\n\n<!--\n## Docs\n\n- [Getting started](../docs/index.md): Install it and try it.\n- [GUIDE_TITLE](../docs/GUIDE.md): GUIDE_DESCRIPTION\n-->\n\n<!-- When the first post about %name% is live, remove the comment marks around this section. List every post, newest first. -->\n\n<!--\n## Writing\n\nI write about %name% as I build it.\n\n- [POST_TITLE](POST_URL)\n-->\n"
 				},
@@ -312,11 +280,11 @@ window.BARTLEBY_DEMO = {
 				},
 				{
 					"path": "bartleby.toml",
-					"text": "# Bartleby's settings for this project. Commands read their defaults from here.\n# Other files repeat some of these values, such as the README, icons, and social preview.\n# To change a setting everywhere, follow the steps in\n# https://codesue.github.io/bartleby/docs/settings/#change-a-setting\n# Then check the project:\n#   npx @codesue/bartleby check\n\nname = \"%name%\"\ntagline = \"%tagline%\"\nauthor = \"Suzen Fylke\"\nauthor_website = \"https://suzenfylke.com\"\nrepository = \"https://github.com/codesue/demo\"\nsite_url = \"https://codesue.github.io/demo/\"\ninitial = \"%initial%\"\naccent = \"%accent%\"\ndocs_directory = \"docs\"\nregistries = []\ntopics = []\nlicense = \"MIT\"\nversion = \"0.1.0-dev.0\"\n"
+					"text": "# Bartleby's settings for this project. Commands read their defaults from here.\n# Other files repeat some of these values, such as the README, icons, and social preview.\n# To change a setting everywhere, follow the steps in\n# https://codesue.github.io/bartleby/docs/settings/#change-a-setting\n# Then check the project:\n#   npx @codesue/bartleby check\n\nname = \"%name%\"\ntagline = \"%tagline%\"\nauthor = \"Suzen Fylke\"\nauthor_website = \"https://suzenfylke.com\"\nrepository = \"https://github.com/codesue/demo\"\nsite_url = \"https://codesue.github.io/demo/\"\ninitial = \"%initial%\"\naccent = \"%accent%\"\nregistries = []\ntopics = []\nlicense = \"MIT\"\nversion = \"0.1.0-dev.0\"\n"
 				},
 				{
 					"path": ".bartleby/next-steps/setup.md",
-					"text": "# Next steps for this project\n\nThese steps are from `bartleby new`. Bartleby doesn't run them, or keep track of the ones you've done.\n\nNext, start a git repository and commit the new files:\n\n```sh\ncd %path%\ngit init -b main\ngit add .\ngit commit -m \"chore: start the project\"\n```\n\nThen create the repository on GitHub with the gh CLI, and push to it. To make it public, use --public instead of --private:\n\n```sh\ngh repo create codesue/demo --private --source . --push\ngh repo edit codesue/demo --description %description% --homepage https://codesue.github.io/demo/\n```\n\nIf the repository is on GitHub already, run these instead of gh repo create:\n\n```sh\ngit remote add origin https://github.com/codesue/demo.git\ngit push -u origin main\n```\n\nAfter you commit the workflows, lock each action in them to an exact version:\n\n```sh\ngh extension install github/gh-actions-lock\ngh actions-lock\ngit add .github/workflows\ngit commit -m \"chore: lock the actions\"\n```\n\nTo learn more about locking actions:\n\n<https://codesue.github.io/bartleby/docs/locking-actions/>\n\nBefore you publish the docs, write the first page in docs/index.md. Describe what %name% does, how to install it, and how to try it. Then list your other pages under Contents.\n\nTo learn more about writing docs:\n\n<https://codesue.github.io/bartleby/docs/docs-site/>\n\nTo link to the docs from the project page, add a Docs section to site/index.md, or remove the comment marks around the one that's there:\n\n```md\n## Docs\n\n- [Getting started](../docs/index.md): Install it and try it.\n```\n\nTo preview the page and docs locally, run:\n\n```sh\nbartleby build site\nbartleby preview site\n```\n\nBefore you publish the page, change these in the repository's Settings:\n\n- Under Pages, set Source to GitHub Actions.\n- Under Environments, open github-pages and add a deployment tag rule for v*, so a version tag can publish the page.\n- In github-pages, also add a branch rule for release/*, so you can republish the page from a release branch.\n\nTo change them with the gh CLI instead:\n\n<https://codesue.github.io/bartleby/docs/github-pages/>\n\nAfter the repository is public, turn on private vulnerability reporting, so people can use the form that .github/SECURITY.md links to:\n\n```sh\ngh api -X PUT repos/codesue/demo/private-vulnerability-reporting\n```\n\nTo learn what to check before you make the repository public, and what else to do after:\n\n<https://codesue.github.io/bartleby/docs/going-public/>\n"
+					"text": "# Next steps for this project\n\nThese steps are from `bartleby init`. Bartleby doesn't run them, or keep track of the ones you've done.\n\nNext, start a git repository and commit the new files:\n\n```sh\ncd %path%\ngit init -b main\ngit add .\ngit commit -m \"chore: start the project\"\n```\n\nThen create the repository on GitHub with the gh CLI, and push to it. To make it public, use --public instead of --private:\n\n```sh\ngh repo create codesue/demo --private --source . --push\ngh repo edit codesue/demo --description %description% --homepage https://codesue.github.io/demo/\n```\n\nIf the repository is on GitHub already, run these instead of gh repo create:\n\n```sh\ngit remote add origin https://github.com/codesue/demo.git\ngit push -u origin main\n```\n\nAfter you commit the workflows, lock each action in them to an exact version:\n\n```sh\ngh extension install github/gh-actions-lock\ngh actions-lock\ngit add .github/workflows\ngit commit -m \"chore: lock the actions\"\n```\n\nTo learn more about locking actions:\n\n<https://codesue.github.io/bartleby/docs/locking-actions/>\n\nTo preview the page locally, run:\n\n```sh\nbartleby build site\nbartleby preview site\n```\n\nBefore you publish the page, change these in the repository's Settings:\n\n- Under Pages, set Source to GitHub Actions.\n- Under Environments, open github-pages and add a deployment tag rule for v*, so a version tag can publish the page.\n- In github-pages, also add a branch rule for release/*, so you can republish the page from a release branch.\n\nTo change them with the gh CLI instead:\n\n<https://codesue.github.io/bartleby/docs/github-pages/>\n\nAfter the repository is public, turn on private vulnerability reporting, so people can use the form that .github/SECURITY.md links to:\n\n```sh\ngh api -X PUT repos/codesue/demo/private-vulnerability-reporting\n```\n\nTo learn what to check before you make the repository public, and what else to do after:\n\n<https://codesue.github.io/bartleby/docs/going-public/>\n"
 				},
 				{
 					"path": ".bartleby/.gitignore",
@@ -325,6 +293,12 @@ window.BARTLEBY_DEMO = {
 			],
 			"readme": "<h1>%name%</h1>\n<p class=\"sub\">%tagline%</p>\n<p><span class=\"tag\">{{what it does, who it's for, and why you made it}}</span></p>\n<h2>Install</h2>\n<p><span class=\"tag\">{{how to install it}}</span></p>\n<h2>Usage</h2>\n<p><span class=\"tag\">{{the smallest real example}}</span></p>\n<h2>Contributing</h2>\n<p>Bug reports, ideas, and pull requests are welcome. Before a large change, please open an issue so we can talk it over first.</p>\n<h2>License</h2>\n<p>%name% is released under the <a href=\"#\">MIT License</a>.</p>"
 		}
+	},
+	"taken": {
+		"question": "%name% already has files in it. Add Bartleby to the project there?",
+		"report": [
+			"No files changed."
+		]
 	},
 	"icon": {
 		"paths": [
@@ -524,13 +498,9 @@ window.BARTLEBY_DEMO = {
 			"Could not draw \"%value%\" on the icon: the bundled Charter font doesn't have that letter.",
 			"Pick a letter Charter has, such as one from the Latin alphabet."
 		],
-		"directoryNotEmpty": [
-			"Could not make a new project in %name%: that directory already has files in it.",
-			"Pick a directory that doesn't exist yet, or run bartleby init in %name% to add Bartleby to the project there."
-		],
 		"path": [
 			"Could not use \"\" as the path: it has no directory name in it.",
-			"Pass a directory name, as in bartleby new demo."
+			"Pass a directory name, as in bartleby init demo."
 		],
 		"tagline": [
 			"Could not use the value of --tagline: it's empty.",

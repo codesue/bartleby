@@ -19,10 +19,11 @@ export async function write(dir: string, files: Record<string, string>) {
 	}
 }
 
-/** A project made with new, then changed to run Bartleby `runs` in its Pages workflow. */
+/** A project made with init, with everything it can add, then changed to run Bartleby `runs` in its Pages workflow. */
 export async function project(runs = RANGE) {
 	const cwd = await tempDir();
 	const flags = {
+		add: "readme,changelog,github,site,docs",
 		name: "Demo",
 		tagline: "Does a thing.",
 		author: "Suzen Fylke",
@@ -34,7 +35,7 @@ export async function project(runs = RANGE) {
 		registries: "npm",
 	};
 	const args = Object.entries(flags).flatMap(([k, v]) => [`--${k}`, v]);
-	await cli(["new", ".", ...args], { cwd });
+	await cli(["init", ...args], { cwd });
 	const workflow = await read(cwd, WORKFLOW);
 	await write(cwd, { [WORKFLOW]: workflow.replaceAll(RANGE, runs) });
 	return cwd;

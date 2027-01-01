@@ -61,18 +61,16 @@ export function missingFlags(needs: Needs): string[] {
  * What the questions about the project offer, for a project in `root`. A
  * question can offer something based on an earlier answer, such as the first
  * letter of the name. If that answer is missing too, this goes by what its own
- * question offers. `root` is undefined when `new` has no path yet.
+ * question offers.
  */
 export function projectOffers(
 	options: { name?: string; repository?: string },
 	config: ProjectConfig,
-	root: string | undefined,
+	root: string,
 	details: ProjectDetails = {},
 ): Offers {
-	const name = () =>
-		root === undefined ? undefined : likelyName(root, details);
-	const repository = async () =>
-		root === undefined ? undefined : likelyRepository(root);
+	const name = () => likelyName(root, details);
+	const repository = () => likelyRepository(root);
 	return {
 		"--name": name,
 		"--tagline": () => details.description,

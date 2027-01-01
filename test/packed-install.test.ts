@@ -197,7 +197,7 @@ describe("the packed package", () => {
 		);
 
 		sh(
-			'npx --no-install bartleby new demo --name Demo --tagline "Does a thing." --author "Suzen Fylke" --author-website https://suzenfylke.com --repository https://github.com/codesue/demo --site-url https://suzenfylke.com/demo/ --initial D --accent moss --license MIT',
+			'npx --no-install bartleby init demo --add readme,changelog,github,site,docs --name Demo --tagline "Does a thing." --author "Suzen Fylke" --author-website https://suzenfylke.com --repository https://github.com/codesue/demo --site-url https://suzenfylke.com/demo/ --initial D --accent moss --license MIT',
 			app,
 		);
 		const demo = (await readdir(path.join(app, "demo"), { recursive: true }))

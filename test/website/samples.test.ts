@@ -32,6 +32,7 @@ async function terminal(cwd: string, command: string): Promise<string> {
 async function lantern(): Promise<string> {
 	const cwd = await tempDir();
 	const flags = {
+		add: "readme,changelog,github,site,docs",
 		name: "Lantern",
 		tagline: "A quiet reader for your RSS feeds.",
 		author: "Suzen Fylke",
@@ -43,7 +44,7 @@ async function lantern(): Promise<string> {
 		registries: "none",
 	};
 	const args = Object.entries(flags).flatMap(([k, v]) => [`--${k}`, v]);
-	expect((await cli(["new", ".", ...args], { cwd })).code).toBe(0);
+	expect((await cli(["init", ...args], { cwd })).code).toBe(0);
 	return cwd;
 }
 

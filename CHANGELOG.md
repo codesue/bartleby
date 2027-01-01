@@ -8,7 +8,7 @@ Bartleby can now build a docs site, with search, next to your project page. `bar
 
 ### Added
 
-- `bartleby build site` can build a docs site next to your project page, with a menu, search, and a list of the sections on each page. `bartleby new` sets one up in every new project. To add one to a project you already have, run `bartleby update`, then `bartleby add docs`. [Add a docs site](https://codesue.github.io/bartleby/docs/docs-site/) has the steps.
+- `bartleby build site` can build a docs site next to your project page, with a menu, search, and a list of the sections on each page. To start one in a new project, tick **Docs site** in `bartleby init`. To add one to a project you already have, run `bartleby update`, then `bartleby add docs`. [Add a docs site](https://codesue.github.io/bartleby/docs/docs-site/) has the steps.
 - `bartleby preview site` serves the built site locally, at the same addresses as on GitHub Pages. To open it on another device on your network, such as a phone, pass `--host`.
 - `bartleby build site` adds a page for addresses that don't exist, `404.html`. To use your own, put it in `site/404.html`.
 - On project pages and docs pages, each block of code has a Copy button, and a wide table scrolls without moving the whole page. To get both on a page of your own, run `bartleby add styles`, then follow [the styles guide](https://codesue.github.io/bartleby/docs/styles/#wide-tables).
@@ -20,8 +20,8 @@ Bartleby can now build a docs site, with search, next to your project page. `bar
 - You can ignore a warning you don't need. Add its name, such as `docs-not-listed`, to `ignored_warnings` in `bartleby.toml`. [Ignore a warning](https://codesue.github.io/bartleby/docs/settings/#ignore-a-warning) lists the names.
 - When you change a setting with a flag, Bartleby lists the other files that might still have the old value, and how to update each one.
 - When Bartleby can't ask you for a value, such as in a script, the error suggests the answers it would have offered, ready to paste. It never uses one on its own.
-- `bartleby new`, `init`, and `add github` write a short security policy, `.github/SECURITY.md`, and print the command that turns on private reporting. If your project has a `SECURITY.md`, Bartleby leaves it alone.
-- `bartleby new`, `init`, `add github`, and `add site` print the commands that lock the actions in your workflows, so a moved tag can't change what runs.
+- `bartleby init` and `add github` write a short security policy, `.github/SECURITY.md`, and print the command that turns on private reporting. If your project has a `SECURITY.md`, Bartleby leaves it alone.
+- `bartleby init`, `add github`, and `add site` print the commands that lock the actions in your workflows, so a moved tag can't change what runs.
 - Every `bartleby draft` command takes `--out`, to write the draft to a directory you pick. Before, only a post did.
 - `bartleby.css` covers pages people use, not only pages they read. It styles disabled controls, toggle buttons, checkboxes, radio buttons, sliders, progress bars, and more kinds of fields. If you wrote rules for these, remove them. Two new classes, `light-only` and `dark-only`, show a different image in each theme.
 - New guides cover each stage of a project: how to [write your project page](https://codesue.github.io/bartleby/docs/project-page/), [make your project public](https://codesue.github.io/bartleby/docs/going-public/), [write about your project](https://codesue.github.io/bartleby/docs/writing/), [release a new version](https://codesue.github.io/bartleby/docs/releasing/), [keep a project up to date](https://codesue.github.io/bartleby/docs/maintaining/), and [retire a project](https://codesue.github.io/bartleby/docs/retiring/).
@@ -34,6 +34,8 @@ Bartleby can now build a docs site, with search, next to your project page. `bar
   - The `wide` class is now `wide-figure`, and `--wide-width` is now `--wide-figure-width`. Change them in `site/` and in your own styles.
   - The `writing` class is now `link-list`, for any list of links. Change it in `site/` and in your own styles.
   - To set no topics, pass `--topics ""` in place of `--topics none`.
+- `bartleby init` now starts new projects too. Run `bartleby init PATH` to start one in a new directory, or `bartleby init` in an empty one. In a directory with files, it adds Bartleby to the project there, as before.
+- In a new project, you choose what to add and which license it has. Everything but the docs starts ticked. If you leave out the changelog, the project has no version, and the steps Bartleby prints publish its page from main. In a script, a new project gets everything but the docs, unless you pass `--add`.
 - When a flag changes a saved setting, `bartleby init` and `bartleby add` change `bartleby.toml` and your files together. In a script, if you've edited a file that uses the setting, Bartleby writes nothing and exits with 1. Before, it saved the setting, skipped the file, and exited with 0. [If you use a flag](https://codesue.github.io/bartleby/docs/settings/#if-you-use-a-flag) covers how to keep your edits.
 - With `--dry-run` and `--force` together, Bartleby shows which lines would change in each file, and still writes nothing. Outside a terminal, `bartleby check` suggests this to compare files.
 - In a git repository, you can run Bartleby in any subdirectory of your project. It finds `bartleby.toml` in a directory above, and prints which project it's using. Before, a command such as `bartleby add icon` started a second project in the subdirectory. To start one there on purpose, run `bartleby init`.
@@ -54,9 +56,8 @@ Bartleby can now build a docs site, with search, next to your project page. `bar
 - `bartleby add readme`, `add site`, and `add docs` offer answers from the files you have, as `bartleby init` does.
 - Bartleby no longer asks for a summary. A new README, project page, and docs each have a comment where the introduction goes, with what to write, and `bartleby check` lists the ones you haven't written. In a project you already have, remove `summary` from `bartleby.toml`, because nothing uses it. In a script, remove `--summary`, which is now an error.
 - When Bartleby asks for the author, it offers the name in your git settings, unless your project's files have one.
-- In an empty directory, `bartleby new` offers to put the project there. Press Enter to accept, or type the name of another directory.
-- `bartleby new` and `init` group their questions into steps, so you can see how far along you are. Some questions have clearer wording, and the ones about GitHub and publishing come before the ones about your project page.
-- `bartleby new` and `init` save the steps they print, in `.bartleby/next-steps/setup.md`, so you can finish later. The steps are in the order to do them. If `init` has only one or two, it doesn't save them.
+- `bartleby init` groups its questions into steps, so you can see how far along you are. Some questions have clearer wording, and the ones about GitHub and publishing come before the ones about your project page.
+- `bartleby init` saves the steps it prints, in `.bartleby/next-steps/setup.md`, so you can finish later. The steps are in the order to do them. If there are only one or two, it doesn't save them.
 - `bartleby release` and `bartleby retire` save their steps in `.bartleby/next-steps/`, not next to the drafts. Files from earlier releases stay where they are.
 - When Bartleby asks for the accent color, it shows each color next to its name. In a terminal that can't show them, or with `NO_COLOR` set, you see only the names.
 - Bartleby's output is easier to read. `bartleby build site` counts the files that didn't change in one line, and the next steps have more space.
@@ -64,6 +65,7 @@ Bartleby can now build a docs site, with search, next to your project page. `bar
 
 ### Removed
 
+- The `bartleby new` command.
 - The `author_blog` setting and its flag, `--author-blog`. Every new project page has the Writing section, in a comment. Leave the flag out of your commands. You can delete `author_blog` from `bartleby.toml`.
 
 ### Fixed

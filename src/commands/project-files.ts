@@ -1,5 +1,5 @@
 // The files Bartleby writes from a project's settings, each planned from the
-// values it needs. new, init, and the add commands plan the ones they write.
+// values it needs. init and the add commands plan the ones they write.
 // left-behind.ts plans them all, to find the ones that still have an old value.
 import path from "node:path";
 import { CHANGELOG_FILE } from "../changelog.js";

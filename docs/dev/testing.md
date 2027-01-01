@@ -61,7 +61,7 @@ A few tests cover every command, template, or shipped file at once, so a new one
 The tests in `test/website/` check that Bartleby's page, docs, demo, and README match the code:
 
 - **`page.test.ts`** fails when the list of commands or accents on Bartleby's page is missing one, or when a link in the page or its docs is broken.
-- **`demo-data.test.ts`** fails when the demo no longer matches what `new` and `add icon` print and write. Run `npm run demo:record` to rerecord it.
+- **`demo-data.test.ts`** fails when the demo no longer matches what `init` and `add icon` print and write. Run `npm run demo:record` to rerecord it.
 - **`demo.browser.test.ts`** runs the demo in a browser, and compares what it prints with the recording. It also tries The look and the voice checker, and fails when the page is missing an element that `site/demo.js` looks up.
 - **`docs-index.test.ts`** checks that every command named in `docs/index.md` exists. The page doesn't have to list every command.
 - **`guide-links.test.ts`** fails when a link to a guide, in what Bartleby prints or writes, leads to a guide or section that doesn't exist. It also fails when the link goes to GitHub and the guide is on the docs site.

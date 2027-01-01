@@ -19,8 +19,7 @@ import {
 	type Format,
 	TEMPLATES,
 } from "./commands/draft/draft.js";
-import { initProject } from "./commands/init.js";
-import { newProject } from "./commands/new.js";
+import { init } from "./commands/init.js";
 import { previewSite } from "./commands/preview/site.js";
 import { release } from "./commands/release.js";
 import { retire } from "./commands/retire.js";
@@ -55,7 +54,7 @@ function neverReplaces(command: Command): Command {
 		.addOption(new Option("--no-input", help.noInput));
 }
 
-/** Adds the flags for the project details in a README, which add readme, add site, add docs, init, and new take. */
+/** Adds the flags for the project details in a README, which add readme, add site, add docs, and init take. */
 function readmeOptions(command: Command): Command {
 	return command
 		.option("--name <name>", help.add.readme.name)
@@ -63,7 +62,7 @@ function readmeOptions(command: Command): Command {
 		.option("--author <name>", help.add.readme.author);
 }
 
-/** Adds the README flags and the flags for the project page, which add site, add docs, init, and new take. */
+/** Adds the README flags and the flags for the project page, which add site, add docs, and init take. */
 function siteOptions(command: Command): Command {
 	return readmeOptions(command)
 		.option("--author-website <url>", help.add.site.authorWebsite)
@@ -73,21 +72,19 @@ function siteOptions(command: Command): Command {
 		.option("--accent <name-or-hex>", help.add.icon.accent);
 }
 
-/** The commands that start a project, so they use the directory they run in. */
-const STARTS_PROJECT = ["new", "init"];
-
 /**
  * Moves `ctx` to the project's directory when the command runs in a directory
- * below it, and prints which project that is. --out stays relative to the
+ * below it, and prints which project that is. init doesn't, because it can
+ * start a project inside another one. --out stays relative to the
  * directory that the command runs in.
  */
 async function useProject(command: Command, ctx: Context): Promise<void> {
-	if (STARTS_PROJECT.includes(command.name())) return;
+	if (command.name() === "init") return;
 	const startedIn = ctx.cwd;
 	const project = await findProject(startedIn);
 	if (project === startedIn) return;
 	ctx.cwd = project;
-	ctx.projectIsAbove = true;
+	ctx.projectPath = project;
 	const { out } = command.opts();
 	// An empty --out stays empty, because it's an error.
 	if (out?.trim()) command.setOptionValue("out", path.resolve(startedIn, out));
@@ -171,37 +168,21 @@ export function buildProgram(outerCtx: Context): Command {
 			await useProject(action, ctx);
 		});
 
-	// new writes only into an empty directory.
-	neverReplaces(
-		siteOptions(
-			program
-				.command("new")
-				.summary(help.summaries.new)
-				.description(help.new.description)
-				.argument("[path]", help.new.path),
-		)
-			.option("--registries <list>", help.add.github.registries)
-			.option("--topics <list>", help.add.github.topics)
-			.option("--license <id>", help.new.license)
-			.addHelpText("after", `\n${help.examples.new}`),
-	).action(async (directory: string | undefined, options) => {
-		await newProject(directory, options, ctx);
-	});
-
 	writes(
 		siteOptions(
 			program
 				.command("init")
 				.summary(help.summaries.init)
 				.description(help.init.description)
+				.argument("[path]", help.init.path)
 				.option("--add <list>", help.init.add),
 		)
-			.option("--registries <list>", help.add.github.registriesDetected)
+			.option("--registries <list>", help.add.github.registries)
 			.option("--topics <list>", help.add.github.topics)
 			.option("--license <id>", help.init.license)
 			.addHelpText("after", `\n${help.examples.init}\n\n${help.commitFirst}`),
-	).action(async (options) => {
-		await initProject(options, ctx);
+	).action(async (directory: string | undefined, options) => {
+		await init(directory, options, ctx);
 	});
 
 	const add = program
@@ -260,7 +241,7 @@ export function buildProgram(outerCtx: Context): Command {
 			.command("changelog")
 			.description(help.add.changelog.description)
 			.option("--name <name>", help.add.changelog.name)
-			.option("--registries <list>", help.add.github.registriesDetected),
+			.option("--registries <list>", help.add.github.registries),
 	).action(async (options) => {
 		await addChangelog(options, ctx);
 	});
@@ -270,7 +251,7 @@ export function buildProgram(outerCtx: Context): Command {
 			.command("github")
 			.description(help.add.github.description)
 			.option("--repository <url>", help.add.github.repository)
-			.option("--registries <list>", help.add.github.registriesDetected)
+			.option("--registries <list>", help.add.github.registries)
 			.option("--topics <list>", help.add.github.topics),
 	).action(async (options) => {
 		await addGithub(options, ctx);
@@ -429,7 +410,7 @@ function findCommand(program: Command, words: string[]): Command {
 	let command = program;
 	for (const word of words) {
 		const known = command.commands;
-		// The rest are flags or values, such as the path in new demo.
+		// The rest are flags or values, such as the path in init demo.
 		if (known.length === 0 || word.startsWith("-")) break;
 		const next = known.find((sub) => sub.name() === word);
 		if (!next)

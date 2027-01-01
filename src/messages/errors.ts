@@ -59,26 +59,19 @@ export const errors = {
 			"it should be text in quotes",
 			`Change it to ${key} = "...", or delete that line to be asked for it, then run the command again.`,
 		),
-	/** `flags` are the ones that are missing a value as well. `suggested` is one of suggestions. */
+	/** `suggested` is one of suggestions. */
 	missingArgument: (
 		argument: string,
 		example: string,
 		noInput = false,
-		flags: string[] = [],
 		suggested = "",
 	) => {
-		let what = `Missing the ${argument}`;
-		let pass = `Pass it after the command, as in ${example}`;
-		if (flags.length > 0) {
-			const one = flags.length === 1;
-			what += `, and ${one ? "a value" : "values"} for ${listWords(flags)}`;
-			pass = `Pass ${one ? "both" : "them all"}, as in ${example} ${flags[0]} VALUE`;
-		}
+		const pass = `Pass it after the command, as in ${example}`;
 		return new BartlebyError(
-			what,
+			`Missing the ${argument}`,
 			noInput ? noQuestions.withNoInput : noQuestions.outsideTerminal,
 			noInput
-				? `${pass}, or leave out --no-input to be asked for ${flags.length > 0 ? "them" : "it"}.${suggested}`
+				? `${pass}, or leave out --no-input to be asked for it.${suggested}`
 				: `${pass}, or run the command in a terminal.${suggested}`,
 			EXIT_USAGE,
 		);
@@ -87,7 +80,7 @@ export const errors = {
 		new BartlebyError(
 			`Could not use "${value}" as the path`,
 			"it has no directory name in it",
-			"Pass a directory name, as in bartleby new demo.",
+			"Pass a directory name, as in bartleby init demo.",
 			EXIT_USAGE,
 		),
 	/** An empty directory flag, such as --out "". */
@@ -192,13 +185,13 @@ export const errors = {
 		),
 	directoryNotEmpty: (directory: string) =>
 		new BartlebyError(
-			`Could not make a new project in ${directory}`,
+			`Could not start a project in ${directory}`,
 			"that directory already has files in it",
-			`Pick a directory that doesn't exist yet, or run bartleby init in ${directory} to add Bartleby to the project there.`,
+			`Pick another directory, or run bartleby init in ${directory} to add Bartleby to the project there.`,
 		),
 	directoryIsFile: (directory: string) =>
 		new BartlebyError(
-			`Could not make a new project in ${directory}`,
+			`Could not start a project in ${directory}`,
 			"a file with that name is already there",
 			"Pick another directory name.",
 		),
@@ -624,7 +617,7 @@ export const errors = {
 			similar ? `Did you mean ${similar}?` : `Leave out ${flag}.`,
 			EXIT_USAGE,
 		),
-	/** `known` is "new, init, ..., or update". `similar` is a command with a similar name. */
+	/** `known` is "init, add, ..., or update". `similar` is a command with a similar name. */
 	unknownCommand: (
 		name: string,
 		command: string,

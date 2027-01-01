@@ -141,8 +141,8 @@ void (async () => {
 		const accent = form.accent === "custom" ? quote(form.hex) : form.accent;
 		const initial = quote(form.initial);
 		let command = `bartleby add icon --initial ${initial} --accent ${accent}`;
-		if (form.command === "new") {
-			command = `bartleby new ${quote(form.name)} --tagline ${quote(form.tagline)} --accent ${accent} --initial ${initial}`;
+		if (form.command === "init") {
+			command = `bartleby init ${quote(form.name)} --tagline ${quote(form.tagline)} --accent ${accent} --initial ${initial}`;
 			if (form.license) command += " --license MIT";
 		}
 		if (form.dryRun) command += " --dry-run";
@@ -153,7 +153,7 @@ void (async () => {
 	function showForm() {
 		const form = readForm();
 		for (const field of ["#f-name", "#f-tagline", "#f-license"])
-			find(field).disabled = form.command !== "new";
+			find(field).disabled = form.command !== "init";
 		find("#f-initial").placeholder = (form.name.charAt(0) || "L").toUpperCase();
 
 		const isCustom = form.accent === "custom";
@@ -274,7 +274,7 @@ void (async () => {
 	/**
 	 * The project the demo has made, or null before it makes one:
 	 *
-	 * - name, tagline, and license: from bartleby new. A project that add icon
+	 * - name, tagline, and license: from bartleby init. A project that add icon
 	 *   started has none of them, and `iconOnly` is true.
 	 * - initial and accent: what bartleby.toml has saved.
 	 * - icon: the initial and color favicon.svg was drawn with, once it has one.
@@ -284,9 +284,9 @@ void (async () => {
 	/** The path of the file that's open. */
 	let openFile = "README.md";
 
-	/** What bartleby new printed and wrote, with or without a license. */
-	function recordedNew(license) {
-		return license ? DATA.new.licensed : DATA.new.plain;
+	/** What bartleby init printed and wrote, with or without a license. */
+	function recordedInit(license) {
+		return license ? DATA.init.licensed : DATA.init.plain;
 	}
 
 	/** The recorded lines for a dry run or a real one. */
@@ -305,7 +305,7 @@ void (async () => {
 			0,
 		);
 		try {
-			if (form.command === "new") await runNew(form);
+			if (form.command === "init") await runInit(form);
 			else await runAddIcon(form);
 		} finally {
 			running = false;
@@ -350,7 +350,7 @@ void (async () => {
 	}
 
 	/**
-	 * A directory name or tagline as new prints it in a command: in single quotes
+	 * A directory name or tagline as init prints it in a command: in single quotes
 	 * if it has spaces or symbols, as src/shell.ts does.
 	 */
 	function shellQuote(value) {
@@ -358,16 +358,22 @@ void (async () => {
 		return `'${value.replace(/'/g, `'\\''`)}'`;
 	}
 
-	async function runNew(form) {
+	/** init asks before it adds to a directory with files in it. The demo picks No. */
+	async function keepProject(name) {
+		const { question, report } = DATA.taken;
+		await printLine(fillIn(question, { name }), "", "No");
+		await printReport(report);
+	}
+
+	async function runInit(form) {
 		const { name, tagline, license, initial } = form;
 		if (!name) return printError(DATA.errors.path);
-		if (project?.name === name)
-			return printError(DATA.errors.directoryNotEmpty, { name });
+		if (project?.name === name) return keepProject(name);
 		if (!tagline) return printError(DATA.errors.tagline);
 		const accent = await checkedAccent(form);
 		if (!accent) return;
 
-		const recorded = recordedNew(license);
+		const recorded = recordedInit(license);
 		const values = {
 			name,
 			path: shellQuote(name),
@@ -394,7 +400,7 @@ void (async () => {
 		else await replaceIcon(form, accent);
 	}
 
-	/** Before new, add icon writes the icons and bartleby.toml in the directory it's in. */
+	/** Before init, add icon writes the icons and bartleby.toml in the directory it's in. */
 	async function startWithIcon(form, accent) {
 		await printReport(linesFor(form, DATA.icon.alone));
 		if (form.dryRun) return;
@@ -532,10 +538,10 @@ void (async () => {
 	function fileText(path) {
 		const values = fileValues(path);
 		if (project.iconOnly) return fillIn(DATA.icon.alone.toml, values);
-		const { contents } = recordedNew(project.license);
+		const { contents } = recordedInit(project.license);
 		const recorded = contents.find((file) => file.path === path);
 		const text = fillIn(recorded.text, values);
-		// add icon saves where the icons are, after everything new saved.
+		// add icon saves where the icons are, after everything init saved.
 		if (path === "bartleby.toml" && project.icon)
 			return `${text.trimEnd()}\n${DATA.icon.savedDirectory}\n`;
 		return text;
@@ -548,7 +554,7 @@ void (async () => {
 			values[key] = escapeHtml(value);
 		const { accent, license } = project;
 		const colors = `--accent-soft:${accent.soft};--accent:${textColor(accent)}`;
-		return `<div class="readme" style="${colors}">${fillIn(recordedNew(license).readme, values)}</div>`;
+		return `<div class="readme" style="${colors}">${fillIn(recordedInit(license).readme, values)}</div>`;
 	}
 
 	/** The icon at `size` pixels. Without a label, screen readers skip it. */
@@ -615,7 +621,7 @@ void (async () => {
 	function showFiles() {
 		const box = find("#files");
 		if (!project) {
-			box.innerHTML = `<p class="empty">No project yet. Run <code>bartleby new</code> and the files will show up here.</p>`;
+			box.innerHTML = `<p class="empty">No project yet. Run <code>bartleby init</code> and the files will show up here.</p>`;
 			return;
 		}
 		box.style.setProperty("--accent-f", project.accent.soft);
@@ -657,7 +663,7 @@ void (async () => {
 		project = null;
 		showFiles();
 		clearTerminal();
-		find("input[name=cmd][value=new]").checked = true;
+		find("input[name=cmd][value=init]").checked = true;
 		showForm();
 	});
 
@@ -901,12 +907,8 @@ void (async () => {
 
 	const COMMANDS = [
 		{
-			command: "bartleby new",
-			does: "Makes a new directory with a README, changelog, GitHub templates, project page, and docs.",
-		},
-		{
 			command: "bartleby init",
-			does: "Adds Bartleby to a project you already have. You pick what to add, and it asks before replacing a file.",
+			does: "Starts a project, or adds Bartleby to one you already have. You pick what to add, and it asks before replacing a file.",
 		},
 		{
 			command: "bartleby add",

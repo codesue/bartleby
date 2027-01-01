@@ -19,7 +19,7 @@ Give a project a name and an accent, then run the command. The terminal shows wh
     <form id="flags" class="ctrl" autocomplete="off">
       <fieldset class="tabs">
         <legend class="visually-hidden">Command</legend>
-        <label><input type="radio" name="cmd" value="new" checked>new</label>
+        <label><input type="radio" name="cmd" value="init" checked>init</label>
         <label><input type="radio" name="cmd" value="icon">add icon</label>
       </fieldset>
       <div class="fields">
