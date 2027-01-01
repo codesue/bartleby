@@ -8,7 +8,10 @@ import { DEMO_FILE, demoData, demoScript } from "../../scripts/demo-data.js";
 import { run } from "../../src/cli.js";
 
 describe("site/demo-data.js", () => {
-	it("matches what the commands print and write", async () => {
+	// Runs about 60 commands, so it gets longer than the usual 5 seconds.
+	it("matches what the commands print and write", {
+		timeout: 15_000,
+	}, async () => {
 		const committed = await readFile(DEMO_FILE, "utf8");
 		const current = demoScript(await demoData(run));
 		expect(
