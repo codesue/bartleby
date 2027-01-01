@@ -255,8 +255,10 @@
 	text-decoration: underline;
 }
 
+/* The current page has the accent color. It's also a little heavier, for people who can't see the color and for accents whose links are ink. */
 .docs-contents [aria-current] {
 	font-weight: 500;
+	color: var(--accent);
 }
 
 /*
