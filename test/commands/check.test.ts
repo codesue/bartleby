@@ -7,12 +7,13 @@ import { project, RANGE, read, WORKFLOW, write } from "../project.js";
 
 const VERSION = packageVersion();
 
-/** What check prints about a new project's README, page, and docs, which start with only guidance. */
+/** What check prints about a new project's README, page, docs, and security policy, which start with guidance. */
 const UNWRITTEN = [
 	"Still to write:",
 	"  README.md has no introduction, and nothing under Install or Usage.",
 	"  site/index.md has no introduction, and nothing under Install or Usage.",
 	"  docs/index.md has no introduction, and nothing under Install Demo or Try it.",
+	"  .github/SECURITY.md doesn't cover what counts as a security problem.",
 ];
 
 describe("bartleby check", () => {
@@ -25,11 +26,17 @@ describe("bartleby check", () => {
 			stderr: "",
 		});
 
-		for (const file of ["README.md", "site/index.md", "docs/index.md"]) {
+		for (const file of [
+			"README.md",
+			"site/index.md",
+			"docs/index.md",
+			".github/SECURITY.md",
+		]) {
 			const text = await read(cwd, file);
 			await write(cwd, {
 				[file]: text
 					.replace(/^<!-- Describe .*$/m, "It does a thing for you.")
+					.replace(/^<!-- What counts .*$/m, "Anything that runs a command.")
 					.replace(/^## (Install|Usage|Try it).*$/gm, "$&\n\nRun it."),
 			});
 		}
@@ -101,6 +108,7 @@ describe("bartleby check", () => {
 					"Still to write:",
 					"  site/index\\.md has no introduction, and nothing under Install or Usage\\.",
 					"  docs/index\\.md has no introduction, and nothing under Install Demo or Try it\\.",
+					"  \\.github/SECURITY\\.md doesn't cover what counts as a security problem\\.",
 					"",
 					"Differences from Bartleby .*:",
 					"  RELEASING\\.md isn't the same as Bartleby's version\\. \\[file-diverged\\]",
@@ -309,6 +317,7 @@ describe("bartleby check", () => {
 				"",
 				"Still to write:",
 				"  README.md has no introduction, and nothing under Install or Usage.",
+				"  .github/SECURITY.md doesn't cover what counts as a security problem.",
 				"",
 				"Differences between this project's files:",
 				"  site/index.md links to ../docs/draft.md on line 9. That page isn't under Contents in docs/index.md, so the link goes to the repository. [docs-not-listed]",
@@ -384,6 +393,7 @@ describe("bartleby check", () => {
 				"Still to write:",
 				"  README.md has no introduction, and nothing under Install or Usage.",
 				"  docs/guides/README.md has nothing under Later.",
+				"  .github/SECURITY.md doesn't cover what counts as a security problem.",
 				"",
 			].join("\n"),
 			stderr: "",

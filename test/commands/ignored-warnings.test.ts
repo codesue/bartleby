@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { cli, tempDir } from "../helpers.js";
 import { project as newProject, read, write } from "../project.js";
 
-/** A new project with no empty sections, plus the files given, that ignores these warnings. */
+/** A new project with nothing still to write, plus the files given, that ignores these warnings. */
 async function project(
 	ignored: string[],
 	files: Record<string, string> = {},
@@ -15,6 +15,7 @@ async function project(
 			"# Demo\n\n## Install\n\nGet it.\n\n## Usage\n\nUse it.\n\n## Contributing\n\nDon't.\n\n## Copyright\n\nMine.\n",
 		"site/index.md": "# Demo\n\n## Install\n\nGet it.\n\n## Usage\n\nUse it.\n",
 		"docs/index.md": "# Demo\n\nRead it.\n",
+		".github/SECURITY.md": "# Security\n\nReport it.\n",
 		...files,
 		"bartleby.toml": `${files["bartleby.toml"] ?? toml}ignored_warnings = ${JSON.stringify(ignored)}\n`,
 	});

@@ -345,7 +345,9 @@ describe("bartleby add github", () => {
 		expect(policy).toContain(
 			"(https://github.com/codesue/demo/security/advisories/new)",
 		);
-		await write(cwd, { ".github/SECURITY.md": `${policy}Mine.\n` });
+		await write(cwd, {
+			".github/SECURITY.md": policy.replace(/<!--.*-->/, "Mine."),
+		});
 		const check = await cli(["check"], { cwd });
 		expect(check.stdout).not.toContain("SECURITY.md");
 		await cli(["update", "--force"], { cwd });

@@ -179,6 +179,9 @@ export const checks = {
 		if (sections.length === 0) return `${file} has no introduction.`;
 		return `${file} has no introduction, and ${nothing}.`;
 	},
+	/** For a security policy, `file`, that still has the question from Bartleby's template. */
+	unansweredSecurity: (file: string) =>
+		`${file} doesn't cover what counts as a security problem.`,
 	missingSection: (file: string, heading: string): FileWarning => ({
 		name: "missing-section",
 		file,

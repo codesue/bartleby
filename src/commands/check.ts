@@ -50,6 +50,7 @@ import {
 	stylesDirectories,
 	type Workflow,
 } from "./existing.js";
+import { SECURITY_FILE } from "./project-files.js";
 
 /** An error that stops another command, as a problem to fix. */
 function asProblem(error: BartlebyError): Problem {
@@ -268,6 +269,21 @@ function stillToWrite(readme = "", page = "", tagline = ""): string[] {
 	return lines;
 }
 
+/**
+ * True if the security policy still has the question that Bartleby's template
+ * asks. It misses a question from a version with different wording.
+ */
+async function hasSecurityQuestion(root: string): Promise<boolean> {
+	const file = path.join(root, SECURITY_FILE);
+	const policy = await readIfExists(file, SECURITY_FILE);
+	if (policy === undefined) return false;
+	const template = await render(`repo/${SECURITY_FILE}.njk`, {
+		repository: "",
+	});
+	const [question] = /<!--[\s\S]*?-->/.exec(template) ?? [];
+	return question !== undefined && policy.includes(question);
+}
+
 /** How the ## headings in the README and page differ from their templates. */
 async function headingDifferences(
 	root: string,
@@ -443,6 +459,8 @@ export async function checkProject(ctx: Context) {
 	}
 	const unwritten = stillToWrite(readme, page, textSetting(config, "tagline"));
 	unwritten.push(...site.unwritten);
+	if (await hasSecurityQuestion(root))
+		unwritten.push(checks.unansweredSecurity(SECURITY_FILE));
 	const comparisons = [...planned.comparisons, ...pages.comparisons];
 	ctx.stdout.write(
 		`${checks.report(problems, unwritten, mismatches, differences, comparisons, summary, version)}\n`,

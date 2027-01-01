@@ -85,6 +85,7 @@ describe("the samples on Bartleby's page", () => {
 		await write(cwd, {
 			"README.md": fill(await read(cwd, "README.md")),
 			"docs/index.md": fill(await read(cwd, "docs/index.md")),
+			".github/SECURITY.md": "# Security\n\nReport it in private.\n",
 			"site/index.md": [
 				"# Lantern\n\nLantern shows the feeds you follow as one calm list.",
 				`## Install\n\n${example}`,
