@@ -1,4 +1,4 @@
-{#- The layout of every docs page. Its styles are in assets/docs.css, and its scripts are in assets/docs.js and assets/docs-search.js. Its ids start with docs-, so they don't match a heading's. -#}
+{#- The layout of every docs page. Its styles are in assets/docs.css, and its scripts are in assets/docs.js and assets/docs-search.js. docs-search.js goes first, because it shows the Search button, which makes the list that docs.js scrolls shorter. Its ids start with docs-, so they don't match a heading's. -#}
 <!DOCTYPE html>
 <html lang="en"{% if accentName %} data-accent="{{ accentName }}"{% endif %}>
 <head>
@@ -25,10 +25,10 @@
 <link rel="stylesheet" href="{{ up }}../_bartleby/bartleby.css">
 <link rel="stylesheet" href="{{ up }}../_bartleby/docs.css">
 <script src="{{ up }}../_bartleby/copy-buttons.js" defer></script>
-<script src="{{ up }}../_bartleby/docs.js" defer></script>
 {% if hasSearch %}
 <script src="{{ up }}../_bartleby/docs-search.js" defer></script>
 {% endif %}
+<script src="{{ up }}../_bartleby/docs.js" defer></script>
 {% if accentFill %}
 <style>
   /* A custom accent fills tags and buttons; links use ink, so they always pass contrast. */

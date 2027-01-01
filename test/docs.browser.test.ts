@@ -126,14 +126,16 @@ inEachBrowser("docs-search.js", (open) => {
 
 inEachBrowser("docs.js", (open) => {
 	it("starts a long list of contents at the page you're on", async () => {
-		const page = await open(await docs(60), "docs/page-50/", {
+		// The last page's link is the first to go out of view if the list gets shorter.
+		const page = await open(await docs(60), "docs/page-60/", {
 			viewport: DESKTOP,
 		});
 		const current = page.locator(".docs-contents [aria-current]");
 		await expect
 			.poll(async () => {
 				const box = await current.boundingBox();
-				return box !== null && box.y > 0 && box.y < DESKTOP.height;
+				if (!box) return false;
+				return box.y > 0 && box.y + box.height <= DESKTOP.height;
 			})
 			.toBe(true);
 	});
