@@ -1,5 +1,6 @@
 // The commander program. `run` takes its context as an argument so tests can
 // call it directly; bin.ts calls it with the real terminal.
+import path from "node:path";
 import { Command, CommanderError, type ErrorOptions, Option } from "commander";
 import { addChangelog } from "./commands/add/changelog.js";
 import { addDocs } from "./commands/add/docs.js";
@@ -24,6 +25,7 @@ import { previewSite } from "./commands/preview/site.js";
 import { release } from "./commands/release.js";
 import { retire } from "./commands/retire.js";
 import { updateProject } from "./commands/update.js";
+import { findProject } from "./config.js";
 import type { Context } from "./context.js";
 import {
 	BartlebyError,
@@ -69,6 +71,27 @@ function siteOptions(command: Command): Command {
 		.option("--site-url <url>", help.add.site.siteUrl)
 		.option("--initial <letter>", help.add.icon.initial)
 		.option("--accent <name-or-hex>", help.add.icon.accent);
+}
+
+/** The commands that start a project, so they use the directory they run in. */
+const STARTS_PROJECT = ["new", "init"];
+
+/**
+ * Moves `ctx` to the project's directory when the command runs in a directory
+ * below it, and prints which project that is. --out stays relative to the
+ * directory that the command runs in.
+ */
+async function useProject(command: Command, ctx: Context): Promise<void> {
+	if (STARTS_PROJECT.includes(command.name())) return;
+	const startedIn = ctx.cwd;
+	const project = await findProject(startedIn);
+	if (project === startedIn) return;
+	ctx.cwd = project;
+	ctx.projectIsAbove = true;
+	const { out } = command.opts();
+	// An empty --out stays empty, because it's an error.
+	if (out?.trim()) command.setOptionValue("out", path.resolve(startedIn, out));
+	ctx.stdout.write(`${report.usingProject(project)}\n`);
 }
 
 /** "bartleby draft post note" for the command draft post note. */
@@ -127,7 +150,8 @@ class BartlebyCommand extends Command {
 }
 
 export function buildProgram(outerCtx: Context): Command {
-	// --no-input swaps in a prompter that never asks, before the action runs.
+	// Before a command runs, --no-input swaps in a prompter that never asks, and
+	// useProject finds the project's directory.
 	const ctx: Context = { ...outerCtx };
 	const program = new BartlebyCommand("bartleby")
 		.description(help.program)
@@ -141,9 +165,10 @@ export function buildProgram(outerCtx: Context): Command {
 		})
 		.exitOverride()
 		.addHelpText("after", `\n${help.examples.program}\n\n${help.support}`)
-		.hook("preAction", (_program, action) => {
+		.hook("preAction", async (_program, action) => {
 			if (action.opts().input === false)
 				ctx.prompter = new NonInteractivePrompter(true);
+			await useProject(action, ctx);
 		});
 
 	// new writes only into an empty directory.

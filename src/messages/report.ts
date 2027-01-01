@@ -401,6 +401,14 @@ export const report = {
 		text: "After it's published, create the GitHub release:",
 		commands: [command],
 	}),
+	/** Before the first thing a command prints, when the project is above the directory it runs in. */
+	usingProject: (directory: string) =>
+		`Using the project in ${directory}, where bartleby.toml is.`,
+	/** Before the other steps, when the project is above the directory the command runs in. */
+	goToProject: (command: string): Step => ({
+		text: "First, go to the project's directory:",
+		commands: [command],
+	}),
 	/** After new, init, release, or retire saves its steps in `file`. */
 	stepsSaved: (file: string): Step => ({
 		text: `These steps are also in ${file}, in case you want to finish later.`,

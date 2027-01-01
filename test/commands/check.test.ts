@@ -44,7 +44,7 @@ describe("bartleby check", () => {
 			stdout: [
 				`No problems found. This project has no files to compare with Bartleby ${VERSION}.`,
 				"",
-				"To add some, such as a README or project page, run bartleby init.",
+				"To add some, such as a README or project page, run bartleby init in the project's directory.",
 				"",
 			].join("\n"),
 			stderr: "",

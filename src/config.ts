@@ -3,7 +3,7 @@
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { parse, stringify, TomlError } from "smol-toml";
-import { readIfExists } from "./files.js";
+import { exists, readIfExists } from "./files.js";
 import { errors, SETTINGS_GUIDE } from "./messages.js";
 
 export const CONFIG_FILE = "bartleby.toml";
@@ -60,6 +60,25 @@ export interface ProjectConfig {
 	raw: Record<string, unknown>;
 	/** The file as it is on disk, or undefined if there is none. */
 	text?: string;
+}
+
+/**
+ * The project that `directory` is in: the nearest directory with a
+ * bartleby.toml, from `directory` up to the top of its git repository.
+ * Returns `directory` itself if there's none, or outside a repository.
+ */
+export async function findProject(directory: string): Promise<string> {
+	let project: string | undefined;
+	let current = directory;
+	while (true) {
+		if (!project && (await exists(path.join(current, CONFIG_FILE))))
+			project = current;
+		// In a worktree or a submodule, .git is a file.
+		if (await exists(path.join(current, ".git"))) return project ?? directory;
+		const parent = path.dirname(current);
+		if (parent === current) return directory;
+		current = parent;
+	}
 }
 
 export async function readProjectConfig(cwd: string): Promise<ProjectConfig> {

@@ -2,6 +2,8 @@
 
 `bartleby.toml` holds a project's settings, such as its name, links, and colors. Bartleby asks for a setting the first time it needs one, and saves your answer there. You don't have to edit the file yourself, but you can.
 
+You can run Bartleby in any subdirectory of a project in a git repository. It uses the nearest `bartleby.toml`, in the current directory or above it. If the file is above, Bartleby prints which project it's using. To start a separate project in a subdirectory, run `bartleby init` there.
+
 Here's the file for a small npm package:
 
 ```toml

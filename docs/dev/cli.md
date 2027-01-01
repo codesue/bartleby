@@ -38,6 +38,28 @@ Every `draft` command takes `--out` too, but doesn't save it, because where a dr
 
 A flag that doesn't apply to a command is an error. Bartleby never quietly ignores one.
 
+## Where a command runs
+
+In a subdirectory of a project, a command works as it does in the project's directory. Bartleby looks for `bartleby.toml` in the current directory, then in each one above it, and uses the nearest. That way, `add icon` can't start a second project by mistake.
+
+- **Bartleby stops at the top of the git repository.** Outside a repository, it looks only in the current directory. Otherwise, a stray `bartleby.toml` in your home directory would affect everything below it.
+- **With no `bartleby.toml`, the current directory is the project.** Bartleby doesn't guess the top of the repository, because a repository can hold several projects.
+- **`new` and `init` always use the current directory,** because that's where you want the project to start. It can be inside another one.
+- **`--out` is relative to where you are.** In `site/`, `--out images` writes to `site/images`, and the `add` commands save that path. Any other path that Bartleby prints or saves is relative to the project's directory.
+
+When the project is above the current directory, the first line of output names it. If any next steps have commands, the first step is to go there:
+
+```text
+Using the project in /Users/ada/lantern, where bartleby.toml is.
+```
+
+```text
+First, go to the project's directory:
+  cd /Users/ada/lantern
+```
+
+Steps saved in `.bartleby/next-steps/` leave out the `cd` command.
+
 ## Questions
 
 In a terminal, Bartleby asks for any value you didn't pass as a flag and haven't saved. It saves project settings, such as the name and accent, in `bartleby.toml`, so you aren't asked for them twice in the same project.
@@ -228,7 +250,7 @@ Errors about the command line itself, such as a flag the command doesn't take, f
 
 ### Next steps
 
-After a command writes files, it prints what to do next, with a blank line before each step. Only the first step starts with "Next". The others start with when to do them, as in "After it's published, create the GitHub release".
+After a command writes files, it prints what to do next, with a blank line before each step. Only one step starts with "Next". It's the first one, unless the step that [goes to the project's directory](#where-a-command-runs) comes before it, which starts with "First". The others start with when to do them, as in "After it's published, create the GitHub release".
 
 A step's commands or link go right below its text. If the step has a second part, such as another way to do it, a blank line comes before that part.
 

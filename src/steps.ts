@@ -7,6 +7,7 @@ import type { Context } from "./context.js";
 import { NEXT_STEPS_DIRECTORY, planBartlebyIgnore } from "./gitignore.js";
 import { report } from "./messages.js";
 import { Plan, type PlanOptions, runPlan } from "./plan.js";
+import { shellQuote } from "./shell.js";
 import { render } from "./templates.js";
 
 /** One thing to do. */
@@ -37,9 +38,19 @@ function shown(step: Step): string {
 	return lines.join("\n");
 }
 
-/** Prints each step after a blank line, leaving out the ones that don't apply. */
+/**
+ * Prints each step after a blank line, leaving out the ones that don't apply.
+ * If the project is above the directory that the command runs in, and a step
+ * has commands, going to the project comes first.
+ */
 export function printSteps(steps: (Step | undefined)[], ctx: Context): void {
-	for (const step of steps) if (step) ctx.stdout.write(`\n${shown(step)}\n`);
+	const applies = steps.filter((step) => step !== undefined);
+	const hasCommands = applies.some(
+		({ commands, more }) => commands?.length || more?.commands?.length,
+	);
+	if (ctx.projectIsAbove && hasCommands)
+		applies.unshift(report.goToProject(`cd ${shellQuote(ctx.cwd)}`));
+	for (const step of applies) ctx.stdout.write(`\n${shown(step)}\n`);
 }
 
 /**

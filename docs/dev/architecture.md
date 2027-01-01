@@ -26,6 +26,8 @@ The last three change without asking, and the report lists what changed.
 
 A command never uses `process.cwd()`, the terminal, or the clock directly. It gets them from a `Context`, in `src/context.ts`: the working directory, a prompter for questions, stdout, stderr, and the current time. `src/bin.ts` passes the real ones, and tests pass fakes.
 
+Before any command except `new` and `init` runs, `src/cli.ts` changes the working directory to [the project's directory](cli.md#where-a-command-runs), and makes `--out` a full path. So in those commands, `ctx.cwd` is the project, even if you ran the command in a subdirectory.
+
 ## Messages and errors
 
 Every string people see lives in `src/messages/`. Keeping them together lets you review the voice in one place, and lets `test/voice.test.ts` check them all.

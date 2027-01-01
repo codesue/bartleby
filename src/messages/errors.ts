@@ -355,13 +355,13 @@ export const errors = {
 		new BartlebyError(
 			"Could not check this directory",
 			"it has no files from Bartleby",
-			"Run bartleby check in the project's top-level directory, or run bartleby init to add Bartleby to this project.",
+			"Run bartleby check in the project's top-level directory, or run bartleby init there to add Bartleby to the project.",
 		),
 	nothingToUpdate: () =>
 		new BartlebyError(
 			"Could not update this directory",
 			"it has no files that Bartleby updates",
-			"Run bartleby update in the project's top-level directory, or run bartleby init to add Bartleby to this project.",
+			"Run bartleby update in the project's top-level directory, or run bartleby init there to add Bartleby to the project.",
 		),
 	noSitePage: (file: string) =>
 		new BartlebyError(
