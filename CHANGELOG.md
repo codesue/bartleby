@@ -57,7 +57,7 @@ Bartleby can now build a docs site, with search, next to your project page. `bar
 - Bartleby no longer asks for a summary. A new README, project page, and docs each have a comment where the introduction goes, with what to write, and `bartleby check` lists the ones you haven't written. In a project you already have, remove `summary` from `bartleby.toml`, because nothing uses it. In a script, remove `--summary`, which is now an error.
 - When Bartleby asks for the author, it offers the name in your git settings, unless your project's files have one.
 - `bartleby init` groups its questions into steps, so you can see how far along you are. Some questions have clearer wording, and the ones about GitHub and publishing come before the ones about your project page.
-- `bartleby init` saves the steps it prints, in `.bartleby/next-steps/setup.md`, so you can finish later. The steps are in the order to do them. If there are only one or two, it doesn't save them.
+- `bartleby init` saves the steps it prints, in `.bartleby/next-steps/setup.md`, so you can finish later. The steps are in the order to do them.
 - `bartleby release` and `bartleby retire` save their steps in `.bartleby/next-steps/`, not next to the drafts. Files from earlier releases stay where they are.
 - When Bartleby asks for the accent color, it shows each color next to its name. In a terminal that can't show them, or with `NO_COLOR` set, you see only the names.
 - When an error has you run the command again, it names the command, such as `bartleby build site`, so you know which one failed in a log or a script.

@@ -20,7 +20,7 @@ import {
 } from "../license.js";
 import { errors, questions, report, warnings } from "../messages.js";
 import { type Outcome, Plan } from "../plan.js";
-import { finishSetup, MOST_UNSAVED, type Step } from "../steps.js";
+import { finishSetup, type Step } from "../steps.js";
 import { PAGES_WORKFLOW } from "../workflows.js";
 import { docsSteps } from "./add/docs.js";
 import { warnOtherPublishers, wroteNewPublishWorkflow } from "./add/github.js";
@@ -322,19 +322,27 @@ interface InitResult {
 	outcomes: Outcome[];
 }
 
+/** True if init wrote any of the project's files, or might after a dry run. */
+function changedFiles(outcomes: Outcome[]): boolean {
+	return outcomes.some(
+		({ status }) => status !== "unchanged" && !status.startsWith("skip"),
+	);
+}
+
 /**
- * The steps before the others: commit, or start a git repository, then set up
- * the project on GitHub. `count` is how many others there are. If there are too
- * few steps to save, this adds none for git.
+ * The steps before the others: commit what init changed, or start a git
+ * repository, then set up the project on GitHub.
  */
 async function firstSteps(
 	{ root, config }: Adding,
 	readme: ReadmeValues | undefined,
 	github: RepositoryDetails | undefined,
-	changed: string[],
-	count: number,
+	{ changed, outcomes }: InitResult,
 ): Promise<Step[]> {
-	const afterCommit = count >= MOST_UNSAVED;
+	const isInGit = (await readGit(root)) !== undefined;
+	// With no git repository, the steps for GitHub already start with one.
+	if (!isInGit && !github) return [report.startRepository];
+	const afterCommit = isInGit && changedFiles(outcomes);
 	let onGithub: (Step | undefined)[] = [];
 	if (github)
 		onGithub = await existingProjectSteps(github, changed, root, afterCommit);
@@ -349,10 +357,8 @@ async function firstSteps(
 			),
 		];
 	const steps = onGithub.filter((step) => step !== undefined);
-	if (steps.length + count <= MOST_UNSAVED) return steps;
-	if (await readGit(root)) return [report.commitChanges, ...steps];
-	// With no git repository, the steps for GitHub already start with one.
-	return github ? steps : [report.startRepository];
+	if (afterCommit) return [report.commitChanges, ...steps];
+	return steps;
 }
 
 /**
@@ -364,9 +370,10 @@ async function initSteps(
 	adding: Adding,
 	{ readme, site, docs, registries }: InitValues,
 	github: RepositoryDetails | undefined,
-	{ changed, leavesOut, outcomes }: InitResult,
+	result: InitResult,
 ): Promise<Step[]> {
 	const { root, config, chosen } = adding;
+	const { changed, leavesOut, outcomes } = result;
 	const steps: (Step | undefined)[] = [];
 	const isOnGithub = github !== undefined;
 	if (site)
@@ -388,13 +395,7 @@ async function initSteps(
 	const skipped = outcomes.some(({ status }) => status.startsWith("skip"));
 	if (await keepsOwnFiles(root, chosen, skipped)) steps.push(report.checkNext);
 	const others = steps.filter((step) => step !== undefined);
-	const first = await firstSteps(
-		adding,
-		readme,
-		github,
-		changed,
-		others.length,
-	);
+	const first = await firstSteps(adding, readme, github, result);
 	return [...first, ...others];
 }
 

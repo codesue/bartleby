@@ -546,7 +546,7 @@ export const report = {
 		if (pushes) text = "Next, commit the new files and push them:";
 		return { text, commands };
 	},
-	/** After init, in a git repository, before any other step. */
+	/** After init changes files in a git repository, before any other step. */
 	commitChanges: { text: "Next, look over the changes, then commit them." },
 	/**
 	 * For a project that isn't in a git repository, before createRepository. You

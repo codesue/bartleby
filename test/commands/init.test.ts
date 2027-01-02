@@ -32,6 +32,9 @@ const flags = Object.entries(answers).flat();
 /** The flags for the project page, which leave out the registries and topics. */
 const SITE_FLAGS = flags.slice(0, flags.indexOf("--registries"));
 const REPOSITORY = ["--repository", "https://github.com/codesue/demo"];
+const CHANGELOG_FLAGS = ["--name", "Mine", "--registries", "none"];
+/** Adds only the changelog, which has no steps of its own. */
+const ADD_CHANGELOG = ["init", "--add", "changelog", ...CHANGELOG_FLAGS];
 
 const STEPS = ".bartleby/next-steps/setup.md";
 const SAVED = `These steps are also in ${STEPS}, in case you want to finish later.`;
@@ -39,6 +42,7 @@ const SAVED = `These steps are also in ${STEPS}, in case you want to finish late
 /** The first line of each saved step. */
 async function stepTexts(cwd: string): Promise<string[]> {
 	const [, ...paragraphs] = (await read(cwd, STEPS))
+		.trimEnd()
 		.replaceAll(/```\w+\n[\s\S]*?\n```/g, "")
 		.split(/\n{2,}/);
 	// The first paragraph is about the file.
@@ -305,31 +309,65 @@ describe("bartleby init, in a project with files", () => {
 			]);
 		});
 
-		it("aren't saved when there are only two", async () => {
+		it("are saved when there are only a few", async () => {
 			const cwd = await withNotes();
 			git(cwd, "init", "--quiet");
 			const args = ["init", "--add", "github", "--registries", "none"];
 			const result = await cli([...args, ...REPOSITORY], { cwd });
-			expect(result.stdout).toContain(
-				"\n\nNext, commit your work. Then create the repository on GitHub",
-			);
-			expect(result.stdout).toContain(
-				"\n\nAfter the repository is public, turn on private vulnerability reporting",
-			);
-			await expect(read(cwd, STEPS)).rejects.toThrow();
+			expect(result.stdout.endsWith(`\n\n${SAVED}\n`)).toBe(true);
+			expect(await stepTexts(cwd)).toEqual([
+				"Next, look over the changes, then commit them.",
+				"Then create the repository on GitHub with the gh CLI, and push to it. To make it public, use --public instead of --private:",
+				"If the repository is on GitHub already, run these instead of gh repo create:",
+				"After the repository is public, turn on private vulnerability reporting, so people can use the form that .github/SECURITY.md links to:",
+				"To learn what to check before you make the repository public, and what else to do after:",
+			]);
 		});
 
-		it("aren't saved when there's only one", async () => {
+		it("are saved when there's only one", async () => {
 			const cwd = await withNotes();
 			git(cwd, "init", "--quiet");
-			await write(cwd, { "README.md": "# Mine\n" });
-			const args = ["--name", "Mine", "--registries", "none"];
-			const init = ["init", "--add", "changelog", ...args];
-			const result = await cli(init, { cwd });
-			expect(result.stdout).toMatch(
-				/\nWrote bartleby\.toml .*\n\nTo see how this project differs from Bartleby, run:\n {2}bartleby check\n$/,
+			const result = await cli(ADD_CHANGELOG, { cwd });
+			expect(result.stdout).toContain(
+				`\nWrote ${STEPS}\nWrote .bartleby/.gitignore\n\nNext, look over the changes, then commit them.\n\n${SAVED}\n`,
 			);
-			await expect(read(cwd, STEPS)).rejects.toThrow();
+			expect(await stepTexts(cwd)).toEqual([
+				"Next, look over the changes, then commit them.",
+			]);
+		});
+
+		it("start with a git repository when there's none, even if that's the only step", async () => {
+			const cwd = await withNotes();
+			await cli(ADD_CHANGELOG, { cwd });
+			expect(await stepTexts(cwd)).toEqual(["Next, start a git repository:"]);
+		});
+
+		it("leave out the commit when no files changed", async () => {
+			const cwd = await withNotes();
+			git(cwd, "init", "--quiet");
+			const args = ["init", "--add", "github", "--registries", "none"];
+			args.push(...REPOSITORY);
+			await cli(args, { cwd });
+			const result = await cli(args, { cwd });
+			expect(result.stdout).not.toContain(report.commitChanges.text);
+			expect((await stepTexts(cwd))[0]).toBe(
+				"Next, commit your work. Then create the repository on GitHub with the gh CLI, and push to it. To make it public, use --public instead of --private:",
+			);
+		});
+
+		it("aren't saved when there are none", async () => {
+			const cwd = await withNotes();
+			git(cwd, "init", "--quiet");
+			// add writes the same files as init, and saves no steps.
+			const added = await cli(["add", "changelog", ...CHANGELOG_FLAGS], {
+				cwd,
+			});
+			expect(added.code).toBe(0);
+			const before = await snapshotTree(cwd);
+			const result = await cli(ADD_CHANGELOG, { cwd });
+			expect(result.code).toBe(0);
+			expect(result.stdout).not.toContain(STEPS);
+			expect(await snapshotTree(cwd)).toEqual(before);
 		});
 
 		it("replace the ones from an earlier run", async () => {
@@ -339,6 +377,21 @@ describe("bartleby init, in a project with files", () => {
 			expect(result.stdout).toContain(
 				`Updated ${STEPS} (replaces the steps from an earlier run)\n`,
 			);
+		});
+
+		it("replace a longer list from an earlier run, however few there are", async () => {
+			const cwd = await withNotes();
+			git(cwd, "init", "--quiet");
+			await cli(["init", "--add", "site", ...SITE_FLAGS], { cwd });
+			expect((await stepTexts(cwd)).length).toBeGreaterThan(2);
+			const result = await cli(ADD_CHANGELOG, { cwd });
+			expect(result.stdout).toContain(
+				`Updated ${STEPS} (replaces the steps from an earlier run)\n`,
+			);
+			expect(await stepTexts(cwd)).toEqual([
+				"Next, look over the changes, then commit them.",
+				"To see how this project differs from Bartleby, run:",
+			]);
 		});
 	});
 

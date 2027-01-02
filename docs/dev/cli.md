@@ -280,11 +280,11 @@ A step's commands or link go right below its text. If the step has a second part
 
 `init`, `release`, and `retire` also save their steps in `.bartleby/next-steps/`, because they can't run again to print the same ones, and some steps wait for weeks:
 
-- **`init`** uses `setup.md`. If there are only one or two steps, it saves nothing. Running `init` again replaces the file.
+- **`init`** uses `setup.md`. Running `init` again replaces the file.
 - **`release`** uses a file for the version, such as `0.2.0.md`. A dev version's steps aren't saved.
 - **`retire`** uses `retire.md`.
 
-The `add` commands have only a few steps, so they save nothing.
+The `add` commands only print their steps.
 
 The steps go in the order to do them. For a new project, that's the first commit, GitHub, the docs, the page, and the first release. What has to wait until the repository is public comes last.
 

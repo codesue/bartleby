@@ -55,7 +55,7 @@ To add something you left out, such as a [docs site](docs-site.md), run `bartleb
 
 3. Edit the files that Bartleby added. For what to add, follow the comments in these files.
 
-4. Do the steps that Bartleby prints. If there are more than two, they're also in `.bartleby/next-steps/setup.md`.
+4. Do the steps that Bartleby prints. It also saves them in `.bartleby/next-steps/setup.md`, so you can finish them later.
 
 ## Find your next step
 

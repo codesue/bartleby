@@ -86,13 +86,10 @@ export async function planSteps(
 	return plan.display(file);
 }
 
-/** The most steps that init prints without saving them. A new project always has more. */
-export const MOST_UNSAVED = 2;
-
 /**
  * Ends init: prints the steps, and saves them in
- * .bartleby/next-steps/setup.md. If there are only one or two, saves nothing.
- * A dry run prints no steps. `command` is the one the steps are from, such as
+ * .bartleby/next-steps/setup.md. If there are none, does nothing. A dry run
+ * prints no steps. `command` is the one the steps are from, such as
  * bartleby init.
  */
 export async function finishSetup(
@@ -101,14 +98,11 @@ export async function finishSetup(
 	options: Pick<PlanOptions, "dryRun" | "startAgain">,
 	ctx: Context,
 ): Promise<void> {
-	const shownSteps = [...steps];
-	if (steps.length > MOST_UNSAVED) {
-		const plan = new Plan(ctx.cwd);
-		const title = "Next steps for this project";
-		const values = { title, command, steps };
-		const saved = await planSteps(plan, root, "setup", values);
-		await runPlan(plan, options, ctx);
-		shownSteps.push(report.stepsSaved(saved));
-	}
-	if (!options.dryRun) printSteps(shownSteps, ctx);
+	if (steps.length === 0) return;
+	const plan = new Plan(ctx.cwd);
+	const title = "Next steps for this project";
+	const values = { title, command, steps };
+	const saved = await planSteps(plan, root, "setup", values);
+	await runPlan(plan, options, ctx);
+	if (!options.dryRun) printSteps([...steps, report.stepsSaved(saved)], ctx);
 }
