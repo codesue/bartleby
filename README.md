@@ -10,7 +10,7 @@ You can try a demo on the [project page](https://codesue.github.io/bartleby/).
 
 ## Install
 
-Bartleby needs Node 24 or later, and it assumes your project's code is hosted on GitHub. Install it from npm:
+Install Bartleby from npm. It needs Node 24 or later:
 
 ```sh
 npm install -g @codesue/bartleby
@@ -42,6 +42,8 @@ bartleby update                       # update the project to the version of Bar
 ```
 
 Each command asks for what you leave out and remembers your answers in `bartleby.toml`. Add `--help` to any command to see its options, or `--dry-run` to see what it would write.
+
+You can use Bartleby without GitHub, but it assumes that's where you host your code.
 
 When you run `bartleby check`, fix the problems it finds. Keep any difference you meant, such as a section you added to `RELEASING.md`. If you don't want to see a difference again, [ignore it](docs/settings.md#ignore-a-warning). Only a problem makes `check` exit with 1.
 

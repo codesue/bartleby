@@ -10,9 +10,9 @@
    bartleby add docs
    ```
 
-   It writes a first page to start from, in `docs/index.md`, and saves `docs_directory = "docs"` in `bartleby.toml`. If the project has no [project page](github-pages.md), it adds that too, and asks what `bartleby add site` asks.
+   It adds `docs/index.md`, the page people see first when they open the docs, and saves `docs_directory = "docs"` in `bartleby.toml`. If the project has no [project page](github-pages.md), it adds that too, and asks what `bartleby add site` asks.
 
-2. Write the first page. Describe what your project does, how to install it, and how to try it. Then list your other pages under Contents:
+2. Edit `docs/index.md`. Describe what your project does, how to install it, and how to try it. Then list your other pages under Contents:
 
    ```md
    # Get started with Lantern

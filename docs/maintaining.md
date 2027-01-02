@@ -36,7 +36,7 @@ Replace `VERSION` with the version of Bartleby you use, such as `0.4.0`.
    npm install -g @codesue/bartleby@latest
    ```
 
-3. In your project, commit your work, so you can undo any change that Bartleby makes.
+3. In your project, commit your work, so you can undo any changes that Bartleby makes.
 
 4. See what the update would change:
 
