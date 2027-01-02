@@ -4,7 +4,7 @@ A copy clerk for your projects.
 
 Bartleby gives each of my projects the same styles, README, favicon, and release routine, so it looks and sounds like mine from the first commit. I made it because I was copying the same files from project to project and fixing each one by hand.
 
-Bartleby also helps after the first commit. It starts the release notes and the posts, finds broken links and unfinished pages, and adds a notice when I retire a project.
+Bartleby also helps after the first commit. It starts the release notes and the blog posts, finds broken links and unfinished pages, and adds a notice when I retire a project.
 
 You can try a demo on the [project page](https://codesue.github.io/bartleby/).
 
@@ -21,7 +21,7 @@ Until 1.0, a new version can change how commands, settings, and files work. Befo
 ## Usage
 
 ```sh
-bartleby init [path]                  # start a project, or add Bartleby to one you already have
+bartleby init [path]                  # start a project, or add Bartleby to an existing project
 bartleby add styles                   # add bartleby.css, fonts.css, fonts/, and copy-buttons.js
 bartleby add readme                   # add README.md
 bartleby add icon                     # add favicon.svg, favicon.png, and apple-touch-icon.png
@@ -37,8 +37,8 @@ bartleby draft microblog <template>   # draft a Mastodon and Bluesky post: note,
 bartleby draft newsletter <template>  # draft a newsletter post: note, release, or farewell
 bartleby release [version]            # set a version, update the changelog, and write release notes
 bartleby retire                       # add a retirement notice to the README, changelog, and page
-bartleby check                        # find problems to fix, and differences from Bartleby
-bartleby update                       # update the project to the Bartleby you have
+bartleby check                        # find problems, empty sections, and differences from what Bartleby would write
+bartleby update                       # update the project to the version of Bartleby you have
 ```
 
 Each command asks for what you leave out and remembers your answers in `bartleby.toml`. Add `--help` to any command to see its options, or `--dry-run` to see what it would write.

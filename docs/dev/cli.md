@@ -212,7 +212,7 @@ In a project you already have, `init` and the `add` commands write `bartleby.tom
 
 ## Setting up a project
 
-`init` starts a project, or adds Bartleby to one you already have. It decides by the directory, which is the path you pass, or the current directory:
+`init` starts a project, or adds Bartleby to an existing project. It decides by the directory, which is the path you pass, or the current directory:
 
 - **An empty directory, or one that doesn't exist yet:** `init` starts a project there. A directory still counts as empty if it holds only `.git`, as in a clone of an empty repository, or `.DS_Store`.
 - **The current directory, with files in it:** `init` adds to the project there.

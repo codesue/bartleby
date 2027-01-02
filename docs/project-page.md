@@ -14,7 +14,7 @@ The `#` heading is the page's title, and the tagline from `bartleby.toml` goes u
 
 A new page has an introduction and two sections to fill in, Install and Usage. Rename the sections, or add others, to suit the project.
 
-- **Start with what it does.** Describe it in a sentence or two, before you explain how it works.
+- **Start with what the project does.** Describe it in a sentence or two, before you explain how it works.
 - **Show it working.** Near the top, put a command and its output, a screenshot, or a demo.
 - **Keep Install short.** Give the command, and anything people need first.
 - **Leave the details to your docs.** When a section gets long, move it to a guide and link to it.

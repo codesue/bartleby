@@ -1,14 +1,14 @@
 # Bartleby
 
-All my projects need the same few files: a README, a changelog, issue templates, and a favicon. I used to copy them from the last project and fix each one by hand. Given the choice, I would prefer not to.
+All my projects need the same few files: a README, a changelog, issue templates, and a project page. I used to copy them from the last project and fix each one by hand. Given the choice, I would prefer not to.
 
 Bartleby does the copying now. One command gives each project the same files, type, and voice, plus its own accent color. The projects look related, but each one still looks like itself.
 
-It stays after the first commit, too. Bartleby starts the release notes, the posts, and, one day, the farewell. I still write the good parts.
+Bartleby helps with the writing, too. It starts the release notes, the blog posts, and, eventually, the farewell message. I finish them in my own words.
 
 ## Try it
 
-Give a project a name and an accent, then run the command. The terminal shows what Bartleby would print. Below it, you can open the files Bartleby writes. Run `add icon` twice, with a different accent the second time, to see how it asks before replacing anything.
+Make up a project, pick an accent, and run `init`. You'll see what Bartleby prints, and you can open every file it writes. Then run `add icon` twice, with a different accent each time. Bartleby won't replace your first icon without asking.
 
 <link rel="stylesheet" href="demo.css">
 <script src="demo-data.js" defer></script>
@@ -69,7 +69,7 @@ Give a project a name and an accent, then run the command. The terminal shows wh
 
 ## Start to finish
 
-The demo shows a project's first day. A project in public needs more writing after that: posts, release notes, and, when it's over, a goodbye. Here's how Bartleby helps with each one, for an RSS reader called Lantern.
+The demo shows a project's first day. A project in public needs more writing after that: blog posts, release notes, and, if you retire it, a farewell. Bartleby writes the files and prints the commands, but it never commits, publishes, or posts anything. Here's how Bartleby helps at each stage, for an RSS reader called Lantern.
 
 ### Write about it as you build
 
@@ -93,7 +93,7 @@ Then say why it matters, or how you ran into it. Stop there.
 
 ### Release it
 
-As you work, list each change in `CHANGELOG.md`. When you're ready, `bartleby release` sets the version, moves those changes into their own section, and writes the release notes from them. Then it prints the commands that are left, in order.
+As you work, list each change in `CHANGELOG.md`. When you're ready, run `bartleby release`. Bartleby sets the version, moves those changes into their own section, and writes the release notes from them. Then it prints the commands to commit, tag, and push the release, in order.
 
 <pre class="sample" tabindex="0"><span class="prompt">$ bartleby release 0.2.0</span>
 Updated bartleby.toml (sets version to 0.2.0)
@@ -110,7 +110,7 @@ Next, check .bartleby/drafts/0.2.0/release-notes.md, then run:
 
 ### Come back to it
 
-Some projects wait months for their next change. When you're back, `bartleby check` finds what's broken and what you haven't written yet. `bartleby update` brings the project up to the Bartleby you have, and asks before it replaces a file.
+Some projects wait months for their next change. When you return to one, run `bartleby check`. It reads the project's files and lists problems, such as broken links, and any sections that are still empty. If you've installed a newer Bartleby since you last worked on the project, `bartleby update` brings shared files, such as the issue templates, up to date. It asks before it replaces a file you've edited.
 
 <pre class="sample" tabindex="0"><span class="prompt">$ bartleby check</span>
 Found 1 problem:
@@ -122,15 +122,13 @@ Still to write:
 
 ### Say when you're done
 
-Some projects end. `bartleby retire` puts a notice in the README, the changelog, and the project page, so nobody has to guess from the date of your last commit. There's a farewell post to start from, too.
+Some projects end. `bartleby retire` puts a notice in the README, the changelog, and the project page, so people know you chose to stop working on the project. There's a farewell post to start from, too.
 
 <div class="sample-page">
 <p class="title">Lantern</p>
 <p class="muted">A quiet reader for your RSS feeds.</p>
 <p class="notice"><strong>Retired.</strong> I stopped working on Lantern on March 2, 2028. You can still use 0.2.0, the final release, but I won't fix bugs or publish updates. The repository is read-only.</p>
 </div>
-
-Bartleby writes the files and prints the commands. It never commits, publishes, or posts anything, so nothing goes out until you send it.
 
 ## The look
 
@@ -156,12 +154,12 @@ Every project gets the same paper-and-ink base, the same three typefaces, and a 
       <div><span class="type-mono">IBM Plex Mono</span><small>Code</small></div>
     </div>
   </div>
-  <figcaption>Switch between day and night to see both themes.</figcaption>
+  <figcaption>Switch between day and night to see each theme.</figcaption>
 </figure>
 
 ## The voice
 
-The templates are written the way I'd explain something to a colleague: say what it does, then be exact. Here are a few before-and-afters from the voice guide.
+The templates read like a colleague explaining something. They open with what the project does, in plain words, then they give the details. Here are a few before-and-afters from the voice guide.
 
 <div class="pairs" id="pairs"></div>
 
@@ -186,17 +184,17 @@ npm install -g @codesue/bartleby
 ```
 
 <ul class="cmds" id="cmds"></ul>
-<p class="small muted install-note">Add <code>--dry-run</code> to any command that writes files to see what it would write. The commands that add files leave identical ones alone and ask before replacing one you've edited. No command deletes a file.</p>
+<p class="small muted install-note">Add <code>--dry-run</code> to any command that writes files to see what it would write. The commands that add files leave identical files alone and ask before replacing a file you've edited. No command deletes a file.</p>
 <p class="small muted">Until 1.0, a new version can change how commands work, so read the <a href="https://github.com/codesue/bartleby/blob/main/CHANGELOG.md">changelog</a> before you update.</p>
 
 ## Docs
 
-- [Getting started](../docs/index.md): Take a project from its first file to its final release.
+- [Getting started](../docs/index.md): Start a project, then find the command for whatever it needs next.
 - [Project page](../docs/project-page.md): Write your page and add a demo.
 - [Releases](../docs/releasing.md): Release a new version and announce it.
 - [Settings](../docs/settings.md): Look up or change a setting in `bartleby.toml`.
 - [Styles](../docs/styles.md): Look up a color or a class in `bartleby.css`.
-- [Docs site](../docs/docs-site.md): Publish a project page and a docs site.
+- [Docs site](../docs/docs-site.md): Add documentation to your project site.
 - [Publishing](../docs/publishing.md): Release to npm or PyPI when you push a tag.
 
 <!-- When the first post about Bartleby is live, remove the comment marks around this section. List every post, newest first. -->

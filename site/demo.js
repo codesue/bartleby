@@ -796,13 +796,13 @@ void (async () => {
 			surface: "An error",
 			before: "Error: invalid config",
 			after:
-				"Could not read bartleby.toml: line 4 isn't valid TOML (unfinished string). Fix line 4 of bartleby.toml, then run the command again.",
+				"Could not read bartleby.toml: line 4 isn't valid TOML (unfinished string). Fix line 4 of bartleby.toml, then run `bartleby build site` again.",
 		},
 		{
 			surface: "Release notes",
 			before: "Various bug fixes and improvements.",
 			after:
-				"Templates now include a CHANGELOG.md. Fixed: --dry-run printed each path twice.",
+				"Templates now include a `CHANGELOG.md`. `--dry-run` prints each path once. Before, it printed each one twice.",
 		},
 		{
 			surface: "A blog intro",
@@ -811,9 +811,12 @@ void (async () => {
 				"Every new project needed the same five files, so I wrote a command that makes them.",
 		},
 	];
+	/** Escaped HTML for `text`, with anything in backticks as inline code. */
+	const inlineCode = (text) =>
+		escapeHtml(text).replace(/`([^`]+)`/g, "<code>$1</code>");
 	find("#pairs").innerHTML = REWRITES.map(
 		({ surface, before, after }) =>
-			`<div class="pair"><span class="k">${surface}</span><p class="b">${escapeHtml(before)}</p><p>${escapeHtml(after)}</p></div>`,
+			`<div class="pair"><span class="k">${surface}</span><p class="b">${escapeHtml(before)}</p><p>${inlineCode(after)}</p></div>`,
 	).join("");
 
 	const WORDS_TO_AVOID =
@@ -908,11 +911,11 @@ void (async () => {
 	const COMMANDS = [
 		{
 			command: "bartleby init",
-			does: "Starts a project, or adds Bartleby to one you already have. You pick what to add, and it asks before replacing a file.",
+			does: "Starts a project, or adds Bartleby to an existing project. You pick what to add, and Bartleby asks before replacing a file.",
 		},
 		{
 			command: "bartleby add",
-			does: "Adds one thing at a time to a project you already have: styles, readme, icon, social-preview, changelog, github, site, or docs.",
+			does: "Adds one part at a time to an existing project: styles, readme, icon, social-preview, changelog, github, site, or docs.",
 		},
 		{
 			command: "bartleby build site",
@@ -920,7 +923,7 @@ void (async () => {
 		},
 		{
 			command: "bartleby preview site",
-			does: "Shows the project page and docs locally, before you publish them.",
+			does: "Shows the project page and docs locally, so you can review them before they go live.",
 		},
 		{
 			command: "bartleby draft",
@@ -928,19 +931,19 @@ void (async () => {
 		},
 		{
 			command: "bartleby release",
-			does: "Sets a new version, updates the changelog, and writes release notes. It prints the git commands and leaves tagging and publishing to you.",
+			does: "Sets a new version, updates the changelog, and writes release notes. Then it prints the git commands, so you tag and publish when you're ready.",
 		},
 		{
 			command: "bartleby retire",
-			does: "Adds a retirement notice to the README, changelog, and project page. It prints the steps to archive the repository and leaves them to you.",
+			does: "Adds a retirement notice to the README, changelog, and project page. Then it prints the steps to archive the repository, for when you're ready.",
 		},
 		{
 			command: "bartleby check",
-			does: "Lists problems that would stop a release or the project page, and how to fix them. It also lists differences from Bartleby.",
+			does: "Finds what's broken or unfinished before you release, such as a broken link or an empty section, and shows how to fix it. It also shows where your files differ from what Bartleby would write, such as a section you added to RELEASING.md.",
 		},
 		{
 			command: "bartleby update",
-			does: "Updates the project to the Bartleby you have. It asks before replacing a file, and never changes your README or changelog.",
+			does: "Updates the project to the version of Bartleby you have. It brings shared files, such as the issue templates, up to date, and asks before replacing one you've edited.",
 		},
 	];
 	find("#cmds").innerHTML = COMMANDS.map(

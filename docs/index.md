@@ -1,6 +1,6 @@
 # Get started with Bartleby
 
-Bartleby helps with the writing around your code: the README, the project page, the docs, the release notes, and the posts. It gives all your projects the same look and voice, from the first commit to the final release.
+Bartleby helps with the writing around your code: the README, the project page, the docs, the release notes, and the blog posts. It gives all your projects the same look and voice, from the first commit to the final release.
 
 ## Install Bartleby
 

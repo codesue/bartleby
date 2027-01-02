@@ -15,7 +15,7 @@ Use these five principles to decide on design and writing. When two options both
 - **A person made this.** Every project carries a human trace, such as a byline or one hand-chosen detail.
 - **Quiet by default, warm up close.** Surfaces stay calm. Warmth lives in the details: a soft accent, a bookish serif, a small flourish.
 - **Show the work, don't sell it.** Lead with a demo, a figure, or a real example, never adjectives. Every release gets a short write-up.
-- **Friendly, then precise.** Welcome newcomers in a sentence, then be exact. Humor is one wry line at most, never a running joke.
+- **Friendly, then precise.** Welcome newcomers in a sentence, then get specific. Humor is one wry line at most, never a running joke.
 - **Related, not identical.** Projects share type, palette, voice, and signature details. Each gets its own accent and icon.
 
 ## The look
