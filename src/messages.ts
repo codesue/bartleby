@@ -3,6 +3,7 @@ export { checks, type Problem } from "./messages/checks.js";
 export {
 	describeFsError,
 	errors,
+	nameCommand,
 	type StartAgain,
 } from "./messages/errors.js";
 export { help } from "./messages/help.js";

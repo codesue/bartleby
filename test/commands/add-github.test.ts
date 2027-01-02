@@ -218,7 +218,7 @@ describe("bartleby add github", () => {
 			/^Could not read package\.json: it isn't valid JSON/,
 		);
 		expect(result.stderr).toContain(
-			"Fix package.json, then run the command again.",
+			"Fix package.json, then run bartleby add github again.",
 		);
 	});
 

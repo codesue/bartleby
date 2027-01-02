@@ -35,7 +35,7 @@ import {
 	KeptFileError,
 	ProblemsFoundError,
 } from "./errors.js";
-import { errors, help, listWords, report } from "./messages.js";
+import { errors, help, listWords, nameCommand, report } from "./messages.js";
 import { packageVersion } from "./paths.js";
 import { NonInteractivePrompter } from "./prompter.js";
 
@@ -429,8 +429,13 @@ function findCommand(program: Command, words: string[]): Command {
 
 /** Runs Bartleby with the given arguments (without `node` and the script) and returns the exit code. */
 export async function run(argv: string[], ctx: Context): Promise<number> {
+	// The name of the command that started. Empty if none did.
+	let started = "";
 	try {
 		const program = buildProgram(ctx);
+		program.hook("preAction", (_program, action) => {
+			started = fullName(action);
+		});
 		// bartleby help draft post does what bartleby draft post --help does. The
 		// list of commands leaves it out, because it already shows how to get help.
 		if (argv[0] === "help") findCommand(program, argv.slice(1)).help();
@@ -445,7 +450,10 @@ export async function run(argv: string[], ctx: Context): Promise<number> {
 			return error.exitCode === 0 ? EXIT_OK : EXIT_USAGE;
 		}
 		if (error instanceof BartlebyError) {
-			ctx.stderr.write(`${error.message}\n`);
+			const message = started
+				? nameCommand(error.message, started)
+				: error.message;
+			ctx.stderr.write(`${message}\n`);
 			return error.exitCode;
 		}
 		if (error instanceof ProblemsFoundError) return EXIT_ERROR;

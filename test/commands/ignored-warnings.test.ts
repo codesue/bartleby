@@ -165,7 +165,7 @@ describe("ignored_warnings", () => {
 		const result = await cli(["check"], { cwd });
 		expect(result.code).toBe(1);
 		expect(result.stderr).toBe(
-			'Could not read ignored_warnings from bartleby.toml: it should be a list of text in quotes.\nChange it to ignored_warnings = ["..."], or delete that line, then run the command again.\n',
+			'Could not read ignored_warnings from bartleby.toml: it should be a list of text in quotes.\nChange it to ignored_warnings = ["..."], or delete that line, then run bartleby check again.\n',
 		);
 	});
 });

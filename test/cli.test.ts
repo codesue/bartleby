@@ -124,6 +124,22 @@ describe("bartleby", () => {
 		);
 	});
 
+	it.each([
+		["build site --dry-run", "bartleby build site"],
+		["release 0.2.0", "bartleby release"],
+	])("names the command to run again when %s fails", async (words, name) => {
+		const cwd = await tempDir();
+		await writeFile(
+			path.join(cwd, "bartleby.toml"),
+			'name = "Demo"\n\n# The accent\naccent = "teal',
+		);
+		const result = await cli(words.split(" "), { cwd });
+		expect(result.code).toBe(1);
+		expect(result.stderr).toBe(
+			`Could not read bartleby.toml: line 4 isn't valid TOML (unfinished string).\nFix line 4 of bartleby.toml, then run ${name} again.\n`,
+		);
+	});
+
 	it("with --no-input, never asks in a terminal and gives the reason", async () => {
 		const dir = await tempDir();
 		const prompter = new FakePrompter({});

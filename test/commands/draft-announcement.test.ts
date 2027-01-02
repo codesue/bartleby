@@ -275,13 +275,15 @@ describe("bartleby draft <format> release", () => {
 		});
 		expect(result.code).toBe(1);
 		expect(prompter.asked).toEqual([]);
-		const message =
-			"Could not find CHANGELOG.md: the draft lists what changed from the release's section in it.\nRun bartleby add changelog and bartleby release, then run this command again.";
-		expect(result.stderr).toContain(message);
+		const message = (command: string) =>
+			`Could not find CHANGELOG.md: the draft lists what changed from the release's section in it.\nRun bartleby add changelog and bartleby release, then run ${command} again.`;
+		expect(result.stderr).toContain(
+			message("bartleby draft newsletter release"),
+		);
 
 		// Outside a terminal, it comes before the missing flags.
 		const piped = await cli(["draft", "post", "release"], { cwd });
-		expect(piped.stderr).toContain(message);
+		expect(piped.stderr).toContain(message("bartleby draft post release"));
 	});
 
 	it("names every missing value at once outside a terminal", async () => {

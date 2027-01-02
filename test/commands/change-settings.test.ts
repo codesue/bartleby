@@ -72,7 +72,7 @@ describe("changing a saved setting", () => {
 		const error = [
 			`Could not change registries: replacing ${PUBLISH} could lose your edits.`,
 			`No files changed. To keep your edits, change ${DEPENDABOT}, ${PUBLISH}, and bartleby.toml by hand.`,
-			`Or run the command again with --force, which discards everything you wrote in ${BUG} and ${PUBLISH}.`,
+			`Or run bartleby add github again with --force, which discards everything you wrote in ${BUG} and ${PUBLISH}.`,
 			"",
 		].join("\n");
 		for (const flags of [[], ["--dry-run"]]) {
@@ -146,7 +146,7 @@ describe("changing a saved setting", () => {
 			expect(result).toEqual({
 				code: 1,
 				stdout: "",
-				stderr: `Could not change registries: the project wouldn't need ${PUBLISH} anymore, and Bartleby never deletes a file.\nNo files changed. Delete ${PUBLISH}, then run the command again.\n`,
+				stderr: `Could not change registries: the project wouldn't need ${PUBLISH} anymore, and Bartleby never deletes a file.\nNo files changed. Delete ${PUBLISH}, then run bartleby add github again.\n`,
 			});
 			expect(await snapshotTree(cwd)).toEqual(before);
 		}

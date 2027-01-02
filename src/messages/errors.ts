@@ -34,6 +34,15 @@ const stoppedPartway = {
 		"The command stopped partway. Fix that and delete the files it wrote, then run the command again.",
 } as const;
 
+/**
+ * An error's message with `command`, such as bartleby build site, in place of
+ * "the command" in "run the command again". It leaves out the command's
+ * arguments and flags.
+ */
+export function nameCommand(message: string, command: string): string {
+	return message.replace("run the command again", `run ${command} again`);
+}
+
 /** How a command that stopped partway can start again. */
 export type StartAgain = keyof typeof stoppedPartway;
 
@@ -581,7 +590,7 @@ export const errors = {
 		new BartlebyError(
 			`Could not find ${file}`,
 			"the draft lists what changed from the release's section in it",
-			`Run bartleby add changelog and ${version ? `bartleby release ${version}` : "bartleby release"}, then run this command again.`,
+			`Run bartleby add changelog and ${version ? `bartleby release ${version}` : "bartleby release"}, then run the command again.`,
 		),
 	noUnreleased: (file: string) =>
 		new BartlebyError(

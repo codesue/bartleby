@@ -109,7 +109,7 @@ describe("the site's footer", () => {
 		const result = await build(dir, ["docs", "wiki"]);
 		expect(result.code).toBe(1);
 		expect(result.stderr).toContain(
-			'Could not use "wiki" in footer_links from bartleby.toml: the footer can link to docs, code, changelog, and issues.\nTake "wiki" out of footer_links, then run the command again.\n',
+			'Could not use "wiki" in footer_links from bartleby.toml: the footer can link to docs, code, changelog, and issues.\nTake "wiki" out of footer_links, then run bartleby build site again.\n',
 		);
 		const check = await cli(["check"], { cwd: dir });
 		expect(check.code).toBe(1);

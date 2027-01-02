@@ -44,7 +44,7 @@ Add a new message to the file for its kind:
 
 The rest of the code imports messages from `src/messages.ts`, which exports them by name. A message you add to a group that's already there, such as `report`, needs no change to that file. If you add a new group or helper that other code needs, export it there too.
 
-An error Bartleby expects is a `BartlebyError` with three parts: what happened, why, and what to do next. Create one through `errors` in `src/messages/errors.ts`. Bartleby exits with 0 on success, 1 for an error or a problem that `check` finds, and 2 for wrong usage, such as an unknown flag or a bad flag value.
+An error Bartleby expects is a `BartlebyError` with three parts: what happened, why, and what to do next. Create one through `errors` in `src/messages/errors.ts`. To have people run the command again, write "run the command again", and `src/cli.ts` puts in the command's name when it prints the error. Bartleby exits with 0 on success, 1 for an error or a problem that `check` finds, and 2 for wrong usage, such as an unknown flag or a bad flag value.
 
 ## Next steps
 
