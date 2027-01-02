@@ -19,7 +19,7 @@ gh repo create OWNER/REPO --private --source . --push
 
 To make the repository public, use `--public` instead of `--private`. `bartleby init` and `bartleby add site` print this command for your project, and one that sets the repository's description, website, and topics. So does `bartleby add docs`, when it adds the project page.
 
-Before you make a repository public, check its code and history. [Make your project public](going-public.md) covers what to look for, and what to turn on afterward.
+Before you make a repository public, check its code and history. [Make your repository public](going-public.md) covers what to look for, and what to turn on afterward.
 
 ## Set the source to GitHub Actions
 

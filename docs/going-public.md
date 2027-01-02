@@ -1,4 +1,4 @@
-# Make your project public
+# Make your repository public
 
 When you make a repository public, people can see everything in it: the code, every earlier version of it, the issues, and the logs of past workflow runs. You can make it private again, but that doesn't take back copies that people already made.
 

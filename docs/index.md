@@ -118,7 +118,7 @@ bartleby add --help
 
 ### Write and release
 
-- [Make your project public](going-public.md)
+- [Make your repository public](going-public.md)
 - [Write about your project](writing.md)
 - [Release a new version](releasing.md)
 - [Set up publishing to npm and PyPI](publishing.md)

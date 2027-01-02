@@ -54,7 +54,7 @@ To learn more, read these guides:
 - [Write your project page](docs/project-page.md), to show people what you made.
 - [Set up GitHub Pages with the gh CLI](docs/github-pages.md), to publish your project page.
 - [Add a docs site](docs/docs-site.md), to publish your docs next to your project page.
-- [Make your project public](docs/going-public.md), to check the code and its history before you share them.
+- [Make your repository public](docs/going-public.md), to check the code and its history before you share them.
 - [Write about your project](docs/writing.md), to draft posts and newsletters as you build.
 - [Release a new version](docs/releasing.md), to go from a list of changes to a published release.
 - [Set up publishing to npm and PyPI](docs/publishing.md), to publish a release when you push its tag.
