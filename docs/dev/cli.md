@@ -252,6 +252,17 @@ Replaced _site/docs/install/index.html (adds 4 lines and removes 3 lines)
 Left 20 files as they are (no changes)
 ```
 
+One-line messages follow each other with no space between them. A blank line sets off anything else, such as a list of files, the lines that a file would change, or a summary at the end:
+
+```text
+Left 20 files as they are (no changes)
+
+Warning: this file isn't part of this build, so it might be left from an earlier one. Bartleby never deletes a file, so if you don't need it, delete it yourself:
+  _site/old.txt
+
+Ignored 7 warnings: docs-not-listed
+```
+
 An error covers what happened, why, and what to do next:
 
 ```text

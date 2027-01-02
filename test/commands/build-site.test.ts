@@ -356,7 +356,7 @@ describe("bartleby build site", () => {
 		const before = await snapshotTree(dir);
 
 		const warning =
-			"Warning: these files aren't part of this build, so they might be left from an earlier one. Bartleby never deletes a file, so if you don't need them, delete them yourself:\n  _site/images/a.png\n  _site/old.txt\n";
+			"\nWarning: these files aren't part of this build, so they might be left from an earlier one. Bartleby never deletes a file, so if you don't need them, delete them yourself:\n  _site/images/a.png\n  _site/old.txt\n";
 		const dryRun = await cli(["build", "site", "--dry-run"], { cwd: dir });
 		expect(dryRun.code).toBe(0);
 		expect(dryRun.stderr).toBe(warning);
@@ -381,7 +381,7 @@ describe("bartleby build site", () => {
 		const result = await cli(["build", "site"], { cwd: dir });
 		expect(result.code).toBe(0);
 		expect(result.stderr).toBe(
-			"Warning: this file isn't part of this build, so it might be left from an earlier one. Bartleby never deletes a file, so if you don't need it, delete it yourself:\n  _site/mine\n",
+			"\nWarning: this file isn't part of this build, so it might be left from an earlier one. Bartleby never deletes a file, so if you don't need it, delete it yourself:\n  _site/mine\n",
 		);
 		const built = await snapshotTree(path.join(dir, "_site"));
 		expect(built.has("images/.DS_Store")).toBe(false);

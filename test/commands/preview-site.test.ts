@@ -79,7 +79,8 @@ describe("bartleby preview site", () => {
 		});
 		const before = await snapshotTree(cwd);
 		const { stdout, port } = await run(cwd);
-		expect(stdout).toBe(`To see the site in _site/, open:
+		expect(stdout).toBe(`
+To see the site in _site/, open:
 
   Project page: http://HOST/lantern/
   Docs:         http://HOST/lantern/docs/
@@ -95,7 +96,8 @@ Press Ctrl+C to stop the server.
 	it("serves a site that Bartleby didn't build at /, with one link", async () => {
 		const cwd = await directory({ "_site/index.html": "<p>Page</p>" });
 		const { stdout, port } = await run(cwd);
-		expect(stdout).toBe(`To see the site in _site/, open:
+		expect(stdout).toBe(`
+To see the site in _site/, open:
 
   http://HOST/
 
@@ -114,7 +116,8 @@ Press Ctrl+C to stop the server.
 			"_site/docs/index.html": "<p>Docs</p>",
 		});
 		const { stdout, port } = await run(cwd, { host: true });
-		expect(stdout).toBe(`To see the site in _site/, open:
+		expect(stdout).toBe(`
+To see the site in _site/, open:
 
   Project page: http://HOST/lantern/
   Docs:         http://HOST/lantern/docs/
@@ -138,7 +141,8 @@ Press Ctrl+C to stop the server.
 		onNetwork();
 		const cwd = await directory({ "_site/index.html": "<p>Page</p>" });
 		const { stdout } = await run(cwd, { host: true });
-		expect(stdout).toBe(`To see the site in _site/, open:
+		expect(stdout).toBe(`
+To see the site in _site/, open:
 
   http://HOST/
 

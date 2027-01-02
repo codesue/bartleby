@@ -90,6 +90,7 @@ describe("Plan", () => {
 			"    same",
 			"  - old",
 			"  + new",
+			"",
 			"Would replace x.bin (changes its contents)",
 			"Would write new.txt (new)",
 		]);

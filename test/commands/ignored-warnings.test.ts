@@ -37,7 +37,7 @@ describe("ignored_warnings", () => {
 			const result = await cli(["build", "site"], { cwd });
 			expect(result.code).toBe(0);
 			expect(result.stderr).toBe(
-				`${notListed("docs/developers.md")}Ignored 2 warnings: docs-not-listed\n`,
+				`${notListed("docs/developers.md")}\nIgnored 2 warnings: docs-not-listed\n`,
 			);
 		},
 	);
@@ -49,7 +49,7 @@ describe("ignored_warnings", () => {
 		};
 		const cwd = await project(["docs-not-listed:docs/dev/"], files);
 		const summary = "Ignored 1 warning: docs-not-listed\n";
-		expect((await cli(["build", "site"], { cwd })).stderr).toBe(summary);
+		expect((await cli(["build", "site"], { cwd })).stderr).toBe(`\n${summary}`);
 		expect((await cli(["check"], { cwd })).stdout).toBe(
 			`No problems found.\n\n${summary}`,
 		);
@@ -118,7 +118,7 @@ describe("ignored_warnings", () => {
 		const build = await cli(["build", "site"], { cwd });
 		expect(build.code).toBe(0);
 		expect(build.stderr).toBe(
-			"Ignored 3 warnings: 1 low-contrast, 1 long-tagline, 1 missing-characters\n",
+			"\nIgnored 3 warnings: 1 low-contrast, 1 long-tagline, 1 missing-characters\n",
 		);
 		const icon = await cli(["add", "icon", "--dry-run"], { cwd });
 		expect(icon.stderr).toMatch(/^Warning: the letter's contrast .*\.\n$/);
@@ -132,7 +132,7 @@ describe("ignored_warnings", () => {
 		const result = await cli(["build", "site"], { cwd });
 		expect(result.code).toBe(1);
 		expect(result.stderr).toMatch(
-			/^Ignored 1 warning: docs-not-listed\nCould not build the page from docs\/index\.md: /,
+			/^Ignored 1 warning: docs-not-listed\n\nCould not build the page from docs\/index\.md: /,
 		);
 	});
 

@@ -596,6 +596,8 @@ export async function runPlan(
 	if (!dryRun) await checkAllCanBeWritten(outcomes);
 	const written: string[] = [];
 	let unchanged = 0;
+	// A blank line after a file's changed lines, before the next file.
+	let gap = "";
 	for (const [index, outcome] of outcomes.entries()) {
 		if (options.countUnchanged && outcome.status === "unchanged") {
 			unchanged += 1;
@@ -611,11 +613,15 @@ export async function runPlan(
 			}
 			written.push(display);
 		}
-		ctx.stdout.write(`${lines[index]}\n`);
+		ctx.stdout.write(`${gap}${lines[index]}\n`);
+		gap = "";
 		if (showsChangedLines && outcome.status === "replace") {
 			const { file, display, existing } = outcome;
 			const changed = describeChangedLines(file, display, existing);
-			if (changed) ctx.stdout.write(`${changed}\n`);
+			if (changed) {
+				ctx.stdout.write(`${changed}\n`);
+				gap = "\n";
+			}
 		}
 	}
 	if (unchanged > 0) {

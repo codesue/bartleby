@@ -233,7 +233,7 @@ export async function findLeftBehind(
 	return files.size > 0 ? { changes, files } : undefined;
 }
 
-/** Warns about the files that findLeftBehind found. */
+/** Warns about the files that findLeftBehind found, after a blank line. */
 export function warnLeftBehind(
 	found: LeftBehind | undefined,
 	options: WriteOptions,
@@ -244,6 +244,6 @@ export function warnLeftBehind(
 	const dryRun = options.dryRun ?? false;
 	const inTerminal = ctx.prompter.interactive;
 	ctx.stderr.write(
-		`${warnings.leftBehind(changes, files, dryRun, inTerminal)}\n`,
+		`\n${warnings.leftBehind(changes, files, dryRun, inTerminal)}\n`,
 	);
 }

@@ -534,11 +534,11 @@ export async function retire(options: RetireOptions, ctx: Context) {
 		ctx,
 	);
 	await runPlan(plan, { dryRun: options.dryRun, startAgain: "undo" }, ctx);
-	warnLeftBehind(leftBehind, options, ctx);
 	if (keepsUnreleased && !ctx.prompter.interactive)
 		ctx.stderr.write(
 			`${warnings.unreleasedKept(CHANGELOG_FILE, !options.dryRun)}\n`,
 		);
+	warnLeftBehind(leftBehind, options, ctx);
 	if (options.dryRun) return;
 	printSteps([...steps, report.stepsSaved(saved)], ctx);
 }

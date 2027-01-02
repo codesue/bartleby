@@ -61,7 +61,7 @@ Bartleby can now build a docs site, with search, next to your project page. `bar
 - `bartleby release` and `bartleby retire` save their steps in `.bartleby/next-steps/`, not next to the drafts. Files from earlier releases stay where they are.
 - When Bartleby asks for the accent color, it shows each color next to its name. In a terminal that can't show them, or with `NO_COLOR` set, you see only the names.
 - When an error has you run the command again, it names the command, such as `bartleby build site`, so you know which one failed in a log or a script.
-- Bartleby's output is easier to read. `bartleby build site` counts the files that didn't change in one line, and the next steps have more space.
+- Bartleby's output is easier to read. `bartleby build site` counts the files that didn't change in one line, and blank lines set off lists, changed lines, and next steps.
 - Messages, help, and templates have clearer wording. In a project you already have, `bartleby check` lists files such as `RELEASING.md` and the bug report template as differences. To get the new wording, run `bartleby update`.
 
 ### Removed

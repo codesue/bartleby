@@ -558,11 +558,11 @@ export async function draft(
 
 	const leftBehind = await findLeftBehind(config, settings, plan, ctx);
 	const outcomes = await runPlan(plan, options, ctx);
-	warnLeftBehind(leftBehind, options, ctx);
 	const links = values.release?.links;
 	if (links && format !== "microblog")
 		warnLinks(links, plan.display(file), format, options.dryRun ?? false, ctx);
 	warnTooLong(format, plan.display(file), values.post, contents, ctx);
+	warnLeftBehind(leftBehind, options, ctx);
 	const written = outcomes.some(
 		(outcome) =>
 			outcome.file.path === file &&

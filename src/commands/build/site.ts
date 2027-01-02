@@ -245,12 +245,6 @@ function warn(
 		ctx.stderr.write(`${withName(kept)}\n`);
 }
 
-/** Prints how many warnings the project ignored, if it did. */
-function reportIgnored(ignored: IgnoredWarnings, ctx: Context): void {
-	const summary = ignored.summary();
-	if (summary) ctx.stderr.write(`${summary}\n`);
-}
-
 /** What a site is built from. */
 export interface SiteSource {
 	/** The project page, with the links it has on the site. */
@@ -350,7 +344,8 @@ async function checkSource(
 	if (site.broken.length === 0) return;
 	// Nothing gets written, so this lists what the build would leave out.
 	if (docs) await reportLeftOut(docs, site, true, ignored, ctx);
-	reportIgnored(ignored, ctx);
+	const summary = ignored.summary();
+	if (summary) ctx.stderr.write(`${summary}\n\n`);
 	throw errors.brokenLinks(site.broken);
 }
 
@@ -541,7 +536,8 @@ export async function buildSite(options: WriteOptions, ctx: Context) {
 	if (docs)
 		await reportLeftOut(docs, site, options.dryRun ?? false, ignored, ctx);
 	const others = await notInBuild(plan, out);
-	if (others.length > 0) ctx.stderr.write(`${warnings.notInBuild(others)}\n`);
-	reportIgnored(ignored, ctx);
+	if (others.length > 0) ctx.stderr.write(`\n${warnings.notInBuild(others)}\n`);
+	const summary = ignored.summary();
+	if (summary) ctx.stderr.write(`\n${summary}\n`);
 	return outcomes;
 }

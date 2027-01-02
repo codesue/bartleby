@@ -76,7 +76,7 @@ describe("the warning for files with an old value", () => {
 		const cwd = await project();
 		const result = await cli([...command.split(" "), ...flags], { cwd });
 		expect(result.code).toBe(0);
-		expect(result.stderr).toBe(`Warning: ${[lead, ...files].join("\n")}\n`);
+		expect(result.stderr).toBe(`\nWarning: ${[lead, ...files].join("\n")}\n`);
 	});
 
 	it("in a terminal, suggests update, which asks", async () => {
@@ -109,6 +109,7 @@ describe("the warning for files with an old value", () => {
 		const result = await cli(["add", "site", "--accent", "plum"], { cwd });
 		expect(result.stderr).toBe(
 			[
+				"",
 				"Warning: these files might still have the old accent:",
 				"  icons/favicon.svg and icons/apple-touch-icon.png: run bartleby add icon --force",
 				"  images/social-preview.png: run bartleby add social-preview --force",
@@ -128,7 +129,7 @@ describe("the warning for files with an old value", () => {
 		const flags = ["--author", "Ada Lovelace"];
 		const result = await cli(["add", "site", ...flags], { cwd });
 		expect(result.stderr).toBe(
-			"Warning: this file might still have the old author:\n  LICENSE: change it by hand\n",
+			"\nWarning: this file might still have the old author:\n  LICENSE: change it by hand\n",
 		);
 	});
 
@@ -138,12 +139,12 @@ describe("the warning for files with an old value", () => {
 		const files = `\n  README.md, CHANGELOG.md, site/index.md, and docs/index.md: change them by hand\n  RELEASING.md: ${UPDATE}\n`;
 		const dryRun = await cli([...command, "--dry-run"], { cwd });
 		expect(dryRun.stderr).toBe(
-			`Warning: these files would still have the old name:${files}`,
+			`\nWarning: these files would still have the old name:${files}`,
 		);
 		const result = await cli(command, { cwd });
 		expect(await read(cwd, "README.md")).toContain("stopped working on Wick");
 		expect(result.stderr).toBe(
-			`Warning: these files might still have the old name:${files}`,
+			`\nWarning: these files might still have the old name:${files}`,
 		);
 	});
 
