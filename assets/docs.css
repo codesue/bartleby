@@ -89,11 +89,6 @@
 	text-decoration: none;
 }
 
-.docs-name:hover {
-	text-decoration: underline;
-	text-decoration-thickness: 1px;
-}
-
 /* A button that looks like a label until you point at it. */
 .docs-quiet {
 	min-block-size: 0;
